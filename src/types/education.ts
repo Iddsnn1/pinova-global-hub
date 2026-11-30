@@ -31,7 +31,8 @@ export type VerificationStatus =
   | 'VERIFIED'
   | 'VERIFIED_WITH_LIMITATIONS'
   | 'SUSPENDED'
-  | 'REJECTED';
+  | 'REJECTED'
+  | 'UNVERIFIED';
 
 export type AccreditationStatus = 'accredited' | 'provisional' | 'under_review' | 'not_accredited';
 
@@ -101,7 +102,7 @@ export interface UniversityFaculty {
   departments: AcademicDepartment[];
 }
 
-export type HierarchyVerificationStatus = 'VERIFIED' | 'PARTIALLY_VERIFIED' | 'PENDING' | 'NOT_APPLICABLE';
+export type HierarchyVerificationStatus = 'VERIFIED' | 'PARTIALLY_VERIFIED' | 'PENDING' | 'NOT_APPLICABLE' | 'UNVERIFIED';
 
 export interface InstitutionProfile {
   id: string;
