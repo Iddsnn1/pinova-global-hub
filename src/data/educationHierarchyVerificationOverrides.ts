@@ -10,7 +10,7 @@ const dept = (
   id: string,
   name: string,
   programmes: EducationProgramme[] = [],
-  verificationStatus: AcademicDepartment['verificationStatus'] = 'VERIFIED'
+  verificationStatus: AcademicDepartment['verificationStatus'] = 'UNVERIFIED'
 ): AcademicDepartment => ({
   id,
   name,
@@ -27,7 +27,7 @@ const faculty = (
   id,
   name,
   unitType,
-  verificationStatus: 'VERIFIED',
+  verificationStatus: 'UNVERIFIED',
   departments
 });
 
@@ -246,7 +246,7 @@ export function applyEducationHierarchyVerificationOverrides(institution: Instit
     return {
       ...institution,
       faculties: retained,
-      hierarchyVerificationStatus: 'VERIFIED'
+      hierarchyVerificationStatus: 'PENDING'
     };
   }
 
@@ -257,7 +257,7 @@ export function applyEducationHierarchyVerificationOverrides(institution: Instit
     return {
       ...institution,
       faculties: corrected,
-      hierarchyVerificationStatus: 'VERIFIED'
+      hierarchyVerificationStatus: 'PENDING'
     };
   }
 
