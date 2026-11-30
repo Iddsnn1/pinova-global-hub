@@ -16,6 +16,7 @@ import {
   EducationAuditLog
 } from '../../../types/education';
 import { normalizeCountryCode, matchesSubdivision } from '../../../data/countrySubdivisions';
+import { GLOBAL_EDUCATION_INSTITUTIONS } from '../../../data/educationInstitutionsData';
 export class EducationRepository {
   private institutionsEngine: StorageEngine<InstitutionProfile>;
   private studentsEngine: StorageEngine<StudentIdentity>;
@@ -86,7 +87,17 @@ export class EducationRepository {
     verificationStatus?: string;
     search?: string;
   }): InstitutionProfile[] {
-    let list = this.institutionsEngine.getAll();
+    // The canonical public institution directory is a read-only baseline. Merge
+    // authenticated runtime records over it so an empty/new persistence store
+    // cannot accidentally collapse the global directory to zero institutions.
+    const merged = new Map<string, InstitutionProfile>();
+    for (const institution of GLOBAL_EDUCATION_INSTITUTIONS) {
+      merged.set(institution.id, institution);
+    }
+    for (const institution of this.institutionsEngine.getAll()) {
+      merged.set(institution.id, institution);
+    }
+    let list = Array.from(merged.values());
 
     if (!filter) return list;
 
@@ -126,7 +137,9 @@ export class EducationRepository {
   }
 
   public getInstitutionById(id: string): InstitutionProfile | null {
-    return this.institutionsEngine.get(id);
+    return this.institutionsEngine.get(id) ||
+      GLOBAL_EDUCATION_INSTITUTIONS.find((institution) => institution.id === id) ||
+      null;
   }
 
   public verifyInstitution(
