@@ -113,7 +113,7 @@ export function clearVendorAuthToken(): void {
  */
 export function ensureServerSession(forceRefresh: boolean = false): Promise<string | null> {
   if (serverSessionPromise) return serverSessionPromise;
-  const pending = establishServerSession(forceRefresh);
+  const pending = establishServerSession(forceRefresh, true);
   serverSessionPromise = pending;
   void pending.finally(() => {
     if (serverSessionPromise === pending) serverSessionPromise = null;
@@ -121,7 +121,25 @@ export function ensureServerSession(forceRefresh: boolean = false): Promise<stri
   return pending;
 }
 
-async function establishServerSession(forceRefresh: boolean = false): Promise<string | null> {
+/**
+ * Establishes a server session only from an already-authenticated Pi SDK user.
+ * This is safe for background reads (for example, loading a user's document list):
+ * it never opens a native Pi authentication prompt outside a user gesture.
+ */
+export function ensureServerSessionFromExistingPiAuth(): Promise<string | null> {
+  if (serverSessionPromise) return serverSessionPromise;
+  const pending = establishServerSession(false, false);
+  serverSessionPromise = pending;
+  void pending.finally(() => {
+    if (serverSessionPromise === pending) serverSessionPromise = null;
+  }).catch(() => undefined);
+  return pending;
+}
+
+async function establishServerSession(
+  forceRefresh: boolean = false,
+  allowInteractivePiAuth: boolean = true
+): Promise<string | null> {
   const currentToken = getVendorAuthToken();
 
   // If token already valid and refresh not requested, reuse
@@ -137,11 +155,10 @@ async function establishServerSession(forceRefresh: boolean = false): Promise<st
   // authenticated Pioneer session and avoids launching a second native
   // Pi.authenticate() call from the vendor flow.
   try {
-    const managedUser = getAuthenticatedPiUser() || await PiSdkManager.authenticate(
-      ['username', 'payments'],
-      undefined,
-      false
-    );
+    const existingUser = getAuthenticatedPiUser();
+    const managedUser = existingUser || (allowInteractivePiAuth
+      ? await PiSdkManager.authenticate(['username', 'payments'], undefined, false)
+      : null);
     if (managedUser?.accessToken) {
       rawAccessToken = managedUser.accessToken;
       if (managedUser.username) username = managedUser.username;
@@ -217,6 +234,41 @@ export function getVendorAuthHeaders(): Record<string, string> {
     headers['X-Pioneer-Username'] = username;
   }
   return headers;
+}
+
+/**
+ * Executes a protected request using only an already-authenticated Pi SDK user.
+ * Unlike vendorAuthenticatedFetch, this helper never starts Pi.authenticate().
+ * It is intended for background reads initiated by component effects.
+ */
+export async function vendorAuthenticatedFetchFromExistingPiAuth(
+  input: RequestInfo | URL,
+  init: RequestInit = {}
+): Promise<Response> {
+  let token = await ensureServerSessionFromExistingPiAuth();
+  let username = getVendorUsername();
+
+  const request = (authToken: string | null) => {
+    const headers = new Headers(init.headers || {});
+    if (authToken) headers.set('Authorization', `Bearer ${authToken}`);
+    if (username) headers.set('X-Pioneer-Username', username);
+    headers.set('Accept', 'application/json');
+    return fetch(input, { ...init, headers });
+  };
+
+  try {
+    let response = await request(token);
+    if (response.status === 401) {
+      clearVendorAuthToken();
+      token = await ensureServerSessionFromExistingPiAuth();
+      username = getVendorUsername();
+      if (token) response = await request(token);
+    }
+    return response;
+  } catch (networkError: any) {
+    const message = String(networkError?.message || 'NETWORK_ERROR').trim();
+    throw new Error(`VENDOR_REQUEST_NETWORK_FAILED: ${message || 'NETWORK_ERROR'}`);
+  }
 }
 
 /**

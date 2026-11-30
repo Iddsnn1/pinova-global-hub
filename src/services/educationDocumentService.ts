@@ -1,11 +1,14 @@
 import { AdmissionDocument } from '../types/education';
-import { vendorAuthenticatedFetch } from '../lib/vendorAuthBridge';
+import { vendorAuthenticatedFetch, vendorAuthenticatedFetchFromExistingPiAuth } from '../lib/vendorAuthBridge';
 
 
 export const educationDocumentService = {
   async list(applicationId?: string): Promise<AdmissionDocument[]> {
     const query = applicationId ? `?applicationId=${encodeURIComponent(applicationId)}` : '';
-    const res = await vendorAuthenticatedFetch(`/api/education/admissions/documents${query}`, { credentials: 'same-origin' });
+    const res = await vendorAuthenticatedFetchFromExistingPiAuth(
+      `/api/education/admissions/documents${query}`,
+      { credentials: 'same-origin' }
+    );
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.message || data.error || 'Academic document listing is unavailable');
     return Array.isArray(data.documents) ? data.documents : [];
