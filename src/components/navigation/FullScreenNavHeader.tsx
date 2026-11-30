@@ -41,7 +41,6 @@ interface FullScreenNavHeaderProps {
   cartCount: number;
   unreadNotifsCount: number;
   user: PiUser;
-  userBalancePi?: number;
   darkMode: boolean;
   onToggleDarkMode: () => void;
   onOpenNotifications: () => void;
@@ -67,7 +66,6 @@ export const FullScreenNavHeader: React.FC<FullScreenNavHeaderProps> = ({
   cartCount,
   unreadNotifsCount,
   user,
-  userBalancePi = 250.00,
   darkMode,
   onToggleDarkMode,
   onOpenNotifications,
@@ -153,15 +151,7 @@ export const FullScreenNavHeader: React.FC<FullScreenNavHeaderProps> = ({
             </div>
           </div>
 
-          {/* Wallet Balance Badge */}
-          <div 
-            onClick={onOpenPstpShield}
-            className="flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-800/90 border border-amber-500/40 text-amber-300 cursor-pointer hover:bg-slate-800 transition-colors"
-            title="Pi Wallet Balance & PSTP Shield"
-          >
-            <span className="font-black text-amber-400 text-xs">π</span>
-            <span className="font-extrabold text-xs text-white tracking-tight">{userBalancePi.toFixed(1)}</span>
-          </div>
+          {/* Wallet balance is shown only by the official Pi Wallet at payment approval. */}
         </div>
 
         {/* Center Universal Search Bar (Desktop) */}
@@ -393,15 +383,7 @@ export const FullScreenNavHeader: React.FC<FullScreenNavHeaderProps> = ({
             </button>
           )}
 
-          {/* Pi Wallet Balance Badge */}
-          <div 
-            onClick={onOpenPstpShield}
-            className="flex items-center gap-1 px-1.5 py-1 rounded-lg bg-slate-800/90 border border-amber-500/40 text-amber-300 cursor-pointer hover:bg-slate-800 transition-colors shrink-0"
-            title="Pi Wallet Balance & PSTP Shield"
-          >
-            <span className="font-black text-amber-400 text-xs">π</span>
-            <span className="font-extrabold text-[11px] text-white tracking-tight">{userBalancePi.toFixed(1)}</span>
-          </div>
+          {/* Wallet balance is confirmed in the official Pi Wallet during payment approval. */}
         </div>
 
         {/* Center Priority Control: 3. Connect with Pi Button OR Pioneer ID Profile (PERMANENTLY VISIBLE) */}

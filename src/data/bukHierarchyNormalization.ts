@@ -99,6 +99,6 @@ export function normalizeBukFacultyHierarchy(institution: InstitutionProfile): I
   return {
     ...institution,
     faculties: Array.from(byKey.values()),
-    hierarchyVerificationStatus: byKey.size === BUK_OFFICIAL_KEYS.size ? 'VERIFIED' : 'VERIFIED'
+    hierarchyVerificationStatus: 'PENDING'
   };
 }

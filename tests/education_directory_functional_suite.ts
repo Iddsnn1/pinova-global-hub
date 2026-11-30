@@ -2,8 +2,8 @@
  * PiNova Global Hub — Education Directory Functional Verification Suite
  *
  * Verifies the runtime data path used by the Education Directory without
- * inventing records: Global scope remains global-first, while the Nigerian
- * deployment hub exposes the complete verified BUK/UNILAG/YABATECH hierarchy.
+ * inventing records: Global scope remains global-first, while candidate
+ * Nigerian hierarchy records remain explicitly unverified until source checks.
  */
 
 import os from 'os';
@@ -58,8 +58,10 @@ async function run() {
   assert(nigeriaUniversities.some((i) => i.id === 'inst-ng-unilag-002'), 'Nigeria university filter returns UNILAG');
 
   // Complete university hierarchy checks.
-  assert(buk!.faculties?.length === 19, 'BUK exposes all 19 verified faculties', `Found ${buk!.faculties?.length ?? 0}`);
-  assert(unilag!.faculties?.length === 19, 'UNILAG exposes all 19 verified faculties', `Found ${unilag!.faculties?.length ?? 0}`);
+  assert(buk!.faculties?.length === 19, 'BUK candidate faculty records are indexed', `Found ${buk!.faculties?.length ?? 0}`);
+  assert((buk!.faculties || []).every((faculty) => faculty.verificationStatus === 'UNVERIFIED'), 'BUK faculty records are not presented as verified');
+  assert(unilag!.faculties?.length === 19, 'UNILAG candidate faculty records are indexed', `Found ${unilag!.faculties?.length ?? 0}`);
+  assert((unilag!.faculties || []).every((faculty) => faculty.verificationStatus === 'UNVERIFIED'), 'UNILAG faculty records are not presented as verified');
   assert(
     (buk!.faculties || []).every((faculty) => (faculty.departments || []).length > 0),
     'Every BUK faculty exposes at least one department',
@@ -76,7 +78,9 @@ async function run() {
 
   // Polytechnic-native hierarchy: Schools, not Faculties.
   const yabatechUnits = yabatech!.faculties || [];
-  assert(yabatechUnits.length === 8, 'YABATECH exposes all 8 verified schools', `Found ${yabatechUnits.length}`);
+  assert(yabatechUnits.length === 8, 'YABATECH candidate school records are indexed', `Found ${yabatechUnits.length}`);
+  assert(yabatechUnits.every((unit) => unit.verificationStatus === 'UNVERIFIED'), 'YABATECH schools remain unverified pending authoritative confirmation');
+  assert(yabatech!.hierarchyVerificationStatus === 'PENDING', 'YABATECH hierarchy remains pending verification');
   assert(
     yabatechUnits.every((unit) => unit.unitType === 'school'),
     'YABATECH hierarchy uses native School units rather than university Faculty terminology',

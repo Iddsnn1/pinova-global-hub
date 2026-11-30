@@ -3,6 +3,7 @@ import path from 'path';
 process.env.PINOVA_DATA_DIR = path.join(os.tmpdir(), 'pinova_edu_safety_' + Date.now());
 import { EducationRepository } from '../src/server/db/repositories/EducationRepository';
 import { getTaxonomyByCountry } from '../src/data/educationTaxonomyData';
+import { GLOBAL_EDUCATION_INSTITUTIONS } from '../src/data/educationInstitutionsData';
 import { SEED_STUDENTS, SEED_CHILDREN_SUMMARIES, SEED_INVOICES, SEED_RECEIPTS, SEED_PAYMENTS, SEED_ADMISSION_APPLICATIONS, SEED_SCHOLARSHIPS, SEED_MARKETPLACE_ITEMS, SEED_PARENT_USER_ID } from '../src/data/educationSeedData';
 const ok=(v:boolean,n:string)=>{if(!v) throw new Error('FAILED: '+n); console.log('[PASS] '+n);};
 async function run(){
@@ -16,7 +17,10 @@ async function run(){
  ok(SEED_SCHOLARSHIPS.length===0,'no seeded scholarships');
  ok(SEED_MARKETPLACE_ITEMS.length===0,'no seeded marketplace items');
  ok(SEED_PARENT_USER_ID==='','no seeded guardian identity');
- ok(repo.getInstitutions().length===0,'institution repository starts empty');
+ const institutions=repo.getInstitutions();
+ ok(GLOBAL_EDUCATION_INSTITUTIONS.length>0,'canonical institution directory is configured');
+ ok(institutions.length===GLOBAL_EDUCATION_INSTITUTIONS.length,'read-only institution directory is available without runtime records');
+ ok(institutions.some(i=>i.id==='inst-ng-buk-001'),'canonical institution lookup is available');
  ok(repo.getInvoices().length===0,'invoice repository starts empty');
  ok(repo.getScholarships().length===0,'scholarship repository starts empty');
  ok(repo.getStudentsByGuardian('authenticated-user').length===0,'student lookup fails closed');

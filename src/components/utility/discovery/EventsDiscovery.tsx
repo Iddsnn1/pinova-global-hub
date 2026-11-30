@@ -54,8 +54,8 @@ const CATEGORY_FILTERS = [
 export const EventsDiscovery: React.FC<EventsDiscoveryProps> = ({
   selectedCountryCode = 'GLOBAL',
   piConversionConfig,
-  userBalancePi = 1250,
-  buyerUsername = 'Pioneer_User',
+  userBalancePi = 0,
+  buyerUsername = '',
   onCountryChange,
   onTransactionSuccess
 }) => {

@@ -50,14 +50,12 @@ interface GeneratedPinRecord {
 
 interface ExamCardsPortalProps {
   utilityConfig?: PiConversionConfig;
-  userBalancePi?: number;
   buyerUsername?: string;
   onTransactionSuccess?: (receipt: any) => void;
 }
 
 export const ExamCardsPortal: React.FC<ExamCardsPortalProps> = ({
   utilityConfig,
-  userBalancePi = 0,
   buyerUsername = '',
   onTransactionSuccess
 }) => {
@@ -138,12 +136,7 @@ export const ExamCardsPortal: React.FC<ExamCardsPortalProps> = ({
             </p>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <div className="px-3.5 py-2 rounded-xl bg-slate-950/80 border border-slate-800 text-xs">
-              <span className="text-slate-400 block text-[10px]">Your Pi Balance</span>
-              <span className="text-amber-400 font-extrabold text-sm">{formatPiAmount(userBalancePi, { minDecimals: 2 })} π</span>
-            </div>
-          </div>
+          
         </div>
       </div>
 

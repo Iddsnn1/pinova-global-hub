@@ -47,8 +47,8 @@ export const GovernmentDiscovery: React.FC<GovernmentDiscoveryProps> = ({
   selectedCountryCode = 'GLOBAL',
   initialState = '',
   piConversionConfig,
-  userBalancePi = 100,
-  buyerUsername = 'PiPioneer',
+  userBalancePi = 0,
+  buyerUsername = '',
   onCountryChange,
   onStateChange,
   onSelectGovernmentAgency,
@@ -160,11 +160,8 @@ export const GovernmentDiscovery: React.FC<GovernmentDiscoveryProps> = ({
       return;
     }
 
+    // Pi Wallet is the authoritative balance check during official SDK payment approval.
     const piAmountNum = effectivePiAmount;
-    if (userBalancePi < piAmountNum) {
-      setErrorMessage(`Insufficient Pi balance. Required: ${formatPiAmount(effectivePiAmount)} π, Available: ${formatPiAmount(userBalancePi)} π`);
-      return;
-    }
 
     setIsProcessingPayment(true);
     setErrorMessage(null);

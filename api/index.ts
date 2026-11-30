@@ -324,7 +324,6 @@ async function handleDurableProducts(req: any, res: any): Promise<boolean> {
       sellerId: String(durableMerchant.pioneerUsername || user.username).trim().replace(/^@/, ''),
       sellerName: String(durableMerchant.storeName || user.username).trim(),
       sellerDisplayName: 'PiNova Global Hub',
-      sellerDisplayName: 'PiNova Global Hub',
       sellerVerified: true,
       features: Array.isArray(body.features) ? body.features.filter(Boolean) : [],
       specs: body.specs,
@@ -332,11 +331,10 @@ async function handleDurableProducts(req: any, res: any): Promise<boolean> {
       fulfillmentType: body.fulfillmentType,
       availabilityStatus: stock > 0 ? 'in_stock' : 'out_of_stock',
       tags: Array.isArray(body.tags) ? body.tags.filter(Boolean) : [],
-      // Verified/Active merchants may publish products immediately; product purchase APIs
-      // already require isActive and stock, so an approved merchant must not create a
-      // permanently invisible catalog item with no moderation workflow behind it.
-      isActive: stock > 0,
-      moderationStatus: 'APPROVED'
+      // Newly submitted products remain inactive until an authorized moderation
+      // workflow explicitly approves them.
+      isActive: false,
+      moderationStatus: 'PENDING_REVIEW'
     };
     const saved = await saveDurableProduct(product as any);
     return res.status(201).json({ ok: true, product: saved });

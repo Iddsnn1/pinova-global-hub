@@ -110,24 +110,15 @@ function MainAppContent() {
 
   // User & Wallet State
   const [user, setUser] = useState<PiUser>({
-    username: 'Pi_Pioneer_01',
-    uid: 'user-uid-892341',
-    walletAddress: 'GD5X...PINOVA_KEY',
+    username: '',
+    uid: '',
+    walletAddress: undefined,
     authenticated: false,
     role: 'buyer'
   });
-  const [userBalancePi, setUserBalancePi] = useState<number>(() => {
-    try {
-      const saved = localStorage.getItem('pinova_user_balance');
-      if (saved) {
-        const val = parseFloat(saved);
-        if (!isNaN(val)) return val;
-      }
-    } catch (e) {
-      // fallback
-    }
-    return 250.00;
-  });
+  // Wallet balance is not available through the Pi SDK profile API.
+  // Keep a neutral internal value for legacy component props; never present it as a real balance.
+  const userBalancePi = 0;
 
   // Data Collections
   const [products, setProducts] = useState<Product[]>(INITIAL_PRODUCTS);
@@ -225,14 +216,6 @@ function MainAppContent() {
       return next;
     });
   };
-
-  useEffect(() => {
-    try {
-      localStorage.setItem('pinova_user_balance', userBalancePi.toString());
-    } catch (e) {
-      console.warn('Failed to cache balance:', e);
-    }
-  }, [userBalancePi]);
 
   // Dark Mode side effect
   useEffect(() => {
@@ -343,7 +326,7 @@ function MainAppContent() {
         setUser((prev) => ({
           ...prev,
           username: authResult.username,
-          uid: authResult.uid || prev.uid,
+          uid: authResult.uid || '',
           authenticated: true
         }));
         setAuthStatus('connected');
@@ -614,7 +597,6 @@ function MainAppContent() {
   // Checkout Payment Callback
   const handlePaymentSuccess = (newOrder: Order) => {
     setOrders((prev) => [newOrder, ...prev]);
-    setUserBalancePi((prev) => Math.max(0, prev - newOrder.totalPi));
     setCartItems([]);
     setSelectedTrackingOrderId(newOrder.id);
     setSelectedTrackingSubTab('tracking');
@@ -930,7 +912,6 @@ function MainAppContent() {
         cartCount={cartItems.reduce((acc, item) => acc + item.quantity, 0)}
         unreadNotifsCount={unreadNotifsCount}
         user={user}
-        userBalancePi={userBalancePi}
         darkMode={darkMode}
         onToggleDarkMode={() => setDarkMode(!darkMode)}
         onOpenNotifications={() => setIsNotificationsOpen(true)}
@@ -1124,8 +1105,6 @@ function MainAppContent() {
                 return updatedOrders;
               });
 
-              setUserBalancePi((prev) => Math.max(0, prev - receipt.piAmount));
-
               setNotifications((prev) => [
                 {
                   id: `notif-${Date.now()}`,
@@ -1154,7 +1133,6 @@ function MainAppContent() {
               initialTab={selectedEducationTab}
               onBackToUtilities={() => handleNavigateSection('utilities')}
               utilityConfig={utilityConfig}
-              userBalancePi={userBalancePi}
               buyerUsername={user.username}
               onTransactionSuccess={(receipt) => {
                 const transactionId = receipt.transactionId || `EDU-TX-${Date.now()}`;
@@ -1221,7 +1199,6 @@ function MainAppContent() {
                   }
                   return updated;
                 });
-                setUserBalancePi((prev) => Math.max(0, prev - (receipt.amountPi || receipt.piAmount || 0)));
                 setNotifications((prev) => [
                   {
                     id: `notif-${Date.now()}`,
@@ -1647,7 +1624,6 @@ function MainAppContent() {
           onClose={() => setIsScanToPayOpen(false)}
           rawQrCode={scanToPayRawQr}
           userUsername={user.username}
-          userBalancePi={userBalancePi}
           onPaymentSuccess={(result) => {
             setNotifications((prev) => [
               {
@@ -1660,7 +1636,6 @@ function MainAppContent() {
               },
               ...prev
             ]);
-            setUserBalancePi((prev) => Math.max(0, prev - result.amount));
           }}
         />
       )}

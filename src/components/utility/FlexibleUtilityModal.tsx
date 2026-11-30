@@ -125,8 +125,8 @@ function getDefaultDesignationsForCategory(category: UtilityCategoryType): strin
 export const FlexibleUtilityModal: React.FC<FlexibleUtilityModalProps> = ({
   onClose,
   piConversionConfig,
-  userBalancePi = 1250.00,
-  buyerUsername = 'Pioneer_User',
+  userBalancePi = 0,
+  buyerUsername = '',
   onTransactionSuccess,
   defaultCategory = 'airtime',
   initialCountryCode = 'GLOBAL',

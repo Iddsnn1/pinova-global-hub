@@ -44,8 +44,8 @@ export const WaterDiscovery: React.FC<WaterDiscoveryProps> = ({
   selectedCountryCode,
   initialState = '',
   piConversionConfig,
-  userBalancePi = 100,
-  buyerUsername = 'PiPioneer',
+  userBalancePi = 0,
+  buyerUsername = '',
   onCountryChange,
   onStateChange,
   onSelectWaterService,
@@ -197,11 +197,8 @@ export const WaterDiscovery: React.FC<WaterDiscoveryProps> = ({
       return;
     }
 
+    // Pi Wallet is the authoritative balance check during official SDK payment approval.
     const piAmountNum = effectivePiAmount;
-    if (userBalancePi < piAmountNum) {
-      setErrorMessage(`Insufficient Pi balance. Required: ${formatPiAmount(effectivePiAmount)} π, Available: ${formatPiAmount(userBalancePi)} π`);
-      return;
-    }
 
     setIsProcessingPayment(true);
     setErrorMessage(null);

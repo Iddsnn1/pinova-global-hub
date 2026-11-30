@@ -33,16 +33,15 @@ for (const institution of GLOBAL_EDUCATION_INSTITUTIONS) {
   }
 }
 
-// YABATECH's verified School of Technical Education is maintained as an
-// explicit source-backed verification override because the seed dataset does
-// not contain that verified unit. Test the effective published hierarchy, not
-// the uncorrected seed snapshot.
+// Candidate hierarchy records remain explicitly unverified until an
+// authoritative institutional provider confirms them.
 const yabatechSeed = GLOBAL_EDUCATION_INSTITUTIONS.find((i) => i.id === 'inst-ng-yabatech-003');
 assert.ok(yabatechSeed, 'YABATECH must exist');
 const yabatech = applyYabatechHierarchyVerificationOverride(yabatechSeed!);
 assert.equal(yabatech.faculties?.length, 8, 'YABATECH must expose 8 verified Schools after the source-backed override');
 assert.ok((yabatech.faculties || []).every((unit) => unit.unitType === 'school'), 'YABATECH hierarchy must use Schools');
-assert.ok((yabatech.faculties || []).every((unit) => unit.verificationStatus === 'VERIFIED'), 'YABATECH Schools must be verified');
+assert.ok((yabatech.faculties || []).every((unit) => unit.verificationStatus === 'UNVERIFIED'), 'YABATECH candidate Schools must remain unverified without an authoritative provider');
+assert.equal(yabatech.hierarchyVerificationStatus, 'PENDING', 'YABATECH hierarchy must remain pending provider verification');
 
 for (const institution of GLOBAL_EDUCATION_INSTITUTIONS) {
   const verifiedFaculties = filterVerifiedFaculties(institution.faculties);

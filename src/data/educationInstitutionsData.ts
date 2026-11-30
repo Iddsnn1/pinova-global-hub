@@ -32,14 +32,9 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
     "hasDayOption": true,
     "accreditation": {
       "authority": "National Universities Commission (NUC)",
-      "registrationNumber": "NUC/UNI/FED/004",
-      "accreditationStatus": "accredited",
-      "validThrough": "2029-12-31",
-      "verifiedAt": "2025-01-15T09:00:00Z",
-      "officialNotes": "Full institutional accreditation across all faculties."
+      "accreditationStatus": "under_review",
     },
-    "verificationStatus": "VERIFIED",
-    "verificationDate": "2025-01-15T09:00:00Z",
+    "verificationStatus": "UNVERIFIED",
     "administratorName": "Prof. Sagir Adamu Abbas (Vice-Chancellor)",
     "administratorEmail": "vc@buk.edu.ng",
     "acceptedCurrencies": [
@@ -47,7 +42,7 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
       "PI",
       "NGN"
     ],
-    "supportsPiPayment": true,
+    "supportsPiPayment": false,
     "supportsInstallments": true,
     "activeSessions": [
       {
@@ -75,12 +70,12 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
         "id": "fac-buk-csit",
         "name": "Faculty of Computer Science & Information Technology",
         "unitType": "faculty",
-        "verificationStatus": "VERIFIED",
+        "verificationStatus": "UNVERIFIED",
         "departments": [
           {
             "id": "dept-buk-cs",
             "name": "Department of Computer Science",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-buk-cs-01",
@@ -137,7 +132,7 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-buk-it",
             "name": "Department of Information Technology",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-buk-it-01",
@@ -169,7 +164,7 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-buk-cys",
             "name": "Department of Cyber Security",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-buk-cys-01",
@@ -204,12 +199,12 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
         "id": "fac-buk-eng",
         "name": "Faculty of Engineering",
         "unitType": "faculty",
-        "verificationStatus": "VERIFIED",
+        "verificationStatus": "UNVERIFIED",
         "departments": [
           {
             "id": "dept-buk-cpe",
             "name": "Department of Computer Engineering",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-buk-cpe-01",
@@ -241,7 +236,7 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-buk-eee",
             "name": "Department of Electrical Engineering",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-buk-eee-01",
@@ -273,7 +268,7 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-buk-mee",
             "name": "Department of Mechanical Engineering",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-buk-mee-01",
@@ -305,7 +300,7 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-buk-cie",
             "name": "Department of Civil Engineering",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-buk-cie-01",
@@ -337,7 +332,7 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-buk-mte",
             "name": "Department of Mechatronics Engineering",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-buk-mte-01",
@@ -369,13 +364,13 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-buk-che",
             "name": "Department of Chemical and Petroleum Engineering",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           },
           {
             "id": "dept-buk-age",
             "name": "Department of Agricultural & Environmental Engineering",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           }
         ]
@@ -384,12 +379,12 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
         "id": "fac-buk-med",
         "name": "Faculty of Clinical Sciences",
         "unitType": "faculty",
-        "verificationStatus": "VERIFIED",
+        "verificationStatus": "UNVERIFIED",
         "departments": [
           {
             "id": "dept-buk-mbbs",
             "name": "Department of Medicine & Surgery",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-buk-mbbs",
@@ -422,19 +417,19 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-buk-comm-med",
             "name": "Department of Community Medicine",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           },
           {
             "id": "dept-buk-paed",
             "name": "Department of Paediatrics",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           },
           {
             "id": "dept-buk-obgyn",
             "name": "Department of Obstetrics & Gynaecology",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           }
         ]
@@ -443,12 +438,12 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
         "id": "fac-buk-bms",
         "name": "Faculty of Basic Medical Sciences",
         "unitType": "faculty",
-        "verificationStatus": "VERIFIED",
+        "verificationStatus": "UNVERIFIED",
         "departments": [
           {
             "id": "dept-buk-anat",
             "name": "Department of Human Anatomy",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-buk-anat-01",
@@ -480,7 +475,7 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-buk-physio",
             "name": "Department of Human Physiology",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-buk-phys-01",
@@ -512,7 +507,7 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-buk-biochem",
             "name": "Department of Medical Biochemistry",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-buk-bch-01",
@@ -547,12 +542,12 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
         "id": "fac-buk-ahs",
         "name": "Faculty of Allied Health Sciences",
         "unitType": "faculty",
-        "verificationStatus": "VERIFIED",
+        "verificationStatus": "UNVERIFIED",
         "departments": [
           {
             "id": "dept-buk-nurs",
             "name": "Department of Nursing Science",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-buk-nur-01",
@@ -584,7 +579,7 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-buk-mls",
             "name": "Department of Medical Laboratory Science",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-buk-mls-01",
@@ -616,13 +611,13 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-buk-physiotherapy",
             "name": "Department of Physiotherapy",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           },
           {
             "id": "dept-buk-radiography",
             "name": "Department of Radiography",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           }
         ]
@@ -631,12 +626,12 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
         "id": "fac-buk-law",
         "name": "Faculty of Law",
         "unitType": "faculty",
-        "verificationStatus": "VERIFIED",
+        "verificationStatus": "UNVERIFIED",
         "departments": [
           {
             "id": "dept-buk-law",
             "name": "Department of Public and Islamic Law",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-buk-llb",
@@ -668,7 +663,7 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-buk-com-law",
             "name": "Department of Private and Commercial Law",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           }
         ]
@@ -677,12 +672,12 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
         "id": "fac-buk-sci",
         "name": "Faculty of Science",
         "unitType": "faculty",
-        "verificationStatus": "VERIFIED",
+        "verificationStatus": "UNVERIFIED",
         "departments": [
           {
             "id": "dept-buk-math",
             "name": "Department of Mathematical Sciences",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-buk-mth-01",
@@ -714,7 +709,7 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-buk-phy",
             "name": "Department of Physics",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-buk-phy-01",
@@ -746,7 +741,7 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-buk-chm",
             "name": "Department of Pure & Industrial Chemistry",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-buk-chm-01",
@@ -778,7 +773,7 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-buk-mcb",
             "name": "Department of Microbiology",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-buk-mcb-01",
@@ -810,7 +805,7 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-buk-pbio",
             "name": "Department of Plant Biology",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           }
         ]
@@ -819,12 +814,12 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
         "id": "fac-buk-mgt",
         "name": "Faculty of Management Sciences",
         "unitType": "faculty",
-        "verificationStatus": "VERIFIED",
+        "verificationStatus": "UNVERIFIED",
         "departments": [
           {
             "id": "dept-buk-acc",
             "name": "Department of Accounting",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-buk-acc-01",
@@ -856,7 +851,7 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-buk-bus-admin",
             "name": "Department of Business Administration",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-buk-bus-01",
@@ -888,13 +883,13 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-buk-bank-fin",
             "name": "Department of Banking & Finance",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           },
           {
             "id": "dept-buk-pub-admin",
             "name": "Department of Public Administration",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           }
         ]
@@ -903,12 +898,12 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
         "id": "fac-buk-ees",
         "name": "Faculty of Earth & Environmental Sciences",
         "unitType": "faculty",
-        "verificationStatus": "VERIFIED",
+        "verificationStatus": "UNVERIFIED",
         "departments": [
           {
             "id": "dept-buk-geog",
             "name": "Department of Geography",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-buk-geo-01",
@@ -940,7 +935,7 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-buk-arch",
             "name": "Department of Architecture",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-buk-arc-01",
@@ -972,19 +967,19 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-buk-env-mgt",
             "name": "Department of Environmental Management",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           },
           {
             "id": "dept-buk-geol",
             "name": "Department of Geology",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           },
           {
             "id": "dept-buk-urp",
             "name": "Department of Urban & Regional Planning",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           }
         ]
@@ -993,12 +988,12 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
         "id": "fac-buk-comm",
         "name": "Faculty of Communication",
         "unitType": "faculty",
-        "verificationStatus": "VERIFIED",
+        "verificationStatus": "UNVERIFIED",
         "departments": [
           {
             "id": "dept-buk-mcm",
             "name": "Department of Mass Communication",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-buk-mcm-01",
@@ -1030,13 +1025,13 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-buk-ims",
             "name": "Department of Information & Media Studies",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           },
           {
             "id": "dept-buk-tpa",
             "name": "Department of Theatre & Performing Arts",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           }
         ]
@@ -1045,12 +1040,12 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
         "id": "fac-buk-agr",
         "name": "Faculty of Agriculture",
         "unitType": "faculty",
-        "verificationStatus": "VERIFIED",
+        "verificationStatus": "UNVERIFIED",
         "departments": [
           {
             "id": "dept-buk-agron",
             "name": "Department of Agronomy",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-buk-agr-01",
@@ -1082,19 +1077,19 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-buk-ans",
             "name": "Department of Animal Science",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           },
           {
             "id": "dept-buk-agecon",
             "name": "Department of Agricultural Economics & Extension",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           },
           {
             "id": "dept-buk-soil",
             "name": "Department of Soil Science",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           }
         ]
@@ -1103,12 +1098,12 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
         "id": "fac-buk-soc",
         "name": "Faculty of Social Sciences",
         "unitType": "faculty",
-        "verificationStatus": "VERIFIED",
+        "verificationStatus": "UNVERIFIED",
         "departments": [
           {
             "id": "dept-buk-econ",
             "name": "Department of Economics",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-buk-eco-01",
@@ -1140,7 +1135,7 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-buk-pol",
             "name": "Department of Political Science",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-buk-pol-01",
@@ -1172,7 +1167,7 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-buk-soc",
             "name": "Department of Sociology",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           }
         ]
@@ -1181,12 +1176,12 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
         "id": "fac-buk-fais",
         "name": "Faculty of Arts & Islamic Studies",
         "unitType": "faculty",
-        "verificationStatus": "VERIFIED",
+        "verificationStatus": "UNVERIFIED",
         "departments": [
           {
             "id": "dept-buk-arb",
             "name": "Department of Arabic",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-buk-arb-01",
@@ -1218,7 +1213,7 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-buk-isl",
             "name": "Department of Islamic Studies",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-buk-isl-01",
@@ -1250,19 +1245,19 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-buk-eng-lit",
             "name": "Department of English and Literary Studies",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           },
           {
             "id": "dept-buk-his",
             "name": "Department of History",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           },
           {
             "id": "dept-buk-hausa",
             "name": "Department of Nigerian Languages & Linguistics",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           }
         ]
@@ -1271,12 +1266,12 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
         "id": "fac-buk-edu",
         "name": "Faculty of Education",
         "unitType": "faculty",
-        "verificationStatus": "VERIFIED",
+        "verificationStatus": "UNVERIFIED",
         "departments": [
           {
             "id": "dept-buk-ste",
             "name": "Department of Science and Technology Education",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-buk-ste-01",
@@ -1308,25 +1303,25 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-buk-edf",
             "name": "Department of Educational Foundations",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           },
           {
             "id": "dept-buk-ase",
             "name": "Department of Arts and Social Science Education",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           },
           {
             "id": "dept-buk-ade",
             "name": "Department of Adult Education and Community Services",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           }
         ]
       }
     ],
-    "hierarchyVerificationStatus": "VERIFIED",
+    "hierarchyVerificationStatus": "UNVERIFIED",
     "featuredBadge": "Federal Center of Academic Excellence",
     "overviewDescription": "Bayero University Kano is a leading first-generation university in Sub-Saharan Africa known for groundbreaking academic research in dryland agriculture, engineering, medicine, and Islamic banking."
   },
@@ -1361,14 +1356,9 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
     "hasDayOption": true,
     "accreditation": {
       "authority": "National Universities Commission (NUC)",
-      "registrationNumber": "NUC/UNI/FED/002",
-      "accreditationStatus": "accredited",
-      "validThrough": "2030-06-30",
-      "verifiedAt": "2025-01-20T10:00:00Z",
-      "officialNotes": "Flagship University of First Choice."
+      "accreditationStatus": "under_review",
     },
-    "verificationStatus": "VERIFIED",
-    "verificationDate": "2025-01-20T10:00:00Z",
+    "verificationStatus": "UNVERIFIED",
     "administratorName": "Prof. Folasade Ogunsola (Vice-Chancellor)",
     "administratorEmail": "vc@unilag.edu.ng",
     "acceptedCurrencies": [
@@ -1376,7 +1366,7 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
       "PI",
       "NGN"
     ],
-    "supportsPiPayment": true,
+    "supportsPiPayment": false,
     "supportsInstallments": true,
     "activeSessions": [
       {
@@ -1404,12 +1394,12 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
         "id": "fac-unilag-law",
         "name": "Faculty of Law",
         "unitType": "faculty",
-        "verificationStatus": "VERIFIED",
+        "verificationStatus": "UNVERIFIED",
         "departments": [
           {
             "id": "dept-unilag-law-pub",
             "name": "Department of Public & Private Law",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-unilag-llb",
@@ -1440,13 +1430,13 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-unilag-com-law",
             "name": "Department of Commercial & Industrial Law",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           },
           {
             "id": "dept-unilag-jur",
             "name": "Department of Jurisprudence & International Law",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           }
         ]
@@ -1455,12 +1445,12 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
         "id": "fac-unilag-mgt",
         "name": "Faculty of Management Sciences",
         "unitType": "faculty",
-        "verificationStatus": "VERIFIED",
+        "verificationStatus": "UNVERIFIED",
         "departments": [
           {
             "id": "dept-unilag-fin",
             "name": "Department of Finance & Accounting",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-unilag-bsc-acc",
@@ -1491,7 +1481,7 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-unilag-bus-admin",
             "name": "Department of Business Administration",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-unilag-bus-01",
@@ -1522,7 +1512,7 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-unilag-actuarial",
             "name": "Department of Actuarial Science & Insurance",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-unilag-act-01",
@@ -1553,7 +1543,7 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-unilag-hrm",
             "name": "Department of Employment Relations & Human Resource Management",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           }
         ]
@@ -1562,12 +1552,12 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
         "id": "fac-unilag-eng",
         "name": "Faculty of Engineering",
         "unitType": "faculty",
-        "verificationStatus": "VERIFIED",
+        "verificationStatus": "UNVERIFIED",
         "departments": [
           {
             "id": "dept-unilag-sys",
             "name": "Department of Systems Engineering",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-unilag-sys",
@@ -1599,7 +1589,7 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-unilag-eee",
             "name": "Department of Electrical & Electronics Engineering",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-unilag-eee-01",
@@ -1631,7 +1621,7 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-unilag-mee",
             "name": "Department of Mechanical Engineering",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-unilag-mee-01",
@@ -1663,7 +1653,7 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-unilag-cie",
             "name": "Department of Civil & Environmental Engineering",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-unilag-cie-01",
@@ -1695,7 +1685,7 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-unilag-cpe",
             "name": "Department of Computer Engineering",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-unilag-cpe-01",
@@ -1727,19 +1717,19 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-unilag-che",
             "name": "Department of Chemical & Petroleum Engineering",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           },
           {
             "id": "dept-unilag-mme",
             "name": "Department of Metallurgical & Materials Engineering",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           },
           {
             "id": "dept-unilag-svg",
             "name": "Department of Surveying & Geoinformatics",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           }
         ]
@@ -1748,12 +1738,12 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
         "id": "fac-unilag-sci",
         "name": "Faculty of Science",
         "unitType": "faculty",
-        "verificationStatus": "VERIFIED",
+        "verificationStatus": "UNVERIFIED",
         "departments": [
           {
             "id": "dept-unilag-csc",
             "name": "Department of Computer Sciences",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-unilag-csc",
@@ -1785,7 +1775,7 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-unilag-math",
             "name": "Department of Mathematics",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-unilag-mth-01",
@@ -1817,7 +1807,7 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-unilag-phy",
             "name": "Department of Physics",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-unilag-phy-01",
@@ -1849,7 +1839,7 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-unilag-chm",
             "name": "Department of Chemistry",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-unilag-chm-01",
@@ -1881,25 +1871,25 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-unilag-marine",
             "name": "Department of Marine Sciences",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           },
           {
             "id": "dept-unilag-cbg",
             "name": "Department of Cell Biology & Genetics",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           },
           {
             "id": "dept-unilag-biochem",
             "name": "Department of Biochemistry",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           },
           {
             "id": "dept-unilag-geosciences",
             "name": "Department of Geosciences",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           }
         ]
@@ -1908,12 +1898,12 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
         "id": "fac-unilag-med-clin",
         "name": "College of Medicine - Faculty of Clinical Sciences",
         "unitType": "college",
-        "verificationStatus": "VERIFIED",
+        "verificationStatus": "UNVERIFIED",
         "departments": [
           {
             "id": "dept-unilag-mbbs",
             "name": "Department of Medicine & Surgery",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-unilag-mbbs",
@@ -1946,25 +1936,25 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-unilag-paed",
             "name": "Department of Paediatrics",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           },
           {
             "id": "dept-unilag-obgyn",
             "name": "Department of Obstetrics & Gynaecology",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           },
           {
             "id": "dept-unilag-comm-health",
             "name": "Department of Community Health & Primary Care",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           },
           {
             "id": "dept-unilag-anaesthesia",
             "name": "Department of Anaesthesia",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           }
         ]
@@ -1973,12 +1963,12 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
         "id": "fac-unilag-med-basic",
         "name": "College of Medicine - Faculty of Basic Medical Sciences",
         "unitType": "college",
-        "verificationStatus": "VERIFIED",
+        "verificationStatus": "UNVERIFIED",
         "departments": [
           {
             "id": "dept-unilag-anat",
             "name": "Department of Anatomy",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-unilag-anat-01",
@@ -2010,7 +2000,7 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-unilag-physio",
             "name": "Department of Physiology",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-unilag-phys-01",
@@ -2042,7 +2032,7 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-unilag-pharm-med",
             "name": "Department of Pharmacology, Therapeutics & Toxicology",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           }
         ]
@@ -2083,12 +2073,12 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
         "id": "fac-unilag-soc",
         "name": "Faculty of Social Sciences",
         "unitType": "faculty",
-        "verificationStatus": "VERIFIED",
+        "verificationStatus": "UNVERIFIED",
         "departments": [
           {
             "id": "dept-unilag-econ",
             "name": "Department of Economics",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-unilag-eco-01",
@@ -2119,7 +2109,7 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-unilag-pol",
             "name": "Department of Political Science",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-unilag-pol-01",
@@ -2150,7 +2140,7 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-unilag-mcm",
             "name": "Department of Mass Communication",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-unilag-mcm-01",
@@ -2182,13 +2172,13 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-unilag-soc",
             "name": "Department of Sociology",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           },
           {
             "id": "dept-unilag-psych",
             "name": "Department of Psychology",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           }
         ]
@@ -2197,12 +2187,12 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
         "id": "fac-unilag-arts",
         "name": "Faculty of Arts",
         "unitType": "faculty",
-        "verificationStatus": "VERIFIED",
+        "verificationStatus": "UNVERIFIED",
         "departments": [
           {
             "id": "dept-unilag-eng-lit",
             "name": "Department of English",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-unilag-eng-01",
@@ -2233,19 +2223,19 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-unilag-hist",
             "name": "Department of History & Strategic Studies",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           },
           {
             "id": "dept-unilag-creative-arts",
             "name": "Department of Creative Arts",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           },
           {
             "id": "dept-unilag-phil",
             "name": "Department of Philosophy",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           }
         ]
@@ -2254,12 +2244,12 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
         "id": "fac-unilag-env",
         "name": "Faculty of Environmental Sciences",
         "unitType": "faculty",
-        "verificationStatus": "VERIFIED",
+        "verificationStatus": "UNVERIFIED",
         "departments": [
           {
             "id": "dept-unilag-arch",
             "name": "Department of Architecture",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-unilag-arc-01",
@@ -2291,25 +2281,25 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-unilag-building",
             "name": "Department of Building",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           },
           {
             "id": "dept-unilag-estate",
             "name": "Department of Estate Management",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           },
           {
             "id": "dept-unilag-urp",
             "name": "Department of Urban & Regional Planning",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           },
           {
             "id": "dept-unilag-qs",
             "name": "Department of Quantity Surveying",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           }
         ]
@@ -2318,12 +2308,12 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
         "id": "fac-unilag-pharm",
         "name": "Faculty of Pharmacy",
         "unitType": "faculty",
-        "verificationStatus": "VERIFIED",
+        "verificationStatus": "UNVERIFIED",
         "departments": [
           {
             "id": "dept-unilag-pharm-tech",
             "name": "Department of Pharmaceutics & Pharmaceutical Technology",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-unilag-pharmd-01",
@@ -2355,7 +2345,7 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-unilag-clin-pharm",
             "name": "Department of Clinical Pharmacy & Biopharmacy",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           }
         ]
@@ -2364,12 +2354,12 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
         "id": "fac-unilag-edu",
         "name": "Faculty of Education",
         "unitType": "faculty",
-        "verificationStatus": "VERIFIED",
+        "verificationStatus": "UNVERIFIED",
         "departments": [
           {
             "id": "dept-unilag-ste",
             "name": "Department of Science & Technology Education",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-unilag-ste-01",
@@ -2401,19 +2391,19 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-unilag-edf",
             "name": "Department of Educational Foundations",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           },
           {
             "id": "dept-unilag-edm",
             "name": "Department of Educational Management",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           }
         ]
       }
     ],
-    "hierarchyVerificationStatus": "VERIFIED",
+    "hierarchyVerificationStatus": "UNVERIFIED",
     "featuredBadge": "University of First Choice",
     "overviewDescription": "The University of Lagos is globally acknowledged as a center of enterprise, legal prowess, finance, and engineering innovation."
   },
@@ -2448,14 +2438,9 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
     "hasDayOption": true,
     "accreditation": {
       "authority": "National Board for Technical Education (NBTE)",
-      "registrationNumber": "NBTE/POLY/FED/001",
-      "accreditationStatus": "accredited",
-      "validThrough": "2028-11-30",
-      "verifiedAt": "2025-01-18T11:00:00Z",
-      "officialNotes": "Pioneer higher educational institution in Nigeria."
+      "accreditationStatus": "under_review",
     },
-    "verificationStatus": "VERIFIED",
-    "verificationDate": "2025-01-18T11:00:00Z",
+    "verificationStatus": "UNVERIFIED",
     "administratorName": "Dr. Ibraheem Abdul (Rector)",
     "administratorEmail": "rector@yabatech.edu.ng",
     "acceptedCurrencies": [
@@ -2463,7 +2448,7 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
       "PI",
       "NGN"
     ],
-    "supportsPiPayment": true,
+    "supportsPiPayment": false,
     "supportsInstallments": true,
     "activeSessions": [
       {
@@ -2491,12 +2476,12 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
         "id": "fac-yabatech-tech",
         "name": "School of Technology",
         "unitType": "school",
-        "verificationStatus": "VERIFIED",
+        "verificationStatus": "UNVERIFIED",
         "departments": [
           {
             "id": "dept-yabatech-cs",
             "name": "Department of Computer Technology",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-yaba-nd-cs",
@@ -2551,7 +2536,7 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-yabatech-food-tech",
             "name": "Department of Food Technology",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-yaba-nd-food",
@@ -2581,19 +2566,19 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-yabatech-hospitality",
             "name": "Department of Hospitality Management",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           },
           {
             "id": "dept-yabatech-polymer",
             "name": "Department of Polymer & Textile Technology",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           },
           {
             "id": "dept-yabatech-agric",
             "name": "Department of Agricultural Technology",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           }
         ]
@@ -2602,12 +2587,12 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
         "id": "fac-yabatech-eng",
         "name": "School of Engineering",
         "unitType": "school",
-        "verificationStatus": "VERIFIED",
+        "verificationStatus": "UNVERIFIED",
         "departments": [
           {
             "id": "dept-yabatech-eee",
             "name": "Department of Electrical/Electronics Engineering",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-yaba-nd-eee",
@@ -2638,7 +2623,7 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-yabatech-mee",
             "name": "Department of Mechanical Engineering",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-yaba-nd-mee",
@@ -2669,7 +2654,7 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-yabatech-cie",
             "name": "Department of Civil Engineering",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-yaba-nd-cie",
@@ -2700,25 +2685,25 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-yabatech-che",
             "name": "Department of Chemical Engineering",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           },
           {
             "id": "dept-yabatech-cpe",
             "name": "Department of Computer Engineering",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           },
           {
             "id": "dept-yabatech-ime",
             "name": "Department of Industrial Maintenance Engineering",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           },
           {
             "id": "dept-yabatech-mme",
             "name": "Department of Metallurgical Engineering",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           }
         ]
@@ -2727,12 +2712,12 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
         "id": "fac-yabatech-art",
         "name": "School of Art, Design & Printing",
         "unitType": "school",
-        "verificationStatus": "VERIFIED",
+        "verificationStatus": "UNVERIFIED",
         "departments": [
           {
             "id": "dept-yabatech-graphic",
             "name": "Department of Graphic Design",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-yaba-nd-art",
@@ -2762,19 +2747,19 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-yabatech-fine-art",
             "name": "Department of Fine Art",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           },
           {
             "id": "dept-yabatech-print",
             "name": "Department of Printing Technology",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           },
           {
             "id": "dept-yabatech-fashion",
             "name": "Department of Fashion Design & Clothing Technology",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           }
         ]
@@ -2783,12 +2768,12 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
         "id": "fac-yabatech-mgt",
         "name": "School of Management & Business Studies",
         "unitType": "school",
-        "verificationStatus": "VERIFIED",
+        "verificationStatus": "UNVERIFIED",
         "departments": [
           {
             "id": "dept-yabatech-acc",
             "name": "Department of Accountancy",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-yaba-nd-acc",
@@ -2818,7 +2803,7 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-yabatech-bam",
             "name": "Department of Business Administration & Management",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-yaba-nd-bam",
@@ -2848,19 +2833,19 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-yabatech-bf",
             "name": "Department of Banking & Finance",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           },
           {
             "id": "dept-yabatech-mkt",
             "name": "Department of Marketing",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           },
           {
             "id": "dept-yabatech-otm",
             "name": "Department of Office Technology & Management",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           }
         ]
@@ -2869,12 +2854,12 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
         "id": "fac-yabatech-env",
         "name": "School of Environmental Studies",
         "unitType": "school",
-        "verificationStatus": "VERIFIED",
+        "verificationStatus": "UNVERIFIED",
         "departments": [
           {
             "id": "dept-yabatech-arch",
             "name": "Department of Architecture",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-yaba-nd-arch",
@@ -2904,25 +2889,25 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-yabatech-bld",
             "name": "Department of Building Technology",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           },
           {
             "id": "dept-yabatech-estate",
             "name": "Department of Estate Management & Valuation",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           },
           {
             "id": "dept-yabatech-qs",
             "name": "Department of Quantity Surveying",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           },
           {
             "id": "dept-yabatech-urp",
             "name": "Department of Urban & Regional Planning",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           }
         ]
@@ -2931,12 +2916,12 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
         "id": "fac-yabatech-sci",
         "name": "School of Science",
         "unitType": "school",
-        "verificationStatus": "VERIFIED",
+        "verificationStatus": "UNVERIFIED",
         "departments": [
           {
             "id": "dept-yabatech-slt",
             "name": "Department of Science Laboratory Technology",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-yaba-nd-slt",
@@ -2966,7 +2951,7 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-yabatech-stat",
             "name": "Department of Mathematics & Statistics",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           }
         ]
@@ -2975,12 +2960,12 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
         "id": "fac-yabatech-lib",
         "name": "School of Liberal Studies",
         "unitType": "school",
-        "verificationStatus": "VERIFIED",
+        "verificationStatus": "UNVERIFIED",
         "departments": [
           {
             "id": "dept-yabatech-mcm",
             "name": "Department of Mass Communication",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": [
               {
                 "id": "prog-yaba-nd-mcm",
@@ -3010,13 +2995,13 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
           {
             "id": "dept-yabatech-lang",
             "name": "Department of Languages",
-            "verificationStatus": "VERIFIED",
+            "verificationStatus": "UNVERIFIED",
             "programmes": []
           }
         ]
       }
     ],
-    "hierarchyVerificationStatus": "VERIFIED",
+    "hierarchyVerificationStatus": "UNVERIFIED",
     "featuredBadge": "Pioneer Polytechnic of Nigeria",
     "overviewDescription": "Established in 1947, Yaba College of Technology is Nigeria's premier polytechnic recognized for technical innovation, arts, and industrial design."
   },
@@ -3052,14 +3037,9 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
     "hasDayOption": true,
     "accreditation": {
       "authority": "Federal Ministry of Education (FME)",
-      "registrationNumber": "FME/FED/COL/001",
-      "accreditationStatus": "accredited",
-      "validThrough": "2030-01-01",
-      "verifiedAt": "2025-01-10T08:30:00Z",
-      "officialNotes": "Heritage Federal Unity College established 1909."
+      "accreditationStatus": "under_review",
     },
-    "verificationStatus": "VERIFIED",
-    "verificationDate": "2025-01-10T08:30:00Z",
+    "verificationStatus": "UNVERIFIED",
     "administratorName": "Mr. Ali A. (Principal)",
     "administratorEmail": "principal@kingscollegelagos.sch.ng",
     "acceptedCurrencies": [
@@ -3067,7 +3047,7 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
       "PI",
       "NGN"
     ],
-    "supportsPiPayment": true,
+    "supportsPiPayment": false,
     "supportsInstallments": true,
     "activeSessions": [
       {
@@ -3210,14 +3190,9 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
     "hasDayOption": true,
     "accreditation": {
       "authority": "Kano State Ministry of Education & SUBEB",
-      "registrationNumber": "KNS/ED/PRI/2012/88",
-      "accreditationStatus": "accredited",
-      "validThrough": "2028-09-01",
-      "verifiedAt": "2025-01-05T14:00:00Z",
-      "officialNotes": "Certified Model Early Childhood and Primary Center."
+      "accreditationStatus": "under_review",
     },
-    "verificationStatus": "VERIFIED",
-    "verificationDate": "2025-01-05T14:00:00Z",
+    "verificationStatus": "UNVERIFIED",
     "administratorName": "Hajiya Maryam S. (Head of School)",
     "administratorEmail": "headmistress@kanomodel.edu.ng",
     "acceptedCurrencies": [
@@ -3225,7 +3200,7 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
       "PI",
       "NGN"
     ],
-    "supportsPiPayment": true,
+    "supportsPiPayment": false,
     "supportsInstallments": true,
     "activeSessions": [
       {
@@ -3341,21 +3316,16 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
     "hasDayOption": true,
     "accreditation": {
       "authority": "National Board for Technical Education (NBTE) & ITF",
-      "registrationNumber": "ITF/VOC/TECH/2020/094",
-      "accreditationStatus": "accredited",
-      "validThrough": "2029-05-01",
-      "verifiedAt": "2025-01-22T15:00:00Z",
-      "officialNotes": "Accredited high-impact tech apprenticeship and vocational engineering institute."
+      "accreditationStatus": "under_review",
     },
-    "verificationStatus": "VERIFIED",
-    "verificationDate": "2025-01-22T15:00:00Z",
+    "verificationStatus": "UNVERIFIED",
     "administratorName": "Engr. Chika Nwobi (Executive Director)",
     "administratorEmail": "director@decagon.institute",
     "acceptedCurrencies": [
       "USD",
       "PI"
     ],
-    "supportsPiPayment": true,
+    "supportsPiPayment": false,
     "supportsInstallments": true,
     "activeSessions": [
       {
@@ -3461,14 +3431,9 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
     "hasDayOption": false,
     "accreditation": {
       "authority": "Office for Students (OfS) & QAA United Kingdom",
-      "registrationNumber": "UKPRN-10007774",
-      "accreditationStatus": "accredited",
-      "validThrough": "2035-12-31",
-      "verifiedAt": "2025-01-01T00:00:00Z",
-      "officialNotes": "Royal Charter certified international collegiate research university."
+      "accreditationStatus": "under_review",
     },
-    "verificationStatus": "VERIFIED",
-    "verificationDate": "2025-01-01T00:00:00Z",
+    "verificationStatus": "UNVERIFIED",
     "administratorName": "Prof. Irene Tracey (Vice-Chancellor)",
     "administratorEmail": "vc.office@ox.ac.uk",
     "acceptedCurrencies": [
@@ -3476,7 +3441,7 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
       "USD",
       "PI"
     ],
-    "supportsPiPayment": true,
+    "supportsPiPayment": false,
     "supportsInstallments": true,
     "activeSessions": [
       {
@@ -3644,14 +3609,9 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
     "hasDayOption": true,
     "accreditation": {
       "authority": "Ghana Tertiary Education Commission (GTEC)",
-      "registrationNumber": "GTEC/UNI/PUB/001",
-      "accreditationStatus": "accredited",
-      "validThrough": "2030-01-01",
-      "verifiedAt": "2025-01-12T09:00:00Z",
-      "officialNotes": "Accredited premier university of Ghana."
+      "accreditationStatus": "under_review",
     },
-    "verificationStatus": "VERIFIED",
-    "verificationDate": "2025-01-12T09:00:00Z",
+    "verificationStatus": "UNVERIFIED",
     "administratorName": "Prof. Nana Aba Appiah Amfo (Vice-Chancellor)",
     "administratorEmail": "vc@ug.edu.gh",
     "acceptedCurrencies": [
@@ -3659,7 +3619,7 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
       "USD",
       "PI"
     ],
-    "supportsPiPayment": true,
+    "supportsPiPayment": false,
     "supportsInstallments": true,
     "activeSessions": [
       {
@@ -3819,14 +3779,9 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
     "hasDayOption": true,
     "accreditation": {
       "authority": "Commission for University Education Kenya (CUE)",
-      "registrationNumber": "CUE/UNIV/PUB/001",
-      "accreditationStatus": "accredited",
-      "validThrough": "2029-12-31",
-      "verifiedAt": "2025-01-20T10:00:00Z",
-      "officialNotes": "Flagship chartered public research university in Kenya."
+      "accreditationStatus": "under_review",
     },
-    "verificationStatus": "VERIFIED",
-    "verificationDate": "2025-01-20T10:00:00Z",
+    "verificationStatus": "UNVERIFIED",
     "administratorName": "Prof. Stephen Kiama (Vice-Chancellor)",
     "administratorEmail": "vc@uonbi.ac.ke",
     "acceptedCurrencies": [
@@ -3834,7 +3789,7 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
       "PI",
       "KES"
     ],
-    "supportsPiPayment": true,
+    "supportsPiPayment": false,
     "supportsInstallments": true,
     "activeSessions": [
       {
@@ -3998,14 +3953,9 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
     "hasDayOption": true,
     "accreditation": {
       "authority": "Council on Higher Education South Africa (CHE)",
-      "registrationNumber": "CHE/HEQC/ZA/001",
-      "accreditationStatus": "accredited",
-      "validThrough": "2030-12-31",
-      "verifiedAt": "2025-01-15T09:00:00Z",
-      "officialNotes": "Highest ranked university in Africa."
+      "accreditationStatus": "under_review",
     },
-    "verificationStatus": "VERIFIED",
-    "verificationDate": "2025-01-15T09:00:00Z",
+    "verificationStatus": "UNVERIFIED",
     "administratorName": "Prof. Mosa Moshabela (Vice-Chancellor)",
     "administratorEmail": "vc@uct.ac.za",
     "acceptedCurrencies": [
@@ -4013,7 +3963,7 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
       "PI",
       "ZAR"
     ],
-    "supportsPiPayment": true,
+    "supportsPiPayment": false,
     "supportsInstallments": true,
     "activeSessions": [
       {
@@ -4177,21 +4127,16 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
     "hasDayOption": true,
     "accreditation": {
       "authority": "New England Commission of Higher Education (NECHE)",
-      "registrationNumber": "NECHE-US-HARV-001",
-      "accreditationStatus": "accredited",
-      "validThrough": "2031-10-15",
-      "verifiedAt": "2025-01-10T12:00:00Z",
-      "officialNotes": "Oldest institution of higher learning in the United States, founded 1636."
+      "accreditationStatus": "under_review",
     },
-    "verificationStatus": "VERIFIED",
-    "verificationDate": "2025-01-10T12:00:00Z",
+    "verificationStatus": "UNVERIFIED",
     "administratorName": "Alan M. Garber (President)",
     "administratorEmail": "president@harvard.edu",
     "acceptedCurrencies": [
       "USD",
       "PI"
     ],
-    "supportsPiPayment": true,
+    "supportsPiPayment": false,
     "supportsInstallments": true,
     "activeSessions": [
       {
@@ -4354,14 +4299,9 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
     "hasDayOption": true,
     "accreditation": {
       "authority": "Ontario Universities Council on Quality Assurance",
-      "registrationNumber": "OUCQA-CA-001",
-      "accreditationStatus": "accredited",
-      "validThrough": "2030-06-30",
-      "verifiedAt": "2025-01-12T10:00:00Z",
-      "officialNotes": "Top Canadian public research university."
+      "accreditationStatus": "under_review",
     },
-    "verificationStatus": "VERIFIED",
-    "verificationDate": "2025-01-12T10:00:00Z",
+    "verificationStatus": "UNVERIFIED",
     "administratorName": "Meric Gertler (President)",
     "administratorEmail": "president@utoronto.ca",
     "acceptedCurrencies": [
@@ -4369,7 +4309,7 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
       "PI",
       "CAD"
     ],
-    "supportsPiPayment": true,
+    "supportsPiPayment": false,
     "supportsInstallments": true,
     "activeSessions": [
       {
@@ -4499,14 +4439,9 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
     "hasDayOption": true,
     "accreditation": {
       "authority": "National Authority for Quality Assurance and Accreditation of Education (NAQAAE)",
-      "registrationNumber": "NAQAAE-EG-001",
-      "accreditationStatus": "accredited",
-      "validThrough": "2029-08-30",
-      "verifiedAt": "2025-01-14T08:00:00Z",
-      "officialNotes": "Egypt's premier public university founded in 1908."
+      "accreditationStatus": "under_review",
     },
-    "verificationStatus": "VERIFIED",
-    "verificationDate": "2025-01-14T08:00:00Z",
+    "verificationStatus": "UNVERIFIED",
     "administratorName": "Prof. Mohamed Sami Abdel Sadek (President)",
     "administratorEmail": "president@cu.edu.eg",
     "acceptedCurrencies": [
@@ -4514,7 +4449,7 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
       "PI",
       "EGP"
     ],
-    "supportsPiPayment": true,
+    "supportsPiPayment": false,
     "supportsInstallments": true,
     "activeSessions": [
       {
@@ -4643,14 +4578,9 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
     "hasDayOption": true,
     "accreditation": {
       "authority": "Higher Education Council Rwanda (HEC)",
-      "registrationNumber": "HEC-RW-PUB-001",
-      "accreditationStatus": "accredited",
-      "validThrough": "2029-12-31",
-      "verifiedAt": "2025-01-16T11:30:00Z",
-      "officialNotes": "National multi-campus university of Rwanda."
+      "accreditationStatus": "under_review",
     },
-    "verificationStatus": "VERIFIED",
-    "verificationDate": "2025-01-16T11:30:00Z",
+    "verificationStatus": "UNVERIFIED",
     "administratorName": "Dr. Didas Muganga Kayihura (Vice-Chancellor)",
     "administratorEmail": "vc@ur.ac.rw",
     "acceptedCurrencies": [
@@ -4658,7 +4588,7 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
       "PI",
       "RWF"
     ],
-    "supportsPiPayment": true,
+    "supportsPiPayment": false,
     "supportsInstallments": true,
     "activeSessions": [
       {
@@ -4815,14 +4745,9 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
     "hasDayOption": true,
     "accreditation": {
       "authority": "National Council for Higher Education Uganda (NCHE)",
-      "registrationNumber": "NCHE-UG-PUB-001",
-      "accreditationStatus": "accredited",
-      "validThrough": "2029-11-30",
-      "verifiedAt": "2025-01-17T09:30:00Z",
-      "officialNotes": "One of the oldest and most prestigious universities in Africa, founded 1922."
+      "accreditationStatus": "under_review",
     },
-    "verificationStatus": "VERIFIED",
-    "verificationDate": "2025-01-17T09:30:00Z",
+    "verificationStatus": "UNVERIFIED",
     "administratorName": "Prof. Barnabas Nawangwe (Vice-Chancellor)",
     "administratorEmail": "vc@mak.ac.ug",
     "acceptedCurrencies": [
@@ -4830,7 +4755,7 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
       "PI",
       "UGX"
     ],
-    "supportsPiPayment": true,
+    "supportsPiPayment": false,
     "supportsInstallments": true,
     "activeSessions": [
       {
@@ -5017,14 +4942,9 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
     "hasDayOption": true,
     "accreditation": {
       "authority": "Tanzania Commission for Universities (TCU)",
-      "registrationNumber": "TCU-TZ-PUB-001",
-      "accreditationStatus": "accredited",
-      "validThrough": "2029-10-31",
-      "verifiedAt": "2025-01-18T10:00:00Z",
-      "officialNotes": "Oldest public university in Tanzania, established 1961."
+      "accreditationStatus": "under_review",
     },
-    "verificationStatus": "VERIFIED",
-    "verificationDate": "2025-01-18T10:00:00Z",
+    "verificationStatus": "UNVERIFIED",
     "administratorName": "Prof. William A.L. Anangisye (Vice-Chancellor)",
     "administratorEmail": "vc@udsm.ac.tz",
     "acceptedCurrencies": [
@@ -5032,7 +4952,7 @@ export const GLOBAL_EDUCATION_INSTITUTIONS: InstitutionProfile[] = [
       "PI",
       "TZS"
     ],
-    "supportsPiPayment": true,
+    "supportsPiPayment": false,
     "supportsInstallments": true,
     "activeSessions": [
       {
