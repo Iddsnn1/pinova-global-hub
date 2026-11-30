@@ -353,7 +353,7 @@ export const ScanToPayModal: React.FC<ScanToPayModalProps> = ({
                 <div>
                   <label className="block text-xs font-extrabold text-slate-300 mb-1 flex items-center justify-between">
                     <span>Payment Amount (π)</span>
-                    <span className="text-[10px] text-slate-400 font-normal">Wallet Balance: {formatPiAmount(userBalancePi, { minDecimals: 2 })} π</span>
+                    
                   </label>
                   <div className="relative">
                     <input
