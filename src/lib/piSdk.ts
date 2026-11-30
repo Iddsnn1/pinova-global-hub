@@ -2797,39 +2797,115 @@ export class PiSdkManagerService {
 
           this.nativeAuthBridgePromise = nativeAuthPromise;
           nativeAuthPromise.then(
-            () => {
+            (lateAuth: any) => {
               if (this.nativeAuthBridgePromise === nativeAuthPromise) {
                 this.nativeAuthBridgePromise = null;
-                if (
-                  this.lastAuthAttemptId === attemptId &&
-                  this.authLifecycleState === 'TIMEOUT'
-                ) {
-                  this.nativeBridgeState = 'promise_resolved';
-                  logPiTrace(
-                    `[Pi TELEMETRY] NATIVE_AUTH_RESOLVED_AFTER_TIMEOUT ` +
-                    `attemptId=${attemptId}`,
-                    'warn'
-                  );
-                  this.notifyDiagnosticStateChange();
-                }
               }
+
+              // A Promise.race timeout cannot cancel Pi's native request.
+              // If the same request resolves later, validate and accept it
+              // rather than leaving the app permanently unauthenticated.
+              if (
+                this.lastAuthAttemptId !== attemptId ||
+                this.authLifecycleState !== 'TIMEOUT'
+              ) {
+                return;
+              }
+
+              if (
+                !lateAuth ||
+                !lateAuth.user ||
+                !lateAuth.accessToken ||
+                !lateAuth.user.uid ||
+                !lateAuth.user.username
+              ) {
+                this.nativeBridgeState = 'promise_rejected';
+                this.authLifecycleState = 'REJECTED';
+                this.authPromiseState = 'rejected';
+                this.authErrorType = 'AUTH_BRIDGE_REJECTED';
+                this.diagnosticCategory = 'CATEGORY_E_AUTH_REJECTED';
+                this.lastErrorCode = 'CATEGORY_E_AUTH_REJECTED';
+                this.authenticationError =
+                  'Pi Browser returned an incomplete authentication response.';
+                this.authenticated = false;
+                this.paymentScopeGranted = false;
+                this.authenticatedUser = null;
+                if (requiresWalletAddress) {
+                  this.fullScopesResult = 'rejected';
+                } else {
+                  this.standardScopesResult = 'rejected';
+                }
+                logPiTrace(
+                  `[Pi TELEMETRY] NATIVE_AUTH_LATE_RESPONSE_INVALID attemptId=${attemptId}`,
+                  'warn'
+                );
+                this.notifyDiagnosticStateChange();
+                return;
+              }
+
+              this.authenticated = true;
+              this.paymentScopeGranted = true;
+              this.authenticatedUser = {
+                username: lateAuth.user.username,
+                uid: lateAuth.user.uid,
+                accessToken: lateAuth.accessToken,
+                authenticated: true,
+                role: lateAuth.user.username === 'admin' ? 'admin' : 'buyer'
+              };
+
+              if (requiresWalletAddress) {
+                this.fullScopesResult = 'resolved';
+              } else {
+                this.standardScopesResult = 'resolved';
+              }
+
+              this.authLifecycleState = 'AUTHENTICATED';
+              this.authPromiseState = 'resolved';
+              this.authErrorType = null;
+              this.diagnosticCategory = null;
+              this.authenticationError = null;
+              this.currentPaymentStage = 'AUTHENTICATED';
+              this.nativeBridgeState = 'promise_resolved';
+              this.authResolutionTimeMs = Date.now() - authStartTime;
+              this.lastErrorCode = null;
+
+              logPiTrace(
+                `[Pi TELEMETRY] NATIVE_AUTH_RESOLVED_AFTER_TIMEOUT ` +
+                `attemptId=${attemptId} ` +
+                `elapsedMs=${this.authResolutionTimeMs} ` +
+                `scopes=${JSON.stringify(requestedScopes)}`,
+                'warn'
+              );
+              this.notifyDiagnosticStateChange();
             },
             (nativeError: any) => {
               if (this.nativeAuthBridgePromise === nativeAuthPromise) {
                 this.nativeAuthBridgePromise = null;
-                if (
-                  this.lastAuthAttemptId === attemptId &&
-                  this.authLifecycleState === 'TIMEOUT'
-                ) {
-                  this.nativeBridgeState = 'promise_rejected';
-                  logPiTrace(
-                    `[Pi TELEMETRY] NATIVE_AUTH_REJECTED_AFTER_TIMEOUT ` +
-                    `attemptId=${attemptId} ` +
-                    `error=${nativeError?.message || nativeError}`,
-                    'warn'
-                  );
-                  this.notifyDiagnosticStateChange();
+              }
+              if (
+                this.lastAuthAttemptId === attemptId &&
+                this.authLifecycleState === 'TIMEOUT'
+              ) {
+                this.nativeBridgeState = 'promise_rejected';
+                this.authLifecycleState = 'REJECTED';
+                this.authPromiseState = 'rejected';
+                this.authErrorType = 'AUTH_BRIDGE_REJECTED';
+                this.diagnosticCategory = 'CATEGORY_E_AUTH_REJECTED';
+                this.lastErrorCode = 'CATEGORY_E_AUTH_REJECTED';
+                this.authenticationError =
+                  'Pi Browser rejected the authentication request after the timeout.';
+                if (requiresWalletAddress) {
+                  this.fullScopesResult = 'rejected';
+                } else {
+                  this.standardScopesResult = 'rejected';
                 }
+                logPiTrace(
+                  `[Pi TELEMETRY] NATIVE_AUTH_REJECTED_AFTER_TIMEOUT ` +
+                  `attemptId=${attemptId} ` +
+                  `errorType=${nativeError?.name || 'Error'}`,
+                  'warn'
+                );
+                this.notifyDiagnosticStateChange();
               }
             }
           );
