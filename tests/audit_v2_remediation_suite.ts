@@ -199,7 +199,7 @@ async function runTestSuite() {
     countryCode: 'NG'
   });
   assert(!validVerification.verified, 'Scenario 5.1: Student is not claimed verified without an authoritative registry provider');
-  assert(validVerification.verificationStatus === 'UNAVAILABLE', 'Scenario 5.2: Verification remains UNAVAILABLE until an official provider is configured');
+  assert(validVerification.status === 'UNAVAILABLE' && validVerification.verificationStatus === 'REJECTED', 'Scenario 5.2: Verification is not approved and provider availability is explicitly UNAVAILABLE');
 
   // 5.2 Invalid Student Rejection
   const invalidVerification = await verificationService.verifyStudent({
@@ -208,7 +208,7 @@ async function runTestSuite() {
     countryCode: 'NG'
   });
   assert(!invalidVerification.verified, 'Scenario 5.3: Unknown student fails verification');
-  assert(invalidVerification.verificationStatus === 'UNAVAILABLE', 'Scenario 5.4: Unknown student remains UNAVAILABLE when no authoritative provider is configured');
+  assert(invalidVerification.status === 'UNAVAILABLE' && invalidVerification.verificationStatus === 'REJECTED', 'Scenario 5.4: Unknown student is not approved while the authoritative provider is unavailable');
 
   // 5.3 Institution Accreditation
   const instAccreditation = await verificationService.verifyInstitution('NG-FED-001', 'NG');
@@ -358,6 +358,10 @@ async function runTestSuite() {
     programmeName: 'B.Sc. Computer Science',
     applicantFullName: 'Emeka Okonkwo',
     applicantEmail: 'emeka@example.com',
+    educationTier: 'tertiary',
+    dateOfBirth: '2005-04-12',
+    applicationFeeFiat: 0,
+    applicationFeePaid: false,
     academicSession: '2025/2026',
     documents: []
   });
