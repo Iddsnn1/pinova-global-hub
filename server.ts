@@ -298,7 +298,8 @@ app.use((req, res, next) => {
 async function checkAdminAuth(req: express.Request): Promise<{ authenticated: boolean; authorized: boolean; user?: AuthenticatedUser }> {
   const authHeader = req.headers['authorization'] as string | undefined;
   const adminKeyHeader = req.headers['x-admin-key'] as string | undefined;
-  const adminSecret = process.env.ADMIN_API_KEY || process.env.PI_API_KEY || process.env.PI_SERVER_KEY;
+  // Pi Platform API credentials authenticate Pi API calls; they are not administrator credentials.
+  const adminSecret = process.env.ADMIN_API_KEY;
 
   // 1. Machine/Server Key Verification
   if (adminSecret && adminSecret !== 'YOUR_PI_PLATFORM_API_KEY' && adminSecret !== 'MY_PI_API_KEY') {
@@ -515,7 +516,7 @@ app.get(['/api/health', '/health'], (req, res) => {
   res.status(200).json({
     status: 'ok',
     runtime: 'vercel',
-    durablePersistence: true
+    durablePersistenceConfigured: Boolean(String(process.env.DATABASE_URL || '').trim())
   });
 });
 
@@ -567,7 +568,7 @@ app.post(['/api/auth/session', '/api/v1/auth/session'], authRateLimiter, async (
       (adminAuth.authenticated && adminAuth.authorized) || configuredComplianceAdmin;
 
     const sessionRoles = configuredComplianceAdmin
-      ? ['PLATFORM_ADMIN', 'COMPLIANCE_ADMIN'] as const
+      ? ['COMPLIANCE_ADMIN'] as const
       : verifiedPiUser.roles;
 
     const session = await authService.createSession({
@@ -631,7 +632,9 @@ app.get(['/api/debug/runtime', '/debug/runtime'], async (req, res) => {
     ok: true,
     runtime: 'vercel',
     nodeVersion: process.version,
-    persistenceStatus: 'DURABLE_STORAGE_ACTIVE'
+    persistenceStatus: String(process.env.DATABASE_URL || '').trim()
+      ? 'DURABLE_STORAGE_CONFIGURED'
+      : 'DURABLE_STORAGE_NOT_CONFIGURED'
   });
 });
 
