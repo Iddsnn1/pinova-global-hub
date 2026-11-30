@@ -4029,6 +4029,7 @@ app.get('/api/education/admissions', authenticate, async (req: AuthenticatedRequ
 });
 
 app.get('/api/education/admissions/documents', authenticate, async (req: AuthenticatedRequest, res) => {
+  res.setHeader('Cache-Control', 'private, no-store');
   try {
     const username = String(req.user?.username || '').trim();
     if (!username) {
@@ -4114,6 +4115,7 @@ app.post(
   authenticate,
   express.raw({ type: ['application/pdf', 'image/jpeg', 'image/png'], limit: EDUCATION_DOCUMENT_MAX_BYTES }),
   async (req: AuthenticatedRequest, res) => {
+    res.setHeader('Cache-Control', 'private, no-store');
     try {
       const username = String(req.user?.username || '').trim();
       if (!username) {
