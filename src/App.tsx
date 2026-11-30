@@ -116,18 +116,9 @@ function MainAppContent() {
     authenticated: false,
     role: 'buyer'
   });
-  const [userBalancePi, setUserBalancePi] = useState<number>(() => {
-    try {
-      const saved = localStorage.getItem('pinova_user_balance');
-      if (saved) {
-        const val = parseFloat(saved);
-        if (!isNaN(val)) return val;
-      }
-    } catch (e) {
-      // fallback
-    }
-    return 250.00;
-  });
+  // Wallet balance is not available through the Pi SDK profile API.
+  // Keep a neutral internal value for legacy component props; never present it as a real balance.
+  const userBalancePi = 0;
 
   // Data Collections
   const [products, setProducts] = useState<Product[]>(INITIAL_PRODUCTS);
@@ -225,14 +216,6 @@ function MainAppContent() {
       return next;
     });
   };
-
-  useEffect(() => {
-    try {
-      localStorage.setItem('pinova_user_balance', userBalancePi.toString());
-    } catch (e) {
-      console.warn('Failed to cache balance:', e);
-    }
-  }, [userBalancePi]);
 
   // Dark Mode side effect
   useEffect(() => {
@@ -614,7 +597,6 @@ function MainAppContent() {
   // Checkout Payment Callback
   const handlePaymentSuccess = (newOrder: Order) => {
     setOrders((prev) => [newOrder, ...prev]);
-    setUserBalancePi((prev) => Math.max(0, prev - newOrder.totalPi));
     setCartItems([]);
     setSelectedTrackingOrderId(newOrder.id);
     setSelectedTrackingSubTab('tracking');
@@ -1124,8 +1106,6 @@ function MainAppContent() {
                 return updatedOrders;
               });
 
-              setUserBalancePi((prev) => Math.max(0, prev - receipt.piAmount));
-
               setNotifications((prev) => [
                 {
                   id: `notif-${Date.now()}`,
@@ -1221,7 +1201,6 @@ function MainAppContent() {
                   }
                   return updated;
                 });
-                setUserBalancePi((prev) => Math.max(0, prev - (receipt.amountPi || receipt.piAmount || 0)));
                 setNotifications((prev) => [
                   {
                     id: `notif-${Date.now()}`,
@@ -1660,7 +1639,6 @@ function MainAppContent() {
               },
               ...prev
             ]);
-            setUserBalancePi((prev) => Math.max(0, prev - result.amount));
           }}
         />
       )}
