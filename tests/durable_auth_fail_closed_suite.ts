@@ -43,6 +43,11 @@ await assert.rejects(
 process.env.NODE_ENV = 'development';
 process.env.ADMIN_API_KEY = '';
 const localAuth = new AuthorizationService();
+await assert.rejects(
+  localAuth.createSession({ username: 'username-only-session' }),
+  /AUTH_VERIFIED_IDENTITY_REQUIRED/,
+  'A username without a verified Pi UID cannot establish a user session'
+);
 const session = await localAuth.createSession({
   username: 'durable_logout_test',
   uid: 'pi-test-uid',
