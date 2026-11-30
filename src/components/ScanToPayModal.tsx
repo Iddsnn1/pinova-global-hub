@@ -134,7 +134,6 @@ interface ScanToPayModalProps {
   onClose: () => void;
   rawQrCode: string;
   userUsername: string;
-  userBalancePi: number;
   onPaymentSuccess?: (result: { paymentId: string; txid: string; amount: number; recipient: string }) => void;
 }
 
@@ -143,7 +142,6 @@ export const ScanToPayModal: React.FC<ScanToPayModalProps> = ({
   onClose,
   rawQrCode,
   userUsername,
-  userBalancePi,
   onPaymentSuccess
 }) => {
   const [parsedQr, setParsedQr] = useState<ParsedPiPaymentQr | null>(null);
