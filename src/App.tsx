@@ -110,9 +110,9 @@ function MainAppContent() {
 
   // User & Wallet State
   const [user, setUser] = useState<PiUser>({
-    username: 'Pi_Pioneer_01',
-    uid: 'user-uid-892341',
-    walletAddress: 'GD5X...PINOVA_KEY',
+    username: '',
+    uid: '',
+    walletAddress: undefined,
     authenticated: false,
     role: 'buyer'
   });
@@ -343,7 +343,7 @@ function MainAppContent() {
         setUser((prev) => ({
           ...prev,
           username: authResult.username,
-          uid: authResult.uid || prev.uid,
+          uid: authResult.uid || '',
           authenticated: true
         }));
         setAuthStatus('connected');
