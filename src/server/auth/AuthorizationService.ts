@@ -80,14 +80,14 @@ export class AuthorizationService {
       throw new Error('AUTH_SESSION_INPUT_INVALID');
     }
 
+    if (!uid) throw new Error('AUTH_VERIFIED_IDENTITY_REQUIRED');
     let user = await this.authRepo.findUserByUsername(username);
-    if (!user) {
-      if (!uid) throw new Error('AUTH_VERIFIED_IDENTITY_REQUIRED');
+    if (!user || !user.piUid) {
       user = await this.authRepo.upsertVerifiedPiIdentity({ username, piUid: uid });
     }
 
     if (user.status !== 'ACTIVE') throw new Error('AUTH_IDENTITY_NOT_ACTIVE');
-    if (uid && user.piUid && uid !== user.piUid) throw new Error('AUTH_PI_UID_MISMATCH');
+    if (user.piUid !== uid) throw new Error('AUTH_PI_UID_MISMATCH');
 
     if (isAuthorizedAdmin && requestedRoles?.length) {
       const updated = await this.authRepo.setAuthoritativeRoles(user.id, requestedRoles);
