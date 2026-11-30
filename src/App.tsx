@@ -912,7 +912,6 @@ function MainAppContent() {
         cartCount={cartItems.reduce((acc, item) => acc + item.quantity, 0)}
         unreadNotifsCount={unreadNotifsCount}
         user={user}
-        userBalancePi={userBalancePi}
         darkMode={darkMode}
         onToggleDarkMode={() => setDarkMode(!darkMode)}
         onOpenNotifications={() => setIsNotificationsOpen(true)}
