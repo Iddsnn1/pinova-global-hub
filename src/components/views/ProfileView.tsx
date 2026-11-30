@@ -30,10 +30,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   authError
 }) => {
   const [address, setAddress] = useState({
-    street: '102 Innovation Drive',
-    city: 'London',
-    country: 'United Kingdom',
-    postalCode: 'EC1A 1BB'
+    street: '',
+    city: '',
+    country: '',
+    postalCode: ''
   });
   const [isSaved, setIsSaved] = useState(false);
 
@@ -66,7 +66,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 </span>
               )}
             </div>
-            <p className="text-xs text-slate-200 mt-0.5">Pi Network Testnet Pioneer ID: {user.uid || 'Pioneer-Verified'}</p>
+            <p className="text-xs text-slate-200 mt-0.5">Pi Network UID: {user.uid || 'Not provided by Pi authentication'}</p>
           </div>
         </div>
 
@@ -75,7 +75,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           className="px-4 py-2.5 rounded-xl bg-purple-950 border border-purple-800 text-amber-300 font-extrabold text-xs flex items-center gap-2 shadow-lg hover:bg-purple-900 transition-colors"
         >
           <ShieldCheck className="w-4 h-4 text-emerald-400" />
-          <span>PSTP Reputation Score: 98/100</span>
+          <span>PSTP Security Center</span>
         </button>
       </div>
 
@@ -116,17 +116,17 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               <Wallet className="w-4 h-4 text-amber-400" />
               <span>Pi Wallet Balance</span>
             </div>
-            <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold">
-              Testnet / Mainnet Sync
+            <span className="text-[10px] px-2 py-0.5 rounded bg-slate-700 text-slate-300 font-bold">
+              Balance not verified
             </span>
           </div>
 
           <div>
-            <div className="text-3xl font-black text-amber-400 tracking-tight">
-              250.00 π
+            <div className="text-sm font-bold text-slate-200">
+              Check your official Pi Wallet
             </div>
             <p className="text-[11px] text-slate-400 mt-1">
-              Protected by official Pi SDK v2 payment & transaction verification protocol.
+              PiNova does not display a verified wallet balance here. Review the amount in Pi Wallet before approving any payment.
             </p>
           </div>
         </div>
