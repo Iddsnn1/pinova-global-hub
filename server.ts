@@ -3706,26 +3706,20 @@ app.post('/api/education/invoices/pay', paymentRateLimiter, authenticate, async 
       return;
     }
 
-    // Enforce invoice ownership in production and for authenticated callers
-    const currentUser = req.user?.username;
-    const currentUserId = req.user?.id;
-    const userRoles = req.user?.roles || [];
-    const isPlatformAdmin = userRoles.includes('PLATFORM_ADMIN') || userRoles.includes('BURSAR') || userRoles.includes('FINANCE_ADMIN');
-    const isInstitutionStaff = Boolean(userRoles.includes('INSTITUTION_ADMIN') && req.user?.institutionId && req.user.institutionId === invoice.institutionId);
-    const isGuardianOwner = Boolean(
-      (currentUser && invoice.guardianId && invoice.guardianId.toLowerCase() === currentUser.toLowerCase()) ||
-      (currentUserId && invoice.guardianId && invoice.guardianId === currentUserId) ||
-      (req.user?.guardianId && invoice.guardianId && req.user.guardianId.toLowerCase() === invoice.guardianId.toLowerCase())
-    );
-    const isStudentOwner = Boolean(
-      (currentUser && invoice.studentId && invoice.studentId.toLowerCase() === currentUser.toLowerCase()) ||
-      (currentUserId && invoice.studentId && invoice.studentId === currentUserId) ||
-      (currentUser && invoice.studentName && invoice.studentName.toLowerCase() === currentUser.toLowerCase()) ||
-      ((req.user as any)?.studentId && invoice.studentId && (req.user as any).studentId.toLowerCase() === invoice.studentId.toLowerCase())
-    );
-    const isInvoiceOwner = isGuardianOwner || isStudentOwner;
+    // Enforce the same tenant-scoped authorization contract used by invoice
+    // payment-history reads. Finance roles must match the invoice institution;
+    // only PLATFORM_ADMIN has global access.
+    const paymentAccess = resolveEducationPaymentHistoryAccess({
+      roles: req.user?.roles || [],
+      institutionId: req.user?.institutionId,
+      username: req.user?.username,
+      userId: req.user?.id,
+      guardianId: req.user?.guardianId,
+      studentId: (req.user as any)?.studentId,
+      invoice
+    });
 
-    if (!isPlatformAdmin && !isInstitutionStaff && !isInvoiceOwner) {
+    if (!paymentAccess.allowed) {
       res.status(403).json({
         success: false,
         error: 'FORBIDDEN',
