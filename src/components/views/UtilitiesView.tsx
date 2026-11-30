@@ -795,7 +795,6 @@ export const UtilitiesView: React.FC<UtilitiesViewProps> = ({
             initialTab={getEducationTabForService(selectedUtility)}
             onBackToUtilities={handleBackToEcosystem}
             utilityConfig={utilityConfig}
-            userBalancePi={userBalancePi}
             buyerUsername={buyerUsername}
             onTransactionSuccess={onTransactionSuccess}
           />
