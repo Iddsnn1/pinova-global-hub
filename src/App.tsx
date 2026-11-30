@@ -1625,7 +1625,6 @@ function MainAppContent() {
           onClose={() => setIsScanToPayOpen(false)}
           rawQrCode={scanToPayRawQr}
           userUsername={user.username}
-          userBalancePi={userBalancePi}
           onPaymentSuccess={(result) => {
             setNotifications((prev) => [
               {
