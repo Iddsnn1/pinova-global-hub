@@ -68,5 +68,6 @@ export function getSafeEducationHierarchy(inst: InstitutionProfile): Institution
 
 export function isHierarchyIncomplete(inst: InstitutionProfile): boolean {
   return inst.hierarchyVerificationStatus === 'PARTIALLY_VERIFIED' ||
-    inst.hierarchyVerificationStatus === 'PENDING';
+    inst.hierarchyVerificationStatus === 'PENDING' ||
+    inst.hierarchyVerificationStatus === 'UNVERIFIED';
 }
