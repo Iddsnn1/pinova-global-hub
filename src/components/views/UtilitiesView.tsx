@@ -404,10 +404,7 @@ export const UtilitiesView: React.FC<UtilitiesViewProps> = ({
                     <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
                     <span>Rate: 1 π = ${utilityConfig.piRateUsd.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD</span>
                   </div>
-                  <div className="px-3.5 py-1.5 rounded-2xl bg-slate-900/90 border border-purple-500/40 text-purple-300 text-xs font-bold flex items-center gap-1.5">
-                    <Coins className="w-3.5 h-3.5 text-purple-400" />
-                    <span>Wallet Balance: <strong className="text-white">{userBalancePi.toFixed(2)} π</strong></span>
-                  </div>
+                  
                 </div>
 
               </div>
