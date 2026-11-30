@@ -50,14 +50,12 @@ interface GeneratedPinRecord {
 
 interface ExamCardsPortalProps {
   utilityConfig?: PiConversionConfig;
-  userBalancePi?: number;
   buyerUsername?: string;
   onTransactionSuccess?: (receipt: any) => void;
 }
 
 export const ExamCardsPortal: React.FC<ExamCardsPortalProps> = ({
   utilityConfig,
-  userBalancePi = 0,
   buyerUsername = '',
   onTransactionSuccess
 }) => {
