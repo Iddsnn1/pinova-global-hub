@@ -64,7 +64,8 @@ async function runTestSuite() {
   const adminSession = await authService.createSession({
     username: 'admin_bob',
     uid: 'pi-uid-bob-admin',
-    roles: ['PLATFORM_ADMIN']
+    roles: ['PLATFORM_ADMIN'],
+    isAuthorizedAdmin: true
   });
   assert(authService.hasRole(adminSession.user, 'PLATFORM_ADMIN'), 'Scenario 1.6: Platform admin possesses PLATFORM_ADMIN role');
   assert(authService.hasPermission(adminSession.user, 'pstp:disputes:resolve'), 'Scenario 1.7: Platform admin possesses dispute resolution permission');
@@ -76,7 +77,7 @@ async function runTestSuite() {
   assert(tokenUser !== null && !tokenUser.roles.includes('PLATFORM_ADMIN'), 'Scenario 1.9: Token cannot be spoofed to elevate privileges');
 
   // 1.5 Logout & Session Invalidation
-  authService.invalidateSession(pioneerSession.token);
+  await authService.invalidateSession(pioneerSession.token);
   const invalidatedUser = await authService.authenticateToken(pioneerSession.token);
   assert(invalidatedUser === null, 'Scenario 1.10: Invalidated session token rejected upon subsequent authentication');
 
@@ -197,8 +198,8 @@ async function runTestSuite() {
     institutionId: 'inst-unilag-001',
     countryCode: 'NG'
   });
-  assert(validVerification.verified, 'Scenario 5.1: Known student matches institution registry');
-  assert(validVerification.verificationStatus === 'VERIFIED', 'Scenario 5.2: Verification status is VERIFIED');
+  assert(!validVerification.verified, 'Scenario 5.1: Student is not claimed verified without an authoritative registry provider');
+  assert(validVerification.verificationStatus === 'UNAVAILABLE', 'Scenario 5.2: Verification remains UNAVAILABLE until an official provider is configured');
 
   // 5.2 Invalid Student Rejection
   const invalidVerification = await verificationService.verifyStudent({
@@ -207,7 +208,7 @@ async function runTestSuite() {
     countryCode: 'NG'
   });
   assert(!invalidVerification.verified, 'Scenario 5.3: Unknown student fails verification');
-  assert(invalidVerification.verificationStatus === 'REJECTED', 'Scenario 5.4: Status is REJECTED');
+  assert(invalidVerification.verificationStatus === 'UNAVAILABLE', 'Scenario 5.4: Unknown student remains UNAVAILABLE when no authoritative provider is configured');
 
   // 5.3 Institution Accreditation
   const instAccreditation = await verificationService.verifyInstitution('NG-FED-001', 'NG');
@@ -266,7 +267,7 @@ async function runTestSuite() {
     totalAmount: 400,
     amountPaid: 0,
     outstandingBalance: 400,
-    currency: 'USD',
+    currency: 'PI',
     dueDate: '2025-12-31',
     status: 'UNPAID',
     issuedDate: new Date().toISOString(),
@@ -282,7 +283,10 @@ async function runTestSuite() {
   const partialPaymentResult = eduRepo.recordPayment({
     invoiceId: invoice.id,
     amountPaid: 250,
-    currency: 'USD',
+    currency: 'PI',
+    piAmount: 250,
+    piPaymentId: `pi-pay-${Date.now()}`,
+    piTxid: `pi-tx-${Date.now()}`,
     paymentMethod: 'PI_NETWORK',
     payerUsername: 'pioneer_parent'
   });
@@ -296,7 +300,10 @@ async function runTestSuite() {
     eduRepo.recordPayment({
       invoiceId: invoice.id,
       amountPaid: 200, // Balance is 150, paying 200 is an overpayment!
-      currency: 'USD',
+      currency: 'PI',
+      piAmount: 200,
+      piPaymentId: `pi-overpay-${Date.now()}`,
+      piTxid: `pi-overpay-tx-${Date.now()}`,
       paymentMethod: 'PI_NETWORK',
       payerUsername: 'pioneer_parent'
     });
