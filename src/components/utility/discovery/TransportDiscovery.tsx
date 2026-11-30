@@ -86,8 +86,8 @@ export const TransportDiscovery: React.FC<TransportDiscoveryProps> = ({
   onCountryChange,
   onStateChange,
   piConversionConfig,
-  userBalancePi = 1250.00,
-  buyerUsername = 'Pioneer_User',
+  userBalancePi = 0,
+  buyerUsername = '',
   onTransactionSuccess,
   onSelectOption
 }) => {
