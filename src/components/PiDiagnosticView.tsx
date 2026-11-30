@@ -905,6 +905,16 @@ export const PiDiagnosticView: React.FC<PiDiagnosticViewProps> = ({ onBackToApp 
             {rawTestState.state === 'running' && rawTestState.scopesTested?.length === 2 ? 'Testing Raw Standard...' : 'Run Raw Native Auth (Standard: [username, payments])'}
           </button>
           <button
+            id="pi-diag-raw-auth-username-only-btn"
+            disabled={rawTestState.state === 'running' || diagState.hasActiveAuthPromise || diagState.nativeBridgeState === 'promise_pending'}
+            onClick={() => handleRunRawSdkTest(['username'])}
+            className="flex-1 py-2 px-3 text-xs font-semibold rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white transition flex items-center justify-center gap-1.5 disabled:opacity-50"
+            title="Isolated username-only test. Does not grant payment permission or create an app commerce session."
+          >
+            <Play className="w-3.5 h-3.5" />
+            {rawTestState.state === 'running' && rawTestState.scopesTested?.length === 1 ? 'Testing Username Only...' : 'Run Raw Native Auth (username only)'}
+          </button>
+          <button
             id="pi-diag-raw-auth-extended-btn"
             disabled={rawTestState.state === 'running'}
             onClick={() => handleRunRawSdkTest(['username', 'payments', 'wallet_address'])}
