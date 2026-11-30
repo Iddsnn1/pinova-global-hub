@@ -59,8 +59,8 @@ export const ElectricityDiscovery: React.FC<ElectricityDiscoveryProps> = ({
   selectedCountryCode,
   initialState = '',
   piConversionConfig,
-  userBalancePi = 100,
-  buyerUsername = 'PiPioneer',
+  userBalancePi = 0,
+  buyerUsername = '',
   onCountryChange,
   onStateChange,
   onSelectElectricityService,
@@ -224,11 +224,7 @@ export const ElectricityDiscovery: React.FC<ElectricityDiscoveryProps> = ({
       return;
     }
 
-    if (userBalancePi < calculatedPiAmount) {
-      setErrorMessage(`Insufficient Pi balance. Required: ${formatPiAmount(calculatedPiAmount)} π, Available: ${formatPiAmount(userBalancePi)} π.`);
-      return;
-    }
-
+    // Pi Wallet is the authoritative balance check during official SDK payment approval.
     setErrorMessage(null);
     setIsProcessingPayment(true);
 
