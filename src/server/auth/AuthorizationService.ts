@@ -138,7 +138,6 @@ export class AuthorizationService {
     if (token.startsWith('Bearer ')) token = token.slice(7).trim();
     else if (token.startsWith('Key ')) token = token.slice(4).trim();
     if (!token) return null;
-    if (this.legacyRepo && process.env.NODE_ENV === 'production') return null;
 
     const adminSecret = (process.env.ADMIN_API_KEY || '').trim();
     if (adminSecret && !['YOUR_PI_PLATFORM_API_KEY', 'MY_PI_API_KEY'].includes(adminSecret) && token === adminSecret) {
@@ -148,6 +147,8 @@ export class AuthorizationService {
         permissions: RoleRepository.getPermissionsForRoles(roles), isMachineKey: true
       };
     }
+
+    if (this.legacyRepo && process.env.NODE_ENV === 'production') return null;
 
     // Durable/local session verification always checks repository state after
     // verifying the HMAC. No role or identity is trusted from token claims.
