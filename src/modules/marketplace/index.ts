@@ -67,13 +67,15 @@ export class InventoryManager {
   }
 
   checkStock(productId: string, quantity: number): boolean {
-    const available = this.stockMap.get(productId) ?? 100;
-    return available >= quantity;
+    if (!Number.isFinite(quantity) || quantity <= 0) return false;
+    const available = this.stockMap.get(productId);
+    return available !== undefined && available >= quantity;
   }
 
   reserveStock(productId: string, quantity: number): boolean {
-    const current = this.stockMap.get(productId) ?? 100;
-    if (current >= quantity) {
+    if (!Number.isFinite(quantity) || quantity <= 0) return false;
+    const current = this.stockMap.get(productId);
+    if (current !== undefined && current >= quantity) {
       this.stockMap.set(productId, current - quantity);
       return true;
     }
@@ -111,15 +113,11 @@ export class DeliveryTracker {
   getTrackingStatus(trackingNumber: string) {
     return {
       trackingNumber,
-      carrier: 'DHL Express Global',
-      currentLocation: 'Transit Hub - Frankfurt Airport',
-      status: 'In Transit',
-      estimatedDeliveryDays: 2,
-      events: [
-        { time: new Date(Date.now() - 3600000 * 24).toISOString(), status: 'Parcel Picked Up by Courier' },
-        { time: new Date(Date.now() - 3600000 * 12).toISOString(), status: 'Processed at Departure Facility' },
-        { time: new Date().toISOString(), status: 'In Transit to Destination Country' }
-      ]
+      carrier: null,
+      currentLocation: null,
+      status: 'UNAVAILABLE',
+      estimatedDeliveryDays: null,
+      events: []
     };
   }
 }
@@ -142,8 +140,12 @@ export class ReturnsRmaManager {
 
 export class VendorPayoutEngine {
   generatePayoutReport(vendorId: string, vendorName: string, orders: Order[]): VendorPayoutReport {
-    const vendorOrders = orders.filter((o) => (o as any).sellerId === vendorId || (o as any).vendorId === vendorId || true);
-    const grossSalesPi = vendorOrders.reduce((acc, o) => acc + o.totalPi, 0) + 850.0;
+    const vendorOrders = orders.filter((o) =>
+      (o as any).sellerId === vendorId || (o as any).vendorId === vendorId
+    );
+    // Reports only the supplied vendor's recorded orders; settlement remains pending
+    // until an authoritative payout workflow confirms eligibility and execution.
+    const grossSalesPi = vendorOrders.reduce((acc, o) => acc + o.totalPi, 0);
     const platformFeePi = grossSalesPi * 0.02; // 2% platform governance fee
     const netPayoutPi = grossSalesPi - platformFeePi;
 
@@ -153,7 +155,7 @@ export class VendorPayoutEngine {
       grossSalesPi,
       platformFeePi,
       netPayoutPi,
-      payoutStatus: 'SCHEDULED'
+      payoutStatus: 'PENDING'
     };
   }
 }
@@ -318,7 +320,7 @@ export class ProductModerationEngine {
   private moderationMap: Map<string, { status: 'PENDING_REVIEW' | 'APPROVED' | 'REJECTED' | 'HIDDEN' | 'REPORTED'; reason?: string }> = new Map();
 
   getStatus(productId: string): 'PENDING_REVIEW' | 'APPROVED' | 'REJECTED' | 'HIDDEN' | 'REPORTED' {
-    return this.moderationMap.get(productId)?.status || 'APPROVED';
+    return this.moderationMap.get(productId)?.status || 'PENDING_REVIEW';
   }
 
   setStatus(productId: string, status: 'PENDING_REVIEW' | 'APPROVED' | 'REJECTED' | 'HIDDEN' | 'REPORTED', reason?: string) {
