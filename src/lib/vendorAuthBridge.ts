@@ -237,6 +237,41 @@ export function getVendorAuthHeaders(): Record<string, string> {
 }
 
 /**
+ * Executes a protected request using only an already-authenticated Pi SDK user.
+ * Unlike vendorAuthenticatedFetch, this helper never starts Pi.authenticate().
+ * It is intended for background reads initiated by component effects.
+ */
+export async function vendorAuthenticatedFetchFromExistingPiAuth(
+  input: RequestInfo | URL,
+  init: RequestInit = {}
+): Promise<Response> {
+  let token = await ensureServerSessionFromExistingPiAuth();
+  let username = getVendorUsername();
+
+  const request = (authToken: string | null) => {
+    const headers = new Headers(init.headers || {});
+    if (authToken) headers.set('Authorization', `Bearer ${authToken}`);
+    if (username) headers.set('X-Pioneer-Username', username);
+    headers.set('Accept', 'application/json');
+    return fetch(input, { ...init, headers });
+  };
+
+  try {
+    let response = await request(token);
+    if (response.status === 401) {
+      clearVendorAuthToken();
+      token = await ensureServerSessionFromExistingPiAuth();
+      username = getVendorUsername();
+      if (token) response = await request(token);
+    }
+    return response;
+  } catch (networkError: any) {
+    const message = String(networkError?.message || 'NETWORK_ERROR').trim();
+    throw new Error(`VENDOR_REQUEST_NETWORK_FAILED: ${message || 'NETWORK_ERROR'}`);
+  }
+}
+
+/**
  * Executes a server-authenticated fetch request.
  * - Attaches Authorization: Bearer <server-session-token>
  * - On 401 Unauthorized: clears stale tokens, establishes a fresh session, and retries once.
