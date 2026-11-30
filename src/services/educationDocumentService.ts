@@ -1,18 +1,11 @@
 import { AdmissionDocument } from '../types/education';
-import {
-  ensureServerSessionFromExistingPiAuth,
-  vendorAuthenticatedFetch
-} from '../lib/vendorAuthBridge';
+import { vendorAuthenticatedFetch, vendorAuthenticatedFetchFromExistingPiAuth } from '../lib/vendorAuthBridge';
 
 
 export const educationDocumentService = {
   async list(applicationId?: string): Promise<AdmissionDocument[]> {
     const query = applicationId ? `?applicationId=${encodeURIComponent(applicationId)}` : '';
-    const sessionToken = await ensureServerSessionFromExistingPiAuth();
-    if (!sessionToken) {
-      throw new Error('PI_AUTHENTICATION_REQUIRED: Connect with Pi before loading private academic documents.');
-    }
-    const res = await vendorAuthenticatedFetch(
+    const res = await vendorAuthenticatedFetchFromExistingPiAuth(
       `/api/education/admissions/documents${query}`,
       { credentials: 'same-origin' }
     );
