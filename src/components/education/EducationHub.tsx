@@ -44,7 +44,6 @@ interface EducationHubProps {
   initialTab?: EducationTab;
   onBackToUtilities?: () => void;
   utilityConfig?: PiConversionConfig;
-  userBalancePi?: number;
   buyerUsername?: string;
   onTransactionSuccess?: (receipt: any) => void;
 }
@@ -53,7 +52,6 @@ export const EducationHub: React.FC<EducationHubProps> = ({
   initialTab = 'directory',
   onBackToUtilities,
   utilityConfig,
-  userBalancePi,
   buyerUsername,
   onTransactionSuccess
 }) => {
@@ -202,7 +200,6 @@ export const EducationHub: React.FC<EducationHubProps> = ({
         {activeTab === 'exam_cards' && (
           <ExamCardsPortal
             utilityConfig={utilityConfig}
-            userBalancePi={userBalancePi}
             buyerUsername={buyerUsername}
             onTransactionSuccess={onTransactionSuccess}
           />
