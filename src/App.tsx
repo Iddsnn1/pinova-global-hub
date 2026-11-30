@@ -1133,7 +1133,6 @@ function MainAppContent() {
               initialTab={selectedEducationTab}
               onBackToUtilities={() => handleNavigateSection('utilities')}
               utilityConfig={utilityConfig}
-              userBalancePi={userBalancePi}
               buyerUsername={user.username}
               onTransactionSuccess={(receipt) => {
                 const transactionId = receipt.transactionId || `EDU-TX-${Date.now()}`;
