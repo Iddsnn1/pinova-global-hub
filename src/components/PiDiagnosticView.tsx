@@ -92,6 +92,20 @@ export const PiDiagnosticView: React.FC<PiDiagnosticViewProps> = ({ onBackToApp 
     incompletePaymentDetected: false
   });
 
+  const [nativeFeaturesState, setNativeFeaturesState] = useState<{
+    status: 'idle' | 'running' | 'resolved' | 'timeout' | 'rejected';
+    result: string | null;
+    error: string | null;
+    elapsedMs: number | null;
+    pending: boolean;
+  }>({
+    status: 'idle',
+    result: null,
+    error: null,
+    elapsedMs: null,
+    pending: false
+  });
+
   useEffect(() => {
     const unsubState = subscribePiSdkState((newState) => {
       setDiagState(newState);
@@ -129,6 +143,97 @@ export const PiDiagnosticView: React.FC<PiDiagnosticViewProps> = ({ onBackToApp 
       logPiTrace(`[Pi DIAGNOSTIC UI] authenticatePiUser() error: ${err?.message || err}`, 'warn');
     } finally {
       setIsAuthenticating(false);
+    }
+  };
+
+  const handleRunNativeFeaturesTest = async () => {
+    if (typeof window === 'undefined' || !(window as any).Pi) {
+      setNativeFeaturesState({
+        status: 'rejected',
+        result: null,
+        error: 'window.Pi is not available.',
+        elapsedMs: 0,
+        pending: false
+      });
+      return;
+    }
+
+    if (nativeFeaturesState.pending) return;
+
+    const ready = await initPiSdk();
+    const pi = (window as any).Pi;
+    if (!ready || typeof pi?.nativeFeaturesList !== 'function') {
+      setNativeFeaturesState({
+        status: 'rejected',
+        result: null,
+        error: 'Pi SDK initialization or nativeFeaturesList is unavailable.',
+        elapsedMs: 0,
+        pending: false
+      });
+      return;
+    }
+
+    const startedAt = Date.now();
+    setNativeFeaturesState({
+      status: 'running',
+      result: null,
+      error: null,
+      elapsedMs: null,
+      pending: true
+    });
+    logPiTrace('[NATIVE FEATURES TEST] Calling Pi.nativeFeaturesList() without authentication or payment.');
+
+    const nativePromise = Promise.resolve().then(() => pi.nativeFeaturesList());
+    nativePromise.then(
+      (features: unknown) => {
+        const elapsedMs = Date.now() - startedAt;
+        setNativeFeaturesState({
+          status: 'resolved',
+          result: JSON.stringify(features),
+          error: null,
+          elapsedMs,
+          pending: false
+        });
+        logPiTrace(`[NATIVE FEATURES TEST] RESOLVED elapsedMs=${elapsedMs} result=${JSON.stringify(features)}`);
+      },
+      (error: any) => {
+        const elapsedMs = Date.now() - startedAt;
+        const message = error?.message || String(error);
+        setNativeFeaturesState({
+          status: 'rejected',
+          result: null,
+          error: message,
+          elapsedMs,
+          pending: false
+        });
+        logPiTrace(`[NATIVE FEATURES TEST] REJECTED elapsedMs=${elapsedMs} errorType=${error?.name || 'Error'}`, 'warn');
+      }
+    );
+
+    let timeoutHandle: ReturnType<typeof setTimeout> | undefined;
+    const timeoutPromise = new Promise<never>((_, reject) => {
+      timeoutHandle = setTimeout(
+        () => reject(new Error('nativeFeaturesList did not settle within 8000ms')),
+        8000
+      );
+    });
+
+    try {
+      await Promise.race([nativePromise, timeoutPromise]);
+    } catch (error: any) {
+      const elapsedMs = Date.now() - startedAt;
+      const message = error?.message || String(error);
+      if (message.includes('did not settle within 8000ms')) {
+        setNativeFeaturesState((previous) => previous.pending ? {
+          ...previous,
+          status: 'timeout',
+          elapsedMs,
+          error: message
+        } : previous);
+        logPiTrace(`[NATIVE FEATURES TEST] TIMEOUT elapsedMs=${elapsedMs}; native request remains pending.`, 'warn');
+      }
+    } finally {
+      if (timeoutHandle) clearTimeout(timeoutHandle);
     }
   };
 
@@ -833,6 +938,38 @@ export const PiDiagnosticView: React.FC<PiDiagnosticViewProps> = ({ onBackToApp 
               {diagState.fullScopesResult || 'not_tested'}
             </span>
           </div>
+        </div>
+      </div>
+
+      {/* Read-only native bridge probe: safe to run without signing in or creating a payment. */}
+      <div className="bg-slate-950 text-white rounded-2xl p-5 border border-cyan-900/50 shadow-md">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 className="font-semibold text-base text-slate-100">Pi Native Features Bridge Check</h3>
+            <p className="text-slate-400 text-xs mt-1">
+              Calls Pi.nativeFeaturesList() only. No authentication, permissions, wallet access, or payment is requested.
+            </p>
+          </div>
+          <button
+            id="pi-diag-native-features-btn"
+            type="button"
+            disabled={nativeFeaturesState.pending}
+            onClick={handleRunNativeFeaturesTest}
+            className="py-2 px-4 text-xs font-semibold rounded-lg bg-cyan-700 hover:bg-cyan-600 text-white disabled:opacity-50"
+          >
+            {nativeFeaturesState.pending
+              ? nativeFeaturesState.status === 'timeout' ? 'Waiting for native response…' : 'Checking native bridge…'
+              : 'Check Pi Native Features'}
+          </button>
+        </div>
+        <div className="mt-3 rounded-lg bg-slate-900 border border-slate-800 p-3 text-xs font-mono">
+          <div>Status: <strong>{nativeFeaturesState.status.toUpperCase()}</strong></div>
+          {nativeFeaturesState.elapsedMs !== null && <div>Elapsed: {nativeFeaturesState.elapsedMs}ms</div>}
+          {nativeFeaturesState.result && <div className="mt-1 break-all">Features: {nativeFeaturesState.result}</div>}
+          {nativeFeaturesState.error && <div className="mt-1 text-amber-300 break-all">{nativeFeaturesState.error}</div>}
+          {nativeFeaturesState.status === 'timeout' && (
+            <div className="mt-1 text-amber-300">The timeout does not cancel the native request. This control stays locked until Pi responds or the page is refreshed.</div>
+          )}
         </div>
       </div>
 
