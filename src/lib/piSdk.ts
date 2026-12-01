@@ -389,6 +389,7 @@ export interface PiSdkDiagnosticState {
 
   originClassification?:
     | 'OFFICIAL_REGISTERED_DOMAIN'
+    | 'PREVIEW_CUSTOM_DOMAIN'
     | 'VERCEL_PREVIEW_ORIGIN'
     | 'LOCAL_DEV_ORIGIN'
     | 'OTHER_ORIGIN';
@@ -497,21 +498,31 @@ export function getDomainDiagnosticInfo() {
   const expectedProductionOrigin =
     'https://iddsnn.com';
 
-  const isOfficialDomain =
+  // Do not treat every subdomain as a production-registered origin.
+  // PiNova uses preview.iddsnn.com for Sandbox/Preview and iddsnn.com
+  // (plus www) for Production. The Pi Developer Portal remains the
+  // source of truth for whether either origin is actually registered.
+  const isProductionDomain =
     currentHostname === 'iddsnn.com' ||
-    currentHostname.endsWith('.iddsnn.com');
+    currentHostname === 'www.iddsnn.com';
+
+  const isPreviewDomain =
+    currentHostname === 'preview.iddsnn.com';
 
   const isVercelOrigin =
-    currentHostname.includes('vercel.app');
+    currentHostname.endsWith('.vercel.app');
 
   let classification:
     | 'OFFICIAL_REGISTERED_DOMAIN'
+    | 'PREVIEW_CUSTOM_DOMAIN'
     | 'VERCEL_PREVIEW_ORIGIN'
     | 'LOCAL_DEV_ORIGIN'
     | 'OTHER_ORIGIN';
 
-  if (isOfficialDomain) {
+  if (isProductionDomain) {
     classification = 'OFFICIAL_REGISTERED_DOMAIN';
+  } else if (isPreviewDomain) {
+    classification = 'PREVIEW_CUSTOM_DOMAIN';
   } else if (isVercelOrigin) {
     classification = 'VERCEL_PREVIEW_ORIGIN';
   } else if (
@@ -528,7 +539,7 @@ export function getDomainDiagnosticInfo() {
     currentOrigin,
     currentHostname,
     expectedProductionOrigin,
-    matchesExpectedDomain: isOfficialDomain,
+    matchesExpectedDomain: isProductionDomain,
     classification
   };
 }
