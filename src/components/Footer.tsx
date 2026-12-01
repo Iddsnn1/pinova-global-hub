@@ -163,7 +163,7 @@ export const Footer: React.FC<FooterProps> = ({ onSelectCategory, onOpenLanguage
           <p>© 2026 PiNova Global Hub. Built for the Pi Network Ecosystem.</p>
           <div className="flex items-center gap-4">
             <a href="/privacy-policy.html" className="hover:text-purple-300 transition-colors underline-offset-4 hover:underline">Privacy Policy</a>
-            <a href="/terms-of-service.html" className="hover:text-purple-300 transition-colors underline-offset-4 hover:underline">Escrow Terms</a>
+            <a href="/terms-of-service.html" className="hover:text-purple-300 transition-colors underline-offset-4 hover:underline">Terms of Service</a>
             <a href="/pi-network-api-compliance.html" className="hover:text-purple-300 transition-colors underline-offset-4 hover:underline">Pi Network API Compliance</a>
           </div>
         </div>
