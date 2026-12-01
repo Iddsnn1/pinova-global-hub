@@ -193,6 +193,32 @@ export const PiDiagnosticView: React.FC<PiDiagnosticViewProps> = ({ onBackToApp 
 
     try {
       const rawPromise = (window as any).Pi.authenticate(scopes, onIncomplete);
+
+      // Observe native responses that arrive after the UI's 25-second timeout.
+      // Promise.race does not cancel the native Pi request, so this handler
+      // records late settlement without starting a second authentication call.
+      rawPromise.then(
+        (lateResult: any) => {
+          const elapsed = Date.now() - startTime;
+          if (elapsed >= 25000) {
+            const hasUser = Boolean(lateResult?.user);
+            const hasAccessToken = Boolean(lateResult?.accessToken);
+            logPiTrace(
+              `[RAW SDK TEST] NATIVE_AUTH_RESOLVED_AFTER_TIMEOUT elapsedMs=${elapsed} hasUser=${hasUser} hasAccessToken=${hasAccessToken} username=${lateResult?.user?.username || 'unavailable'}`,
+              'warn'
+            );
+          }
+        },
+        (lateError: any) => {
+          const elapsed = Date.now() - startTime;
+          if (elapsed >= 25000) {
+            logPiTrace(
+              `[RAW SDK TEST] NATIVE_AUTH_REJECTED_AFTER_TIMEOUT elapsedMs=${elapsed} error=${lateError?.message || String(lateError)}`,
+              'warn'
+            );
+          }
+        }
+      );
       
       let timeoutHandle: any;
       const timeoutPromise = new Promise((_, reject) => {
