@@ -23,7 +23,7 @@
   <h1>PiNova — Pi Browser Native Bridge Check</h1>
   <p>This Preview-only diagnostic checks a documented Pi SDK native method without signing in, requesting permissions, accessing a wallet, or creating a payment.</p>
   <p class="note">Expected environment: Pi Testnet / Sandbox. Open this exact page inside the official Pi Browser.</p>
-  <button id="probe" type="button">Check Pi Native Features</button>
+  <button id="probe" type="button" disabled>Check Pi Native Features</button>
   <pre id="output">Loading official Pi SDK…</pre>
 </main>
 <script>
@@ -42,11 +42,20 @@
   }
 
   try {
-    window.Pi.init({ version: '2.0', sandbox: true });
     output.textContent = 'SDK_INIT_CALLED: version=2.0 sandbox=true';
     log('origin=' + location.origin);
     log('userAgent=' + navigator.userAgent);
     log('nativeFeaturesListType=' + typeof window.Pi.nativeFeaturesList);
+    button.disabled = true;
+    const initResult = window.Pi.init({ version: '2.0', sandbox: true });
+    log('SDK_INIT_RETURN_TYPE=' + (initResult && typeof initResult.then === 'function' ? 'promise' : typeof initResult));
+    Promise.resolve(initResult).then(() => {
+      log('SDK_INIT_RESOLVED');
+      button.disabled = false;
+    }).catch((error) => {
+      log('SDK_INIT_REJECTED error=' + (error && error.message ? error.message : String(error)));
+      button.disabled = true;
+    });
   } catch (error) {
     output.textContent = 'SDK_INIT_FAILED: ' + (error && error.message ? error.message : String(error));
     button.disabled = true;
