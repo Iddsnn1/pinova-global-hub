@@ -204,7 +204,7 @@ export const PiDiagnosticView: React.FC<PiDiagnosticViewProps> = ({ onBackToApp 
             const hasUser = Boolean(lateResult?.user);
             const hasAccessToken = Boolean(lateResult?.accessToken);
             logPiTrace(
-              `[RAW SDK TEST] NATIVE_AUTH_RESOLVED_AFTER_TIMEOUT elapsedMs=${elapsed} hasUser=${hasUser} hasAccessToken=${hasAccessToken} username=${lateResult?.user?.username || 'unavailable'}`,
+              `[RAW SDK TEST] NATIVE_AUTH_RESOLVED_AFTER_TIMEOUT elapsedMs=${elapsed} hasUser=${hasUser} hasAccessToken=${hasAccessToken}`,
               'warn'
             );
           }
@@ -238,14 +238,13 @@ export const PiDiagnosticView: React.FC<PiDiagnosticViewProps> = ({ onBackToApp 
 
       const summary = {
         hasUser: Boolean(result?.user),
-        username: result?.user?.username,
-        uid: result?.user?.uid,
         hasAccessToken: Boolean(result?.accessToken),
-        tokenLength: result?.accessToken?.length,
         rawKeys: result && typeof result === 'object' ? Object.keys(result) : []
       };
 
-      logPiTrace(`[RAW SDK TEST] Direct window.Pi.authenticate() RESOLVED in ${elapsed}ms: username=${summary.username}`);
+      logPiTrace(
+        `[RAW SDK TEST] Direct window.Pi.authenticate() RESOLVED in ${elapsed}ms hasUser=${summary.hasUser} hasAccessToken=${summary.hasAccessToken}`
+      );
 
       setRawTestState({
         state: 'resolved',
