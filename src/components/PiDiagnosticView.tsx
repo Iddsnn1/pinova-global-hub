@@ -160,6 +160,14 @@ export const PiDiagnosticView: React.FC<PiDiagnosticViewProps> = ({ onBackToApp 
 
     if (nativeFeaturesState.pending) return;
 
+    setNativeFeaturesState({
+      status: 'running',
+      result: null,
+      error: null,
+      elapsedMs: null,
+      pending: true
+    });
+
     const ready = await initPiSdk();
     const pi = (window as any).Pi;
     if (!ready || typeof pi?.nativeFeaturesList !== 'function') {
@@ -174,13 +182,6 @@ export const PiDiagnosticView: React.FC<PiDiagnosticViewProps> = ({ onBackToApp 
     }
 
     const startedAt = Date.now();
-    setNativeFeaturesState({
-      status: 'running',
-      result: null,
-      error: null,
-      elapsedMs: null,
-      pending: true
-    });
     logPiTrace('[NATIVE FEATURES TEST] Calling Pi.nativeFeaturesList() without authentication or payment.');
 
     const nativePromise = Promise.resolve().then(() => pi.nativeFeaturesList());
