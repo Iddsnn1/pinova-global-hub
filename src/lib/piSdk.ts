@@ -2495,6 +2495,8 @@ export class PiSdkManagerService {
       : ['username', 'payments'];
 
     const requiresWalletAddress = requestedScopes.includes('wallet_address');
+    // Keep payment authorization tied to the exact scopes requested from Pi.
+    const paymentScopeRequested = requestedScopes.includes('payments');
 
     const domainInfo = getDomainDiagnosticInfo();
     const preflight = getPiRuntimePreflight();
@@ -2844,7 +2846,7 @@ export class PiSdkManagerService {
               }
 
               this.authenticated = true;
-              this.paymentScopeGranted = true;
+              this.paymentScopeGranted = paymentScopeRequested;
               this.authenticatedUser = {
                 username: lateAuth.user.username,
                 uid: lateAuth.user.uid,
@@ -3084,7 +3086,7 @@ export class PiSdkManagerService {
          * --------------------------------------------------------
          */
         this.authenticated = true;
-        this.paymentScopeGranted = true;
+        this.paymentScopeGranted = paymentScopeRequested;
 
         this.authenticatedUser = {
           username: auth.user.username,
