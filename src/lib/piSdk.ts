@@ -4146,7 +4146,9 @@ export async function authenticatePiUser(
     );
   }
 
-  const ready = await PiSdkManager.initialize();
+  const ready = PiSdkManager.isReadyForCurrentEnvironment()
+    ? true
+    : await PiSdkManager.initialize();
   if (!ready) {
     throw new Error(
       'Pi Network SDK could not be initialized. Please verify the Pi App domain configuration.'
@@ -4315,7 +4317,9 @@ export async function ensurePaymentScopeReady(
     throw new Error('Please open PiNova Global Hub in the official Pi Browser to authenticate and pay with Pi.');
   }
 
-  const ready = await PiSdkManager.initialize();
+  const ready = PiSdkManager.isReadyForCurrentEnvironment()
+    ? true
+    : await PiSdkManager.initialize();
   if (!ready) {
     throw new Error('Pi Network SDK could not be initialized. Please verify the Pi App domain configuration.');
   }
