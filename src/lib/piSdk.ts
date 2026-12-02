@@ -565,84 +565,8 @@ export function getPiEnvironmentDetails(): PiEnvironmentDetails {
     };
   }
 
-  // 1. Explicit Local Storage Override (allows manual test toggle from Diagnostic UI)
-  try {
-    const override = localStorage.getItem(
-      'pi_sandbox_override'
-    );
-
-    if (override === 'true') {
-      return {
-        network: 'SANDBOX',
-        sandbox: true,
-        source: 'LOCAL_STORAGE_OVERRIDE',
-        overrideValue: 'true',
-        hasConflict: false,
-        environmentConsistency: 'CONSISTENT',
-        configuredNetwork: 'SANDBOX',
-        effectiveSandbox: true,
-        environmentSource: 'LOCAL_STORAGE_OVERRIDE'
-      };
-    }
-
-    if (override === 'false') {
-      return {
-        network: 'MAINNET',
-        sandbox: false,
-        source: 'LOCAL_STORAGE_OVERRIDE',
-        overrideValue: 'false',
-        hasConflict: false,
-        environmentConsistency: 'CONSISTENT',
-        configuredNetwork: 'MAINNET',
-        effectiveSandbox: false,
-        environmentSource: 'LOCAL_STORAGE_OVERRIDE'
-      };
-    }
-  } catch {
-    // Ignore storage errors.
-  }
-
-  // 2. Explicit URL Query Parameter Override (for testing and direct browser debugging)
-  const search =
-    typeof window !== 'undefined'
-      ? window.location.search || ''
-      : '';
-
-  if (
-    /(?:[?&])(sandbox=true|sandbox=1|env=sandbox|env=testnet)(?:&|$)/i.test(
-      search
-    )
-  ) {
-    return {
-      network: 'SANDBOX',
-      sandbox: true,
-      source: 'URL_OVERRIDE',
-      overrideValue: 'sandbox',
-      hasConflict: false,
-      environmentConsistency: 'CONSISTENT',
-      configuredNetwork: 'SANDBOX',
-      effectiveSandbox: true,
-      environmentSource: 'URL_OVERRIDE'
-    };
-  }
-
-  if (
-    /(?:[?&])(sandbox=false|sandbox=0|env=mainnet|env=production)(?:&|$)/i.test(
-      search
-    )
-  ) {
-    return {
-      network: 'MAINNET',
-      sandbox: false,
-      source: 'URL_OVERRIDE',
-      overrideValue: 'mainnet',
-      hasConflict: false,
-      environmentConsistency: 'CONSISTENT',
-      configuredNetwork: 'MAINNET',
-      effectiveSandbox: false,
-      environmentSource: 'URL_OVERRIDE'
-    };
-  }
+  // Network selection is deployment-controlled. URL and browser storage
+  // must never be able to switch a Preview build to Mainnet or vice versa.
 
   // 3. Build & Runtime Environment Variables
   const metaEnv = (import.meta as any).env || {};
@@ -770,6 +694,21 @@ export function getPiEnvironmentDetails(): PiEnvironmentDetails {
       effectiveSandbox: true,
       environmentSource:
         `VITE_PI_SANDBOX=${metaEnv.VITE_PI_SANDBOX}`
+    };
+  }
+
+  // Safe domain fallback when deployment variables are absent.
+  // Production domains are Mainnet; Preview and all other origins remain Testnet.
+  if (domainInfo.classification === 'OFFICIAL_REGISTERED_DOMAIN') {
+    return {
+      network: 'MAINNET',
+      sandbox: false,
+      source: 'OFFICIAL_REGISTERED_DOMAIN',
+      hasConflict: false,
+      environmentConsistency: 'CONSISTENT',
+      configuredNetwork: 'MAINNET',
+      effectiveSandbox: false,
+      environmentSource: 'OFFICIAL_REGISTERED_DOMAIN'
     };
   }
 
@@ -2394,29 +2333,14 @@ export class PiSdkManagerService {
     this.resetAuthenticationState();
   }
 
-  public setCustomSandboxMode(
-    sandbox: boolean
-  ): void {
-    if (
-      typeof window !==
-      'undefined'
-    ) {
-      try {
-        localStorage.setItem(
-          'pi_sandbox_override',
-          sandbox
-            ? 'true'
-            : 'false'
-        );
-      } catch {
-        // Ignore.
-      }
-    }
-
-    this.resetInitializationState();
-
-    void this.initialize(
-      sandbox
+  /**
+   * @deprecated Pi network is fixed by the deployment environment.
+   * Kept as a no-op for compatibility with older UI integrations.
+   */
+  public setCustomSandboxMode(_sandbox: boolean): void {
+    logPiTrace(
+      '[Pi SDK] Ignored runtime network switch; network is deployment-controlled.',
+      'warn'
     );
   }
 
