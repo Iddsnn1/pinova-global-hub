@@ -1,3 +1,4 @@
+import { pendingProductModeration } from './src/server/services/ProductModerationPolicy';
 import express from 'express';
 import path from 'path';
 import fs from 'fs';
@@ -6333,8 +6334,7 @@ app.post('/api/products', authenticate, async (req: AuthenticatedRequest, res) =
       tags: Array.isArray(body.tags) ? body.tags.filter(Boolean) : [],
       // Merchant approval does not equal product approval. New listings require
       // a separate authorized moderation decision before public visibility.
-      isActive: false,
-      moderationStatus: 'PENDING_REVIEW'
+      ...pendingProductModeration(stock)
     };
 
     const saved = await saveDurableProduct(product as any);
