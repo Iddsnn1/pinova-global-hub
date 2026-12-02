@@ -2874,11 +2874,19 @@ const resolvePiServerNetwork = (
     else return null;
   }
 
-  // Backward compatibility for deployments that still set VITE_PI_ENV.
+  // Backward compatibility for deployments that still set Vite client envs.
+  // Keep both client network flags aligned with server-side payment verification.
   const legacyEnv = String(process.env.VITE_PI_ENV || '').trim().toLowerCase();
   if (legacyEnv) {
     if (['mainnet', 'production'].includes(legacyEnv)) candidates.push('MAINNET');
     else if (['testnet', 'sandbox'].includes(legacyEnv)) candidates.push('SANDBOX');
+    else return null;
+  }
+
+  const legacySandbox = String(process.env.VITE_PI_SANDBOX || '').trim().toLowerCase();
+  if (legacySandbox) {
+    if (['false', '0'].includes(legacySandbox)) candidates.push('MAINNET');
+    else if (['true', '1'].includes(legacySandbox)) candidates.push('SANDBOX');
     else return null;
   }
 
