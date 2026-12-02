@@ -1,4 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'http';
+import { applyPiNovaCors } from '../src/server/security/cors';
 import { createHash, randomBytes, createHmac, timingSafeEqual } from 'crypto';
 import { authService, paymentLedgerRepo, pstpAuditRepo, verifyPiPaymentAuthoritative, durableOrderStorageEnabled, getDurableOrder, listDurableOrders, saveDurableOrder, createDurableOrderWithIdempotency, softDeleteDurableOrder, markDurableOrderPaymentVerified } from '../dist/server.cjs';
 import { listDurableVendorApplications } from '../dist/server.cjs';
@@ -114,10 +115,9 @@ async function getApprovedActiveMerchant(user: any): Promise<any | null> {
 }
 
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type, Idempotency-Key');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, OPTIONS');
-  if (req.method === 'OPTIONS') return json(res, 204, {});
+  const corsAllowed = applyPiNovaCors(req, res, 'GET, POST, PATCH, OPTIONS');
+  if (req.method === 'OPTIONS') return json(res, corsAllowed ? 204 : 403, {});
+  if (!corsAllowed) return json(res, 403, { ok: false, error: 'CORS_ORIGIN_NOT_ALLOWED' });
 
   const url = new URL(req.url || '/', 'http://localhost');
   const path = url.pathname
