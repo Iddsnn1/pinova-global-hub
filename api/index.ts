@@ -125,7 +125,9 @@ function repairMarketplaceCategory(product: any): string {
 
 
 async function handleAdminProductModeration(req: any, res: any): Promise<boolean> {
-  const pathname = new URL(req.url || '/', 'http://localhost').pathname;
+  const parsedUrl = new URL(req.url || '/', 'http://localhost');
+  let pathname = parsedUrl.searchParams.get('__path') || parsedUrl.pathname;
+  if (!pathname.startsWith('/api/')) pathname = '/api' + (pathname.startsWith('/') ? pathname : '/' + pathname);
   const collectionPath = pathname === '/api/admin/products/moderation';
   const itemMatch = pathname.match(/^\\/api\\/admin\\/products\\/([^/]+)\\/moderation$/);
   if (!collectionPath && !itemMatch) return false;
