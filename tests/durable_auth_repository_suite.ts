@@ -71,6 +71,21 @@ async function run() {
   const secondInstance = new AuthorizationService(harness.repository as any);
   assert.deepEqual((await secondInstance.verifyToken(session.token))?.roles, ['PIONEER'], 'A second server instance validates the shared Neon session');
 
+  // Granting compliance roles must preserve existing seller/student/guardian entitlements.
+  const multiRoleIdentity = harness.addIdentity('multi-role-user');
+  multiRoleIdentity.roles = ['PIONEER', 'SELLER', 'STUDENT', 'GUARDIAN'];
+  const adminSession = await auth.createSession({
+    username: 'multi-role-user',
+    uid: 'pi-multi-role-user',
+    roles: ['PLATFORM_ADMIN', 'COMPLIANCE_ADMIN'],
+    isAuthorizedAdmin: true
+  });
+  assert.deepEqual(
+    adminSession.user.roles,
+    ['PIONEER', 'SELLER', 'STUDENT', 'GUARDIAN', 'PLATFORM_ADMIN', 'COMPLIANCE_ADMIN'],
+    'Privileged role grants preserve all existing non-privileged roles'
+  );
+
   // Current database roles, not token claims, govern each authenticated request.
   const alice = harness.identities.get('alice')!;
   alice.roles = ['SELLER'];
