@@ -2848,34 +2848,92 @@ const handleVerifyPayment = async (req: express.Request, res: express.Response) 
   }
 };
 
+type PiServerNetwork = 'SANDBOX' | 'MAINNET';
+
+/**
+ * Resolve the Pi network from server-only deployment configuration.
+ * Explicit variables must agree; host-based fallback is used only when none exist.
+ */
+const resolvePiServerNetwork = (
+  req: express.Request
+): { network: PiServerNetwork; sandbox: boolean } | null => {
+  const host = (req.get('host') || '').toLowerCase().split(':')[0].trim();
+  const candidates: PiServerNetwork[] = [];
+
+  const configuredNetwork = String(process.env.PI_NETWORK || '').trim().toLowerCase();
+  if (configuredNetwork) {
+    if (['mainnet', 'production'].includes(configuredNetwork)) candidates.push('MAINNET');
+    else if (['testnet', 'sandbox'].includes(configuredNetwork)) candidates.push('SANDBOX');
+    else return null;
+  }
+
+  const sandboxMode = String(process.env.PI_SANDBOX_MODE || '').trim().toLowerCase();
+  if (sandboxMode) {
+    if (['false', '0'].includes(sandboxMode)) candidates.push('MAINNET');
+    else if (['true', '1'].includes(sandboxMode)) candidates.push('SANDBOX');
+    else return null;
+  }
+
+  // Backward compatibility for deployments that still set Vite client envs.
+  // Keep both client network flags aligned with server-side payment verification.
+  const legacyEnv = String(process.env.VITE_PI_ENV || '').trim().toLowerCase();
+  if (legacyEnv) {
+    if (['mainnet', 'production'].includes(legacyEnv)) candidates.push('MAINNET');
+    else if (['testnet', 'sandbox'].includes(legacyEnv)) candidates.push('SANDBOX');
+    else return null;
+  }
+
+  const legacySandbox = String(process.env.VITE_PI_SANDBOX || '').trim().toLowerCase();
+  if (legacySandbox) {
+    if (['false', '0'].includes(legacySandbox)) candidates.push('MAINNET');
+    else if (['true', '1'].includes(legacySandbox)) candidates.push('SANDBOX');
+    else return null;
+  }
+
+  if (candidates.some((candidate) => candidate !== candidates[0])) return null;
+
+  const network = candidates[0] || (
+    host === 'iddsnn.com' || host === 'www.iddsnn.com'
+      ? 'MAINNET'
+      : 'SANDBOX'
+  );
+
+  return { network, sandbox: network === 'SANDBOX' };
+};
+
 const handleGetPaymentConfig = (req: express.Request, res: express.Response) => {
   const piApiKey = (process.env.PI_API_KEY || process.env.PI_SERVER_KEY || '').trim();
   const configured = Boolean(piApiKey && piApiKey !== 'YOUR_PI_PLATFORM_API_KEY' && piApiKey !== 'MY_PI_API_KEY');
   const runtimeHost = (req.get('host') || '').toLowerCase().trim() || 'iddsnn.com';
+  const networkConfig = resolvePiServerNetwork(req);
 
-  let isSandbox = true;
-  if (process.env.PI_SANDBOX_MODE === 'false' || process.env.PI_SANDBOX_MODE === '0') {
-    isSandbox = false;
-  } else {
-    isSandbox = true;
+  if (!networkConfig) {
+    res.status(503).json({
+      success: false,
+      apiConfiguration: 'invalid',
+      error: 'PI_NETWORK_CONFIGURATION_INVALID',
+      message: 'Pi network deployment variables are missing or conflicting. Payments are disabled until the environment is corrected.'
+    });
+    return;
   }
 
+  const { sandbox: isSandbox } = networkConfig;
   const configuredAppUrl = process.env.APP_URL || process.env.VITE_APP_URL || 'https://iddsnn.com';
   const runtimeProto = req.get('x-forwarded-proto') || req.protocol || 'https';
   const runtimeOrigin = req.get('origin') || `${runtimeProto}://${runtimeHost}`;
 
-  console.log(`[Pi Server Diagnostic] runtimeOrigin=${runtimeOrigin} runtimeHost=${runtimeHost} configuredAppUrl=${configuredAppUrl} sandbox=${isSandbox} network=${isSandbox ? 'SANDBOX' : 'MAINNET'} piSdkAvailability=${configured ? 'configured' : 'missing'}`);
+  console.log(`[Pi Server Diagnostic] runtimeOrigin=${runtimeOrigin} runtimeHost=${runtimeHost} configuredAppUrl=${configuredAppUrl} sandbox=${isSandbox} network=${networkConfig.network} piSdkAvailability=${configured ? 'configured' : 'missing'}`);
 
   res.json({
     success: true,
     apiConfiguration: configured ? 'configured' : 'missing',
-    network: isSandbox ? 'SANDBOX' : 'MAINNET',
+    network: networkConfig.network,
     sandbox: isSandbox,
     version: '2.0',
     configuredAppUrl,
     runtimeOrigin,
     expectedProductionOrigin: 'https://iddsnn.com',
-    piSdkEnvironment: isSandbox ? 'SANDBOX' : 'MAINNET',
+    piSdkEnvironment: networkConfig.network,
     piSdkAvailability: configured ? 'configured' : 'missing'
   });
 };
@@ -3759,7 +3817,16 @@ app.post('/api/education/invoices/pay', paymentRateLimiter, authenticate, async 
       const authoritativeUserUid = String(paymentData?.user_uid || '').trim();
       const authenticatedPiUid = String((req.user as any)?.piUid || '').trim();
       const direction = String(paymentData?.direction || '').trim();
-      const expectedNetwork = process.env.VITE_PI_ENV === 'production' || process.env.PI_SANDBOX_MODE === 'false'
+      const networkConfig = resolvePiServerNetwork(req);
+      if (!networkConfig) {
+        res.status(503).json({
+          success: false,
+          error: 'PI_NETWORK_CONFIGURATION_INVALID',
+          message: 'Pi network deployment variables are missing or conflicting. Payment verification is disabled until the environment is corrected.'
+        });
+        return;
+      }
+      const expectedNetwork = networkConfig.network === 'MAINNET'
         ? 'Pi Network'
         : 'Pi Testnet';
 

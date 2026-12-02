@@ -19,8 +19,6 @@ import {
   initPiSdk, 
   authenticatePiUser, 
   resetPiAuthState, 
-  setCustomSandboxMode,
-  clearCustomSandboxOverride,
   getPiDiagnosticLogs,
   subscribePiDiagnosticLogs,
   logPiTrace,
@@ -390,18 +388,6 @@ export const PiDiagnosticView: React.FC<PiDiagnosticViewProps> = ({ onBackToApp 
     resetPiAuthState();
   };
 
-  const handleToggleSandbox = () => {
-    const nextMode = !diagState.sandbox;
-    logPiTrace(`[Pi DIAGNOSTIC UI] Switching network mode to ${nextMode ? 'SANDBOX' : 'MAINNET'}`);
-    setCustomSandboxMode(nextMode);
-  };
-
-  const handleClearOverride = () => {
-    logPiTrace('[Pi DIAGNOSTIC UI] Clearing manual sandbox override from localStorage');
-    clearCustomSandboxOverride();
-    initPiSdk();
-  };
-
   const handleCopyLogs = () => {
     const text = logs.map((l) => `[${l.timestamp}] ${l.message}`).join('\n');
     navigator.clipboard.writeText(text);
@@ -497,25 +483,12 @@ export const PiDiagnosticView: React.FC<PiDiagnosticViewProps> = ({ onBackToApp 
           </div>
 
           <div className="flex flex-col justify-between bg-slate-950/60 p-3 rounded-xl border border-purple-900/40">
-            <span className="text-slate-400 block font-medium">Environment Controls</span>
-            <div className="flex items-center gap-2 pt-1">
-              <button
-                id="pi-diag-switch-network-btn"
-                onClick={handleToggleSandbox}
-                className="flex-1 py-1.5 px-2 bg-purple-700 hover:bg-purple-600 text-white rounded text-[11px] font-semibold transition"
-              >
-                Switch to {diagState.sandbox ? 'Mainnet' : 'Sandbox (Testnet)'}
-              </button>
-              {envDetails?.source === 'LOCAL_STORAGE_OVERRIDE' && (
-                <button
-                  id="pi-diag-clear-override-btn"
-                  onClick={handleClearOverride}
-                  title="Clear Local Storage Override"
-                  className="py-1.5 px-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded text-[11px] border border-slate-700 transition"
-                >
-                  Reset
-                </button>
-              )}
+            <span className="text-slate-400 block font-medium">Deployment Network (locked)</span>
+            <div className="pt-2 text-xs text-slate-200">
+              {diagState.sandbox ? 'TESTNET / SANDBOX' : 'MAINNET'} is selected by this deployment configuration.
+            </div>
+            <div className="pt-1 text-[10px] text-slate-400">
+              To change networks, deploy the correct Preview or Production environment; runtime switching is disabled.
             </div>
           </div>
         </div>
@@ -604,13 +577,9 @@ export const PiDiagnosticView: React.FC<PiDiagnosticViewProps> = ({ onBackToApp 
               <Play className="w-3.5 h-3.5" />
               {isInitializing ? 'Running Pi.init()...' : 'Step 1: Test Pi.init()'}
             </button>
-            <button
-              id="pi-diag-toggle-sandbox-btn"
-              onClick={handleToggleSandbox}
-              className="py-2 px-3 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition"
-            >
-              Network: {diagState.sandbox ? 'Sandbox' : 'Mainnet'}
-            </button>
+            <div className="py-2 px-3 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+              Deployment network: {diagState.sandbox ? 'Sandbox / Testnet' : 'Mainnet'} (locked)
+            </div>
           </div>
         </div>
 
