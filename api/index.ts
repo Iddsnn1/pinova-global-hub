@@ -1,3 +1,4 @@
+import { pendingProductModeration, reviewedProductModeration } from '../src/server/services/ProductModerationPolicy';
 import { list as listPrivateBlobs, get as getPrivateBlob } from '@vercel/blob';
 import type { IncomingMessage, ServerResponse } from 'http';
 import { createRequire } from 'module';
@@ -179,9 +180,7 @@ async function handleAdminProductModeration(req: any, res: any): Promise<boolean
   history.push({ status, reviewer: reviewedBy, reviewedAt, notes });
   const updated = await saveDurableProduct({
     ...existing,
-    moderationStatus: status,
-    isActive: status === 'APPROVED' && Number(existing.stock || 0) > 0,
-    availabilityStatus: Number(existing.stock || 0) > 0 ? 'in_stock' : 'out_of_stock',
+    ...reviewedProductModeration(Number(existing.stock || 0), status as any),
     moderationReviewedBy: reviewedBy,
     moderationReviewedAt: reviewedAt,
     moderationNotes: notes,
@@ -326,8 +325,7 @@ async function handleDurableProducts(req: any, res: any): Promise<boolean> {
       tags: Array.isArray(body.tags) ? body.tags.filter(Boolean) : [],
       // Merchant approval does not equal product approval. Every new listing
       // enters the product review queue and remains unavailable until a reviewer approves it.
-      isActive: false,
-      moderationStatus: 'PENDING_REVIEW'
+      ...pendingProductModeration(stock)
     };
     const saved = await saveDurableProduct(product as any);
     return res.status(201).json({ ok: true, product: saved });
@@ -361,9 +359,7 @@ async function handleDurableProducts(req: any, res: any): Promise<boolean> {
     isDeleted: false,
     // Any merchant edit returns the listing to review. The request body cannot
     // self-approve a product or reactivate a rejected/hidden listing.
-    isActive: false,
-    availabilityStatus: nextStock > 0 ? 'in_stock' : 'out_of_stock',
-    moderationStatus: 'PENDING_REVIEW'
+    ...pendingProductModeration(nextStock)
   };
   const saved = await saveDurableProduct(next as any);
   return res.json({ ok: true, product: saved });
