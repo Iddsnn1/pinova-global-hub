@@ -14,11 +14,16 @@ function isAllowedOrigin(origin: string): boolean {
     return false;
   }
 
-  if (parsed.origin !== origin || !['https:', 'http:'].includes(parsed.protocol)) return false;
+  if (parsed.origin !== origin) return false;
   const hostname = parsed.hostname.toLowerCase();
   const production = process.env.NODE_ENV === 'production';
 
-  if (!production && (hostname === 'localhost' || hostname === '127.0.0.1')) return true;
+  if (
+    !production &&
+    parsed.protocol === 'http:' &&
+    (hostname === 'localhost' || hostname === '127.0.0.1')
+  ) return true;
+  if (parsed.protocol !== 'https:') return false;
   if (BUILT_IN_ORIGINS.has(origin)) return true;
   if (hostname === 'minepi.com' || hostname.endsWith('.minepi.com')) return true;
 
