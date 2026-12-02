@@ -6331,11 +6331,10 @@ app.post('/api/products', authenticate, async (req: AuthenticatedRequest, res) =
       fulfillmentType: body.fulfillmentType,
       availabilityStatus: stock > 0 ? 'in_stock' : 'out_of_stock',
       tags: Array.isArray(body.tags) ? body.tags.filter(Boolean) : [],
-      // Verified/Active merchants may publish products immediately; product purchase APIs
-      // already require isActive and stock, so an approved merchant must not create a
-      // permanently invisible catalog item with no moderation workflow behind it.
-      isActive: stock > 0,
-      moderationStatus: 'APPROVED'
+      // Merchant approval does not equal product approval. New listings require
+      // a separate authorized moderation decision before public visibility.
+      isActive: false,
+      moderationStatus: 'PENDING_REVIEW'
     };
 
     const saved = await saveDurableProduct(product as any);
