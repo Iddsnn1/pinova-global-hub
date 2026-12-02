@@ -357,6 +357,11 @@ async function handleDurableProducts(req: any, res: any): Promise<boolean> {
     sellerDisplayName: 'PiNova Global Hub',
     sellerVerified: true,
     isDeleted: false,
+    // Review metadata is server-owned; merchants cannot rewrite the decision history.
+    moderationReviewHistory: (existing as any).moderationReviewHistory,
+    moderationReviewedBy: (existing as any).moderationReviewedBy,
+    moderationReviewedAt: (existing as any).moderationReviewedAt,
+    moderationNotes: (existing as any).moderationNotes,
     // Any merchant edit returns the listing to review. The request body cannot
     // self-approve a product or reactivate a rejected/hidden listing.
     ...pendingProductModeration(nextStock)
