@@ -13,6 +13,7 @@ declare const require: any;
 
 type ServerModule = {
   authenticateVendorRequest: (req: any) => Promise<any>;
+  authService: { authenticateToken: (token: string) => Promise<any> };
   getDurableVendorApplication: (username: string) => Promise<any>;
   listDurableVendorApplications: () => Promise<any[]>;
   durableVendorStorageEnabled: () => boolean;
@@ -120,93 +121,6 @@ function repairMarketplaceCategory(product: any): string {
   };
   const normalized = current.toLowerCase().trim().replace(/[\s&-]+/g, '_');
   return aliases[normalized] || 'other_general';
-}
-
-async function migrateEligibleCatalogVisibility(): Promise<{ migrated: string[]; skipped: string[] }> {
-  const migrated: string[] = [];
-  const skipped: string[] = [];
-  const records = await listDurableProducts({ includeDeleted: true });
-
-  for (const product of records) {
-    // One-time repair is deliberately fail-closed:
-    // never resurrect deleted/archived products, never publish zero-stock items,
-    // and only repair products owned by a currently approved/verified/active merchant.
-    if (product.isDeleted === true || Number(product.stock ?? 0) <= 0) {
-      skipped.push(String(product.id));
-      continue;
-    }
-
-    const sellerId = String(product.sellerId || '').trim();
-    if (!sellerId) {
-      skipped.push(String(product.id));
-      continue;
-    }
-
-    // Category repair is a data-integrity correction, not a visibility grant.
-    // Apply an unambiguous legacy taxonomy repair before merchant-status checks
-    // so a stale seller-session/identity lookup cannot leave a product stranded
-    // in Phones & Mobile. This does not change isActive, moderation, or deletion.
-    const repairedMarketplaceCategory = repairMarketplaceCategory(product);
-    const needsCategoryRepair =
-      String(product.marketplaceCategory || '').trim() !== repairedMarketplaceCategory;
-
-    if (needsCategoryRepair && product.isActive === true && product.sellerVerified === true) {
-      await saveDurableProduct({
-        ...product,
-        marketplaceCategory: repairedMarketplaceCategory
-      });
-      product.marketplaceCategory = repairedMarketplaceCategory;
-      migrated.push(String(product.id));
-    }
-
-    const merchant = await resolveApprovedMerchant(sellerId, [
-      product.sellerId,
-      (product as any).sellerUid,
-      (product as any).pioneerUid
-    ]);
-    const canSell = merchant?.status === 'APPROVED'
-      && merchant?.verificationStatus === 'Verified'
-      && merchant?.sellerStatus === 'Active';
-
-    if (!canSell) {
-      skipped.push(String(product.id));
-      continue;
-    }
-
-    // Global marketplace branding is display-only. Preserve sellerName as the
-    // merchant/store identity used for ownership, storefront routing and records.
-    if (product.isActive === true && product.sellerVerified === true &&
-        String(product.sellerDisplayName || '').trim() !== 'PiNova Global Hub') {
-      await saveDurableProduct({
-        ...product,
-        sellerDisplayName: 'PiNova Global Hub'
-      });
-      product.sellerDisplayName = 'PiNova Global Hub';
-      migrated.push(String(product.id));
-    }
-
-    const expectedAvailability = Number(product.stock ?? 0) > 0 ? 'in_stock' : 'out_of_stock';
-    const needsVisibilityRepair =
-      product.isActive !== true ||
-      String(product.moderationStatus || '').toUpperCase() !== 'APPROVED' ||
-      String(product.availabilityStatus || '').toLowerCase() !== expectedAvailability;
-
-    if (!needsVisibilityRepair) {
-      continue;
-    }
-
-    await saveDurableProduct({
-      ...product,
-      marketplaceCategory: repairedMarketplaceCategory,
-      isDeleted: false,
-      isActive: true,
-      moderationStatus: 'APPROVED',
-      availabilityStatus: Number(product.stock ?? 0) > 0 ? 'in_stock' : 'out_of_stock'
-    });
-    migrated.push(String(product.id));
-  }
-
-  return { migrated, skipped };
 }
 
 async function handleDurableProducts(req: any, res: any): Promise<boolean> {
@@ -343,11 +257,10 @@ async function handleDurableProducts(req: any, res: any): Promise<boolean> {
       fulfillmentType: body.fulfillmentType,
       availabilityStatus: stock > 0 ? 'in_stock' : 'out_of_stock',
       tags: Array.isArray(body.tags) ? body.tags.filter(Boolean) : [],
-      // Verified/Active merchants may publish products immediately; product purchase APIs
-      // already require isActive and stock, so an approved merchant must not create a
-      // permanently invisible catalog item with no moderation workflow behind it.
-      isActive: stock > 0,
-      moderationStatus: 'APPROVED'
+      // Merchant approval does not equal product approval. Every new listing
+      // enters the product review queue and remains unavailable until a reviewer approves it.
+      isActive: false,
+      moderationStatus: 'PENDING_REVIEW'
     };
     const saved = await saveDurableProduct(product as any);
     return res.status(201).json({ ok: true, product: saved });
@@ -369,6 +282,7 @@ async function handleDurableProducts(req: any, res: any): Promise<boolean> {
 
   const body = req.body || {};
   const nextStock = Number((body as any).stock ?? existing.stock);
+  if (!Number.isInteger(nextStock) || nextStock < 0) return res.status(400).json({ ok: false, error: 'INVALID_PRODUCT_STOCK' });
   const next = {
     ...existing,
     ...body,
@@ -378,11 +292,11 @@ async function handleDurableProducts(req: any, res: any): Promise<boolean> {
     sellerDisplayName: 'PiNova Global Hub',
     sellerVerified: true,
     isDeleted: false,
-    // The merchant is already compliance-approved; keep edited in-stock listings
-    // publicly purchasable because this deployment has no separate product-moderation queue.
-    isActive: nextStock > 0,
+    // Any merchant edit returns the listing to review. The request body cannot
+    // self-approve a product or reactivate a rejected/hidden listing.
+    isActive: false,
     availabilityStatus: nextStock > 0 ? 'in_stock' : 'out_of_stock',
-    moderationStatus: 'APPROVED'
+    moderationStatus: 'PENDING_REVIEW'
   };
   const saved = await saveDurableProduct(next as any);
   return res.json({ ok: true, product: saved });
@@ -502,6 +416,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   }
 
   if (await handleVendorStatus(req, res)) return;
+  if (await handleAdminProductModeration(req, res)) return;
   if (await handleDurableProducts(req, res)) return;
 
   // Health requests must flow through the Express route below. That route
