@@ -164,6 +164,10 @@ async function handleAdminProductModeration(req: any, res: any): Promise<boolean
   const existing = products.find((product: any) => String(product.id) === id && product.isDeleted !== true);
   if (!existing) return res.status(404).json({ success: false, error: 'PRODUCT_NOT_FOUND' });
 
+  if (status === 'APPROVED' && Number(existing.stock || 0) <= 0) {
+    return res.status(409).json({ success: false, error: 'PRODUCT_STOCK_REQUIRED_FOR_APPROVAL' });
+  }
+
   const reviewedBy = String(user.username || 'authorized_reviewer').trim();
   const reviewedAt = new Date().toISOString();
   const notes = String(req.body?.notes || '').trim().slice(0, 2000);
