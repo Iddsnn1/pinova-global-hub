@@ -1,4 +1,5 @@
 import express from 'express';
+import { applyPiNovaCors } from './src/server/security/cors';
 import path from 'path';
 import fs from 'fs';
 import dotenv from 'dotenv';
@@ -171,43 +172,19 @@ app.use((req, res, next) => {
 
 const isProduction = process.env.NODE_ENV === 'production';
 
-// Phase 16 & 17: Production CORS & Restricted Frame Ancestors
-const ALLOWED_CORS_ORIGINS = [
-  'http://localhost:3000',
-  'http://127.0.0.1:3000',
-  'https://app-cdn.minepi.com',
-  'https://iddsnn.com',
-  'https://www.iddsnn.com'
-];
-
+// Strict CORS: allow only PiNova domains, Pi Browser origins, and explicitly configured origins.
 app.use((req, res, next) => {
-  const origin = req.headers.origin as string | undefined;
-  if (origin) {
-    const isAllowedDomain =
-      origin.endsWith('.minepi.com') ||
-      origin === 'https://iddsnn.com' ||
-      origin === 'https://www.iddsnn.com' ||
-      origin.endsWith('.vercel.app') ||
-      ALLOWED_CORS_ORIGINS.includes(origin) ||
-      origin.startsWith('http://localhost:') ||
-      origin.startsWith('http://127.0.0.1:');
-    if (isAllowedDomain || !isProduction) {
-      res.setHeader('Access-Control-Allow-Origin', origin);
-      res.setHeader('Vary', 'Origin');
-    }
-  } else {
-    // Non-browser or local client requests
-    res.setHeader('Access-Control-Allow-Origin', isProduction ? 'https://app-cdn.minepi.com' : '*');
-  }
-
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization, X-Admin-Key, X-Idempotency-Key, Idempotency-Key, X-Branding-Type, X-Filename, X-Pioneer-Username, X-Username, Range');
-  // Allow Pi Browser & Google AI Studio iframe embedding strictly without wildcard leak
+  const corsAllowed = applyPiNovaCors(req, res, 'GET, POST, PUT, DELETE, OPTIONS');
+  // Allow Pi Browser & Google AI Studio iframe embedding without a wildcard CORS policy.
   res.removeHeader('X-Frame-Options');
   res.setHeader('Content-Security-Policy', "frame-ancestors 'self' https://*.minepi.com https://app-cdn.minepi.com pi: https://ai.studio https://*.google.com https://*.run.app https://localhost.corp.google.com:26001;");
 
   if (req.method === 'OPTIONS') {
-    res.sendStatus(200);
+    res.sendStatus(corsAllowed ? 204 : 403);
+    return;
+  }
+  if (!corsAllowed) {
+    res.status(403).json({ ok: false, error: 'CORS_ORIGIN_NOT_ALLOWED' });
     return;
   }
   next();
