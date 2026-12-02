@@ -481,15 +481,6 @@ let cachedApp: any = null;
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
   const reqUrl = req.url || '';
 
-  if (req.method === 'OPTIONS') {
-    res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization, X-Admin-Key, X-Idempotency-Key, Idempotency-Key, X-Branding-Type, X-Asset-Type, X-Filename, X-Pioneer-Username, X-Username, Range');
-    res.statusCode = 200;
-    res.end();
-    return;
-  }
-
   // Pi Developer Portal domain-verification endpoint.
   // Match only the exact root file path (direct URL or Vercel rewrite query).
   // Never log the verification key, query string, cookies, or authorization data.
@@ -505,8 +496,9 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
 
   if (validationPath === '/validation-key.txt') {
     const validationKey = '8a6a4b885d34141bb2512da532760394d83de4673574b82de61c4a0895e00cb11dacc69b4618c84393a5518a75ca356597e3df7ed67a9d884baa7b8edd3f7cca';
-    const allowedMethod = req.method === 'GET' || req.method === 'HEAD';
-    const statusCode = allowedMethod ? 200 : 405;
+    const isOptions = req.method === 'OPTIONS';
+    const allowedMethod = req.method === 'GET' || req.method === 'HEAD' || isOptions;
+    const statusCode = isOptions ? 204 : allowedMethod ? 200 : 405;
 
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
     res.setHeader('Content-Length', String(Buffer.byteLength(validationKey, 'utf8')));
@@ -528,11 +520,24 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     });
 
     res.statusCode = statusCode;
+    if (isOptions || req.method === 'HEAD') {
+      res.end();
+      return;
+    }
     if (!allowedMethod) {
       res.end('METHOD_NOT_ALLOWED');
       return;
     }
-    res.end(req.method === 'HEAD' ? undefined : validationKey);
+    res.end(validationKey);
+    return;
+  }
+
+  if (req.method === 'OPTIONS') {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization, X-Admin-Key, X-Idempotency-Key, Idempotency-Key, X-Branding-Type, X-Asset-Type, X-Filename, X-Pioneer-Username, X-Username, Range');
+    res.statusCode = 200;
+    res.end();
     return;
   }
 
