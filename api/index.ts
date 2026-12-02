@@ -123,6 +123,67 @@ function repairMarketplaceCategory(product: any): string {
   return aliases[normalized] || 'other_general';
 }
 
+
+async function handleAdminProductModeration(req: any, res: any): Promise<boolean> {
+  const pathname = new URL(req.url || '/', 'http://localhost').pathname;
+  const collectionPath = pathname === '/api/admin/products/moderation';
+  const itemMatch = pathname.match(/^\\/api\\/admin\\/products\\/([^/]+)\\/moderation$/);
+  if (!collectionPath && !itemMatch) return false;
+
+  const authHeader = String(req.headers?.authorization || '');
+  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : authHeader.trim();
+  if (!token) return res.status(401).json({ success: false, error: 'UNAUTHORIZED' });
+  const user = await getServerModule().authService.authenticateToken(token);
+  if (!user) return res.status(401).json({ success: false, error: 'UNAUTHORIZED' });
+  const roles = Array.isArray(user.roles) ? user.roles : [];
+  if (!roles.some((role: string) => ['PLATFORM_ADMIN', 'COMPLIANCE_OFFICER', 'COMPLIANCE_ADMIN'].includes(role))) {
+    return res.status(403).json({ success: false, error: 'FORBIDDEN' });
+  }
+  if (!durableProductStorageEnabled()) {
+    return res.status(503).json({ success: false, error: 'DURABLE_PRODUCT_STORAGE_UNAVAILABLE' });
+  }
+
+  if (collectionPath && req.method === 'GET') {
+    const products = await listDurableProducts({ includeDeleted: false });
+    const queue = products.filter((product: any) =>
+      String(product.moderationStatus || 'PENDING_REVIEW').toUpperCase() !== 'APPROVED'
+    );
+    return res.status(200).json({ success: true, count: queue.length, products: queue });
+  }
+
+  if (!itemMatch || req.method !== 'POST') {
+    return res.status(405).json({ success: false, error: 'METHOD_NOT_ALLOWED' });
+  }
+
+  const id = decodeURIComponent(itemMatch[1]);
+  const status = String(req.body?.status || '').toUpperCase();
+  if (!['APPROVED', 'REJECTED', 'PENDING_REVIEW'].includes(status)) {
+    return res.status(400).json({ success: false, error: 'INVALID_MODERATION_STATUS' });
+  }
+  const products = await listDurableProducts({ includeDeleted: true });
+  const existing = products.find((product: any) => String(product.id) === id && product.isDeleted !== true);
+  if (!existing) return res.status(404).json({ success: false, error: 'PRODUCT_NOT_FOUND' });
+
+  const reviewedBy = String(user.username || 'authorized_reviewer').trim();
+  const reviewedAt = new Date().toISOString();
+  const notes = String(req.body?.notes || '').trim().slice(0, 2000);
+  const history = Array.isArray((existing as any).moderationReviewHistory)
+    ? (existing as any).moderationReviewHistory.slice(-49)
+    : [];
+  history.push({ status, reviewer: reviewedBy, reviewedAt, notes });
+  const updated = await saveDurableProduct({
+    ...existing,
+    moderationStatus: status,
+    isActive: status === 'APPROVED' && Number(existing.stock || 0) > 0,
+    availabilityStatus: Number(existing.stock || 0) > 0 ? 'in_stock' : 'out_of_stock',
+    moderationReviewedBy: reviewedBy,
+    moderationReviewedAt: reviewedAt,
+    moderationNotes: notes,
+    moderationReviewHistory: history
+  } as any);
+  return res.status(200).json({ success: true, product: updated });
+}
+
 async function handleDurableProducts(req: any, res: any): Promise<boolean> {
   const parsed = new URL(req.url || '/', 'http://localhost');
   const pathname = parsed.pathname;
@@ -153,7 +214,7 @@ async function handleDurableProducts(req: any, res: any): Promise<boolean> {
 
     if (id) {
       const product = (await listDurableProducts({ includeDeleted: false })).find((item) => item.id === id);
-      if (!product || product.isActive !== true) return res.status(404).json({ ok: false, error: 'PRODUCT_NOT_FOUND' });
+      if (!product || product.isActive !== true || String(product.moderationStatus || 'PENDING_REVIEW').toUpperCase() !== 'APPROVED') return res.status(404).json({ ok: false, error: 'PRODUCT_NOT_FOUND' });
       return res.json({ ok: true, product });
     }
     const q = parsed.searchParams.get('q') || '';
