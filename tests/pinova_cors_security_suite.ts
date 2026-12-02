@@ -24,6 +24,8 @@ assert.equal(check('https://iddsnn.com', true).allowed, true);
 assert.equal(check('https://preview.iddsnn.com', true).headers['Access-Control-Allow-Origin'], 'https://preview.iddsnn.com');
 assert.equal(check('https://app-cdn.minepi.com', true).allowed, true);
 assert.equal(check('https://subdomain.minepi.com', true).allowed, true);
+assert.equal(check('http://subdomain.minepi.com', true).allowed, false);
+assert.equal(check('http://iddsnn.com', true).allowed, false);
 assert.equal(check('https://attacker.example', true).allowed, false);
 assert.equal(check('https://anything.vercel.app', true).allowed, false);
 assert.equal(check('http://localhost:5173', false).allowed, true);
