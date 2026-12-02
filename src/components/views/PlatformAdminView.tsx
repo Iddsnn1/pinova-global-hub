@@ -85,7 +85,8 @@ export type AdminTab =
   | 'rbac' 
   | 'config' 
   | 'audit'
-  | 'vendor_compliance';
+  | 'vendor_compliance'
+  | 'product_moderation';
 
 export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
   currentAdminUsername = 'Pi_Pioneer_01',
@@ -161,6 +162,12 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
   const [vendorReviewId, setVendorReviewId] = useState<string | null>(null);
   const [vendorReviewNotes, setVendorReviewNotes] = useState('');
 
+  const [productsForModeration, setProductsForModeration] = useState<any[]>([]);
+  const [productModerationLoading, setProductModerationLoading] = useState(false);
+  const [productModerationError, setProductModerationError] = useState<string | null>(null);
+  const [productReviewId, setProductReviewId] = useState<string | null>(null);
+  const [productReviewNotes, setProductReviewNotes] = useState('');
+
   const loadVendorApplications = async () => {
     setVendorAppsLoading(true);
     setVendorAppsError(null);
@@ -208,6 +215,74 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
       setVendorAppsLoading(false);
     }
   };
+
+
+  const loadProductsForModeration = async () => {
+    setProductModerationLoading(true);
+    setProductModerationError(null);
+    try {
+      let res = await vendorAuthenticatedFetch('/api/admin/products/moderation', {
+        credentials: 'include',
+        headers: { Accept: 'application/json', ...getVendorAuthHeaders() }
+      });
+      if (res.status === 403) {
+        clearVendorAuthToken();
+        const refreshedToken = await ensureServerSession(true);
+        if (refreshedToken) {
+          res = await vendorAuthenticatedFetch('/api/admin/products/moderation', {
+            credentials: 'include',
+            headers: { Accept: 'application/json', ...getVendorAuthHeaders() }
+          });
+        }
+      }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data?.success || !Array.isArray(data.products)) {
+        throw new Error(data?.error || data?.message || `Product moderation request failed (HTTP ${res.status})`);
+      }
+      setProductsForModeration(data.products);
+    } catch (error: any) {
+      setProductModerationError(error?.message || 'Unable to load product moderation queue.');
+    } finally {
+      setProductModerationLoading(false);
+    }
+  };
+
+  const handleProductModeration = async (id: string, status: 'APPROVED' | 'REJECTED') => {
+    setProductReviewId(id);
+    setProductModerationError(null);
+    try {
+      let res = await vendorAuthenticatedFetch(`/api/admin/products/${encodeURIComponent(id)}/moderation`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json', ...getVendorAuthHeaders() },
+        body: JSON.stringify({ status, notes: productReviewNotes.trim() })
+      });
+      if (res.status === 403) {
+        clearVendorAuthToken();
+        const refreshedToken = await ensureServerSession(true);
+        if (refreshedToken) {
+          res = await vendorAuthenticatedFetch(`/api/admin/products/${encodeURIComponent(id)}/moderation`, {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json', ...getVendorAuthHeaders() },
+            body: JSON.stringify({ status, notes: productReviewNotes.trim() })
+          });
+        }
+      }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data?.success) throw new Error(data?.error || data?.message || `Moderation failed (HTTP ${res.status})`);
+      setProductReviewNotes('');
+      await loadProductsForModeration();
+    } catch (error: any) {
+      setProductModerationError(error?.message || 'Unable to submit product moderation decision.');
+    } finally {
+      setProductReviewId(null);
+    }
+  };
+
+  React.useEffect(() => {
+    if (activeTab === 'product_moderation') void loadProductsForModeration();
+  }, [activeTab]);
 
   const handleVendorReview = async (
     id: string,
@@ -587,6 +662,7 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
           { id: 'backup_recovery', label: 'Backup & Recovery', icon: <HardDrive className="w-4 h-4" /> },
           { id: 'incidents', label: 'Incident Management', icon: <Flame className="w-4 h-4" />, count: incidentsList.filter(i => i.status !== 'RESOLVED').length },
           { id: 'vendor_compliance', label: 'Merchant Compliance Queue', icon: <UserCheck className="w-4 h-4" />, count: vendorApplications.filter(a => ['PENDING_REVIEW', 'UNDER_REVIEW', 'ACTION_REQUIRED'].includes(a?.status)).length },
+          { id: 'product_moderation', label: 'Product Moderation Queue', icon: <ShieldCheck className="w-4 h-4" />, count: productsForModeration.length },
           { id: 'users', label: 'Users & Identity Directory', icon: <Users className="w-4 h-4" />, count: filteredUsers.length },
           { id: 'rbac', label: 'RBAC & Permissions', icon: <Key className="w-4 h-4" />, count: roleDefinitions.length },
           { id: 'config', label: 'Marketplace Configuration', icon: <Sliders className="w-4 h-4" /> },
@@ -719,6 +795,82 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
                       </div>
                     </div>
                   )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+
+      {/* SERVER-AUTHORITATIVE PRODUCT MODERATION QUEUE */}
+      {activeTab === 'product_moderation' && (
+        <div className="space-y-6">
+          <div className="p-5 rounded-3xl bg-slate-900 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-black text-white flex items-center gap-2">
+                <ShieldCheck className="w-5 h-5 text-emerald-400" />
+                Product Moderation Review Queue
+              </h2>
+              <p className="text-xs text-slate-400 mt-1">
+                New listings and merchant edits remain hidden until an authorized reviewer approves them.
+              </p>
+            </div>
+            <button onClick={() => void loadProductsForModeration()} disabled={productModerationLoading}
+              className="px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 disabled:opacity-50 text-white text-xs font-bold flex items-center gap-2">
+              <RefreshCw className={`w-3.5 h-3.5 ${productModerationLoading ? 'animate-spin' : ''}`} />
+              Refresh Queue
+            </button>
+          </div>
+          {productModerationError && (
+            <div className="p-4 rounded-2xl bg-red-950/40 border border-red-800 text-red-200 text-xs">
+              <div className="font-bold">Product moderation queue unavailable</div>
+              <div className="mt-1">{productModerationError}</div>
+              <div className="mt-2 text-red-300/80">Only an authenticated PLATFORM_ADMIN or COMPLIANCE_OFFICER session can review listings.</div>
+            </div>
+          )}
+          {!productModerationLoading && !productModerationError && productsForModeration.length === 0 && (
+            <div className="p-10 rounded-3xl bg-slate-900 border border-slate-800 text-center">
+              <CheckCircle2 className="w-10 h-10 mx-auto text-emerald-400 mb-3" />
+              <div className="text-sm font-bold text-white">No products awaiting moderation</div>
+              <div className="text-xs text-slate-400 mt-1">New listings and edited listings will appear here.</div>
+            </div>
+          )}
+          <div className="grid gap-4">
+            {productsForModeration.map((product) => {
+              const reviewing = productReviewId === product.id;
+              return (
+                <div key={product.id} className="p-5 rounded-3xl bg-slate-900 border border-slate-800 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="font-black text-white">{product.title || 'Untitled listing'}</h3>
+                    <span className="px-2 py-1 rounded-lg bg-amber-950 text-amber-300 border border-amber-800 text-[10px] font-black">
+                      {product.moderationStatus || 'PENDING_REVIEW'}
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-300 whitespace-pre-wrap">{product.description || 'No description supplied.'}</p>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] text-slate-400">
+                    <span>Seller: <b className="text-slate-200">{product.sellerName || product.sellerId}</b></span>
+                    <span>Price: <b className="text-slate-200">{product.pricePi} π</b></span>
+                    <span>Stock: <b className="text-slate-200">{product.stock}</b></span>
+                    <span>Category: <b className="text-slate-200">{product.marketplaceCategory || product.category || '—'}</b></span>
+                  </div>
+                  <textarea value={productReviewId === product.id ? productReviewNotes : ''}
+                    onChange={(e) => setProductReviewNotes(e.target.value)}
+                    onFocus={() => setProductReviewId(product.id)}
+                    placeholder="Moderation notes (optional)..."
+                    className="w-full h-16 bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-white focus:outline-none" />
+                  <div className="flex flex-wrap gap-2">
+                    <button disabled={Boolean(productReviewId && productReviewId !== product.id) || reviewing}
+                      onClick={() => void handleProductModeration(product.id, 'REJECTED')}
+                      className="px-3 py-2 rounded-xl bg-red-950 text-red-300 border border-red-800 text-xs font-bold disabled:opacity-50">
+                      Reject Listing
+                    </button>
+                    <button disabled={reviewing || Number(product.stock || 0) <= 0}
+                      onClick={() => void handleProductModeration(product.id, 'APPROVED')}
+                      className="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold disabled:opacity-50">
+                      {reviewing ? 'Submitting…' : 'Approve Listing'}
+                    </button>
+                  </div>
                 </div>
               );
             })}
