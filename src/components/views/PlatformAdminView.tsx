@@ -854,9 +854,8 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
                     <span>Stock: <b className="text-slate-200">{product.stock}</b></span>
                     <span>Category: <b className="text-slate-200">{product.marketplaceCategory || product.category || '—'}</b></span>
                   </div>
-                  <textarea value={productReviewId === product.id ? productReviewNotes : ''}
+                  <textarea value={productReviewNotes}
                     onChange={(e) => setProductReviewNotes(e.target.value)}
-                    onFocus={() => setProductReviewId(product.id)}
                     placeholder="Moderation notes (optional)..."
                     className="w-full h-16 bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-white focus:outline-none" />
                   <div className="flex flex-wrap gap-2">
