@@ -10,4 +10,4 @@ Disallow: /vendor/
 Disallow: /account/
 Disallow: /checkout/
 
-Sitemap: https://iddsn.com/sitemap.xml
+Sitemap: https://iddsnn.com/sitemap.xml
