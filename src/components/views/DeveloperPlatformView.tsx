@@ -75,7 +75,7 @@ export const DeveloperPlatformView: React.FC<DeveloperPlatformViewProps> = ({
   // State slices
   const [health, setHealth] = useState<DeveloperPlatformHealthSummary>(engine.getHealthSummary());
   const [endpoints, setEndpoints] = useState<ApiEndpoint[]>(engine.getEndpoints());
-  const [connectors, set{t('developer.connectors')}] = useState<IntegrationConnector[]>(engine.get{t('developer.connectors')}());
+  const [connectors, setConnectors] = useState<IntegrationConnector[]>(engine.getConnectors());
   const [webhooks, setWebhooks] = useState<WebhookSubscription[]>(engine.getWebhooks());
   const [webhookLogs, setWebhookLogs] = useState<WebhookDeliveryLog[]>(engine.getWebhookLogs());
   const [plugins, setPlugins] = useState<MarketplacePlugin[]>(engine.getPlugins());
@@ -118,7 +118,7 @@ export const DeveloperPlatformView: React.FC<DeveloperPlatformViewProps> = ({
   const refreshState = () => {
     setHealth(engine.getHealthSummary());
     setEndpoints(engine.getEndpoints());
-    set{t('developer.connectors')}(engine.get{t('developer.connectors')}());
+    setConnectors(engine.getConnectors());
     setWebhooks(engine.getWebhooks());
     setWebhookLogs(engine.getWebhookLogs());
     setPlugins(engine.getPlugins());
@@ -149,7 +149,7 @@ export const DeveloperPlatformView: React.FC<DeveloperPlatformViewProps> = ({
 
   const handleToggleConnector = (id: string) => {
     const updated = engine.toggleConnectorStatus(id);
-    set{t('developer.connectors')}(updated);
+    setConnectors(updated);
     refreshState();
     showToast('Integration status updated.');
   };
@@ -319,7 +319,7 @@ export const DeveloperPlatformView: React.FC<DeveloperPlatformViewProps> = ({
           <button
             onClick={() => onNavigateSection && onNavigateSection('pi-diagnostic')}
             className="px-3 py-1.5 rounded-xl bg-indigo-900/80 hover:bg-indigo-800 border border-indigo-600 text-indigo-200 text-xs font-bold transition-all flex items-center gap-1.5"
-            title="{t('developer.launchDiagnostics')}"
+            title={t('developer.launchDiagnostics')}
           >
             <Terminal className="w-3.5 h-3.5 text-indigo-300" />
             <span>{t('developer.piDiagnostics')}</span>
@@ -380,15 +380,15 @@ export const DeveloperPlatformView: React.FC<DeveloperPlatformViewProps> = ({
       {/* Main Tab Bar */}
       <div className="flex items-center gap-1 overflow-x-auto no-scrollbar pb-2 border-b border-slate-800">
         {[
-          { id: 'gateway', label: '{t('developer.apiGateway')} & Routes', icon: Server },
-          { id: 'integrations', label: '{t('developer.integrationHub')}', icon: Layers },
-          { id: 'webhooks', label: '{t('developer.webhookEngine')}', icon: Webhook },
-          { id: 'plugins', label: '{t('developer.pluginMarketplace')}', icon: Package },
-          { id: 'portal', label: '{t('developer.apiPortal')}', icon: Terminal },
-          { id: 'config', label: '{t('developer.configFlags')}', icon: Sliders },
-          { id: 'event_bus', label: '{t('developer.eventBus')}', icon: Radio },
-          { id: 'observability', label: '{t('developer.observability')}', icon: Activity },
-          { id: 'access_security', label: '{t('developer.apiKeysAudit')}', icon: Key }
+          { id: 'gateway', label: t('developer.apiGateway') + ' & Routes', icon: Server },
+          { id: 'integrations', label: t('developer.integrationHub'), icon: Layers },
+          { id: 'webhooks', label: t('developer.webhookEngine'), icon: Webhook },
+          { id: 'plugins', label: t('developer.pluginMarketplace'), icon: Package },
+          { id: 'portal', label: t('developer.apiPortal'), icon: Terminal },
+          { id: 'config', label: t('developer.configFlags'), icon: Sliders },
+          { id: 'event_bus', label: t('developer.eventBus'), icon: Radio },
+          { id: 'observability', label: t('developer.observability'), icon: Activity },
+          { id: 'access_security', label: t('developer.apiKeysAudit'), icon: Key }
         ].map(tab => {
           const IconComponent = tab.icon;
           const isActive = activeTab === tab.id;
