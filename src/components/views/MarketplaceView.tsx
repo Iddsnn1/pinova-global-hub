@@ -48,6 +48,7 @@ import { MarketplaceCategory } from '../../types/navigation';
 import { MARKETPLACE_CATEGORIES, getMarketplaceCategoryDef, getMarketplaceSubcategories, resolveMarketplaceCategory } from '../../data/categoryData';
 import { ProductCard } from '../ProductCard';
 import { CatalogFilterBar, FilterOptions } from '../CatalogFilterBar';
+import { useTranslation } from '../../context/LanguageContext';
 
 interface MarketplaceViewProps {
   selectedCategory: MarketplaceCategory;
@@ -84,6 +85,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
   onOpenSellerStudio,
   recentlyViewedProducts
 }) => {
+  const { t } = useTranslation();
   // Search & Type state for primary discovery
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedType, setSelectedType] = useState<'all' | 'physical' | 'digital' | 'service'>('all');
@@ -302,7 +304,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
               <div className="max-w-3xl space-y-3">
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-950/80 border border-purple-700/60 text-purple-300 text-xs font-extrabold uppercase tracking-wider shadow-inner">
                   <ShoppingBag className="w-3.5 h-3.5 text-amber-400" />
-                  <span>PiNova Global Marketplace</span>
+                  <span>{t('marketplace.brand')}</span>
                 </div>
 
                 <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white leading-tight">
@@ -318,15 +320,15 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
               <div className="flex flex-wrap items-center gap-3 sm:gap-6 pt-1 text-xs font-bold text-slate-300">
                 <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800/60 border border-purple-500/30 text-purple-200">
                   <ShieldCheck className="w-4 h-4 text-purple-400" />
-                  <span>Verified Merchants</span>
+                  <span>{t('marketplace.verifiedMerchants')}</span>
                 </div>
                 <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800/60 border border-amber-500/30 text-amber-300">
                   <Coins className="w-4 h-4 text-amber-400" />
-                  <span>Official Pi Payments</span>
+                  <span>{t('marketplace.officialPiPayments')}</span>
                 </div>
                 <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800/60 border border-emerald-500/30 text-emerald-300">
                   <Lock className="w-4 h-4 text-emerald-400" />
-                  <span>PSTP Escrow Protection</span>
+                  <span>{t('marketplace.escrowProtection')}</span>
                 </div>
                 {onOpenSellerStudio && (
                   <button
@@ -334,7 +336,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
                     className="sm:ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-900/60 hover:bg-purple-800/80 border border-purple-500/40 text-purple-200 transition-colors cursor-pointer"
                   >
                     <Store className="w-4 h-4 text-purple-300" />
-                    <span>Seller Studio</span>
+                    <span>{t('marketplace.sellerStudio')}</span>
                   </button>
                 )}
               </div>
@@ -347,7 +349,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search products, services, merchants, categories, or keywords..."
+                    placeholder={t('marketplace.searchPlaceholder')}
                     className="w-full pl-11 pr-24 py-3 rounded-xl bg-slate-900/90 text-white placeholder-slate-400 text-xs sm:text-sm border border-slate-700 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 outline-none transition-all"
                   />
                   <div className="absolute right-2 flex items-center gap-1.5">
@@ -355,7 +357,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
                       <button
                         onClick={() => setSearchQuery('')}
                         className="p-1.5 rounded-full hover:bg-slate-800 text-slate-400 hover:text-white transition-colors"
-                        title="Clear search"
+                        title={t('marketplace.clearSearch')}
                       >
                         <X className="w-4 h-4" />
                       </button>
@@ -371,7 +373,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
                       className="px-3 py-1.5 rounded-lg bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-xs font-extrabold flex items-center gap-1 shadow-md transition-all"
                     >
                       <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-                      <span className="hidden sm:inline">Search</span>
+                      <span className="hidden sm:inline">{t('marketplace.search')}</span>
                     </button>
                   </div>
                 </div>
@@ -399,7 +401,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
                       }`}
                     >
                       <Package className="w-3.5 h-3.5" />
-                      <span>Physical Goods</span>
+                      <span>{t('marketplace.physicalGoods')}</span>
                     </button>
 
                     <button
@@ -411,7 +413,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
                       }`}
                     >
                       <Download className="w-3.5 h-3.5" />
-                      <span>Digital Tokens</span>
+                      <span>{t('marketplace.digitalTokens')}</span>
                     </button>
 
                     <button
@@ -423,7 +425,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
                       }`}
                     >
                       <Briefcase className="w-3.5 h-3.5" />
-                      <span>Services</span>
+                      <span>{t('marketplace.services')}</span>
                     </button>
                   </div>
 
@@ -436,7 +438,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
                         className="rounded accent-purple-600 cursor-pointer"
                       />
                       <ShieldCheck className="w-3.5 h-3.5 text-purple-400" />
-                      <span>Verified Only</span>
+                      <span>{t('marketplace.verifiedOnly')}</span>
                     </label>
 
                     <button
@@ -444,7 +446,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
                       className="px-3 py-1.5 rounded-xl bg-purple-900/50 hover:bg-purple-800/60 text-amber-300 border border-purple-700/50 text-xs font-bold flex items-center gap-1.5 transition-colors"
                     >
                       <Sparkles className="w-3.5 h-3.5 text-amber-300 animate-pulse" />
-                      <span>AI Concierge</span>
+                      <span>{t('marketplace.aiConcierge')}</span>
                     </button>
                   </div>
                 </div>
@@ -453,7 +455,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
               {/* 3. QUICK ACCESS ROW */}
               <div className="space-y-1 pt-1">
                 <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
-                  <span className="text-slate-400 text-xs font-bold shrink-0">Quick Access:</span>
+                  <span className="text-slate-400 text-xs font-bold shrink-0">{t('marketplace.quickAccess')}</span>
                   {[
                     { label: '🔥 Flash Deals', action: () => onSelectCategory('deals' as any), highlight: true },
                     { label: '⭐ Top Rated', action: () => { setSelectedType('all'); setSearchQuery(''); setCategoryFilters(prev => ({ ...prev, sortBy: 'rating', minRating: 4.8 })); onSelectCategory('all'); } },
@@ -491,7 +493,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
               <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
                 <div>
                   <h2 className="text-xl font-black text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                    <span>Search Results</span>
+                    <span>{t('marketplace.searchResults')}</span>
                     <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20">
                       {searchMatchedProducts.length} items found
                     </span>
@@ -510,7 +512,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
                   className="text-xs font-bold text-purple-600 dark:text-purple-400 hover:underline flex items-center gap-1"
                 >
                   <X className="w-3.5 h-3.5" />
-                  <span>Reset Search</span>
+                  <span>{t('marketplace.resetSearch')}</span>
                 </button>
               </div>
 
@@ -519,7 +521,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
                 <div className="space-y-3">
                   <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
                     <ShieldCheck className="w-4 h-4 text-purple-600" />
-                    <span>Matching Stores ({searchMatchedVendors.length})</span>
+                    <span>{t('marketplace.matchingStores', { count: searchMatchedVendors.length })}</span>
                   </h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                     {searchMatchedVendors.map((vendor) => (
@@ -563,7 +565,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
                   <p className="font-bold text-slate-800 dark:text-slate-200 text-sm">
                     No items found matching your search query.
                   </p>
-                  <p className="text-xs text-slate-500">Try broadening your search term or clearing the type filters.</p>
+                  <p className="text-xs text-slate-500">{t('marketplace.broadenSearch')}</p>
                   <button
                     onClick={() => {
                       setSearchQuery('');
@@ -610,7 +612,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
                   <div>
                     <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 flex items-center gap-2">
                       <LayoutGrid className="w-6 h-6 text-purple-600 dark:text-purple-400" />
-                      <span>Explore Categories</span>
+                      <span>{t('marketplace.exploreCategories')}</span>
                     </h2>
                     <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
                       Visual discovery across all 18 canonical global commerce sectors
@@ -683,7 +685,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
 
                           {/* Interactive Key Subcategory Chips */}
                           <div className="pt-2 border-t border-slate-100 dark:border-slate-800/80 space-y-1.5">
-                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Popular Subcategories:</span>
+                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">{t('marketplace.popularSubcategories')}</span>
                             <div className="flex flex-wrap gap-1.5">
                               {keySubcategories.map((sub, sIdx) => (
                                 <button
@@ -705,9 +707,9 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
                             onClick={() => onSelectCategory(cat.id)}
                             className="pt-1 flex items-center justify-between text-xs font-bold text-purple-600 dark:text-purple-400 cursor-pointer group-hover:text-purple-500"
                           >
-                            <span>Browse Catalog</span>
+                            <span>{t('marketplace.browseCatalog')}</span>
                             <span className="flex items-center gap-0.5 text-[11px]">
-                              <span>View All</span>
+                              <span>{t('marketplace.viewAll')}</span>
                               <ArrowUpRight className="w-3.5 h-3.5" />
                             </span>
                           </div>
@@ -725,7 +727,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
                       className="px-6 py-2.5 rounded-2xl bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-bold shadow-sm hover:shadow transition-all inline-flex items-center gap-2"
                     >
                       <LayoutGrid className="w-4 h-4 text-purple-500" />
-                      <span>View All 18 Canonical Categories ({MARKETPLACE_CATEGORIES.length - 8} more)</span>
+                      <span>{t('marketplace.viewAllCategories', { count: MARKETPLACE_CATEGORIES.length - 8 })}</span>
                       <ChevronRight className="w-4 h-4 text-slate-400" />
                     </button>
                   </div>
@@ -738,7 +740,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
                   <div>
                     <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 flex items-center gap-2">
                       <Sparkles className="w-5 h-5 text-amber-500" />
-                      <span>Recommended for You</span>
+                      <span>{t('marketplace.recommended')}</span>
                     </h2>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                       Curated flagship listings from verified merchants & creators worldwide
@@ -752,7 +754,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
                     }}
                     className="text-xs font-bold text-purple-600 dark:text-purple-400 hover:underline flex items-center gap-1"
                   >
-                    <span>View More</span>
+                    <span>{t('marketplace.viewMore')}</span>
                     <ChevronRight className="w-4 h-4" />
                   </button>
                 </div>
@@ -791,7 +793,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
                         </div>
                         <div>
                           <h3 className="text-lg font-black text-white flex items-center gap-2">
-                            <span>Pi Flash Deals & Discounts</span>
+                            <span>{t('marketplace.flashDeals')}</span>
                             <span className="px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[10px] font-black uppercase">
                               Limited Time
                             </span>
@@ -806,7 +808,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
                         onClick={() => onSelectCategory('deals' as any)}
                         className="text-xs font-bold text-amber-300 hover:text-amber-200 flex items-center gap-1"
                       >
-                        <span>All Deals</span>
+                        <span>{t('marketplace.allDeals')}</span>
                         <ChevronRight className="w-4 h-4" />
                       </button>
                     </div>
@@ -931,7 +933,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
                 <section className="max-w-7xl mx-auto px-4 sm:px-6 space-y-4 pt-6 border-t border-slate-200 dark:border-slate-800">
                   <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
                     <Clock className="w-4 h-4 text-purple-500" />
-                    <span>Recently Viewed Items</span>
+                    <span>{t('marketplace.recentlyViewed')}</span>
                   </h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
                     {recentlyViewedProducts.slice(0, 5).map((product) => (
@@ -979,7 +981,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-amber-300 text-xs font-bold transition-colors cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4" />
-                <span>All Categories</span>
+                <span>{t('marketplace.allCategories')}</span>
               </button>
 
               <div className="flex items-center gap-3">
@@ -1008,7 +1010,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
                         : 'bg-slate-800/90 hover:bg-slate-700/90 text-purple-300 border border-purple-900/60'
                     }`}
                   >
-                    <span>All Items</span>
+                    <span>{t('marketplace.allItems')}</span>
                   </button>
                   {currentSubcategoryDefs.map((sub) => {
                     const isActive = activeSubcategory === sub.name;
@@ -1143,7 +1145,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
           {/* Recently Viewed Products */}
           {recentlyViewedProducts.length > 0 && (
             <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-4 pt-6 border-t border-slate-200 dark:border-slate-800">
-              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">Recently Viewed Items</h3>
+              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">{t('marketplace.recentlyViewed')}</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
                 {recentlyViewedProducts.slice(0, 5).map((product) => (
                   <ProductCard
