@@ -112,7 +112,7 @@ export const FutureServicesView: React.FC<FutureServicesViewProps> = ({
             Authoritative Pi Payment Verification
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            All future services strictly inherit the fail-closed Pi Network Platform API verification (<code className="text-[10px] font-mono bg-slate-100 dark:bg-slate-800 px-1 py-0.5 rounded">/v2/payments</code>) and PSTP Escrow protection.
+            {t('future.paymentVerificationBefore')} <code className="text-[10px] font-mono bg-slate-100 dark:bg-slate-800 px-1 py-0.5 rounded">/v2/payments</code>{t('future.paymentVerificationAfter')}
           </p>
         </div>
 
