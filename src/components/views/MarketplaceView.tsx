@@ -457,16 +457,16 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
                 <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
                   <span className="text-slate-400 text-xs font-bold shrink-0">{t('marketplace.quickAccess')}</span>
                   {[
-                    { label: '🔥 ' + t('marketplace.quickFlashDeals')', action: () => onSelectCategory('deals' as any), highlight: true },
-                    { label: '⭐ ' + t('marketplace.quickTopRated')', action: () => { setSelectedType('all'); setSearchQuery(''); setCategoryFilters(prev => ({ ...prev, sortBy: 'rating', minRating: 4.8 })); onSelectCategory('all'); } },
-                    { label: '🆕 ' + t('marketplace.quickNewArrivals')', action: () => { setSelectedType('all'); setSearchQuery(''); setCategoryFilters(prev => ({ ...prev, sortBy: 'newest' })); onSelectCategory('all'); } },
-                    { label: '🏪 ' + t('marketplace.quickVerifiedStores')', action: () => { setVerifiedOnly(true); } },
-                    { label: '⚡ ' + t('marketplace.quickTechServices')', action: () => onSelectCategory('professional_services') },
-                    { label: '📱 ' + t('marketplace.quickMobileTech')', action: () => onSelectCategory('phones_mobile') },
-                    { label: '💻 ' + t('marketplace.quickLaptopsIT')', action: () => onSelectCategory('computers_technology') },
-                    { label: '🚗 ' + t('marketplace.quickAutomotive')', action: () => onSelectCategory('automotive_transport') },
-                    { label: '🏠 ' + t('marketplace.quickHomeLiving')', action: () => onSelectCategory('home_living') },
-                    { label: '💎 ' + t('marketplace.quickFashionBeauty')', action: () => onSelectCategory('fashion_beauty') }
+                    { label: '🔥 ' + t('marketplace.quickFlashDeals'), action: () => onSelectCategory('deals' as any), highlight: true },
+                    { label: '⭐ ' + t('marketplace.quickTopRated'), action: () => { setSelectedType('all'); setSearchQuery(''); setCategoryFilters(prev => ({ ...prev, sortBy: 'rating', minRating: 4.8 })); onSelectCategory('all'); } },
+                    { label: '🆕 ' + t('marketplace.quickNewArrivals'), action: () => { setSelectedType('all'); setSearchQuery(''); setCategoryFilters(prev => ({ ...prev, sortBy: 'newest' })); onSelectCategory('all'); } },
+                    { label: '🏪 ' + t('marketplace.quickVerifiedStores'), action: () => { setVerifiedOnly(true); } },
+                    { label: '⚡ ' + t('marketplace.quickTechServices'), action: () => onSelectCategory('professional_services') },
+                    { label: '📱 ' + t('marketplace.quickMobileTech'), action: () => onSelectCategory('phones_mobile') },
+                    { label: '💻 ' + t('marketplace.quickLaptopsIT'), action: () => onSelectCategory('computers_technology') },
+                    { label: '🚗 ' + t('marketplace.quickAutomotive'), action: () => onSelectCategory('automotive_transport') },
+                    { label: '🏠 ' + t('marketplace.quickHomeLiving'), action: () => onSelectCategory('home_living') },
+                    { label: '💎 ' + t('marketplace.quickFashionBeauty'), action: () => onSelectCategory('fashion_beauty') }
                   ].map((btn, idx) => (
                     <button
                       key={idx}
