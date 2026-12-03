@@ -6,7 +6,7 @@ const MAX_SOURCE_LENGTH = 600;
 const MAX_TRANSLATION_LENGTH = 1200;
 
 /** Accept only small, plain UI-copy batches. Never pass user or account content to the translation provider. */
-export function sanitizeTranslationBatch(value: unknown): TranslationBatch | null {
+export function sanitizeTranslationBatch(value: unknown, allowedSources?: TranslationBatch): TranslationBatch | null {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
   const entries = Object.entries(value as Record<string, unknown>);
   if (entries.length < 1 || entries.length > MAX_ENTRIES) return null;
@@ -16,6 +16,7 @@ export function sanitizeTranslationBatch(value: unknown): TranslationBatch | nul
     if (!KEY_PATTERN.test(key) || typeof source !== 'string') return null;
     const text = source.trim();
     if (!text || text.length > MAX_SOURCE_LENGTH) return null;
+    if (allowedSources && allowedSources[key] !== text) return null;
     clean[key] = text;
   }
   return clean;
