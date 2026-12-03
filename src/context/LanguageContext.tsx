@@ -4,11 +4,56 @@ import { LanguageMeta, TextDirection, TranslationDictionary, TranslationAuditLog
 import { INITIAL_SUPPORTED_LANGUAGES } from '../data/i18nLanguages';
 import { getTranslation, LOCALES } from '../data/locales';
 
+type TranslationStatus = 'idle' | 'translating' | 'ready' | 'partial' | 'unavailable';
+
+const RTL_LANGUAGE_CODES = new Set(['ar', 'fa', 'he', 'ur', 'ps', 'sd', 'ug', 'yi']);
+
+function createBrowserLanguageMeta(localeTag: string): LanguageMeta {
+  const normalized = localeTag.replace('_', '-');
+  let languageCode = normalized.split('-')[0].toLowerCase();
+  let regionCode = 'GLOBAL';
+  try {
+    const locale = new Intl.Locale(normalized);
+    languageCode = locale.language.toLowerCase();
+    regionCode = locale.region || 'GLOBAL';
+  } catch {
+    // Keep the normalized language subtag when Intl.Locale cannot parse the browser value.
+  }
+
+  let name = languageCode;
+  let nativeName = languageCode;
+  try {
+    name = new Intl.DisplayNames(['en'], { type: 'language' }).of(languageCode) || languageCode;
+    nativeName = new Intl.DisplayNames([languageCode], { type: 'language' }).of(languageCode) || name;
+  } catch {
+    // Language names are a convenience only; translation still uses the language code.
+  }
+
+  const isRtl = RTL_LANGUAGE_CODES.has(languageCode);
+  return {
+    code: languageCode,
+    name,
+    nativeName,
+    flag: '🌐',
+    dir: isRtl ? 'rtl' : 'ltr',
+    enabled: true,
+    regionCode,
+    localCurrencyCode: '',
+    localCurrencySymbol: '',
+    exchangeRateToUsd: 0,
+    dateFormat: 'locale',
+    timeFormat: '24h',
+    completionPercentage: 0,
+    isRtl
+  };
+}
+
 interface LanguageContextType {
   currentLanguage: LanguageMeta;
   languages: LanguageMeta[];
   dir: TextDirection;
   isRTL: boolean;
+  translationStatus: TranslationStatus;
   setLanguage: (code: string) => void;
   t: (key: string, params?: Record<string, string | number>, fallback?: string) => string;
   formatDate: (date: string | Date | number, options?: Intl.DateTimeFormatOptions) => string;
@@ -69,17 +114,23 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         if (found) return found;
       }
 
-      // Browser detection
-      const navLang = navigator.language || (navigator as any).userLanguage || '';
-      if (navLang) {
-        // Direct match e.g. 'ha', 'ar', 'fr', 'zh-CN'
-        const direct = languages.find((l) => l.code.toLowerCase() === navLang.toLowerCase() && l.enabled);
+      const browserLocales = Array.from(new Set([
+        ...(Array.isArray(navigator.languages) ? navigator.languages : []),
+        navigator.language || (navigator as any).userLanguage || ''
+      ].filter(Boolean)));
+
+      for (const browserLocale of browserLocales) {
+        const normalized = browserLocale.replace('_', '-');
+        const direct = languages.find((l) => l.code.toLowerCase() === normalized.toLowerCase() && l.enabled);
         if (direct) return direct;
 
-        // Prefix match e.g. 'en-US' -> 'en'
-        const prefix = navLang.split('-')[0];
-        const prefixMatch = languages.find((l) => l.code.toLowerCase() === prefix.toLowerCase() && l.enabled);
+        const prefix = normalized.split('-')[0].toLowerCase();
+        const prefixMatch = languages.find((l) => l.code.toLowerCase() === prefix && l.enabled);
         if (prefixMatch) return prefixMatch;
+
+        if (prefix && /^[a-z]{2,3}$/.test(prefix)) {
+          return createBrowserLanguageMeta(normalized);
+        }
       }
     } catch (err) {
       console.warn('Language detection error:', err);
@@ -90,6 +141,117 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const [currentLanguage, setCurrentLanguage] = useState<LanguageMeta>(detectInitialLanguage);
+  const [translationStatus, setTranslationStatus] = useState<TranslationStatus>('idle');
+
+  // Register a browser-detected language that is not in the preloaded language catalog.
+  useEffect(() => {
+    setLanguages((prev) => prev.some((language) => language.code === currentLanguage.code)
+      ? prev
+      : [...prev, currentLanguage]);
+  }, [currentLanguage]);
+
+  // Automatically fill missing interface translations. Only bundled UI copy is sent to the
+  // server; personal data, product content, payment data, and account information are excluded.
+  useEffect(() => {
+    const languageCode = currentLanguage.code;
+    if (languageCode === 'en') {
+      setTranslationStatus('ready');
+      return;
+    }
+
+    const baseDictionary = LOCALES[languageCode] || {};
+    const savedDictionary = customDicts[languageCode] || {};
+    const manualReviewKeys = new Set([
+      'cart.escrowFee',
+      'cart.networkFee',
+      'cart.totalPi',
+      'product.escrowProtected'
+    ]);
+    const manualReviewPrefixes = ['checkout.', 'pstp.', 'receipt.'];
+    const sourceEntries = Object.entries(LOCALES.en || {});
+    const pendingEntries = sourceEntries.filter(([key]) =>
+      !baseDictionary[key] &&
+      !savedDictionary[key] &&
+      !manualReviewKeys.has(key) &&
+      !manualReviewPrefixes.some((prefix) => key.startsWith(prefix))
+    );
+    const reviewCount = sourceEntries.filter(([key]) =>
+      manualReviewKeys.has(key) || manualReviewPrefixes.some((prefix) => key.startsWith(prefix))
+    ).length;
+
+    if (pendingEntries.length === 0) {
+      setTranslationStatus(reviewCount > 0 ? 'partial' : 'ready');
+      return;
+    }
+
+    const controller = new AbortController();
+    let cancelled = false;
+
+    const translateMissingEntries = async () => {
+      setTranslationStatus('translating');
+      let translatedCount = 0;
+      try {
+        for (let offset = 0; offset < pendingEntries.length; offset += 35) {
+          const batch = Object.fromEntries(pendingEntries.slice(offset, offset + 35));
+          const response = await fetch('/api/i18n/translate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              languageCode,
+              languageName: currentLanguage.name,
+              entries: batch
+            }),
+            signal: controller.signal
+          });
+
+          if (!response.ok) {
+            throw new Error(`TRANSLATION_HTTP_${response.status}`);
+          }
+
+          const payload = await response.json();
+          const rawTranslations = payload?.translations;
+          if (!rawTranslations || typeof rawTranslations !== 'object' || Array.isArray(rawTranslations)) {
+            throw new Error('TRANSLATION_RESPONSE_INVALID');
+          }
+
+          const safeTranslations = Object.fromEntries(
+            Object.entries(rawTranslations).filter(([key, value]) =>
+              Object.prototype.hasOwnProperty.call(batch, key) &&
+              typeof value === 'string' &&
+              value.trim().length > 0 &&
+              value.length <= 1200
+            )
+          ) as TranslationDictionary;
+
+          if (Object.keys(safeTranslations).length > 0) {
+            translatedCount += Object.keys(safeTranslations).length;
+            setCustomDicts((prev) => ({
+              ...prev,
+              [languageCode]: {
+                ...(prev[languageCode] || {}),
+                ...safeTranslations
+              }
+            }));
+          }
+        }
+
+        if (!cancelled) {
+          setTranslationStatus(translatedCount === pendingEntries.length && reviewCount === 0 ? 'ready' : 'partial');
+        }
+      } catch (error) {
+        if (!cancelled && (error as Error)?.name !== 'AbortError') {
+          console.warn('[PiNova i18n] Automatic translation unavailable; English fallback remains active.', error);
+          setTranslationStatus(translatedCount > 0 ? 'partial' : 'unavailable');
+        }
+      }
+    };
+
+    void translateMissingEntries();
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, [currentLanguage.code]);
 
   // Apply RTL and HTML attributes on language change
   useEffect(() => {
@@ -302,7 +464,7 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       getMissingKeysCount,
       auditLogs
     }),
-    [currentLanguage, languages, dir, isRTL, customDicts, auditLogs]
+    [currentLanguage, languages, dir, isRTL, translationStatus, customDicts, auditLogs]
   );
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
