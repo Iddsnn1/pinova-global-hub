@@ -391,7 +391,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <div className="flex items-center gap-2">
                   <span className="font-mono text-xs sm:text-sm font-black text-slate-900 dark:text-white">
-                    {orderId || '{t('home.noActiveOrder')}'}
+                    {orderId || t('home.noActiveOrder')}
                   </span>
                   {displayOrder && (
                     <span className="text-[11px] text-amber-500 dark:text-amber-400 font-bold hidden sm:inline">
