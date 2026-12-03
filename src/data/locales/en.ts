@@ -268,4 +268,13 @@ export const enDictionary: TranslationDictionary = {
   'footer.privacy': "Privacy Policy",
   'footer.terms': "Terms of Service",
   'footer.apiCompliance': "Pi Network API Compliance",
+
+  // Header navigation and search labels
+  'nav.back': "Back",
+  'nav.searchPlaceholder': "Search products, merchants, services, utilities, or orders...",
+  'nav.searchAction': "Search",
+  'nav.scanQr': "Scan QR",
+  'nav.merchant': "Merchant",
+  'nav.adminControlDesk': "Admin Control Desk",
+  'nav.goBack': "Go Back",
 };
