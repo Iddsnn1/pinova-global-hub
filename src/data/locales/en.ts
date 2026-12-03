@@ -39,6 +39,7 @@ export const enDictionary: TranslationDictionary = {
   'i18n.searchLanguage': 'Search language (e.g. Hausa, Arabic, French)...',
   'i18n.noLanguageMatch': 'No language found matching "{query}"',
   'i18n.active': '{count} Active',
+  'i18n.languages': 'Languages',
   'i18n.currencyNotConfigured': 'Currency not configured',
   'i18n.savedOnDevice': 'Preference saved on this device',
   'i18n.translating': 'Translating interface…',
