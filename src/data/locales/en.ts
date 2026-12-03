@@ -526,4 +526,18 @@ export const enDictionary: TranslationDictionary = {
   'education.supplies': "Supplies",
   'education.family': "Family",
   'education.bursar': "Bursar",
+
+  // AI Concierge overview
+  'ai.moduleTitle': "Module 7 — AI Commerce Intelligence & Automation Engine",
+  'ai.ecosystemTitle': "PiNova AI Ecosystem Engine",
+  'ai.ecosystemDescription': "Provider-agnostic AI architecture supporting Google Gemini, OpenAI, Anthropic, DeepSeek, Grok, and self-hosted models for natural language shopping, merchant SEO copywriting, automated moderation, smart pricing, and audit governance.",
+  'ai.activeProvider': "Active Provider",
+  'ai.piSdkCompliant': "Pi SDK v2 Compliant",
+  'ai.policyTitle': "Policy & Transparency Notice:",
+  'ai.policyBody': "AI-generated content within PiNova Global Hub provides automated recommendations and operational assistance only. Verified catalog and platform information is displayed separately. AI recommendations should not be interpreted as official Pi Network information or as platform guarantees.",
+  'ai.conciergeTitle': "AI Concierge & Intelligence Services",
+  'ai.canonicalServices': "9 Canonical Services",
+  'ai.launchDescription': "Tap any service to launch its authoritative workspace, neural model, and interactive tools.",
+  'ai.allServicesOperational': "All 9 Services Operational",
+  'ai.backToMatrix': "Back to 9 AI Services Matrix",
 };
