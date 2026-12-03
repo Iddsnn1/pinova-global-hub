@@ -693,7 +693,7 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
                         <textarea
                           value={vendorReviewNotes}
                           onChange={(e) => setVendorReviewNotes(e.target.value)}
-                          placeholder={t('admin.complianceNotesPlaceholder)}
+                          placeholder={t('admin.complianceNotesPlaceholder')}
                           className="w-full h-20 bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-white focus:outline-none"
                         />
                       )}
