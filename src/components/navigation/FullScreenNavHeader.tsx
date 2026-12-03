@@ -220,7 +220,7 @@ export const FullScreenNavHeader: React.FC<FullScreenNavHeaderProps> = ({
             title="Marketplace Menu"
           >
             <Package className="w-4 h-4 text-purple-400" />
-            <span className="hidden xl:inline">Marketplace</span>
+            <span className="hidden xl:inline">{t('nav.marketplaceShort')}</span>
           </button>
 
           {/* Merchant Studio Shortcut */}
@@ -240,7 +240,7 @@ export const FullScreenNavHeader: React.FC<FullScreenNavHeaderProps> = ({
             title={t('nav.adminControlDesk')}
           >
             <ShieldCheck className="w-4 h-4 text-emerald-400" />
-            <span className="hidden xl:inline">Admin</span>
+            <span className="hidden xl:inline">{t('nav.adminShort')}</span>
           </button>
 
           {/* Language Selector Dropdown */}
@@ -287,7 +287,7 @@ export const FullScreenNavHeader: React.FC<FullScreenNavHeaderProps> = ({
                   </span>
                   <span className="text-[9px] font-extrabold text-emerald-400 uppercase tracking-wider flex items-center gap-1">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-                    <span>CONNECTED</span>
+                    <span>{t('nav.connectedUpper')}</span>
                   </span>
                 </div>
                 <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0 ml-0.5" />
@@ -297,10 +297,10 @@ export const FullScreenNavHeader: React.FC<FullScreenNavHeaderProps> = ({
                 <div className="absolute right-0 mt-2 w-64 bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl p-2 z-50 text-xs animate-in fade-in zoom-in-95 duration-150">
                   <div className="p-2.5 rounded-xl bg-slate-950 border border-slate-800 mb-2">
                     <div className="flex items-center justify-between">
-                      <span className="font-extrabold text-white text-xs">Pioneer ID</span>
+                      <span className="font-extrabold text-white text-xs">{t('nav.pioneerId')}</span>
                       <span className="px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[9px] font-bold flex items-center gap-1">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                        <span>Verified</span>
+                        <span>{t('nav.verified')}</span>
                       </span>
                     </div>
                     <p className="font-bold text-amber-400 mt-0.5 text-xs truncate">@{user.username}</p>
@@ -313,14 +313,14 @@ export const FullScreenNavHeader: React.FC<FullScreenNavHeaderProps> = ({
                       className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-slate-200 hover:bg-slate-800 hover:text-white font-semibold transition-colors"
                     >
                       <Package className="w-4 h-4 text-purple-400" />
-                      <span>Global Marketplace</span>
+                      <span>{t('nav.globalMarketplace')}</span>
                     </button>
                     <button
                       onClick={() => { onNavigateSection('seller_studio' as any); setShowUserDropdown(false); }}
                       className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-slate-200 hover:bg-slate-800 hover:text-white font-semibold transition-colors"
                     >
                       <Store className="w-4 h-4 text-amber-400" />
-                      <span>Merchant Studio & Orders</span>
+                      <span>{t('nav.merchantStudioOrders')}</span>
                     </button>
                     {onOpenVendorApplication && (
                       <button
@@ -329,9 +329,9 @@ export const FullScreenNavHeader: React.FC<FullScreenNavHeaderProps> = ({
                       >
                         <div className="flex items-center gap-2">
                           <ShieldCheck className="w-4 h-4 text-amber-400" />
-                          <span>Become Verified Vendor</span>
+                          <span>{t('nav.becomeVerifiedVendor')}</span>
                         </div>
-                        <span className="text-[9px] px-1.5 py-0.2 rounded bg-amber-400 text-slate-950 font-black">APPLY</span>
+                        <span className="text-[9px] px-1.5 py-0.2 rounded bg-amber-400 text-slate-950 font-black">{t('nav.apply')}</span>
                       </button>
                     )}
                     <button
@@ -339,21 +339,21 @@ export const FullScreenNavHeader: React.FC<FullScreenNavHeaderProps> = ({
                       className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-slate-200 hover:bg-slate-800 hover:text-white font-semibold transition-colors"
                     >
                       <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                      <span>Admin Governance Center</span>
+                      <span>{t('nav.adminGovernanceCenter')}</span>
                     </button>
                     <button
                       onClick={() => { onNavigateSection('orders'); setShowUserDropdown(false); }}
                       className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-slate-200 hover:bg-slate-800 hover:text-white font-semibold transition-colors"
                     >
                       <Zap className="w-4 h-4 text-indigo-400" />
-                      <span>Escrow & Order History</span>
+                      <span>{t('nav.escrowOrderHistory')}</span>
                     </button>
                     <button
                       onClick={() => { onNavigateSection('profile'); setShowUserDropdown(false); }}
                       className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-slate-200 hover:bg-slate-800 hover:text-white font-semibold transition-colors border-t border-slate-800/80 pt-2 mt-1"
                     >
                       <User className="w-4 h-4 text-slate-400" />
-                      <span>Profile & Security Settings</span>
+                      <span>{t('nav.profileSecurity')}</span>
                     </button>
                     {onDisconnectPi && (
                       <button
@@ -361,7 +361,7 @@ export const FullScreenNavHeader: React.FC<FullScreenNavHeaderProps> = ({
                         className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-rose-300 hover:bg-rose-950/40 hover:text-rose-200 font-semibold transition-colors"
                       >
                         <X className="w-4 h-4 text-rose-400" />
-                        <span>Disconnect Pi Account</span>
+                        <span>{t('nav.disconnectPi')}</span>
                       </button>
                     )}
                   </div>
@@ -432,10 +432,10 @@ export const FullScreenNavHeader: React.FC<FullScreenNavHeaderProps> = ({
               <div className="fixed top-12 right-2 left-2 xs:left-auto xs:right-2 xs:w-64 bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl p-2.5 z-50 text-xs animate-in fade-in zoom-in-95 duration-150">
                 <div className="p-2.5 rounded-xl bg-slate-950 border border-slate-800 mb-2">
                   <div className="flex items-center justify-between">
-                    <span className="font-extrabold text-white text-xs">Pioneer ID</span>
+                    <span className="font-extrabold text-white text-xs">{t('nav.pioneerId')}</span>
                     <span className="px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[9px] font-bold flex items-center gap-1">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                      <span>Connected</span>
+                      <span>{t('nav.connected')}</span>
                     </span>
                   </div>
                   <p className="font-bold text-amber-400 mt-0.5 text-xs truncate">@{user.username}</p>
@@ -448,35 +448,35 @@ export const FullScreenNavHeader: React.FC<FullScreenNavHeaderProps> = ({
                     className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-slate-200 hover:bg-slate-800 hover:text-white font-semibold transition-colors"
                   >
                     <Package className="w-4 h-4 text-purple-400" />
-                    <span>Global Marketplace</span>
+                    <span>{t('nav.globalMarketplace')}</span>
                   </button>
                   <button
                     onClick={() => { onNavigateSection('seller_studio' as any); setShowUserDropdown(false); }}
                     className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-slate-200 hover:bg-slate-800 hover:text-white font-semibold transition-colors"
                   >
                     <Store className="w-4 h-4 text-amber-400" />
-                    <span>Merchant Studio & Orders</span>
+                    <span>{t('nav.merchantStudioOrders')}</span>
                   </button>
                   <button
                     onClick={() => { onNavigateSection('admin_governance'); setShowUserDropdown(false); }}
                     className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-slate-200 hover:bg-slate-800 hover:text-white font-semibold transition-colors"
                   >
                     <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                    <span>Admin Governance Center</span>
+                    <span>{t('nav.adminGovernanceCenter')}</span>
                   </button>
                   <button
                     onClick={() => { onNavigateSection('orders'); setShowUserDropdown(false); }}
                     className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-slate-200 hover:bg-slate-800 hover:text-white font-semibold transition-colors"
                   >
                     <Zap className="w-4 h-4 text-indigo-400" />
-                    <span>Escrow & Order History</span>
+                    <span>{t('nav.escrowOrderHistory')}</span>
                   </button>
                   <button
                     onClick={() => { onNavigateSection('profile'); setShowUserDropdown(false); }}
                     className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-slate-200 hover:bg-slate-800 hover:text-white font-semibold transition-colors border-t border-slate-800/80 pt-2 mt-1"
                   >
                     <User className="w-4 h-4 text-slate-400" />
-                    <span>Profile & Security Settings</span>
+                    <span>{t('nav.profileSecurity')}</span>
                   </button>
                   {onDisconnectPi && (
                     <button
@@ -484,7 +484,7 @@ export const FullScreenNavHeader: React.FC<FullScreenNavHeaderProps> = ({
                       className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-rose-300 hover:bg-rose-950/40 hover:text-rose-200 font-semibold transition-colors"
                     >
                       <X className="w-4 h-4 text-rose-400" />
-                      <span>Disconnect Pi Account</span>
+                      <span>{t('nav.disconnectPi')}</span>
                     </button>
                   )}
                 </div>
@@ -554,7 +554,7 @@ export const FullScreenNavHeader: React.FC<FullScreenNavHeaderProps> = ({
             {showMoreMenu && (
               <div className="fixed top-12 right-2 left-2 xs:left-auto xs:right-2 xs:w-64 bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl p-2.5 z-50 text-xs animate-in fade-in zoom-in-95 duration-150 space-y-2">
                 <div className="p-2 bg-slate-950 border border-slate-800 rounded-xl flex items-center justify-between text-slate-400 font-extrabold text-[11px] uppercase tracking-wider">
-                  <span>Header Controls & Tools</span>
+                  <span>{t('nav.headerControls')}</span>
                   <button 
                     onClick={() => setShowMoreMenu(false)}
                     className="text-slate-500 hover:text-white p-0.5"
@@ -570,12 +570,12 @@ export const FullScreenNavHeader: React.FC<FullScreenNavHeaderProps> = ({
                     className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-200 hover:bg-slate-800 hover:text-white font-semibold transition-colors"
                   >
                     <Search className="w-4 h-4 text-purple-400" />
-                    <span>Search Products & Utilities</span>
+                    <span>{t('nav.searchProductsUtilities')}</span>
                   </button>
 
                   {/* Language Selector */}
                   <div className="px-3 py-1.5 flex items-center justify-between bg-slate-950/60 rounded-xl border border-slate-800">
-                    <span className="text-slate-300 font-semibold text-xs">Language</span>
+                    <span className="text-slate-300 font-semibold text-xs">{t('nav.language')}</span>
                     <LanguageSelectorDropdown variant="header" />
                   </div>
 
@@ -586,7 +586,7 @@ export const FullScreenNavHeader: React.FC<FullScreenNavHeaderProps> = ({
                   >
                     <div className="flex items-center gap-2.5">
                       {darkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-slate-400" />}
-                      <span>Theme Mode</span>
+                      <span>{t('nav.themeMode')}</span>
                     </div>
                     <span className="text-[10px] font-bold text-slate-400 uppercase">{darkMode ? 'Dark' : 'Light'}</span>
                   </button>
@@ -597,7 +597,7 @@ export const FullScreenNavHeader: React.FC<FullScreenNavHeaderProps> = ({
                     className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-amber-300 hover:bg-slate-800 font-bold transition-colors border-t border-slate-800/80 pt-2 mt-1"
                   >
                     <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                    <span>PSTP Shield & Escrow</span>
+                    <span>{t('nav.pstpShieldEscrow')}</span>
                   </button>
                 </div>
               </div>
@@ -617,7 +617,7 @@ export const FullScreenNavHeader: React.FC<FullScreenNavHeaderProps> = ({
             className="font-bold text-amber-400 hover:text-amber-300 flex items-center gap-1 shrink-0 transition-colors"
           >
             <Layers className="w-3.5 h-3.5" />
-            <span>PiNova Global Hub</span>
+            <span>{t('common.appName')}</span>
           </button>
           {breadcrumbs.map((b, idx) => (
             <React.Fragment key={idx}>
@@ -659,7 +659,7 @@ export const FullScreenNavHeader: React.FC<FullScreenNavHeaderProps> = ({
             }`}
           >
             <Briefcase className="w-3.5 h-3.5 text-blue-400" />
-            <span>Services</span>
+            <span>{t('home.servicesShort')}</span>
           </button>
           <button
             onClick={() => onNavigateSection('ai_search')}
@@ -670,7 +670,7 @@ export const FullScreenNavHeader: React.FC<FullScreenNavHeaderProps> = ({
             }`}
           >
             <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-            <span>AI Concierge</span>
+            <span>{t('home.aiConcierge')}</span>
           </button>
           <button
             onClick={() => onNavigateSection('developer_platform')}
@@ -681,7 +681,7 @@ export const FullScreenNavHeader: React.FC<FullScreenNavHeaderProps> = ({
             }`}
           >
             <Code className="w-3.5 h-3.5 text-indigo-400" />
-            <span>Developer API</span>
+            <span>{t('nav.developerApi')}</span>
           </button>
           <button
             onClick={() => onNavigateSection('future_services')}
@@ -692,7 +692,7 @@ export const FullScreenNavHeader: React.FC<FullScreenNavHeaderProps> = ({
             }`}
           >
             <Layers className="w-3.5 h-3.5 text-indigo-300" />
-            <span>Future Services</span>
+            <span>{t('home.futureServices')}</span>
           </button>
           <button
             onClick={() => onNavigateSection('security_trust')}
@@ -703,7 +703,7 @@ export const FullScreenNavHeader: React.FC<FullScreenNavHeaderProps> = ({
             }`}
           >
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-            <span>Security & Trust</span>
+            <span>{t('nav.securityTrust')}</span>
           </button>
           <button
             onClick={() => onNavigateSection('admin_governance')}
@@ -714,7 +714,7 @@ export const FullScreenNavHeader: React.FC<FullScreenNavHeaderProps> = ({
             }`}
           >
             <ShieldCheck className="w-3.5 h-3.5 text-amber-400" />
-            <span>Admin Center</span>
+            <span>{t('nav.adminCenter')}</span>
           </button>
           <button
             onClick={() => onNavigateSection('finance_analytics')}
@@ -725,7 +725,7 @@ export const FullScreenNavHeader: React.FC<FullScreenNavHeaderProps> = ({
             }`}
           >
             <Briefcase className="w-3.5 h-3.5 text-purple-400" />
-            <span>Analytics</span>
+            <span>{t('nav.analytics')}</span>
           </button>
           <button
             onClick={() => onNavigateSection('community')}
@@ -736,7 +736,7 @@ export const FullScreenNavHeader: React.FC<FullScreenNavHeaderProps> = ({
             }`}
           >
             <Users className="w-3.5 h-3.5 text-blue-400" />
-            <span>Community</span>
+            <span>{t('nav.community')}</span>
           </button>
         </div>
 
@@ -745,7 +745,7 @@ export const FullScreenNavHeader: React.FC<FullScreenNavHeaderProps> = ({
       {/* Recently Visited Categories Pill Bar */}
       {recentlyVisitedCategories.length > 0 && (
         <div className="bg-slate-900/90 border-t border-slate-800/50 px-3 sm:px-6 py-1 flex items-center gap-2 text-[11px] overflow-x-auto no-scrollbar">
-          <span className="text-slate-500 font-medium shrink-0">Recently Visited:</span>
+          <span className="text-slate-500 font-medium shrink-0">{t('nav.recentlyVisited')}</span>
           {recentlyVisitedCategories.map((rv) => (
             <button
               key={rv.id}
