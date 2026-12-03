@@ -337,13 +337,16 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     
     // Calculate local fiat estimation
     const totalUsd = piAmount * piRateUsd;
-    const localFiatValue = totalUsd * (currentLanguage.exchangeRateToUsd || 1.0);
-    const fiatFormatted = `${currentLanguage.localCurrencySymbol}${localFiatValue.toLocaleString(undefined, {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
-    })} ${currentLanguage.localCurrencyCode}`;
+    const hasLocalCurrency = Boolean(currentLanguage.localCurrencyCode && currentLanguage.exchangeRateToUsd > 0);
+    const localFiatValue = totalUsd * (hasLocalCurrency ? currentLanguage.exchangeRateToUsd : 0);
+    const fiatFormatted = hasLocalCurrency
+      ? `${currentLanguage.localCurrencySymbol}${localFiatValue.toLocaleString(currentLanguage.code, {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        })} ${currentLanguage.localCurrencyCode}`
+      : '';
 
-    const combined = showEstimatedFiat ? `${piFormatted} (~${fiatFormatted})` : piFormatted;
+    const combined = showEstimatedFiat && hasLocalCurrency ? `${piFormatted} (~${fiatFormatted})` : piFormatted;
 
     return {
       piFormatted,
