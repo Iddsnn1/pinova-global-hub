@@ -206,7 +206,6 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               languageCode,
-              languageName: currentLanguage.name,
               entries: batch
             }),
             signal: controller.signal
