@@ -276,6 +276,15 @@ export const enDictionary: TranslationDictionary = {
   'nav.community': "Community",
   'nav.recentlyVisited': "Recently Visited:",
 
+  'nav.walletBalancePstp': "Pi Wallet Balance & PSTP Shield",
+  'nav.marketplaceMenu': "Marketplace Menu",
+  'nav.merchantInventory': "Merchant Studio & Inventory",
+  'nav.toggleTheme': "Toggle Day/Night Theme",
+  'nav.notifications': "Notifications",
+  'nav.pioneerProfileMenu': "Pioneer ID & Profile Menu",
+  'nav.qrScanner': "QR Scanner",
+  'nav.moreControls': "More Controls & Tools",
+
   // Footer and compliance interface copy
   'footer.pstpStandard': "Platform Order Protection Standard",
   'footer.transparencyHeading': "Transparency Notice:",
