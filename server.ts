@@ -522,12 +522,6 @@ app.get(['/api/health', '/health'], async (req, res) => {
   }
 });
 
-// Pi Network Domain Ownership Validation Key
-app.get('/validation-key.txt', (req, res) => {
-  res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-  res.status(200).send('8a6a4b885d34141bb2512da532760394d83de4673574b82de61c4a0895e00cb11dacc69b4618c84393a5518a75ca356597e3df7ed67a9d884baa7b8edd3f7cca');
-});
-
 // Authentication Endpoints (Phase 1 Remediation)
 app.post(['/api/auth/session', '/api/v1/auth/session'], authRateLimiter, async (req, res) => {
   try {
