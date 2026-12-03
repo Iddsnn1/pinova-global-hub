@@ -182,7 +182,9 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       !manualReviewPrefixes.some((prefix) => key.startsWith(prefix))
     );
     const reviewCount = sourceEntries.filter(([key]) =>
-      manualReviewKeys.has(key) || manualReviewPrefixes.some((prefix) => key.startsWith(prefix))
+      (manualReviewKeys.has(key) || manualReviewPrefixes.some((prefix) => key.startsWith(prefix))) &&
+      !baseDictionary[key] &&
+      !savedDictionary[key]
     ).length;
 
     if (pendingEntries.length === 0) {
