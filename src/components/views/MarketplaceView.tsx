@@ -548,7 +548,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
                           <div className="text-[10px] text-amber-500 font-bold flex items-center gap-1 mt-0.5">
                             <Star className="w-3 h-3 fill-current" />
                             <span>{vendor.rating}</span>
-                            <span className="text-slate-400">({vendor.reviewsCount} reviews)</span>
+                            <span className="text-slate-400">({vendor.reviewsCount} {t('marketplace.reviews')})</span>
                           </div>
                         </div>
                         <ChevronRight className="w-4 h-4 text-slate-400" />
