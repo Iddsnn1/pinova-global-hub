@@ -2696,7 +2696,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                             : 'bg-purple-600 hover:bg-purple-500 text-white disabled:opacity-40'
                         }`}
                       >
-                        {isSelected ? '{t('ai.activeProvider')}' : 'Set Active'}
+                        {isSelected ? t('ai.activeProvider') : 'Set Active'}
                       </button>
                     </div>
                   </div>
