@@ -308,11 +308,11 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
                 </div>
 
                 <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white leading-tight">
-                  Discover Products & Services
+                  {t('marketplace.heroTitle')}
                 </h1>
 
                 <p className="text-slate-300 text-xs sm:text-base leading-relaxed">
-                  Shop from verified merchants worldwide with Pi. Discover physical goods, digital assets, and professional services backed by non-custodial escrow protection.
+                  {t('marketplace.heroDescription')}
                 </p>
               </div>
 
@@ -389,7 +389,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
                           : 'bg-slate-900 text-slate-400 hover:bg-slate-800 hover:text-slate-200 border border-slate-800'
                       }`}
                     >
-                      All Items
+                      {t('marketplace.allTypes')}
                     </button>
 
                     <button
@@ -457,16 +457,16 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
                 <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
                   <span className="text-slate-400 text-xs font-bold shrink-0">{t('marketplace.quickAccess')}</span>
                   {[
-                    { label: '🔥 Flash Deals', action: () => onSelectCategory('deals' as any), highlight: true },
-                    { label: '⭐ Top Rated', action: () => { setSelectedType('all'); setSearchQuery(''); setCategoryFilters(prev => ({ ...prev, sortBy: 'rating', minRating: 4.8 })); onSelectCategory('all'); } },
-                    { label: '🆕 New Arrivals', action: () => { setSelectedType('all'); setSearchQuery(''); setCategoryFilters(prev => ({ ...prev, sortBy: 'newest' })); onSelectCategory('all'); } },
-                    { label: '🏪 Verified Stores', action: () => { setVerifiedOnly(true); } },
-                    { label: '⚡ Tech & Services', action: () => onSelectCategory('professional_services') },
-                    { label: '📱 Mobile & Tech', action: () => onSelectCategory('phones_mobile') },
-                    { label: '💻 Laptops & IT', action: () => onSelectCategory('computers_technology') },
-                    { label: '🚗 Automotive', action: () => onSelectCategory('automotive_transport') },
-                    { label: '🏠 Home & Living', action: () => onSelectCategory('home_living') },
-                    { label: '💎 Fashion & Beauty', action: () => onSelectCategory('fashion_beauty') }
+                    { label: '🔥 ' + t('marketplace.quickFlashDeals')', action: () => onSelectCategory('deals' as any), highlight: true },
+                    { label: '⭐ ' + t('marketplace.quickTopRated')', action: () => { setSelectedType('all'); setSearchQuery(''); setCategoryFilters(prev => ({ ...prev, sortBy: 'rating', minRating: 4.8 })); onSelectCategory('all'); } },
+                    { label: '🆕 ' + t('marketplace.quickNewArrivals')', action: () => { setSelectedType('all'); setSearchQuery(''); setCategoryFilters(prev => ({ ...prev, sortBy: 'newest' })); onSelectCategory('all'); } },
+                    { label: '🏪 ' + t('marketplace.quickVerifiedStores')', action: () => { setVerifiedOnly(true); } },
+                    { label: '⚡ ' + t('marketplace.quickTechServices')', action: () => onSelectCategory('professional_services') },
+                    { label: '📱 ' + t('marketplace.quickMobileTech')', action: () => onSelectCategory('phones_mobile') },
+                    { label: '💻 ' + t('marketplace.quickLaptopsIT')', action: () => onSelectCategory('computers_technology') },
+                    { label: '🚗 ' + t('marketplace.quickAutomotive')', action: () => onSelectCategory('automotive_transport') },
+                    { label: '🏠 ' + t('marketplace.quickHomeLiving')', action: () => onSelectCategory('home_living') },
+                    { label: '💎 ' + t('marketplace.quickFashionBeauty')', action: () => onSelectCategory('fashion_beauty') }
                   ].map((btn, idx) => (
                     <button
                       key={idx}
@@ -495,11 +495,11 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
                   <h2 className="text-xl font-black text-slate-900 dark:text-slate-100 flex items-center gap-2">
                     <span>{t('marketplace.searchResults')}</span>
                     <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20">
-                      {searchMatchedProducts.length} items found
+                      {t('marketplace.itemsFound', { count: searchMatchedProducts.length })}
                     </span>
                   </h2>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                    {searchQuery ? `Matching query "${searchQuery}"` : 'Filtered marketplace discovery'}
+                    {searchQuery ? t('marketplace.matchingQuery', { query: searchQuery }) : t('marketplace.filteredDiscovery')}
                   </p>
                 </div>
 
@@ -563,7 +563,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
                 <div className="py-16 text-center space-y-3 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800">
                   <Package className="w-12 h-12 text-slate-400 mx-auto" />
                   <p className="font-bold text-slate-800 dark:text-slate-200 text-sm">
-                    No items found matching your search query.
+                    {t('marketplace.noSearchResults')}
                   </p>
                   <p className="text-xs text-slate-500">{t('marketplace.broadenSearch')}</p>
                   <button
@@ -574,7 +574,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
                     }}
                     className="px-4 py-2 bg-purple-600 text-white text-xs font-bold rounded-xl shadow-md"
                   >
-                    Clear Search
+                    {t('marketplace.clearSearch')}
                   </button>
                 </div>
               ) : (
@@ -615,7 +615,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
                       <span>{t('marketplace.exploreCategories')}</span>
                     </h2>
                     <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-                      Visual discovery across all 18 canonical global commerce sectors
+                      {t('marketplace.categoryExplorerDescription')}
                     </p>
                   </div>
 
@@ -623,7 +623,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
                     onClick={() => setShowAllTaxonomy(!showAllTaxonomy)}
                     className="self-start sm:self-auto text-xs font-bold text-purple-600 dark:text-purple-400 hover:text-purple-500 bg-purple-50 dark:bg-purple-950/60 hover:bg-purple-100 dark:hover:bg-purple-900/60 px-3.5 py-1.5 rounded-xl border border-purple-200 dark:border-purple-800 transition-all flex items-center gap-1.5"
                   >
-                    <span>{showAllTaxonomy ? 'Show Featured Categories' : 'View All 18 Categories →'}</span>
+                    <span>{showAllTaxonomy ? t('marketplace.showFeaturedCategories') : t('marketplace.viewAllEighteenCategories')}</span>
                   </button>
                 </div>
 
@@ -658,7 +658,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
                           
                           {/* Item Count Badge */}
                           <div className="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-slate-900/90 backdrop-blur-md text-[10px] font-extrabold text-amber-300 border border-slate-700">
-                            {count > 0 ? `${count} listings` : 'Active'}
+                            {count > 0 ? t('marketplace.listingsCount', { count }) : t('marketplace.active')}
                           </div>
 
                           {/* Category Floating Icon */}
@@ -743,7 +743,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
                       <span>{t('marketplace.recommended')}</span>
                     </h2>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                      Curated flagship listings from verified merchants & creators worldwide
+                      {t('marketplace.recommendedDescription')}
                     </p>
                   </div>
 
@@ -795,11 +795,11 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
                           <h3 className="text-lg font-black text-white flex items-center gap-2">
                             <span>{t('marketplace.flashDeals')}</span>
                             <span className="px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[10px] font-black uppercase">
-                              Limited Time
+                              {t('marketplace.limitedTime')}
                             </span>
                           </h3>
                           <p className="text-xs text-slate-300 mt-0.5">
-                            Special promotional rates verified with official Pi coin settlement
+                            {t('marketplace.flashDealsDescription')}
                           </p>
                         </div>
                       </div>
@@ -846,11 +846,11 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
                       <div className="flex items-center gap-2">
                         <ShieldCheck className="w-5 h-5 text-purple-600 dark:text-purple-400" />
                         <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100">
-                          Verified Pi Merchants
+                          {t('marketplace.verifiedPiMerchants')}
                         </h2>
                       </div>
                       <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                        Global storefronts operating with Official Pi Network SDK & PSTP Escrow standard
+                        {t('marketplace.verifiedPiMerchantsDescription')}
                       </p>
                     </div>
                   </div>
@@ -891,7 +891,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
                                   />
                                 </div>
                                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-50 dark:bg-purple-950/80 text-purple-600 dark:text-purple-400 border border-purple-200 dark:border-purple-800">
-                                  {vendorProductsCount} Listings
+                                  {vendorProductsCount} {t('marketplace.listings')}
                                 </span>
                               </div>
 
@@ -916,7 +916,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
                               </div>
 
                               <span className="text-xs font-bold text-purple-600 dark:text-purple-400 flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
-                                Visit Store
+                                {t('marketplace.visitStore')}
                                 <ChevronRight className="w-3.5 h-3.5" />
                               </span>
                             </div>
@@ -1095,7 +1095,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
               <div className="py-20 text-center space-y-3 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800">
                 <Package className="w-12 h-12 text-slate-400 mx-auto" />
                 <p className="font-bold text-slate-800 dark:text-slate-200">
-                  No items found in {currentCategoryDef?.name} matching your criteria
+                  {t('marketplace.noCategoryResults', { category: currentCategoryDef?.name })}
                 </p>
                 <button
                   onClick={() => {
@@ -1114,7 +1114,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
                   }}
                   className="px-4 py-2 bg-purple-600 text-white text-xs font-bold rounded-xl"
                 >
-                  Reset Filters
+                  {t('marketplace.resetFilters')}
                 </button>
               </div>
             ) : (
