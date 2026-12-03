@@ -56,6 +56,7 @@ import { verifyVendorDocumentIntegrity } from './src/server/services/VendorDocum
 import { saveEducationAdmissionDocument, listEducationAdmissionDocuments, getEducationAdmissionDocument, educationDocumentStorageEnabled, EDUCATION_DOCUMENT_MAX_BYTES, EDUCATION_DOCUMENT_TYPES } from './src/server/services/EducationDocumentStorage';
 import { quoteFiatToPiReference, signPiNovaFxQuote, verifyPiNovaFxQuoteToken, FxConfigurationError, FxProviderError } from './src/server/services/PiNovaFxService';
 import { parseTranslationResponse, sanitizeTranslationBatch } from './src/server/services/TranslationService';
+import { enDictionary } from './src/data/locales/en';
 
 dotenv.config();
 
@@ -446,10 +447,9 @@ function getGeminiClient(): GoogleGenAI | null {
 // account data, product descriptions, payment payloads, and other user content are never sent.
 app.post('/api/i18n/translate', translationRateLimiter, async (req, res) => {
   const languageCode = typeof req.body?.languageCode === 'string' ? req.body.languageCode.trim() : '';
-  const languageName = typeof req.body?.languageName === 'string' ? req.body.languageName.trim().slice(0, 80) : '';
-  const entries = sanitizeTranslationBatch(req.body?.entries);
+  const entries = sanitizeTranslationBatch(req.body?.entries, enDictionary);
 
-  if (!/^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/.test(languageCode) || !languageName || !entries) {
+  if (!/^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/.test(languageCode) || !entries) {
     return res.status(400).json({ success: false, error: 'INVALID_TRANSLATION_REQUEST' });
   }
 
@@ -459,6 +459,7 @@ app.post('/api/i18n/translate', translationRateLimiter, async (req, res) => {
   }
 
   try {
+    const languageName = new Intl.DisplayNames(['en'], { type: 'language' }).of(languageCode) || languageCode;
     const promptText = [
       'You are a professional localization translator for a global commerce and digital-services application.',
       `Translate every value into ${languageName} (language tag: ${languageCode}).`,
