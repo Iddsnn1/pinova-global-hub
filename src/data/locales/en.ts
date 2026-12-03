@@ -780,7 +780,7 @@ export const enDictionary: TranslationDictionary = {
   'profile.pstpReputationScore': "PSTP Reputation Score",
   'profile.roleSwitchDescription': "Switching role adjusts accessible controls in the Order Management Center and dashboard tools.",
   'profile.walletProtectionDescription': "Protected by official Pi SDK v2 payment & transaction verification protocol.",
-  'profile.networkWalletStatus': "Testnet / Mainnet Sync",
+  'profile.networkWalletStatus': "Network Wallet Status",
   'profile.moduleNumber': "Module {number}",
   'profile.addressSaved': "Address saved!",
   'profile.saveAddress': "Save Address",
