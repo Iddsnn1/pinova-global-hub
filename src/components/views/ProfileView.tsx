@@ -68,7 +68,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 </span>
               )}
             </div>
-            <p className="text-xs text-slate-200 mt-0.5">Pi Network Testnet Pioneer ID: {user.uid || 'Pioneer-Verified'}</p>
+            <p className="text-xs text-slate-200 mt-0.5">{t('profile.pioneerId')}: {user.uid || 'Pioneer-Verified'}</p>
           </div>
         </div>
 
@@ -77,7 +77,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           className="px-4 py-2.5 rounded-xl bg-purple-950 border border-purple-800 text-amber-300 font-extrabold text-xs flex items-center gap-2 shadow-lg hover:bg-purple-900 transition-colors"
         >
           <ShieldCheck className="w-4 h-4 text-emerald-400" />
-          <span>PSTP Reputation Score: 98/100</span>
+          <span>{t('profile.pstpReputationScore')}: 98/100</span>
         </button>
       </div>
 
@@ -107,7 +107,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             ))}
           </div>
           <p className="text-[11px] text-slate-500">
-            Switching role adjusts accessible controls in the Order Management Center and dashboard tools.
+            {t('profile.roleSwitchDescription')}
           </p>
         </div>
 
@@ -119,7 +119,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               <span>{t('profile.walletBalance')}</span>
             </div>
             <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold">
-              Testnet / Mainnet Sync
+              {t('profile.networkWalletStatus')}
             </span>
           </div>
 
@@ -128,7 +128,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               250.00 π
             </div>
             <p className="text-[11px] text-slate-400 mt-1">
-              Protected by official Pi SDK v2 payment & transaction verification protocol.
+              {t('profile.walletProtectionDescription')}
             </p>
           </div>
         </div>
@@ -155,7 +155,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               <div>
                 <h3 className="text-xs font-bold text-white flex items-center gap-1">
                   <span>{t('profile.developerPlatform')}</span>
-                  <span className="text-[9px] px-1.5 py-0.2 rounded bg-indigo-950 text-indigo-300 font-extrabold border border-indigo-800">Module 11</span>
+                  <span className="text-[9px] px-1.5 py-0.2 rounded bg-indigo-950 text-indigo-300 font-extrabold border border-indigo-800">{t('profile.moduleNumber', { number: 11 })}</span>
                 </h3>
                 <p className="text-[11px] text-indigo-200/90">{t('profile.developerDescription')}</p>
               </div>
@@ -174,7 +174,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               <div>
                 <h3 className="text-xs font-bold text-white flex items-center gap-1">
                   <span>{t('profile.enterpriseSecurity')}</span>
-                  <span className="text-[9px] px-1.5 py-0.2 rounded bg-emerald-950 text-emerald-400 font-extrabold border border-emerald-800">Module 10</span>
+                  <span className="text-[9px] px-1.5 py-0.2 rounded bg-emerald-950 text-emerald-400 font-extrabold border border-emerald-800">{t('profile.moduleNumber', { number: 10 })}</span>
                 </h3>
                 <p className="text-[11px] text-purple-200/90">{t('profile.securityDescription')}</p>
               </div>
@@ -396,7 +396,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             }}
             className="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs rounded-xl ml-auto"
           >
-            Save Address
+            {t('profile.saveAddress')}
           </button>
         </div>
       </div>
