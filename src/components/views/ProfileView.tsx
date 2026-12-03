@@ -386,7 +386,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         <div className="flex justify-between items-center pt-2">
           {isSaved && (
             <span className="text-xs text-emerald-500 font-bold flex items-center gap-1">
-              <CheckCircle2 className="w-4 h-4" /> Address saved!
+              <CheckCircle2 className="w-4 h-4" /> {t('profile.addressSaved')}
             </span>
           )}
           <button
