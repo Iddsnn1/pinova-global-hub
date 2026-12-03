@@ -171,7 +171,8 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       'utility.payUtility',
       'buyer.confirmDelivery',
       'buyer.raiseDispute',
-      'seller.escrowPending'
+      'seller.escrowPending',
+      'cart.paymentLockedNote'
     ]);
     const manualReviewPrefixes = ['checkout.', 'pstp.', 'receipt.'];
     const sourceEntries = Object.entries(LOCALES.en || {});
