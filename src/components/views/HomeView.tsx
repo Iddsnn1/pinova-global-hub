@@ -383,7 +383,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
         {(() => {
           const displayOrder = activeOrders && activeOrders.length > 0 ? activeOrders[0] : null;
           const orderId = displayOrder?.id || '';
-          const orderStatus = displayOrder ? (displayOrder.pstpStatus || displayOrder.escrowStatus || 'STATUS PENDING').replace('_', ' ').toUpperCase() : '{t('home.noActiveOrderTitle')}';
+          const orderStatus = displayOrder ? (displayOrder.pstpStatus || displayOrder.escrowStatus || 'STATUS PENDING').replace('_', ' ').toUpperCase() : t('home.noActiveOrderTitle');
 
           return (
             <div className="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 p-3 sm:p-3.5 space-y-2.5">
