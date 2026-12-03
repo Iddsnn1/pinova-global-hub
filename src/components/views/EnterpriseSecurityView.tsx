@@ -115,7 +115,7 @@ export const EnterpriseSecurityView: React.FC<EnterpriseSecurityViewProps> = () 
     } else {
       const updated = engine.toggleMfa(false);
       setMfaConfig(updated);
-      showToast('Multi-Factor Authentication (MFA) disabled.');
+      showToast(t('security.toastMfaDisabled'));
     }
   };
 
@@ -126,7 +126,7 @@ export const EnterpriseSecurityView: React.FC<EnterpriseSecurityViewProps> = () 
       setMfaConfig(updated);
       showToast('MFA enabled and verified successfully!');
     } else {
-      showToast('Please enter a valid 6-digit verification code.');
+      showToast(t('security.toastInvalidMfa'));
     }
   };
 
@@ -141,14 +141,14 @@ export const EnterpriseSecurityView: React.FC<EnterpriseSecurityViewProps> = () 
   const handleRevokeDevice = (deviceId: string) => {
     const updated = engine.revokeTrustedDevice(deviceId);
     setTrustedDevices(updated);
-    showToast('Device trust revoked.');
+    showToast(t('security.toastDeviceRevoked'));
   };
 
   // Handler: Resolve Alert
   const handleResolveAlert = (alertId: string) => {
     const updated = engine.resolveAlert(alertId, 'Pi_Pioneer_01', 'Alert acknowledged and verified.');
     setAlerts(updated);
-    showToast('Security alert resolved.');
+    showToast(t('security.toastAlertResolved'));
   };
 
   // Handler: Fraud Record Status
@@ -163,7 +163,7 @@ export const EnterpriseSecurityView: React.FC<EnterpriseSecurityViewProps> = () 
   const handleSubmitNewReport = (e: React.FormEvent) => {
     e.preventDefault();
     if (!reportTargetId.trim() || !reportDetails.trim()) {
-      showToast('Please complete all required fields for the report.');
+      showToast(t('security.toastReportRequired'));
       return;
     }
     const newRep = engine.submitAbuseReport(
@@ -179,7 +179,7 @@ export const EnterpriseSecurityView: React.FC<EnterpriseSecurityViewProps> = () 
     setReportTargetId('');
     setReportTargetTitle('');
     setReportDetails('');
-    showToast('Abuse report submitted to Trust & Safety moderation team.');
+    showToast(t('security.toastAbuseSubmitted'));
   };
 
   // Handler: Update Moderation Item
@@ -194,7 +194,7 @@ export const EnterpriseSecurityView: React.FC<EnterpriseSecurityViewProps> = () 
     const newSettings = { [key]: !privacyConsent[key] };
     const updated = engine.updatePrivacyConsent(newSettings);
     setPrivacyConsent(updated);
-    showToast('Privacy preferences updated.');
+    showToast(t('security.toastPrivacyUpdated'));
   };
 
   // Handler: Download Personal Data JSON
@@ -207,7 +207,7 @@ export const EnterpriseSecurityView: React.FC<EnterpriseSecurityViewProps> = () 
     a.download = `pinova-user-privacy-data-${Date.now()}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    showToast('Personal marketplace data file generated and downloaded.');
+    showToast(t('security.toastDataDownloaded'));
   };
 
   // Handler: Export Audit Logs CSV
@@ -220,7 +220,7 @@ export const EnterpriseSecurityView: React.FC<EnterpriseSecurityViewProps> = () 
     a.download = `pinova-enterprise-audit-logs-${Date.now()}.csv`;
     a.click();
     URL.revokeObjectURL(url);
-    showToast('Enterprise audit log exported to CSV file.');
+    showToast(t('security.toastAuditExported'));
   };
 
   // Handler: Run Recovery Readiness Review
@@ -1193,7 +1193,7 @@ export const EnterpriseSecurityView: React.FC<EnterpriseSecurityViewProps> = () 
                   onClick={() => {
                     const updated = engine.updatePolicySettings({ enforceMfaForAdmins: !policySettings.enforceMfaForAdmins });
                     setPolicySettings(updated);
-                    showToast('Admin MFA policy updated.');
+                    showToast(t('security.toastAdminMfaUpdated'));
                   }}
                   className={`w-11 h-6 rounded-full transition-colors relative ${policySettings.enforceMfaForAdmins ? 'bg-purple-600' : 'bg-slate-800'}`}
                 >
@@ -1210,7 +1210,7 @@ export const EnterpriseSecurityView: React.FC<EnterpriseSecurityViewProps> = () 
                   onClick={() => {
                     const updated = engine.updatePolicySettings({ autoQuarantineSuspiciousReviews: !policySettings.autoQuarantineSuspiciousReviews });
                     setPolicySettings(updated);
-                    showToast('Review quarantine policy updated.');
+                    showToast(t('security.toastQuarantineUpdated'));
                   }}
                   className={`w-11 h-6 rounded-full transition-colors relative ${policySettings.autoQuarantineSuspiciousReviews ? 'bg-purple-600' : 'bg-slate-800'}`}
                 >
@@ -1400,7 +1400,7 @@ export const EnterpriseSecurityView: React.FC<EnterpriseSecurityViewProps> = () 
                 onClick={() => {
                   setShowAccountDeleteModal(false);
                   setDeleteConfirmationText('');
-                  showToast('Staged account deletion request logged successfully.');
+                  showToast(t('security.toastDeletionStaged'));
                 }}
                 className={`px-4 py-2 rounded-xl font-bold text-xs ${
                   deleteConfirmationText === 'DELETE' ? 'bg-rose-600 text-white hover:bg-rose-500' : 'bg-slate-800 text-slate-600 cursor-not-allowed'
