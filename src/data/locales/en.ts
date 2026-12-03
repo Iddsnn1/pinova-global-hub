@@ -234,4 +234,11 @@ export const enDictionary: TranslationDictionary = {
   'home.merchantDescription': "Submit a merchant application, complete the required verification steps and manage your store through Seller Studio. Available payment and order-protection options are presented during the relevant checkout flow.",
   'home.applyMerchant': "Apply to Become a Merchant",
   'home.openSellerStudio': "Open Seller Studio",
+
+  // Primary navigation labels
+  'nav.home': "Home",
+  'nav.profile': "Profile",
+  'nav.cartShort': "Cart",
+  'nav.marketplaceShort': "Marketplace",
+  'nav.utilitiesShort': "Utilities",
 };
