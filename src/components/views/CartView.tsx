@@ -265,7 +265,7 @@ export const CartView: React.FC<CartViewProps> = ({
           {/* PSTP Protection Note */}
           <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-start gap-2 text-[11px] text-slate-400">
             <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-            <p>Your payment is locked in PSTP Escrow. Funds are released to sellers only when you confirm receipt.</p>
+            <p>{t('cart.paymentLockedNote')}</p>
           </div>
 
           {/* Checkout Trigger */}
