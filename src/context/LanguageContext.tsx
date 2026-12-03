@@ -196,27 +196,63 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const controller = new AbortController();
     let cancelled = false;
 
+    const waitBeforeRetry = (milliseconds: number): Promise<void> => new Promise((resolve, reject) => {
+      if (controller.signal.aborted) {
+        reject(new DOMException('Translation cancelled', 'AbortError'));
+        return;
+      }
+      const timeout = window.setTimeout(() => {
+        controller.signal.removeEventListener('abort', onAbort);
+        resolve();
+      }, milliseconds);
+      const onAbort = () => {
+        window.clearTimeout(timeout);
+        reject(new DOMException('Translation cancelled', 'AbortError'));
+      };
+      controller.signal.addEventListener('abort', onAbort, { once: true });
+    });
+
+    const requestTranslationBatch = async (batch: TranslationDictionary): Promise<any> => {
+      const retryableStatuses = new Set([429, 500, 502, 503, 504]);
+      const maxRetries = 3;
+
+      for (let attempt = 0; ; attempt += 1) {
+        const response = await fetch('/api/i18n/translate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ languageCode, entries: batch }),
+          signal: controller.signal
+        });
+
+        if (response.ok) return response.json();
+
+        const retryAfterHeader = response.headers.get('Retry-After');
+        const retryAfterSeconds = retryAfterHeader ? Number(retryAfterHeader) : NaN;
+        const retryAfterDate = retryAfterHeader && Number.isNaN(retryAfterSeconds)
+          ? Date.parse(retryAfterHeader)
+          : NaN;
+        const retryAfterMs = Number.isFinite(retryAfterSeconds)
+          ? Math.max(0, retryAfterSeconds * 1000)
+          : Number.isFinite(retryAfterDate)
+            ? Math.max(0, retryAfterDate - Date.now())
+            : 0;
+
+        if (!retryableStatuses.has(response.status) || attempt >= maxRetries) {
+          throw new Error(`TRANSLATION_HTTP_${response.status}`);
+        }
+
+        const backoffMs = Math.min(10000, 1000 * (2 ** attempt));
+        await waitBeforeRetry(Math.max(backoffMs, retryAfterMs));
+      }
+    };
+
     const translateMissingEntries = async () => {
       setTranslationStatus('translating');
       let translatedCount = 0;
       try {
         for (let offset = 0; offset < pendingEntries.length; offset += 90) {
           const batch = Object.fromEntries(pendingEntries.slice(offset, offset + 90));
-          const response = await fetch('/api/i18n/translate', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              languageCode,
-              entries: batch
-            }),
-            signal: controller.signal
-          });
-
-          if (!response.ok) {
-            throw new Error(`TRANSLATION_HTTP_${response.status}`);
-          }
-
-          const payload = await response.json();
+          const payload = await requestTranslationBatch(batch);
           const rawTranslations = payload?.translations;
           if (!rawTranslations || typeof rawTranslations !== 'object' || Array.isArray(rawTranslations)) {
             throw new Error('TRANSLATION_RESPONSE_INVALID');
