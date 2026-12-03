@@ -454,7 +454,7 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
     refreshData();
   };
 
-  // {t('admin.backupRecovery')} Handlers
+  // Backup & Recovery Handlers
   const handleTriggerSnapshot = () => {
     engine.triggerConfigSnapshot(currentAdminUsername);
     refreshData();
@@ -583,17 +583,17 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
       {/* Main Module Navigation Tabs */}
       <div className="flex items-center gap-2 border-b border-slate-800 overflow-x-auto no-scrollbar pb-1">
         {[
-          { id: 'overview', label: '{t('admin.overviewGovernance')}', icon: <Activity className="w-4 h-4" />, count: systemAlerts.filter(a => !a.resolved).length },
-          { id: 'disputes', label: '{t('admin.disputeManagement')}', icon: <Scale className="w-4 h-4" />, count: disputeAnalytics.openCases },
-          { id: 'monitoring', label: '{t('admin.apiMonitoring')}', icon: <Radio className="w-4 h-4" /> },
-          { id: 'feature_flags', label: '{t('admin.featureFlags')}', icon: <SlidersHorizontal className="w-4 h-4" /> },
-          { id: 'backup_recovery', label: 'Backup & Recovery', icon: <HardDrive className="w-4 h-4" /> },
-          { id: 'incidents', label: '{t('admin.incidentManagement')}', icon: <Flame className="w-4 h-4" />, count: incidentsList.filter(i => i.status !== 'RESOLVED').length },
-          { id: 'vendor_compliance', label: '{t('admin.merchantCompliance')}', icon: <UserCheck className="w-4 h-4" />, count: vendorApplications.filter(a => ['PENDING_REVIEW', 'UNDER_REVIEW', 'ACTION_REQUIRED'].includes(a?.status)).length },
-          { id: 'users', label: '{t('admin.usersDirectory')}', icon: <Users className="w-4 h-4" />, count: filteredUsers.length },
-          { id: 'rbac', label: '{t('admin.rbacPermissions')}', icon: <Key className="w-4 h-4" />, count: roleDefinitions.length },
-          { id: 'config', label: '{t('admin.marketplaceConfig')}', icon: <Sliders className="w-4 h-4" /> },
-          { id: 'audit', label: '{t('admin.auditTrail')}', icon: <FileText className="w-4 h-4" />, count: auditLogsList.length }
+          { id: 'overview', label: t('admin.overviewGovernance'), icon: <Activity className="w-4 h-4" />, count: systemAlerts.filter(a => !a.resolved).length },
+          { id: 'disputes', label: t('admin.disputeManagement'), icon: <Scale className="w-4 h-4" />, count: disputeAnalytics.openCases },
+          { id: 'monitoring', label: t('admin.apiMonitoring'), icon: <Radio className="w-4 h-4" /> },
+          { id: 'feature_flags', label: t('admin.featureFlags'), icon: <SlidersHorizontal className="w-4 h-4" /> },
+          { id: 'backup_recovery', label: t('admin.backupRecovery'), icon: <HardDrive className="w-4 h-4" /> },
+          { id: 'incidents', label: t('admin.incidentManagement'), icon: <Flame className="w-4 h-4" />, count: incidentsList.filter(i => i.status !== 'RESOLVED').length },
+          { id: 'vendor_compliance', label: t('admin.merchantCompliance'), icon: <UserCheck className="w-4 h-4" />, count: vendorApplications.filter(a => ['PENDING_REVIEW', 'UNDER_REVIEW', 'ACTION_REQUIRED'].includes(a?.status)).length },
+          { id: 'users', label: t('admin.usersDirectory'), icon: <Users className="w-4 h-4" />, count: filteredUsers.length },
+          { id: 'rbac', label: t('admin.rbacPermissions'), icon: <Key className="w-4 h-4" />, count: roleDefinitions.length },
+          { id: 'config', label: t('admin.marketplaceConfig'), icon: <Sliders className="w-4 h-4" /> },
+          { id: 'audit', label: t('admin.auditTrail'), icon: <FileText className="w-4 h-4" />, count: auditLogsList.length }
         ].map((tab) => (
           <button
             key={tab.id}
@@ -693,7 +693,7 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
                         <textarea
                           value={vendorReviewNotes}
                           onChange={(e) => setVendorReviewNotes(e.target.value)}
-                          placeholder="{t('admin.complianceNotesPlaceholder')}"
+                          placeholder={t('admin.complianceNotesPlaceholder)}
                           className="w-full h-20 bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-white focus:outline-none"
                         />
                       )}
