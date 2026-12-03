@@ -92,6 +92,20 @@ export const PiDiagnosticView: React.FC<PiDiagnosticViewProps> = ({ onBackToApp 
     incompletePaymentDetected: false
   });
 
+  const [nativeFeaturesState, setNativeFeaturesState] = useState<{
+    status: 'idle' | 'running' | 'resolved' | 'timeout' | 'rejected';
+    result: string | null;
+    error: string | null;
+    elapsedMs: number | null;
+    pending: boolean;
+  }>({
+    status: 'idle',
+    result: null,
+    error: null,
+    elapsedMs: null,
+    pending: false
+  });
+
   useEffect(() => {
     const unsubState = subscribePiSdkState((newState) => {
       setDiagState(newState);
@@ -129,6 +143,98 @@ export const PiDiagnosticView: React.FC<PiDiagnosticViewProps> = ({ onBackToApp 
       logPiTrace(`[Pi DIAGNOSTIC UI] authenticatePiUser() error: ${err?.message || err}`, 'warn');
     } finally {
       setIsAuthenticating(false);
+    }
+  };
+
+  const handleRunNativeFeaturesTest = async () => {
+    if (typeof window === 'undefined' || !(window as any).Pi) {
+      setNativeFeaturesState({
+        status: 'rejected',
+        result: null,
+        error: 'window.Pi is not available.',
+        elapsedMs: 0,
+        pending: false
+      });
+      return;
+    }
+
+    if (nativeFeaturesState.pending) return;
+
+    setNativeFeaturesState({
+      status: 'running',
+      result: null,
+      error: null,
+      elapsedMs: null,
+      pending: true
+    });
+
+    const ready = await initPiSdk();
+    const pi = (window as any).Pi;
+    if (!ready || typeof pi?.nativeFeaturesList !== 'function') {
+      setNativeFeaturesState({
+        status: 'rejected',
+        result: null,
+        error: 'Pi SDK initialization or nativeFeaturesList is unavailable.',
+        elapsedMs: 0,
+        pending: false
+      });
+      return;
+    }
+
+    const startedAt = Date.now();
+    logPiTrace('[NATIVE FEATURES TEST] Calling Pi.nativeFeaturesList() without authentication or payment.');
+
+    const nativePromise = Promise.resolve().then(() => pi.nativeFeaturesList());
+    nativePromise.then(
+      (features: unknown) => {
+        const elapsedMs = Date.now() - startedAt;
+        setNativeFeaturesState({
+          status: 'resolved',
+          result: JSON.stringify(features),
+          error: null,
+          elapsedMs,
+          pending: false
+        });
+        logPiTrace(`[NATIVE FEATURES TEST] RESOLVED elapsedMs=${elapsedMs} result=${JSON.stringify(features)}`);
+      },
+      (error: any) => {
+        const elapsedMs = Date.now() - startedAt;
+        const message = error?.message || String(error);
+        setNativeFeaturesState({
+          status: 'rejected',
+          result: null,
+          error: message,
+          elapsedMs,
+          pending: false
+        });
+        logPiTrace(`[NATIVE FEATURES TEST] REJECTED elapsedMs=${elapsedMs} errorType=${error?.name || 'Error'}`, 'warn');
+      }
+    );
+
+    let timeoutHandle: ReturnType<typeof setTimeout> | undefined;
+    const timeoutPromise = new Promise<never>((_, reject) => {
+      timeoutHandle = setTimeout(
+        () => reject(new Error('nativeFeaturesList did not settle within 8000ms')),
+        8000
+      );
+    });
+
+    try {
+      await Promise.race([nativePromise, timeoutPromise]);
+    } catch (error: any) {
+      const elapsedMs = Date.now() - startedAt;
+      const message = error?.message || String(error);
+      if (message.includes('did not settle within 8000ms')) {
+        setNativeFeaturesState((previous) => previous.pending ? {
+          ...previous,
+          status: 'timeout',
+          elapsedMs,
+          error: message
+        } : previous);
+        logPiTrace(`[NATIVE FEATURES TEST] TIMEOUT elapsedMs=${elapsedMs}; native request remains pending.`, 'warn');
+      }
+    } finally {
+      if (timeoutHandle) clearTimeout(timeoutHandle);
     }
   };
 
@@ -193,6 +299,32 @@ export const PiDiagnosticView: React.FC<PiDiagnosticViewProps> = ({ onBackToApp 
 
     try {
       const rawPromise = (window as any).Pi.authenticate(scopes, onIncomplete);
+
+      // Observe native responses that arrive after the UI's 25-second timeout.
+      // Promise.race does not cancel the native Pi request, so this handler
+      // records late settlement without starting a second authentication call.
+      rawPromise.then(
+        (lateResult: any) => {
+          const elapsed = Date.now() - startTime;
+          if (elapsed >= 25000) {
+            const hasUser = Boolean(lateResult?.user);
+            const hasAccessToken = Boolean(lateResult?.accessToken);
+            logPiTrace(
+              `[RAW SDK TEST] NATIVE_AUTH_RESOLVED_AFTER_TIMEOUT elapsedMs=${elapsed} hasUser=${hasUser} hasAccessToken=${hasAccessToken}`,
+              'warn'
+            );
+          }
+        },
+        (lateError: any) => {
+          const elapsed = Date.now() - startTime;
+          if (elapsed >= 25000) {
+            logPiTrace(
+              `[RAW SDK TEST] NATIVE_AUTH_REJECTED_AFTER_TIMEOUT elapsedMs=${elapsed} error=${lateError?.message || String(lateError)}`,
+              'warn'
+            );
+          }
+        }
+      );
       
       let timeoutHandle: any;
       const timeoutPromise = new Promise((_, reject) => {
@@ -212,14 +344,13 @@ export const PiDiagnosticView: React.FC<PiDiagnosticViewProps> = ({ onBackToApp 
 
       const summary = {
         hasUser: Boolean(result?.user),
-        username: result?.user?.username,
-        uid: result?.user?.uid,
         hasAccessToken: Boolean(result?.accessToken),
-        tokenLength: result?.accessToken?.length,
         rawKeys: result && typeof result === 'object' ? Object.keys(result) : []
       };
 
-      logPiTrace(`[RAW SDK TEST] Direct window.Pi.authenticate() RESOLVED in ${elapsed}ms: username=${summary.username}`);
+      logPiTrace(
+        `[RAW SDK TEST] Direct window.Pi.authenticate() RESOLVED in ${elapsed}ms hasUser=${summary.hasUser} hasAccessToken=${summary.hasAccessToken}`
+      );
 
       setRawTestState({
         state: 'resolved',
@@ -811,6 +942,38 @@ export const PiDiagnosticView: React.FC<PiDiagnosticViewProps> = ({ onBackToApp 
         </div>
       </div>
 
+      {/* Read-only native bridge probe: safe to run without signing in or creating a payment. */}
+      <div className="bg-slate-950 text-white rounded-2xl p-5 border border-cyan-900/50 shadow-md">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 className="font-semibold text-base text-slate-100">Pi Native Features Bridge Check</h3>
+            <p className="text-slate-400 text-xs mt-1">
+              Calls Pi.nativeFeaturesList() only. No authentication, permissions, wallet access, or payment is requested.
+            </p>
+          </div>
+          <button
+            id="pi-diag-native-features-btn"
+            type="button"
+            disabled={nativeFeaturesState.pending}
+            onClick={handleRunNativeFeaturesTest}
+            className="py-2 px-4 text-xs font-semibold rounded-lg bg-cyan-700 hover:bg-cyan-600 text-white disabled:opacity-50"
+          >
+            {nativeFeaturesState.pending
+              ? nativeFeaturesState.status === 'timeout' ? 'Waiting for native response…' : 'Checking native bridge…'
+              : 'Check Pi Native Features'}
+          </button>
+        </div>
+        <div className="mt-3 rounded-lg bg-slate-900 border border-slate-800 p-3 text-xs font-mono">
+          <div>Status: <strong>{nativeFeaturesState.status.toUpperCase()}</strong></div>
+          {nativeFeaturesState.elapsedMs !== null && <div>Elapsed: {nativeFeaturesState.elapsedMs}ms</div>}
+          {nativeFeaturesState.result && <div className="mt-1 break-all">Features: {nativeFeaturesState.result}</div>}
+          {nativeFeaturesState.error && <div className="mt-1 text-amber-300 break-all">{nativeFeaturesState.error}</div>}
+          {nativeFeaturesState.status === 'timeout' && (
+            <div className="mt-1 text-amber-300">The timeout does not cancel the native request. This control stays locked until Pi responds or the page is refreshed.</div>
+          )}
+        </div>
+      </div>
+
       {/* Grid 2.5: True Raw Native SDK Isolation Test (Direct window.Pi.authenticate Bypass) */}
       <div className="bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 text-white rounded-2xl p-5 border border-indigo-800/40 shadow-md">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-indigo-900/50">
@@ -903,6 +1066,16 @@ export const PiDiagnosticView: React.FC<PiDiagnosticViewProps> = ({ onBackToApp 
           >
             <Play className="w-3.5 h-3.5" />
             {rawTestState.state === 'running' && rawTestState.scopesTested?.length === 2 ? 'Testing Raw Standard...' : 'Run Raw Native Auth (Standard: [username, payments])'}
+          </button>
+          <button
+            id="pi-diag-raw-auth-username-only-btn"
+            disabled={rawTestState.state === 'running' || diagState.hasActiveAuthPromise || diagState.nativeBridgeState === 'promise_pending'}
+            onClick={() => handleRunRawSdkTest(['username'])}
+            className="flex-1 py-2 px-3 text-xs font-semibold rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white transition flex items-center justify-center gap-1.5 disabled:opacity-50"
+            title="Isolated username-only test. Does not grant payment permission or create an app commerce session."
+          >
+            <Play className="w-3.5 h-3.5" />
+            {rawTestState.state === 'running' && rawTestState.scopesTested?.length === 1 ? 'Testing Username Only...' : 'Run Raw Native Auth (username only)'}
           </button>
           <button
             id="pi-diag-raw-auth-extended-btn"

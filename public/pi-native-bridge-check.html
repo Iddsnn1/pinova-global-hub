@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <title>PiNova — Native Bridge Diagnostic</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; }
+    body { margin: 0; padding: 24px; background: #0b1120; color: #e5e7eb; }
+    main { max-width: 720px; margin: 0 auto; }
+    h1 { font-size: 1.35rem; }
+    p { color: #a5b4fc; line-height: 1.5; }
+    button { display: block; width: 100%; margin: 12px 0; padding: 14px; border: 0; border-radius: 10px; background: #6d28d9; color: white; font-weight: 700; font-size: 1rem; }
+    button:disabled { opacity: .5; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #020617; border: 1px solid #334155; border-radius: 10px; padding: 14px; min-height: 150px; font-size: 12px; }
+    .note { color: #cbd5e1; font-size: .9rem; }
+  </style>
+  <script src="https://sdk.minepi.com/pi-sdk.js"></script>
+</head>
+<body>
+<main>
+  <h1>PiNova — Pi Browser Native Bridge Check</h1>
+  <p>This Preview-only diagnostic checks a documented Pi SDK native method without signing in, requesting permissions, accessing a wallet, or creating a payment.</p>
+  <p class="note">Expected environment: Pi Testnet / Sandbox. Open this exact page inside the official Pi Browser.</p>
+  <button id="probe" type="button" disabled>Check Pi Native Features</button>
+  <pre id="output">Loading official Pi SDK…</pre>
+</main>
+<script>
+(function () {
+  const output = document.getElementById('output');
+  const button = document.getElementById('probe');
+  const log = (message) => {
+    const line = '[' + new Date().toISOString() + '] ' + message;
+    output.textContent += '\n' + line;
+  };
+
+  if (!window.Pi || typeof window.Pi.init !== 'function') {
+    output.textContent = 'SDK_LOAD_FAILED: window.Pi.init is unavailable.';
+    button.disabled = true;
+    return;
+  }
+
+  try {
+    output.textContent = 'SDK_INIT_CALLED: version=2.0 sandbox=true';
+    log('origin=' + location.origin);
+    log('userAgent=' + navigator.userAgent);
+    log('nativeFeaturesListType=' + typeof window.Pi.nativeFeaturesList);
+    button.disabled = true;
+    const initResult = window.Pi.init({ version: '2.0', sandbox: true });
+    log('SDK_INIT_RETURN_TYPE=' + (initResult && typeof initResult.then === 'function' ? 'promise' : typeof initResult));
+    Promise.resolve(initResult).then(() => {
+      log('SDK_INIT_RESOLVED');
+      button.disabled = false;
+    }).catch((error) => {
+      log('SDK_INIT_REJECTED error=' + (error && error.message ? error.message : String(error)));
+      button.disabled = true;
+    });
+  } catch (error) {
+    output.textContent = 'SDK_INIT_FAILED: ' + (error && error.message ? error.message : String(error));
+    button.disabled = true;
+    return;
+  }
+
+  button.addEventListener('click', async function () {
+    if (typeof window.Pi.nativeFeaturesList !== 'function') {
+      log('NATIVE_FEATURES_API_MISSING');
+      return;
+    }
+    button.disabled = true;
+    const startedAt = Date.now();
+    log('NATIVE_FEATURES_CALL_STARTED');
+    let timeoutId;
+    const timeout = new Promise((_, reject) => {
+      timeoutId = setTimeout(() => reject(new Error('nativeFeaturesList did not settle within 8000ms')), 8000);
+    });
+    const nativePromise = Promise.resolve().then(() => window.Pi.nativeFeaturesList());
+    nativePromise.then(
+      (features) => log('NATIVE_FEATURES_LATE_OR_NORMAL_RESOLVE elapsedMs=' + (Date.now() - startedAt) + ' result=' + JSON.stringify(features)),
+      (error) => log('NATIVE_FEATURES_LATE_OR_NORMAL_REJECT elapsedMs=' + (Date.now() - startedAt) + ' error=' + (error && error.message ? error.message : String(error)))
+    );
+    try {
+      const features = await Promise.race([nativePromise, timeout]);
+      clearTimeout(timeoutId);
+      log('NATIVE_FEATURES_RESOLVED elapsedMs=' + (Date.now() - startedAt) + ' result=' + JSON.stringify(features));
+    } catch (error) {
+      clearTimeout(timeoutId);
+      log('NATIVE_FEATURES_TIMEOUT_OR_REJECT elapsedMs=' + (Date.now() - startedAt) + ' error=' + (error && error.message ? error.message : String(error)));
+    } finally {
+      button.disabled = false;
+    }
+  });
+})();
+</script>
+</body>
+</html>
