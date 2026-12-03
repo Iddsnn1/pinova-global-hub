@@ -451,6 +451,7 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       languages,
       dir,
       isRTL,
+      translationStatus,
       setLanguage,
       t,
       formatDate,
