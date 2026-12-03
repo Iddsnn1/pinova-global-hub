@@ -159,7 +159,7 @@ export const FullScreenNavHeader: React.FC<FullScreenNavHeaderProps> = ({
           <div 
             onClick={onOpenPstpShield}
             className="flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-800/90 border border-amber-500/40 text-amber-300 cursor-pointer hover:bg-slate-800 transition-colors"
-            title="Pi Wallet Balance & PSTP Shield"
+            title={t('nav.walletBalancePstp')}
           >
             <span className="font-black text-amber-400 text-xs">π</span>
             <span className="font-extrabold text-xs text-white tracking-tight">{userBalancePi.toFixed(1)}</span>
@@ -217,7 +217,7 @@ export const FullScreenNavHeader: React.FC<FullScreenNavHeaderProps> = ({
                 ? 'bg-purple-600 border-purple-500 text-white shadow-md shadow-purple-600/30'
                 : 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-200'
             }`}
-            title="Marketplace Menu"
+            title={t('nav.marketplaceMenu')}
           >
             <Package className="w-4 h-4 text-purple-400" />
             <span className="hidden xl:inline">{t('nav.marketplaceShort')}</span>
@@ -227,7 +227,7 @@ export const FullScreenNavHeader: React.FC<FullScreenNavHeaderProps> = ({
           <button
             onClick={() => onNavigateSection('seller_studio' as any)}
             className="px-2.5 py-1.5 rounded-xl bg-amber-950/60 hover:bg-amber-900/80 border border-amber-600/50 text-amber-300 transition-all items-center gap-1 text-xs font-bold flex"
-            title="Merchant Studio & Inventory"
+            title={t('nav.merchantInventory')}
           >
             <Store className="w-4 h-4 text-amber-400" />
             <span className="hidden xl:inline">{t('nav.merchant')}</span>
@@ -250,7 +250,7 @@ export const FullScreenNavHeader: React.FC<FullScreenNavHeaderProps> = ({
           <button
             onClick={onToggleDarkMode}
             className="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800 transition-colors"
-            title="Toggle Day/Night Theme"
+            title={t('nav.toggleTheme')}
           >
             {darkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-slate-400" />}
           </button>
@@ -259,7 +259,7 @@ export const FullScreenNavHeader: React.FC<FullScreenNavHeaderProps> = ({
           <button
             onClick={onOpenNotifications}
             className="relative p-2 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800 transition-colors"
-            title="Notifications"
+            title={t('nav.notifications')}
           >
             <Bell className="w-4 h-4" />
             {unreadNotifsCount > 0 && (
@@ -276,7 +276,7 @@ export const FullScreenNavHeader: React.FC<FullScreenNavHeaderProps> = ({
                 id="header-user-profile-button-desktop"
                 onClick={() => { setShowUserDropdown(!showUserDropdown); setShowMoreMenu(false); }}
                 className="flex items-center gap-1.5 pl-1.5 pr-3 py-1 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 text-slate-200 border border-emerald-500/40 hover:border-emerald-400 transition-all shadow-sm focus:outline-none focus:ring-1 focus:ring-emerald-500"
-                title="Pioneer ID & Profile Menu"
+                title={t('nav.pioneerProfileMenu')}
               >
                 <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-purple-600 via-indigo-600 to-amber-500 text-white font-black text-xs flex items-center justify-center shadow-md shrink-0">
                   {(user.username || 'Pi').slice(0, 2).toUpperCase()}
@@ -389,7 +389,7 @@ export const FullScreenNavHeader: React.FC<FullScreenNavHeaderProps> = ({
             <button
               onClick={onGoBack}
               className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors flex items-center gap-0.5 text-xs font-bold shrink-0"
-              title="Go Back"
+              title={t('nav.goBack')}
             >
               <ArrowLeft className="w-3.5 h-3.5 text-amber-400" />
             </button>
@@ -399,7 +399,7 @@ export const FullScreenNavHeader: React.FC<FullScreenNavHeaderProps> = ({
           <div 
             onClick={onOpenPstpShield}
             className="flex items-center gap-1 px-1.5 py-1 rounded-lg bg-slate-800/90 border border-amber-500/40 text-amber-300 cursor-pointer hover:bg-slate-800 transition-colors shrink-0"
-            title="Pi Wallet Balance & PSTP Shield"
+            title={t('nav.walletBalancePstp')}
           >
             <span className="font-black text-amber-400 text-xs">π</span>
             <span className="font-extrabold text-[11px] text-white tracking-tight">{userBalancePi.toFixed(1)}</span>
@@ -413,7 +413,7 @@ export const FullScreenNavHeader: React.FC<FullScreenNavHeaderProps> = ({
               id="header-user-profile-button-mobile"
               onClick={() => { setShowUserDropdown(!showUserDropdown); setShowMoreMenu(false); }}
               className="flex items-center gap-1 pl-1 pr-1.5 py-1 min-h-[38px] rounded-xl bg-slate-800/95 hover:bg-slate-700 text-slate-200 border border-emerald-500/50 hover:border-emerald-400 transition-all shadow-sm focus:outline-none focus:ring-1 focus:ring-emerald-500 shrink-0"
-              title="Pioneer ID & Profile Menu"
+              title={t('nav.pioneerProfileMenu')}
             >
               <div className="w-5 h-5 rounded-md bg-gradient-to-tr from-purple-600 via-indigo-600 to-amber-500 text-white font-black text-[10px] flex items-center justify-center shadow-sm shrink-0">
                 {(user.username || 'Pi').slice(0, 2).toUpperCase()}
@@ -509,7 +509,7 @@ export const FullScreenNavHeader: React.FC<FullScreenNavHeaderProps> = ({
           <button
             onClick={onOpenNotifications}
             className="relative p-1.5 rounded-lg text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-700 transition-colors shrink-0"
-            title="Notifications"
+            title={t('nav.notifications')}
           >
             <Bell className="w-4 h-4" />
             {unreadNotifsCount > 0 && (
@@ -523,9 +523,9 @@ export const FullScreenNavHeader: React.FC<FullScreenNavHeaderProps> = ({
           {onOpenQrScanner && (
             <button
               onClick={onOpenQrScanner}
-              aria-label="QR Scanner"
+              aria-label={t('nav.qrScanner')}
               className="p-1.5 xs:p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-amber-400 border border-amber-500/30 hover:border-amber-400/50 transition-all shrink-0 flex items-center justify-center min-w-[36px] min-h-[36px] focus:outline-none focus:ring-2 focus:ring-amber-400 shadow-sm"
-              title="QR Scanner"
+              title={t('nav.qrScanner')}
             >
               <QrCode className="w-4 h-4 text-amber-400" />
             </button>
@@ -535,7 +535,7 @@ export const FullScreenNavHeader: React.FC<FullScreenNavHeaderProps> = ({
           <button
             onClick={() => onOpenUniversalSearch(searchQuery)}
             className="p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-purple-300 transition-colors shrink-0 hidden sm:flex items-center"
-            title="Search Products & Utilities"
+            title={t('nav.searchProductsUtilities')}
           >
             <Search className="w-4 h-4" />
           </button>
@@ -545,7 +545,7 @@ export const FullScreenNavHeader: React.FC<FullScreenNavHeaderProps> = ({
             <button
               onClick={() => { setShowMoreMenu(!showMoreMenu); setShowUserDropdown(false); }}
               className="p-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700/60 transition-colors flex items-center justify-center shrink-0"
-              title="More Controls & Tools"
+              title={t('nav.moreControls')}
             >
               <MoreVertical className="w-4 h-4" />
             </button>
