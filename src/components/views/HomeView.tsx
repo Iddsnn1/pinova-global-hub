@@ -145,12 +145,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   <p className="mt-1 text-[11px] leading-relaxed text-slate-400">{t('home.connectedExperience')}</p>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
-                  <button type="button" onClick={onOpenPstpShield} className="group rounded-xl border border-emerald-200/15 bg-emerald-500/10 p-2 text-left transition-all hover:border-emerald-200/40 hover:bg-emerald-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200" aria-label="Open {t('home.pstpSecurity')} Center">
+                  <button type="button" onClick={onOpenPstpShield} className="group rounded-xl border border-emerald-200/15 bg-emerald-500/10 p-2 text-left transition-all hover:border-emerald-200/40 hover:bg-emerald-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200" aria-label={t('home.openPstpCenter')}>
                     <ShieldCheck className="mb-2 h-5 w-5 text-emerald-200 group-hover:scale-110 transition-transform" />
                     <div className="text-xs font-extrabold text-white">{t('home.pstpFramework')} <ArrowRight className="inline h-3 w-3 opacity-70" /></div>
                     <div className="mt-1 text-[10px] text-slate-400">{t('home.protectionFirst')}</div>
                   </button>
-                  <button type="button" onClick={() => document.getElementById('global-hub-modules')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="group rounded-xl border border-amber-200/15 bg-amber-500/10 p-2 text-left transition-all hover:border-amber-200/40 hover:bg-amber-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200" aria-label="Explore all PiNova Global Hub modules">
+                  <button type="button" onClick={() => document.getElementById('global-hub-modules')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="group rounded-xl border border-amber-200/15 bg-amber-500/10 p-2 text-left transition-all hover:border-amber-200/40 hover:bg-amber-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200" aria-label={t('home.exploreAllModules')}>
                     <Sparkles className="mb-2 h-5 w-5 text-amber-200 group-hover:scale-110 transition-transform" />
                     <div className="text-xs font-extrabold text-white">{t('home.oneEcosystem')} <ArrowRight className="inline h-3 w-3 opacity-70" /></div>
                     <div className="mt-1 text-[10px] text-slate-400">{t('home.designedTogether')}</div>
