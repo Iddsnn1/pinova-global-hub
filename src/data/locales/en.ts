@@ -328,6 +328,9 @@ export const enDictionary: TranslationDictionary = {
   'future.paymentVerificationBefore': "All future services strictly inherit the fail-closed Pi Network Platform API verification (",
   'future.paymentVerificationAfter': ") and PSTP Escrow protection.",
 
+  'cart.checkoutWithCart': "Checkout with cart",
+  'cart.paymentLockedNote': "Your payment is locked in PSTP Escrow. Funds are released to sellers only when you confirm receipt.",
+
   // Primary navigation labels
   'nav.home': "Home",
   'nav.profile': "Profile",
