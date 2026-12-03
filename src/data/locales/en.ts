@@ -274,7 +274,7 @@ export const enDictionary: TranslationDictionary = {
   'nav.adminCenter': "Admin Center",
   'nav.analytics': "Analytics",
   'nav.community': "Community",
-  'nav.recentlyVisited': "Recently Visited:"
+  'nav.recentlyVisited': "Recently Visited:",
 
   // Footer and compliance interface copy
   'footer.pstpStandard': "Platform Order Protection Standard",
