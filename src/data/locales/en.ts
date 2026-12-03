@@ -235,6 +235,13 @@ export const enDictionary: TranslationDictionary = {
   'home.applyMerchant': "Apply to Become a Merchant",
   'home.openSellerStudio': "Open Seller Studio",
 
+  'home.payment': "Payment",
+  'home.fulfillment': "Fulfillment",
+  'home.shipment': "Shipment",
+  'home.delivery': "Delivery",
+  'home.corePortals': "8 Core Portals",
+  'home.orderIdPlaceholder': "Order ID / Tracking Number",
+
   // Primary navigation labels
   'nav.home': "Home",
   'nav.profile': "Profile",
