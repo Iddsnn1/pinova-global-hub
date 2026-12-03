@@ -12,6 +12,8 @@ assert.deepEqual(valid, {
 });
 
 assert.equal(sanitizeTranslationBatch(null), null);
+assert.equal(sanitizeTranslationBatch(Object.fromEntries(Array.from({ length: 90 }, (_, index) => [`key.${index}`, 'Valid UI text'])) )?.['key.89'], 'Valid UI text');
+assert.equal(sanitizeTranslationBatch(Object.fromEntries(Array.from({ length: 91 }, (_, index) => [`key.${index}`, 'Valid UI text']))), null);
 assert.equal(sanitizeTranslationBatch([]), null);
 assert.equal(sanitizeTranslationBatch({ 'common.save': 12 }), null);
 assert.equal(sanitizeTranslationBatch({ 'bad key': 'Value' }), null);
