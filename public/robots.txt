@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+
+# Keep API endpoints and private account areas out of search results.
+Disallow: /api/
+Disallow: /admin/
+Disallow: /dashboard/
+Disallow: /seller/
+Disallow: /vendor/
+Disallow: /account/
+Disallow: /checkout/
+
+Sitemap: https://iddsn.com/sitemap.xml
