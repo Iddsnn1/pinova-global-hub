@@ -39,6 +39,7 @@ import { UTILITY_CATEGORIES, UtilityCategoryDef } from '../../data/categoryData'
 import { PiConversionConfig, UtilityCategoryType } from '../../types/utility';
 import { FlexibleUtilityModal } from '../utility/FlexibleUtilityModal';
 import { EducationHub, EducationTab } from '../education/EducationHub';
+import { useTranslation } from '../../context/LanguageContext';
 
 const getMappedCategoryType = (utilityId: string | null): UtilityCategoryType => {
   if (!utilityId) return 'airtime';
@@ -199,6 +200,7 @@ export const UtilitiesView: React.FC<UtilitiesViewProps> = ({
   onSelectCategory,
   onTransactionSuccess
 }) => {
+  const { t } = useTranslation();
   // Navigation & Category Selection
   const [selectedUtility, setSelectedUtility] = useState<UtilityCategory | null>(() => {
     if (selectedUtilityCategory && selectedUtilityCategory !== 'all') {
@@ -384,7 +386,7 @@ export const UtilitiesView: React.FC<UtilitiesViewProps> = ({
                 <div className="space-y-2">
                   <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-900/60 border border-purple-700/50 text-amber-300 text-xs font-black uppercase tracking-wider shadow-sm">
                     <Globe2 className="w-3.5 h-3.5 text-amber-400" />
-                    <span>GLOBAL UTILITIES ECOSYSTEM</span>
+                    <span>{t('utilities.globalEcosystem')}</span>
                     <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
                     <span className="text-[11px] font-bold text-purple-200 lowercase">{UTILITY_CATEGORIES.length} service categories</span>
                   </div>
@@ -422,14 +424,14 @@ export const UtilitiesView: React.FC<UtilitiesViewProps> = ({
                     type="text"
                     value={serviceSearchQuery}
                     onChange={(e) => setServiceSearchQuery(e.target.value)}
-                    placeholder="Search utilities, providers or services (e.g., Airtime, Electricity, Starlink, WAEC, DStv, KEDCO, Uber)..."
+                    placeholder={t('utilities.searchPlaceholder')}
                     className="w-full pl-10 pr-10 py-3.5 bg-slate-900/90 border border-purple-500/30 rounded-2xl text-xs sm:text-sm text-white placeholder-slate-400 focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/30 transition-all shadow-inner"
                   />
                   {serviceSearchQuery && (
                     <button
                       onClick={() => setServiceSearchQuery('')}
                       className="absolute right-3 p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white transition-colors"
-                      title="Clear search"
+                      title={t('utilities.clearSearch')}
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -503,7 +505,7 @@ export const UtilitiesView: React.FC<UtilitiesViewProps> = ({
               <div>
                 <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-slate-100 flex items-center gap-2">
                   <Layers className="w-5 h-5 text-purple-600 dark:text-purple-400" />
-                  <span>Service Families &amp; Categories</span>
+                  <span>{t('utilities.serviceFamilies')}</span>
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                   Organized by domain for fast discovery and global fulfillment.
@@ -520,7 +522,7 @@ export const UtilitiesView: React.FC<UtilitiesViewProps> = ({
                       : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
                   }`}
                 >
-                  <span>All Families</span>
+                  <span>{t('utilities.allFamilies')}</span>
                   <span className={`px-1.5 py-0.2 rounded-md text-[10px] ${
                     activeFamilyFilter === 'all' ? 'bg-purple-700 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
                   }`}>
@@ -654,7 +656,7 @@ export const UtilitiesView: React.FC<UtilitiesViewProps> = ({
                           </div>
 
                           <div className="text-pink-600 dark:text-pink-400 text-xs font-black flex items-center gap-1.5 group-hover:translate-x-1 transition-transform shrink-0">
-                            <span>Open Service</span>
+                            <span>{t('utilities.openService')}</span>
                             <ChevronRight className="w-4 h-4" />
                           </div>
                         </div>
@@ -724,7 +726,7 @@ export const UtilitiesView: React.FC<UtilitiesViewProps> = ({
                                   </div>
                                 )}
                                 <div className="text-purple-600 dark:text-purple-400 text-xs font-black flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                                  <span>Open Service</span>
+                                  <span>{t('utilities.openService')}</span>
                                   <ChevronRight className="w-3.5 h-3.5" />
                                 </div>
                               </div>
@@ -747,8 +749,8 @@ export const UtilitiesView: React.FC<UtilitiesViewProps> = ({
                 <Zap className="w-4 h-4 text-purple-600 dark:text-purple-400" />
               </div>
               <div className="space-y-0.5">
-                <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100">Instant Pi Settlement</h4>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">Direct automated fulfillment via the official Pi SDK.</p>
+                <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100">{t('utilities.instantPiSettlement')}</h4>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">{t('utilities.piSdkFulfillment')}</p>
               </div>
             </div>
 
@@ -757,8 +759,8 @@ export const UtilitiesView: React.FC<UtilitiesViewProps> = ({
                 <Globe className="w-4 h-4 text-amber-600 dark:text-amber-400" />
               </div>
               <div className="space-y-0.5">
-                <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100">190+ Global Regions</h4>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">Broad telecom, electricity & municipal coverage worldwide.</p>
+                <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100">{t('utilities.globalRegions')}</h4>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">{t('utilities.worldwideCoverage')}</p>
               </div>
             </div>
 
@@ -767,8 +769,8 @@ export const UtilitiesView: React.FC<UtilitiesViewProps> = ({
                 <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
               </div>
               <div className="space-y-0.5">
-                <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100">Verified Providers</h4>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">Authenticated billers, exam bodies & utility networks.</p>
+                <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100">{t('utilities.verifiedProviders')}</h4>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">{t('utilities.authenticatedProviders')}</p>
               </div>
             </div>
 
@@ -777,8 +779,8 @@ export const UtilitiesView: React.FC<UtilitiesViewProps> = ({
                 <Lock className="w-4 h-4 text-blue-600 dark:text-blue-400" />
               </div>
               <div className="space-y-0.5">
-                <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100">Secure Receipts</h4>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">Instant digital meter tokens, PINs and audit references.</p>
+                <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100">{t('utilities.secureReceipts')}</h4>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">{t('utilities.receiptDetails')}</p>
               </div>
             </div>
           </div>
@@ -792,7 +794,7 @@ export const UtilitiesView: React.FC<UtilitiesViewProps> = ({
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-slate-800 text-amber-300 hover:bg-slate-700 text-xs font-bold transition-colors shadow-sm"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>Back to Global Services Ecosystem</span>
+            <span>{t('utilities.backToEcosystem')}</span>
           </button>
           <EducationHub
             initialTab={getEducationTabForService(selectedUtility)}
@@ -812,7 +814,7 @@ export const UtilitiesView: React.FC<UtilitiesViewProps> = ({
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-slate-800 text-amber-300 hover:bg-slate-700 text-xs font-bold transition-colors shadow-sm"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>Back to Global Services Ecosystem</span>
+            <span>{t('utilities.backToEcosystem')}</span>
           </button>
 
           <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xl overflow-hidden p-6 space-y-6">
