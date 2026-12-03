@@ -1,7 +1,7 @@
 export type TranslationBatch = Record<string, string>;
 
 const KEY_PATTERN = /^[a-zA-Z0-9_.-]{1,120}$/;
-const MAX_ENTRIES = 40;
+const MAX_ENTRIES = 90;
 const MAX_SOURCE_LENGTH = 600;
 const MAX_TRANSLATION_LENGTH = 1200;
 
