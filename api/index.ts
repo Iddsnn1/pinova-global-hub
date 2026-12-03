@@ -481,57 +481,6 @@ let cachedApp: any = null;
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
   const reqUrl = req.url || '';
 
-  // Pi Developer Portal domain-verification endpoint.
-  // Match only the exact root file path (direct URL or Vercel rewrite query).
-  // Never log the verification key, query string, cookies, or authorization data.
-  let validationPath = '';
-  try {
-    const parsedRequestUrl = new URL(req.url || '/', 'https://preview.iddsnn.com');
-    validationPath = parsedRequestUrl.pathname;
-    const rewrittenPath = parsedRequestUrl.searchParams.get('__path');
-    if (rewrittenPath) validationPath = rewrittenPath.startsWith('/') ? rewrittenPath : '/' + rewrittenPath;
-  } catch {
-    validationPath = '';
-  }
-
-  if (validationPath === '/validation-key.txt') {
-    const validationKey = '8a6a4b885d34141bb2512da532760394d83de4673574b82de61c4a0895e00cb11dacc69b4618c84393a5518a75ca356597e3df7ed67a9d884baa7b8edd3f7cca';
-    const isOptions = req.method === 'OPTIONS';
-    const allowedMethod = req.method === 'GET' || req.method === 'HEAD' || isOptions;
-    const statusCode = isOptions ? 204 : allowedMethod ? 200 : 405;
-
-    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-    res.setHeader('Content-Length', String(Buffer.byteLength(validationKey, 'utf8')));
-    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
-    res.setHeader('Pragma', 'no-cache');
-    res.setHeader('Expires', '0');
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS');
-
-    // Minimal diagnostic only: no credentials, query values, or key contents.
-    console.info('[pi-domain-verification] request', {
-      method: req.method || 'UNKNOWN',
-      host: req.headers.host || '',
-      path: '/validation-key.txt',
-      userAgent: String(req.headers['user-agent'] || '').slice(0, 180),
-      status: statusCode,
-      timestamp: new Date().toISOString()
-    });
-
-    res.statusCode = statusCode;
-    if (isOptions || req.method === 'HEAD') {
-      res.end();
-      return;
-    }
-    if (!allowedMethod) {
-      res.end('METHOD_NOT_ALLOWED');
-      return;
-    }
-    res.end(validationKey);
-    return;
-  }
-
   if (req.method === 'OPTIONS') {
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
