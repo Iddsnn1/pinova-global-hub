@@ -659,4 +659,18 @@ export const enDictionary: TranslationDictionary = {
   'finance.format': "Format",
   'finance.channel': "Channel",
   'finance.status': "Status",
+
+  // Enterprise security feedback
+  'security.toastMfaDisabled': "Multi-Factor Authentication (MFA) disabled.",
+  'security.toastInvalidMfa': "Please enter a valid 6-digit verification code.",
+  'security.toastDeviceRevoked': "Device trust revoked.",
+  'security.toastAlertResolved': "Security alert resolved.",
+  'security.toastReportRequired': "Please complete all required fields for the report.",
+  'security.toastAbuseSubmitted': "Abuse report submitted to Trust & Safety moderation team.",
+  'security.toastPrivacyUpdated': "Privacy preferences updated.",
+  'security.toastDataDownloaded': "Personal marketplace data file generated and downloaded.",
+  'security.toastAuditExported': "Enterprise audit log exported to CSV file.",
+  'security.toastAdminMfaUpdated': "Admin MFA policy updated.",
+  'security.toastQuarantineUpdated': "Review quarantine policy updated.",
+  'security.toastDeletionStaged': "Staged account deletion request logged successfully.",
 };
