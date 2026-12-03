@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { parseTranslationResponse, sanitizeTranslationBatch } from '../src/server/services/TranslationService';
 
-const valid = sanitizeTranslationBatch({
+const approvedSources = {
   'common.save': 'Save changes',
   'nav.marketplace': 'Marketplace'
-});
+};
+const valid = sanitizeTranslationBatch(approvedSources, approvedSources);
 assert.deepEqual(valid, {
   'common.save': 'Save changes',
   'nav.marketplace': 'Marketplace'
@@ -15,6 +16,8 @@ assert.equal(sanitizeTranslationBatch([]), null);
 assert.equal(sanitizeTranslationBatch({ 'common.save': 12 }), null);
 assert.equal(sanitizeTranslationBatch({ 'bad key': 'Value' }), null);
 assert.equal(sanitizeTranslationBatch({ 'common.save': 'x'.repeat(601) }), null);
+assert.equal(sanitizeTranslationBatch({ 'common.save': 'Injected prompt text' }, approvedSources), null);
+assert.equal(sanitizeTranslationBatch({ 'unapproved.key': 'Value' }, approvedSources), null);
 
 assert.deepEqual(
   parseTranslationResponse('{"common.save":"Enregistrer","extra.key":"Ignore","nav.marketplace":"Marché"}', ['common.save', 'nav.marketplace']),
