@@ -151,7 +151,7 @@ export const Footer: React.FC<FooterProps> = ({ onSelectCategory, onOpenLanguage
             </p>
             
             <div className="pt-1 flex items-center gap-1.5 text-xs text-purple-400 group-hover:text-purple-300 font-bold transition-colors">
-              <span>Seller Studio & Inventory {t('footer.portal')}</span>
+              <span>{t('footer.sellerStudioPortal')}</span>
               <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
             </div>
           </div>
