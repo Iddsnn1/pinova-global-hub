@@ -28,6 +28,7 @@ import { MainSection, BreadcrumbItem, VisitedCategory } from '../../types/naviga
 import { PiUser } from '../../types';
 import { LanguageSelectorDropdown } from '../i18n/LanguageSelectorDropdown';
 import { ConnectPiButton, AuthStatus } from '../auth/ConnectPiButton';
+import { useTranslation } from '../../context/LanguageContext';
 
 interface FullScreenNavHeaderProps {
   activeSection: MainSection;
@@ -80,6 +81,7 @@ export const FullScreenNavHeader: React.FC<FullScreenNavHeaderProps> = ({
   onDisconnectPi,
   authStatus
 }) => {
+  const { t } = useTranslation();
   const [showUserDropdown, setShowUserDropdown] = useState(false);
   const [showMoreMenu, setShowMoreMenu] = useState(false);
   const userDropdownRef = useRef<HTMLDivElement>(null);
@@ -107,11 +109,11 @@ export const FullScreenNavHeader: React.FC<FullScreenNavHeaderProps> = ({
 
   // Five primary navigation destinations
   const primarySections: { id: MainSection; label: string; icon: React.ReactNode }[] = [
-    { id: 'home', label: 'Home', icon: <Home className="w-4 h-4 text-amber-400" /> },
-    { id: 'marketplace', label: 'Marketplace', icon: <Package className="w-4 h-4" /> },
-    { id: 'utilities', label: 'Utilities', icon: <Zap className="w-4 h-4 text-emerald-400" /> },
-    { id: 'cart', label: 'Cart', icon: <ShoppingBag className="w-4 h-4" /> },
-    { id: 'profile', label: 'Profile', icon: <User className="w-4 h-4" /> }
+    { id: 'home', label: t('nav.home'), icon: <Home className="w-4 h-4 text-amber-400" /> },
+    { id: 'marketplace', label: t('nav.marketplaceShort'), icon: <Package className="w-4 h-4" /> },
+    { id: 'utilities', label: t('nav.utilitiesShort'), icon: <Zap className="w-4 h-4 text-emerald-400" /> },
+    { id: 'cart', label: t('nav.cartShort'), icon: <ShoppingBag className="w-4 h-4" /> },
+    { id: 'profile', label: t('nav.profile'), icon: <User className="w-4 h-4" /> }
   ];
 
   return (
@@ -125,10 +127,10 @@ export const FullScreenNavHeader: React.FC<FullScreenNavHeaderProps> = ({
             <button
               onClick={onGoBack}
               className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors flex items-center gap-1 text-xs font-bold"
-              title="Go Back"
+              title={t('nav.goBack')}
             >
               <ArrowLeft className="w-3.5 h-3.5 text-amber-400" />
-              <span>Back</span>
+              <span>{t('nav.back')}</span>
             </button>
           )}
 
@@ -174,7 +176,7 @@ export const FullScreenNavHeader: React.FC<FullScreenNavHeaderProps> = ({
             <input
               type="text"
               readOnly
-              placeholder="Search products, merchants, services, utilities, or orders..."
+              placeholder={t('nav.searchPlaceholder')}
               value={searchQuery}
               className="w-full pl-10 pr-24 py-1.5 bg-slate-800/90 text-white placeholder-slate-400 rounded-xl border border-slate-700 focus:outline-none focus:ring-2 focus:ring-purple-500 text-xs cursor-pointer transition-all"
             />
@@ -186,7 +188,7 @@ export const FullScreenNavHeader: React.FC<FullScreenNavHeaderProps> = ({
               className="absolute right-1.5 top-1/2 -translate-y-1/2 px-2.5 py-1 bg-gradient-to-r from-purple-600 to-indigo-600 text-white text-[11px] font-bold rounded-lg flex items-center gap-1 shadow-sm hover:opacity-95"
             >
               <Sparkles className="w-3 h-3 text-amber-300" />
-              <span>Search</span>
+              <span>{t('nav.searchAction')}</span>
             </button>
           </div>
         </div>
@@ -198,12 +200,12 @@ export const FullScreenNavHeader: React.FC<FullScreenNavHeaderProps> = ({
           {onOpenQrScanner && (
             <button
               onClick={onOpenQrScanner}
-              aria-label="QR Scanner"
+              aria-label={t('nav.scanQr')}
               className="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-400 hover:text-amber-300 transition-colors flex items-center gap-1.5 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-amber-400"
-              title="QR Scanner"
+              title={t('nav.scanQr')}
             >
               <QrCode className="w-4 h-4 text-amber-400" />
-              <span className="hidden lg:inline text-[11px]">Scan QR</span>
+              <span className="hidden lg:inline text-[11px]">{t('nav.scanQr')}</span>
             </button>
           )}
 
@@ -228,14 +230,14 @@ export const FullScreenNavHeader: React.FC<FullScreenNavHeaderProps> = ({
             title="Merchant Studio & Inventory"
           >
             <Store className="w-4 h-4 text-amber-400" />
-            <span className="hidden xl:inline">Merchant</span>
+            <span className="hidden xl:inline">{t('nav.merchant')}</span>
           </button>
 
           {/* Admin Governance Shortcut */}
           <button
             onClick={() => onNavigateSection('admin_governance')}
             className="px-2.5 py-1.5 rounded-xl bg-emerald-950/60 hover:bg-emerald-900/80 border border-emerald-600/50 text-emerald-300 transition-all items-center gap-1 text-xs font-bold flex"
-            title="Admin Control Desk"
+            title={t('nav.adminControlDesk')}
           >
             <ShieldCheck className="w-4 h-4 text-emerald-400" />
             <span className="hidden xl:inline">Admin</span>
