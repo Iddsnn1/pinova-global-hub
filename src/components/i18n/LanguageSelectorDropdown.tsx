@@ -7,7 +7,7 @@ interface LanguageSelectorDropdownProps {
 }
 
 export const LanguageSelectorDropdown: React.FC<LanguageSelectorDropdownProps> = ({ variant = 'header' }) => {
-  const { currentLanguage, languages, setLanguage, isRTL, t } = useTranslation();
+  const { currentLanguage, languages, setLanguage, isRTL, t, translationStatus } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -128,7 +128,7 @@ export const LanguageSelectorDropdown: React.FC<LanguageSelectorDropdownProps> =
                           )}
                         </div>
                         <div className="text-[10px] text-slate-400">
-                          {lang.name} • {lang.localCurrencySymbol} ({lang.localCurrencyCode})
+                          {lang.name} • {lang.localCurrencyCode ? `${lang.localCurrencySymbol} (${lang.localCurrencyCode})` : 'Currency not configured'}
                         </div>
                       </div>
                     </div>
@@ -146,7 +146,7 @@ export const LanguageSelectorDropdown: React.FC<LanguageSelectorDropdownProps> =
               <Sparkles className="w-3 h-3 text-amber-400" />
               Auto-saved for your account
             </span>
-            <span className="text-slate-400">Pi SDK v2 Compliant</span>
+            <span className="text-slate-400">{translationStatus === 'translating' ? 'Translating interface…' : translationStatus === 'unavailable' ? 'English fallback · translation service unavailable' : translationStatus === 'partial' ? 'Protected terms remain in English' : 'Automatic translation ready'}</span>
           </div>
         </div>
       )}
