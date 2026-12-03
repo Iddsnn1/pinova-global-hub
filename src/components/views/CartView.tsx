@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { formatPiAmount } from '../../utils/formatters';
 import { ShoppingBag, Trash2, Plus, Minus, ShieldCheck, ArrowRight, ArrowLeft, Tag, Lock, CheckCircle2 } from 'lucide-react';
 import { CartItem, Coupon } from '../../types';
+import { useTranslation } from '../../context/LanguageContext';
 
 interface CartViewProps {
   cart: CartItem[];
@@ -27,6 +28,7 @@ export const CartView: React.FC<CartViewProps> = ({
   onNavigateSection
 }) => {
   const [couponInput, setCouponInput] = useState('');
+  const { t } = useTranslation();
 
   const getItemUnitPrice = (item: CartItem): number => {
     const basePrice = item.product.discountPercent
@@ -93,7 +95,7 @@ export const CartView: React.FC<CartViewProps> = ({
           className="text-xs text-rose-500 hover:text-rose-400 font-bold flex items-center gap-1"
         >
           <Trash2 className="w-3.5 h-3.5" />
-          <span>Clear Cart</span>
+          <span>{t('cart.clearCart')}</span>
         </button>
       </div>
 
@@ -121,38 +123,38 @@ export const CartView: React.FC<CartViewProps> = ({
                     {item.product.title}
                   </h3>
                   <div className="text-xs text-slate-500 dark:text-slate-400">
-                    Seller: <span className="text-purple-400 font-semibold">{item.product.sellerDisplayName || item.product.sellerName}</span>
+                    {t('cart.seller')} <span className="text-purple-400 font-semibold">{item.product.sellerDisplayName || item.product.sellerName}</span>
                   </div>
 
                   {item.customDetails?.variant && (
                     <div className="inline-block mt-1 px-2 py-0.5 rounded-md bg-purple-500/10 text-purple-600 dark:text-purple-300 font-bold text-[11px] border border-purple-500/20">
-                      Option: {item.customDetails.variant.title}
+                      {t('cart.option')} {item.customDetails.variant.title}
                     </div>
                   )}
 
                   {item.customDetails?.phoneNumber && (
                     <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                      Recipient: <span className="font-mono font-semibold">{item.customDetails.phoneNumber}</span>
+                      {t('cart.recipient')} <span className="font-mono font-semibold">{item.customDetails.phoneNumber}</span>
                     </div>
                   )}
                   {item.customDetails?.accountNumber && (
                     <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                      Meter / Acct: <span className="font-mono font-semibold">{item.customDetails.accountNumber}</span>
+                      {t('cart.meterAccount')} <span className="font-mono font-semibold">{item.customDetails.accountNumber}</span>
                     </div>
                   )}
                   {item.customDetails?.recipientEmail && (
                     <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                      Delivery Email: <span className="font-mono font-semibold">{item.customDetails.recipientEmail}</span>
+                      {t('cart.deliveryEmail')} <span className="font-mono font-semibold">{item.customDetails.recipientEmail}</span>
                     </div>
                   )}
                   {item.customDetails?.serviceBrief && (
                     <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">
-                      Scope: <span className="italic">{item.customDetails.serviceBrief}</span>
+                      {t('cart.scope')} <span className="italic">{item.customDetails.serviceBrief}</span>
                     </div>
                   )}
 
                   <div className="text-xs font-black text-amber-500 mt-1">
-                    {formatPiAmount(getItemUnitPrice(item))} π / unit
+                    {formatPiAmount(getItemUnitPrice(item))} π / {t('cart.unit')}
                   </div>
                 </div>
               </div>
@@ -197,17 +199,17 @@ export const CartView: React.FC<CartViewProps> = ({
         <div className="p-6 rounded-3xl bg-slate-900 text-white border border-slate-800 shadow-2xl space-y-6 h-fit">
           <h2 className="font-black text-lg text-white border-b border-slate-800 pb-3 flex items-center gap-2">
             <Lock className="w-5 h-5 text-amber-400" />
-            <span>Order Summary</span>
+            <span>{t('cart.orderSummary')}</span>
           </h2>
 
           {/* Coupon Code Input */}
           <div className="space-y-2">
-            <label className="text-xs font-bold text-slate-300">Discount Promo Code</label>
+            <label className="text-xs font-bold text-slate-300">{t('cart.discountPromoCode')}</label>
             {appliedCoupon ? (
               <div className="flex justify-between items-center p-2.5 rounded-xl bg-purple-950/80 border border-purple-800 text-xs">
                 <div className="flex items-center gap-1.5 text-purple-300 font-bold">
                   <Tag className="w-4 h-4 text-amber-300" />
-                  <span>{appliedCoupon.code} ({appliedCoupon.discountPercent}% OFF)</span>
+                  <span>{appliedCoupon.code} ({appliedCoupon.discountPercent}% {t('cart.off')})</span>
                 </div>
                 <button
                   onClick={onRemoveCoupon}
@@ -220,7 +222,7 @@ export const CartView: React.FC<CartViewProps> = ({
               <div className="flex gap-2">
                 <input
                   type="text"
-                  placeholder="e.g. PINOVA10"
+                  placeholder={t('cart.couponPlaceholder')}
                   value={couponInput}
                   onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
                   className="flex-1 p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs font-mono font-bold"
@@ -241,21 +243,21 @@ export const CartView: React.FC<CartViewProps> = ({
           {/* Pricing Math */}
           <div className="space-y-2.5 text-xs text-slate-300 border-t border-b border-slate-800 py-4">
             <div className="flex justify-between">
-              <span>Subtotal:</span>
+              <span>{t('cart.subtotal')}</span>
               <span className="font-bold text-white">{formatPiAmount(subtotalPi)} π</span>
             </div>
             {appliedCoupon && (
               <div className="flex justify-between text-purple-400 font-bold">
-                <span>Discount ({appliedCoupon.code}):</span>
+                <span>{t('cart.discount')} ({appliedCoupon.code}):</span>
                 <span>-{formatPiAmount(discountAmountPi)} π</span>
               </div>
             )}
             <div className="flex justify-between">
-              <span>Escrow Order Protection Fee:</span>
-              <span className="text-emerald-400 font-bold">0.00 π (FREE)</span>
+              <span>{t('cart.escrowProtectionFee')}</span>
+              <span className="text-emerald-400 font-bold">0.00 π ({t('cart.free')})</span>
             </div>
             <div className="flex justify-between text-sm font-black text-white pt-2 border-t border-slate-800">
-              <span>Total Payment Required:</span>
+              <span>{t('cart.totalPaymentRequired')}</span>
               <span className="text-amber-400 text-lg">{formatPiAmount(totalPi)} π</span>
             </div>
           </div>
@@ -269,9 +271,9 @@ export const CartView: React.FC<CartViewProps> = ({
           {/* Checkout Trigger */}
           <button
             onClick={onOpenCheckoutModal}
-            className="w-full py-3.5 rounded-xl bg-gradient-to-r from-purple-600 via-indigo-600 to-amber-500 text-white font-black text-sm shadow-xl hover:opacity-95 transition-opacity flex items-center justify-center gap-2" aria-label="Checkout with cart"
+            className="w-full py-3.5 rounded-xl bg-gradient-to-r from-purple-600 via-indigo-600 to-amber-500 text-white font-black text-sm shadow-xl hover:opacity-95 transition-opacity flex items-center justify-center gap-2" aria-label={t('cart.checkoutWithCart')}
           >
-            <span>Checkout</span>
+            <span>{t('cart.checkout')}</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>
