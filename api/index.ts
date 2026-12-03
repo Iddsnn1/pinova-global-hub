@@ -481,6 +481,43 @@ let cachedApp: any = null;
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
   const reqUrl = req.url || '';
 
+  // Pi Developer Portal ownership verification fetches this exact root path.
+  // Serve it from the function (not the public/ static filesystem) so CDN
+  // caching can be explicitly disabled at the response and platform levels.
+  const validationUrl = new URL(reqUrl, 'http://localhost');
+  const validationPath = validationUrl.pathname;
+  const isValidationKeyRequest =
+    validationPath === '/validation-key.txt' ||
+    (validationPath === '/api/index' &&
+      validationUrl.searchParams.get('__path') === '/validation-key.txt');
+
+  if (isValidationKeyRequest) {
+    const validationKey = '8a6a4b885d34141bb2512da532760394d83de4673574b82de61c4a0895e00cb11dacc69b4618c84393a5518a75ca356597e3df7ed67a9d884baa7b8edd3f7cca';
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.setHeader('Content-Length', String(Buffer.byteLength(validationKey, 'utf8')));
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+    res.setHeader('CDN-Cache-Control', 'no-store');
+    res.setHeader('Vercel-CDN-Cache-Control', 'no-store');
+    res.setHeader('Surrogate-Control', 'no-store');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    if (req.method === 'HEAD') {
+      res.statusCode = 200;
+      res.end();
+      return;
+    }
+    if (req.method !== 'GET') {
+      res.statusCode = 405;
+      res.setHeader('Allow', 'GET, HEAD');
+      res.end();
+      return;
+    }
+    res.statusCode = 200;
+    res.end(validationKey);
+    return;
+  }
+
   if (req.method === 'OPTIONS') {
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
