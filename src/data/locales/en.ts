@@ -36,6 +36,15 @@ export const enDictionary: TranslationDictionary = {
   'nav.utilityServices': 'Airtime & Utilities',
   'nav.selectLanguage': 'Select Language & Region',
   'nav.switchLanguage': 'Language',
+  'i18n.searchLanguage': 'Search language (e.g. Hausa, Arabic, French)...',
+  'i18n.noLanguageMatch': 'No language found matching "{query}"',
+  'i18n.active': '{count} Active',
+  'i18n.currencyNotConfigured': 'Currency not configured',
+  'i18n.savedOnDevice': 'Preference saved on this device',
+  'i18n.translating': 'Translating interface…',
+  'i18n.translationUnavailable': 'English fallback · translation service unavailable',
+  'i18n.translationPartial': 'Some labels still use English fallback',
+  'i18n.translationReady': 'Automatic translation ready',
 
   // Hero Section
   'hero.badge': 'Official Pi Network Ecosystem Partner',
