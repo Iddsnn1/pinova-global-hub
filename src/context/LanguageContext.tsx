@@ -200,8 +200,8 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       setTranslationStatus('translating');
       let translatedCount = 0;
       try {
-        for (let offset = 0; offset < pendingEntries.length; offset += 35) {
-          const batch = Object.fromEntries(pendingEntries.slice(offset, offset + 35));
+        for (let offset = 0; offset < pendingEntries.length; offset += 90) {
+          const batch = Object.fromEntries(pendingEntries.slice(offset, offset + 90));
           const response = await fetch('/api/i18n/translate', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
