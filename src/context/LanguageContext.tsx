@@ -8,6 +8,84 @@ type TranslationStatus = 'idle' | 'translating' | 'ready' | 'partial' | 'unavail
 
 const RTL_LANGUAGE_CODES = new Set(['ar', 'fa', 'he', 'ur', 'ps', 'sd', 'ug', 'yi']);
 
+const MANUAL_REVIEW_KEYS = new Set([
+  'cart.escrowFee',
+  'cart.networkFee',
+  'cart.totalPi',
+  'cart.escrowProtectionFee',
+  'cart.totalPaymentRequired',
+  'cart.checkout',
+  'cart.checkoutWithCart',
+  'cart.proceedCheckout',
+  'cart.paymentLockedNote',
+  'product.escrowProtected',
+  'product.buyNow',
+  'utility.payUtility',
+  'utility.validateAccount',
+  'buyer.confirmDelivery',
+  'buyer.raiseDispute',
+  'seller.escrowPending',
+  'marketplace.officialPiPayments',
+  'marketplace.escrowProtection',
+  'education.paymentMethods',
+  'education.piEscrow',
+  'education.fees',
+  'education.piPay',
+  'education.receiptValidation',
+  'education.verifyReceipt',
+  'utilities.secureReceipts',
+  'utilities.receiptDetails',
+  'orders.adminDisputes',
+  'home.escrowProtection',
+  'home.payment',
+  'home.delivery',
+  'home.pstpFramework',
+  'home.pstpSecurity',
+  'future.paymentVerification',
+  'future.paymentVerificationBefore',
+  'future.paymentVerificationAfter',
+  'future.pstpExtension',
+  'future.pstpSpecs',
+  'profile.walletProtectionDescription',
+  'profile.securityDescription',
+  'profile.enterpriseSecurity',
+  'profile.pstpCenter',
+  'profile.pstpDescription',
+  'footer.pstpStandard',
+  'footer.transparencyHeading',
+  'footer.transparencyBody',
+  'footer.operationalHeading',
+  'footer.operationalBody',
+  'admin.disputes',
+  'admin.disputeManagement',
+  'admin.exportDisputeReport',
+  'admin.acknowledgeResolve',
+  'admin.disputeGovernance',
+  'admin.disputeGovernanceDescription',
+  'admin.complianceReviewQueue',
+  'admin.complianceReviewDescription',
+  'admin.complianceUnavailable',
+  'admin.complianceAuthNotice',
+  'admin.approveMerchant',
+  'admin.requestChanges',
+  'admin.sellerAccessRequires',
+  'admin.noMerchantApplications',
+  'admin.applicationsAppear',
+  'nav.pstpShield',
+  'nav.profileSecurity',
+  'nav.escrowOrderHistory',
+  'nav.walletBalancePstp',
+  'nav.securityTrust',
+  'nav.pstpShieldEscrow',
+  'nav.piWallet'
+]);
+
+const MANUAL_REVIEW_PREFIXES = ['checkout.', 'pstp.', 'receipt.', 'security.'];
+
+function requiresManualReview(key: string): boolean {
+  return MANUAL_REVIEW_KEYS.has(key) || MANUAL_REVIEW_PREFIXES.some((prefix) => key.startsWith(prefix));
+}
+
 function createBrowserLanguageMeta(localeTag: string): LanguageMeta {
   const normalized = localeTag.replace('_', '-');
   let languageCode = normalized.split('-')[0].toLowerCase();
@@ -161,29 +239,14 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
     const baseDictionary = LOCALES[languageCode] || {};
     const savedDictionary = customDicts[languageCode] || {};
-    const manualReviewKeys = new Set([
-      'cart.escrowFee',
-      'cart.networkFee',
-      'cart.totalPi',
-      'product.escrowProtected',
-      'product.buyNow',
-      'cart.proceedCheckout',
-      'utility.payUtility',
-      'buyer.confirmDelivery',
-      'buyer.raiseDispute',
-      'seller.escrowPending',
-      'cart.paymentLockedNote'
-    ]);
-    const manualReviewPrefixes = ['checkout.', 'pstp.', 'receipt.'];
     const sourceEntries = Object.entries(LOCALES.en || {});
     const pendingEntries = sourceEntries.filter(([key]) =>
       !baseDictionary[key] &&
       !savedDictionary[key] &&
-      !manualReviewKeys.has(key) &&
-      !manualReviewPrefixes.some((prefix) => key.startsWith(prefix))
+      !requiresManualReview(key)
     );
     const reviewCount = sourceEntries.filter(([key]) =>
-      (manualReviewKeys.has(key) || manualReviewPrefixes.some((prefix) => key.startsWith(prefix))) &&
+      requiresManualReview(key) &&
       !baseDictionary[key] &&
       !savedDictionary[key]
     ).length;
@@ -337,7 +400,10 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   // Translation function
   const t = (key: string, params?: Record<string, string | number>, fallback?: string): string => {
-    let text = getTranslation(currentLanguage.code, key, customDicts);
+    // Never let cached machine output override reviewed English copy for protected actions.
+    let text = requiresManualReview(key)
+      ? getTranslation(currentLanguage.code, key)
+      : getTranslation(currentLanguage.code, key, customDicts);
     if (!text && fallback) text = fallback;
 
     if (params) {
