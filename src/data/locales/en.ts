@@ -777,4 +777,13 @@ export const enDictionary: TranslationDictionary = {
   'utilities.module.receiptVerifier': "Digital Receipt Verifier",
   'utilities.module.scholarshipsAid': "Scholarships & Aid",
   'utilities.module.marketplace': "Marketplace",
+  // Profile interface labels and account settings
+  'profile.pioneerId': "Pi Network Testnet Pioneer ID",
+  'profile.pstpReputationScore': "PSTP Reputation Score",
+  'profile.roleSwitchDescription': "Switching role adjusts accessible controls in the Order Management Center and dashboard tools.",
+  'profile.walletProtectionDescription': "Protected by official Pi SDK v2 payment & transaction verification protocol.",
+  'profile.networkWalletStatus': "Testnet / Mainnet Sync",
+  'profile.moduleNumber': "Module {number}",
+  'profile.addressSaved': "Address saved!",
+  'profile.saveAddress': "Save Address",
 };
