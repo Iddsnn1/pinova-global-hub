@@ -90,10 +90,10 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
             <span>{t('orders.badge')}</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
-            Order Tracking & Lifecycle Management
+            {t('orders.title')}
           </h1>
           <p className="text-xs sm:text-sm text-slate-300 max-w-2xl">
-            Live carrier tracking, server-verified Pi payments, instant digital delivery, official printable receipts, returns, and dispute arbitration.
+            {t('orders.description')}
           </p>
         </div>
       </div>
