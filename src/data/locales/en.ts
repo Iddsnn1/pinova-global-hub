@@ -1249,4 +1249,5 @@ export const enDictionary: TranslationDictionary = {
   'education.admissions.loadFailed': "Previously uploaded academic documents could not be loaded.",
   'education.admissions.noVerifiedProvider': "The authoritative institution directory is unavailable.",
   'education.admissions.programmeDirectoryUnavailable': "The authoritative programme directory is unavailable.",
+  'education.admissions.draft': "Draft",
 };
