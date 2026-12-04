@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from '../../context/LanguageContext';
 import { InstitutionProfile, EducationInvoice, AdmissionApplication } from '../../types/education';
 import { educationService } from '../../services/educationService';
 import {
@@ -19,6 +20,7 @@ import {
 } from 'lucide-react';
 
 export const InstitutionAdminPortal: React.FC = () => {
+  const { t } = useTranslation();
   const [selectedInstId, setSelectedInstId] = useState('');
   const [institutions, setInstitutions] = useState<InstitutionProfile[]>([]);
   const [analytics, setAnalytics] = useState<any | null>(null);
@@ -135,7 +137,7 @@ export const InstitutionAdminPortal: React.FC = () => {
           }`}
         >
           <CreditCard className="w-3.5 h-3.5" />
-          <span>Fee Invoices ({invoices.length})</span>
+          <span>{t('education.admin.feeInvoices')} {invoices.length})</span>
         </button>
 
         <button
@@ -147,7 +149,7 @@ export const InstitutionAdminPortal: React.FC = () => {
           }`}
         >
           <Users className="w-3.5 h-3.5" />
-          <span>Admissions Applications ({applications.length})</span>
+          <span>{t('education.admin.admissionApplications')} {applications.length})</span>
         </button>
       </div>
 
@@ -234,7 +236,7 @@ export const InstitutionAdminPortal: React.FC = () => {
         <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
           <div className="flex justify-between items-center pb-3 border-b border-slate-800 text-xs">
             <h4 className="text-sm font-bold text-white">Student Invoices Register</h4>
-            <span className="text-slate-400">{invoices.length} Registered Records</span>
+            <span className="text-slate-400">{invoices.length} {t('education.admin.registeredRecords')}</span>
           </div>
 
           <div className="overflow-x-auto">
@@ -244,10 +246,10 @@ export const InstitutionAdminPortal: React.FC = () => {
                   <th className="p-3">Invoice #</th>
                   <th className="p-3">Student Name</th>
                   <th className="p-3">Matric / Reg</th>
-                  <th className="p-3">Total Billed</th>
-                  <th className="p-3">Paid</th>
-                  <th className="p-3">Balance</th>
-                  <th className="p-3">Status</th>
+                  <th className="p-3">{t('education.admin.totalBilled')}</th>
+                  <th className="p-3">{t('education.admin.paid')}</th>
+                  <th className="p-3">{t('education.admin.balance')}</th>
+                  <th className="p-3">{t('education.admin.status')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800/80">
@@ -283,7 +285,7 @@ export const InstitutionAdminPortal: React.FC = () => {
         <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
           <div className="flex justify-between items-center pb-3 border-b border-slate-800 text-xs">
             <h4 className="text-sm font-bold text-white">Admissions Review Board</h4>
-            <span className="text-slate-400">{applications.length} Pending & Processed Applications</span>
+            <span className="text-slate-400">{applications.length} {t('education.admin.pendingProcessed')}</span>
           </div>
 
           <div className="space-y-3">
@@ -301,7 +303,7 @@ export const InstitutionAdminPortal: React.FC = () => {
                   </div>
                   <h5 className="text-sm font-bold text-white">{app.applicantFullName}</h5>
                   <p className="text-slate-400 text-[11px]">
-                    Applied for: {app.programmeName} • Email: {app.applicantEmail}
+                    {t('education.admin.appliedFor')}: {app.programmeName} • {t('education.admin.email')}: {app.applicantEmail}
                   </p>
                 </div>
 
