@@ -784,4 +784,17 @@ export const enDictionary: TranslationDictionary = {
   'profile.moduleNumber': "Module {number}",
   'profile.addressSaved': "Address saved!",
   'profile.saveAddress': "Save Address",
+
+  // Service category copy — kept in the localization dictionary for global translation.
+  'services.category.consultation.name': 'Professional Consultation',
+  'services.category.consultation.description': '1-on-1 virtual consultations with verified Pi legal experts, crypto accountants, and tech advisors.',
+  'services.category.freelance_tech.name': 'Tech & Design Freelancing',
+  'services.category.freelance_tech.description': 'Hire skilled developer pioneers for UI/UX design, React code development, smart contract setup, and translation.',
+  'services.category.repairs_maintenance.name': 'Repairs & Tech Maintenance',
+  'services.category.repairs_maintenance.description': 'Hardware repair bookings, smartphone screen replacement, laptop diagnostics, and solar installation.',
+  'services.category.home_cleaning.name': 'Home & Office Services',
+  'services.category.home_cleaning.description': 'Book verified local cleaning crews, handyman assistance, plumbing, and HVAC maintenance.',
+  'services.category.events_photography.name': 'Event & Media Services',
+  'services.category.events_photography.description': 'Book professional photographers, videographers, DJ audio setups, and event coordinators.',
+
 };
