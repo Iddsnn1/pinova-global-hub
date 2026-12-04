@@ -207,7 +207,7 @@ export const AdmissionsPipeline: React.FC<AdmissionsPipelineProps> = ({
             applicationId: newApp.id
           });
           setUploadedDocuments((current) => [uploaded, ...current]);
-          documentNotice = ` Academic document uploaded and marked {t('education.admissions.pendingVerification')}.`;
+          documentNotice = ` Academic document uploaded and marked ${t('education.admissions.pendingVerification')}.`;
         } catch (documentError: any) {
           documentNotice = ` Application submitted, but document upload failed: ${documentError.message || 'unknown error'}`;
         } finally {
