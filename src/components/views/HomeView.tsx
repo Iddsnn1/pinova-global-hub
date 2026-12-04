@@ -243,7 +243,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </div>
             <div>
               <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 group-hover:text-cyan-500 transition-colors">
-                Travel & Transport
+                {t('home.travelTransport')}
               </h3>
               <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{t('home.flightsMobility')}</p>
             </div>
@@ -283,7 +283,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </div>
             <div>
               <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 group-hover:text-amber-500 transition-colors">
-                AI Concierge
+                {t('home.aiConcierge')}
               </h3>
               <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{t('home.intelligenceChat')}</p>
             </div>
@@ -303,7 +303,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </div>
             <div>
               <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 group-hover:text-emerald-500 transition-colors">
-                PSTP Security
+                {t('home.pstpSecurity')}
               </h3>
               <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{t('home.escrowProtection')}</p>
             </div>
@@ -323,7 +323,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </div>
             <div>
               <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 group-hover:text-purple-500 transition-colors">
-                Developer SDK
+                {t('home.developerSdk')}
               </h3>
               <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{t('home.apisIntegrations')}</p>
             </div>
@@ -343,7 +343,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </div>
             <div>
               <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 group-hover:text-indigo-500 transition-colors">
-                Future Services
+                {t('home.futureServices')}
               </h3>
               <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{t('home.ecosystemExpansion')}</p>
             </div>
