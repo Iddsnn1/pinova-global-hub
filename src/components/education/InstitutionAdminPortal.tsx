@@ -84,22 +84,22 @@ export const InstitutionAdminPortal: React.FC = () => {
         <div>
           <div className="flex items-center gap-2">
             <span className="text-xs font-bold text-amber-400 uppercase tracking-wider bg-amber-950/60 border border-amber-800/60 px-2.5 py-0.5 rounded-full">
-              Institutional Administration Portal
+              {t('education.admin.portal')}
             </span>
             <span className="text-xs text-slate-400 flex items-center gap-1">
               <ShieldCheck className="w-3.5 h-3.5" />
-              <span>Institution-scoped administration</span>
+              <span>{t('education.admin.scoped')}</span>
             </span>
           </div>
-          <h3 className="text-xl font-black text-white mt-1.5">{activeInst?.name || 'Institution Admin'}</h3>
+          <h3 className="text-xl font-black text-white mt-1.5">{activeInst?.name || t('education.admin.title')}</h3>
           <p className="text-xs text-slate-400 mt-0.5">
-            Real-time enrollment rosters, fee schedule collection, Pi Network escrow reconciliation, and admission pipelines.
+            {t('education.admin.description')}
           </p>
         </div>
 
         {/* Institution Switcher */}
         <div className="bg-slate-950 p-2 rounded-xl border border-slate-800 flex items-center gap-2 text-xs">
-          <span className="text-slate-400 pl-2">Managing:</span>
+          <span className="text-slate-400 pl-2">{t('education.admin.managing')}</span>
           <select
             value={selectedInstId}
             onChange={(e) => setSelectedInstId(e.target.value)}
@@ -125,7 +125,7 @@ export const InstitutionAdminPortal: React.FC = () => {
           }`}
         >
           <BarChart3 className="w-3.5 h-3.5" />
-          <span>Analytics & Revenue</span>
+          <span>{t('education.admin.analytics')}</span>
         </button>
 
         <button
@@ -137,7 +137,7 @@ export const InstitutionAdminPortal: React.FC = () => {
           }`}
         >
           <CreditCard className="w-3.5 h-3.5" />
-          <span>{t('education.admin.feeInvoices')} {invoices.length})</span>
+          <span>{t('education.admin.feeInvoices')} ({invoices.length})</span>
         </button>
 
         <button
@@ -149,7 +149,7 @@ export const InstitutionAdminPortal: React.FC = () => {
           }`}
         >
           <Users className="w-3.5 h-3.5" />
-          <span>{t('education.admin.admissionApplications')} {applications.length})</span>
+          <span>{t('education.admin.admissionApplications')} ({applications.length})</span>
         </button>
       </div>
 
@@ -161,45 +161,45 @@ export const InstitutionAdminPortal: React.FC = () => {
             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
               <span className="text-xs text-slate-400 flex items-center gap-1.5">
                 <Users className="w-4 h-4 text-amber-400" />
-                <span>Enrolled Learners</span>
+                <span>{t('education.admin.enrolledLearners')}</span>
               </span>
               <div className="text-2xl font-black text-white">
                 {analytics?.totalStudentsEnrolled ?? '—'}
               </div>
-              <span className="text-[11px] text-slate-400 font-medium">Provider-backed comparison unavailable</span>
+              <span className="text-[11px] text-slate-400 font-medium">{t('education.admin.comparisonUnavailable')}</span>
             </div>
 
             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
               <span className="text-xs text-slate-400 flex items-center gap-1.5">
                 <DollarSign className="w-4 h-4 text-emerald-400" />
-                <span>Total Fees Collected (Pi)</span>
+                <span>{t('education.admin.totalFeesPi')}</span>
               </span>
               <div className="text-2xl font-black text-emerald-400">
                 {analytics?.totalCollectedPi != null ? Number(analytics.totalCollectedPi).toFixed(12) : '—'} π
               </div>
-              <span className="text-[11px] text-slate-400">Provider-backed Pi settlement data only</span>
+              <span className="text-[11px] text-slate-400">{t('education.admin.piSettlementOnly')}</span>
             </div>
 
             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
               <span className="text-xs text-slate-400 flex items-center gap-1.5">
                 <TrendingUp className="w-4 h-4 text-amber-400" />
-                <span>Collection Efficiency</span>
+                <span>{t('education.admin.collectionEfficiency')}</span>
               </span>
               <div className="text-2xl font-black text-white">
                 {analytics?.collectionRatePercentage != null ? analytics.collectionRatePercentage.toFixed(1) : '—'}%
               </div>
-              <span className="text-[11px] text-emerald-400 font-medium">Provider-backed benchmark unavailable</span>
+              <span className="text-[11px] text-emerald-400 font-medium">{t('education.admin.benchmarkUnavailable')}</span>
             </div>
 
             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
               <span className="text-xs text-slate-400 flex items-center gap-1.5">
                 <CreditCard className="w-4 h-4 text-blue-400" />
-                <span>Pi Settlement Reserve</span>
+                <span>{t('education.admin.piReserve')}</span>
               </span>
               <div className="text-2xl font-black text-amber-300 font-mono">
                 {analytics?.totalRevenueCollectedPi != null ? analytics.totalRevenueCollectedPi.toFixed(12) : '—'} π
               </div>
-              <span className="text-[11px] text-slate-400">Provider-backed Pi settlement data only</span>
+              <span className="text-[11px] text-slate-400">{t('education.admin.piSettlementOnly')}</span>
             </div>
           </div>
 
@@ -207,23 +207,23 @@ export const InstitutionAdminPortal: React.FC = () => {
           <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
             <h4 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
               <Award className="w-4 h-4 text-amber-400" />
-              <span>Accreditation & Registry Status</span>
+              <span>{t('education.admin.accreditationStatus')}</span>
             </h4>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-slate-950 p-4 rounded-xl border border-slate-800 text-xs">
               <div>
-                <span className="text-slate-400 block mb-1">Accrediting Authority</span>
+                <span className="text-slate-400 block mb-1">{t('education.admin.accreditingAuthority')}</span>
                 <span className="text-white font-semibold">{activeInst?.accreditation.authority}</span>
               </div>
               <div>
-                <span className="text-slate-400 block mb-1">Registration Identifier</span>
+                <span className="text-slate-400 block mb-1">{t('education.admin.registrationIdentifier')}</span>
                 <span className="text-emerald-400 font-mono">{activeInst?.accreditation.registrationNumber}</span>
               </div>
               <div>
-                <span className="text-slate-400 block mb-1">Audit Clearance Status</span>
+                <span className="text-slate-400 block mb-1">{t('education.admin.auditClearance')}</span>
                 <span className="text-slate-400 font-semibold flex items-center gap-1">
                   <ShieldCheck className="w-3.5 h-3.5" />
-                  <span>{activeInst?.accreditation?.authority ? 'Provider status required' : 'Not verified'}</span>
+                  <span>{activeInst?.accreditation?.authority ? t('education.admin.providerStatusRequired') : t('education.admin.notVerified')}</span>
                 </span>
               </div>
             </div>
@@ -235,7 +235,7 @@ export const InstitutionAdminPortal: React.FC = () => {
       {adminTab === 'invoices' && (
         <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
           <div className="flex justify-between items-center pb-3 border-b border-slate-800 text-xs">
-            <h4 className="text-sm font-bold text-white">Student Invoices Register</h4>
+            <h4 className="text-sm font-bold text-white">{t('education.admin.invoiceRegister')}</h4>
             <span className="text-slate-400">{invoices.length} {t('education.admin.registeredRecords')}</span>
           </div>
 
@@ -243,9 +243,9 @@ export const InstitutionAdminPortal: React.FC = () => {
             <table className="w-full text-left text-xs text-slate-300">
               <thead className="bg-slate-950 text-slate-400 uppercase tracking-wider border-b border-slate-800">
                 <tr>
-                  <th className="p-3">Invoice #</th>
-                  <th className="p-3">Student Name</th>
-                  <th className="p-3">Matric / Reg</th>
+                  <th className="p-3">{t('education.admin.invoiceNumber')}</th>
+                  <th className="p-3">{t('education.admin.studentName')}</th>
+                  <th className="p-3">{t('education.admin.matricReg')}</th>
                   <th className="p-3">{t('education.admin.totalBilled')}</th>
                   <th className="p-3">{t('education.admin.paid')}</th>
                   <th className="p-3">{t('education.admin.balance')}</th>
@@ -284,7 +284,7 @@ export const InstitutionAdminPortal: React.FC = () => {
       {adminTab === 'admissions' && (
         <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
           <div className="flex justify-between items-center pb-3 border-b border-slate-800 text-xs">
-            <h4 className="text-sm font-bold text-white">Admissions Review Board</h4>
+            <h4 className="text-sm font-bold text-white">{t('education.admin.admissionsBoard')}</h4>
             <span className="text-slate-400">{applications.length} {t('education.admin.pendingProcessed')}</span>
           </div>
 
@@ -314,13 +314,13 @@ export const InstitutionAdminPortal: React.FC = () => {
                       className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg font-bold transition flex items-center gap-1"
                     >
                       <Check className="w-3.5 h-3.5" />
-                      <span>Issue Admission Offer</span>
+                      <span>{t('education.admin.issueOffer')}</span>
                     </button>
                   )}
                   {app.status === 'OFFER_ACCEPTED' && (
                     <span className="text-emerald-400 font-semibold flex items-center gap-1">
                       <CheckCircle2 className="w-3.5 h-3.5" />
-                      <span>Enrolment Confirmed</span>
+                      <span>{t('education.admin.enrolmentConfirmed')}</span>
                     </span>
                   )}
                 </div>
