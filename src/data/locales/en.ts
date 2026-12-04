@@ -1249,6 +1249,7 @@ export const enDictionary: TranslationDictionary = {
   'education.admissions.loadFailed': "Previously uploaded academic documents could not be loaded.",
   'education.admissions.noVerifiedProvider': "The authoritative institution directory is unavailable.",
   'education.admissions.programmeDirectoryUnavailable': "The authoritative programme directory is unavailable.",
+  'education.admissions.providerNotice': "Application submission and any institution fee are provider-controlled. No fee is marked paid until an authoritative admissions/payment integration confirms it.",
   'education.admissions.draft': "Draft",
   'education.examCards.unavailable': "Examination card service unavailable",
   'education.examCards.noCatalog': "No examination-board catalog is currently published. PiNova will not display synthetic prices, generate PINs, or create simulated transactions. A verified examination-board provider and server-side fulfillment integration must be connected before purchases can be enabled.",
