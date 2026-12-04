@@ -310,6 +310,7 @@ export const haDictionary: TranslationDictionary = {
   'education.admissions.loadFailed': "An kasa loda takardun karatu da aka ɗora a baya.",
   'education.admissions.noVerifiedProvider': "Ba a samu kundin cibiyoyin ilimi na hukuma ba.",
   'education.admissions.programmeDirectoryUnavailable': "Ba a samu kundin shirye-shiryen karatu na hukuma ba.",
+  'education.admissions.providerNotice': "Mai bayar da sabis ne ke kula da aika buƙata da duk wani kuɗin makaranta. Ba za a nuna an biya kuɗi ba sai ingantaccen tsarin shiga makaranta ko biyan kuɗi ya tabbatar da hakan.",
   'education.admissions.draft': "Daftari",
   'education.examCards.unavailable': "Ba a Samu Sabis na Katunan Jarabawa ba",
   'education.examCards.noCatalog': "Ba a wallafa kundin hukumomin jarabawa ba a yanzu. PiNova ba za ta nuna farashin ƙarya, samar da PIN na bogi ko ƙirƙirar cinikin kwaikwayo ba. Dole ne a haɗa ingantaccen mai bayar da katunan jarabawa da tsarin cikawa na uwar garke kafin a kunna sayayya.",
