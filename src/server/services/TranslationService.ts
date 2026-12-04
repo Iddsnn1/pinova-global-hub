@@ -23,7 +23,11 @@ export function sanitizeTranslationBatch(value: unknown, allowedSources?: Transl
 }
 
 /** Parse model output and whitelist keys so provider output cannot inject arbitrary UI strings. */
-export function parseTranslationResponse(raw: string, allowedKeys: string[]): TranslationBatch {
+function getPlaceholders(value: string): string[] {
+  return [...value.matchAll(/\{[^{}]+\}/g)].map((match) => match[0]).sort();
+}
+
+export function parseTranslationResponse(raw: string, allowedKeys: string[], sourceEntries?: TranslationBatch): TranslationBatch {
   const normalized = raw.trim().replace(/^\x60{3}(?:json)?\s*/i, '').replace(/\s*\x60{3}$/i, '');
   const parsed: unknown = JSON.parse(normalized);
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
@@ -37,6 +41,7 @@ export function parseTranslationResponse(raw: string, allowedKeys: string[]): Tr
     if (!allowed.has(key) || typeof value !== 'string') continue;
     const translated = value.trim();
     if (!translated || translated.length > MAX_TRANSLATION_LENGTH) continue;
+    if (sourceEntries && JSON.stringify(getPlaceholders(sourceEntries[key] || '')) !== JSON.stringify(getPlaceholders(translated))) continue;
     result[key] = translated;
   }
   return result;
