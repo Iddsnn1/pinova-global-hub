@@ -674,12 +674,12 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
                               onClick={() => onSelectCategory(cat.id)}
                               className="font-extrabold text-sm text-slate-900 dark:text-slate-100 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors cursor-pointer flex items-center justify-between"
                             >
-                              <span>{cat.name}</span>
+                              <span>{t(`marketplace.category.${cat.id}.name`, undefined, cat.name)}</span>
                               <ChevronRight className="w-4 h-4 text-slate-400 group-hover:translate-x-0.5 transition-transform" />
                             </div>
 
                             <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">
-                              {cat.description}
+                              {t(`marketplace.category.${cat.id}.description`, undefined, cat.description)}
                             </p>
                           </div>
 
