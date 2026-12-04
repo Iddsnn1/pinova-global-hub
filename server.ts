@@ -481,7 +481,7 @@ app.post('/api/i18n/translate', translationRateLimiter, async (req, res) => {
       }
     });
 
-    const translations = parseTranslationResponse(response.text || '{}', Object.keys(entries));
+    const translations = parseTranslationResponse(response.text || '{}', Object.keys(entries), entries);
     if (Object.keys(translations).length === 0) {
       return res.status(502).json({ success: false, error: 'TRANSLATION_RESPONSE_EMPTY' });
     }
