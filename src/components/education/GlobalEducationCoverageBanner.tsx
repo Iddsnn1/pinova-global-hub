@@ -38,32 +38,32 @@ export const GlobalEducationCoverageBanner: React.FC = () => {
           </div>
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-sm font-bold text-white">Global Registry Coverage</span>
+              <span className="text-sm font-bold text-white">{t('education.coverage.title')}</span>
               <span className="text-[10px] uppercase tracking-wider font-semibold text-emerald-300 border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 rounded-full">
-                Global-first
+                {t('education.coverage.globalFirst')}
               </span>
             </div>
             <p className="text-xs text-slate-400 mt-1">
-              Coverage and verification are tracked separately. Missing local records are treated as discovery gaps, not as evidence that a country has no institutions.
+              {t('education.coverage.description')}
             </p>
           </div>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 min-w-0 lg:min-w-[520px]">
           <div className="rounded-xl bg-slate-950/60 border border-slate-800 px-3 py-2">
-            <span className="block text-[10px] text-slate-500">Countries</span>
+            <span className="block text-[10px] text-slate-500">{t('education.coverage.countries')}</span>
             <span className="text-sm font-bold text-white">{summary.countriesInGlobalDirectory}</span>
           </div>
           <div className="rounded-xl bg-slate-950/60 border border-slate-800 px-3 py-2">
-            <span className="block text-[10px] text-slate-500">Indexed</span>
+            <span className="block text-[10px] text-slate-500">{t('education.coverage.indexed')}</span>
             <span className="text-sm font-bold text-white">{summary.institutionsIndexed}</span>
           </div>
           <div className="rounded-xl bg-slate-950/60 border border-slate-800 px-3 py-2">
-            <span className="block text-[10px] text-slate-500">Verified</span>
+            <span className="block text-[10px] text-slate-500">{t('education.coverage.verified')}</span>
             <span className="inline-flex items-center gap-1 text-sm font-bold text-emerald-400"><ShieldCheck className="w-3.5 h-3.5" />{summary.verifiedInstitutionsIndexed}</span>
           </div>
           <div className="rounded-xl bg-slate-950/60 border border-slate-800 px-3 py-2">
-            <span className="block text-[10px] text-slate-500">Discovery Gaps</span>
+            <span className="block text-[10px] text-slate-500">{t('education.coverage.discoveryGaps')}</span>
             <span className="inline-flex items-center gap-1 text-sm font-bold text-amber-400"><AlertTriangle className="w-3.5 h-3.5" />{summary.countriesWithoutLocalRecords}</span>
           </div>
         </div>
