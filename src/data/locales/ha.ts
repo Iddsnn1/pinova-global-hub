@@ -305,4 +305,5 @@ export const haDictionary: TranslationDictionary = {
   'education.admissions.loadFailed': "An kasa loda takardun karatu da aka ɗora a baya.",
   'education.admissions.noVerifiedProvider': "Ba a samu kundin cibiyoyin ilimi na hukuma ba.",
   'education.admissions.programmeDirectoryUnavailable': "Ba a samu kundin shirye-shiryen karatu na hukuma ba.",
+  'education.admissions.draft': "Daftari",
 };
