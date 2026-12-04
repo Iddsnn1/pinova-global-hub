@@ -51,7 +51,7 @@ function run() {
   assert.ok(admissionsUiSource.includes('educationDocumentService.list()'), 'Admissions UI must load the authenticated applicant document list');
   assert.ok(admissionsUiSource.includes('handleDocumentDownload(doc)'), 'Admissions UI must expose a download action for each listed document');
   assert.ok(admissionsUiSource.includes("t('education.admissions.myDocuments')"), 'Admissions UI must render the applicant document section outside the application form');
-  assert.ok(admissionsUiSource.includes("${t('education.admissions.pendingVerification')}"), 'Admissions upload status must interpolate the localized verification label');
+  assert.ok(admissionsUiSource.includes("t('education.admissions.uploadedPending')"), 'Admissions upload status must use its localized pending-verification message');
 
   const serverSource = fs.readFileSync(path.join(process.cwd(), 'server.ts'), 'utf8');
   assert.ok(serverSource.includes('X-File-Name, X-Document-Type, X-Application-Id'), 'CORS must allow the custom headers used by academic document uploads');
