@@ -143,7 +143,7 @@ export const EducationHub: React.FC<EducationHubProps> = ({
             </div>
             <div className="bg-slate-950/60 p-3 rounded-xl border border-slate-800">
               <span className="text-slate-400 block text-[11px]">{t('education.receiptValidation')}</span>
-              <span className="text-emerald-400 font-bold text-sm">SHA-256 Verified</span>
+              <span className="text-emerald-400 font-bold text-sm">{t('education.sha256Verified')}</span>
               <span className="text-[10px] text-slate-400 block mt-0.5">{t('education.zeroLeakAudit')}</span>
             </div>
             <div className="bg-slate-950/60 p-3 rounded-xl border border-slate-800">
