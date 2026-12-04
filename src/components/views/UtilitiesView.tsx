@@ -492,7 +492,7 @@ export const UtilitiesView: React.FC<UtilitiesViewProps> = ({
                         {t(`utilities.category.${cat.id}.name`, undefined, cat.name)}
                       </div>
                       <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
-                        {cat.badgeText}
+                        {t(`utilities.category.${cat.id}.badge`, undefined, cat.badgeText)}
                       </div>
                     </div>
                   </button>
@@ -708,7 +708,7 @@ export const UtilitiesView: React.FC<UtilitiesViewProps> = ({
                                   {getUtilityIcon(cat.iconName)}
                                 </div>
                                 <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-purple-50 dark:bg-purple-950/80 text-purple-700 dark:text-purple-300 border border-purple-200/80 dark:border-purple-800/80">
-                                  {cat.badgeText}
+                                  {t(`utilities.category.${cat.id}.badge`, undefined, cat.badgeText)}
                                 </span>
                               </div>
 
