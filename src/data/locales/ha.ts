@@ -1,6 +1,8 @@
 import { TranslationDictionary } from '../../types/i18n';
 
 export const haDictionary: TranslationDictionary = {
+  'cart.itemCount': '{count} kaya a cikin kwando',
+  'cart.exploreNow': 'Duba Kasuwar Kayayyaki',
   // Common
   'common.appName': 'Kasuwar PiNova Ta Duniya',
   'common.tagline': 'Dandamalin Ciniki da Ayyuka na Pi Network',
