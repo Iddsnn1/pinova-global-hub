@@ -114,7 +114,7 @@ export const ExamCardsPortal: React.FC<ExamCardsPortalProps> = ({
   const handlePurchase = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsProcessing(false);
-    alert('t('education.examCards.providerRequired')');
+    alert(t('education.examCards.providerRequired'));
   };
 
   return (
