@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useTranslation } from '../../context/LanguageContext';
 import {
   InstitutionProfile,
   EducationTier,
@@ -39,6 +40,7 @@ export const InstitutionDirectory: React.FC<InstitutionDirectoryProps> = ({
   onSelectInstitutionForFees,
   onApplyForAdmission
 }) => {
+  const { t } = useTranslation();
   const [institutions, setInstitutions] = useState<InstitutionProfile[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
@@ -301,7 +303,7 @@ export const InstitutionDirectory: React.FC<InstitutionDirectoryProps> = ({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search global institutions by name, code, state, or city (e.g., Oxford, Lagos, Bayero, Harvard)..."
+              placeholder={t('education.directory.searchPlaceholder')}
               className="w-full bg-slate-950 border border-slate-700/80 rounded-xl pl-11 pr-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 transition"
             />
           </div>
@@ -310,7 +312,7 @@ export const InstitutionDirectory: React.FC<InstitutionDirectoryProps> = ({
             type="submit"
             className="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition shadow-lg shadow-amber-500/20 whitespace-nowrap"
           >
-            Search Global Directory
+            {t('education.directory.searchButton')}
           </button>
         </form>
 
@@ -321,11 +323,11 @@ export const InstitutionDirectory: React.FC<InstitutionDirectoryProps> = ({
             <label className="block text-slate-400 font-medium mb-1 flex items-center justify-between">
               <span className="flex items-center gap-1.5">
                 <Globe className="w-3.5 h-3.5 text-amber-400" />
-                <span>Country</span>
+                <span>{t('education.directory.country')}</span>
               </span>
               {selectedCountry === 'NG' ? (
                 <span className="text-[10px] bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full font-semibold">
-                  Deployment Hub
+                  {t('education.directory.deploymentHub')}
                 </span>
               ) : selectedCountry !== 'ALL' ? (
                 <span className="text-[10px] text-amber-400 font-mono">
@@ -333,7 +335,7 @@ export const InstitutionDirectory: React.FC<InstitutionDirectoryProps> = ({
                 </span>
               ) : (
                 <span className="text-[10px] text-emerald-400 font-medium">
-                  🌍 Global Scope
+                  {t('education.directory.globalScope')}
                 </span>
               )}
             </label>
@@ -346,16 +348,16 @@ export const InstitutionDirectory: React.FC<InstitutionDirectoryProps> = ({
               }}
               className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200 focus:outline-none focus:border-amber-500 font-medium"
             >
-              <option value="ALL">🌍 All Countries (Global)</option>
-              <option value="NG">🇳🇬 Nigeria (Deployment Hub)</option>
-              <optgroup label="Supported Regional Hubs">
+              <option value="ALL">{t('education.directory.allCountries')}</option>
+              <option value="NG">{t('education.directory.nigeriaHub')}</option>
+              <optgroup label="{t('education.directory.regionalHubs')}">
                 {priorityCountries.map((c) => (
                   <option key={c.code} value={c.code}>
                     {getCountryFlag(c.code)} {c.name}
                   </option>
                 ))}
               </optgroup>
-              <optgroup label="Global Nations & Territories (190+ Countries)">
+              <optgroup label="{t('education.directory.globalNations')}">
                 {remainingGlobalCountries.map((c) => (
                   <option key={c.code} value={c.code}>
                     {getCountryFlag(c.code)} {c.name}
@@ -369,14 +371,14 @@ export const InstitutionDirectory: React.FC<InstitutionDirectoryProps> = ({
           {availableSubdivisions.length > 0 && (
             <div>
               <label className="block text-slate-400 font-medium mb-1">
-                {subdivisionInfo?.subdivisionName || 'State / Region'}
+                {subdivisionInfo?.subdivisionName || t('education.directory.stateRegion')}
               </label>
               <select
                 value={selectedSubdivision}
                 onChange={(e) => setSelectedSubdivision(e.target.value)}
                 className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200 focus:outline-none focus:border-amber-500"
               >
-                <option value="all">All {subdivisionInfo?.subdivisionName ? `${subdivisionInfo.subdivisionName}s` : 'Regions'}</option>
+                <option value="all">All {subdivisionInfo?.subdivisionName ? `${subdivisionInfo.subdivisionName}s` : t('education.directory.allRegions')}</option>
                 {availableSubdivisions.map((sub) => (
                   <option key={sub} value={sub}>
                     {sub}
@@ -388,23 +390,23 @@ export const InstitutionDirectory: React.FC<InstitutionDirectoryProps> = ({
 
           {/* Education Tier */}
           <div>
-            <label className="block text-slate-400 font-medium mb-1">Education Level / Tier</label>
+            <label className="block text-slate-400 font-medium mb-1">{t('education.directory.educationTier')}</label>
             <select
               value={selectedTier}
               onChange={(e) => setSelectedTier(e.target.value)}
               className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200 focus:outline-none focus:border-amber-500"
             >
-              <option value="all">All Tiers (K-12 to University)</option>
-              <option value="early_childhood">Early Childhood / Nursery</option>
-              <option value="primary">Primary Basic Education</option>
-              <option value="secondary">Secondary (JSS & SSS)</option>
-              <option value="tertiary">Tertiary / University / Poly</option>
-              <option value="technical_vocational">Technical & Vocational</option>
-              <option value="professional_continuing">Professional / Executive</option>
+              <option value="all">{t('education.directory.allTiers')}</option>
+              <option value="early_childhood">{t('education.directory.earlyChildhood')}</option>
+              <option value="primary">{t('education.directory.primary')}</option>
+              <option value="secondary">{t('education.directory.secondary')}</option>
+              <option value="tertiary">{t('education.directory.tertiary')}</option>
+              <option value="technical_vocational">{t('education.directory.technical')}</option>
+              <option value="professional_continuing">{t('education.directory.professional')}</option>
             </select>
           </div>
 
-          {/* Institution Type */}
+          {/* {t('education.directory.institutionType')} */}
           <div>
             <label className="block text-slate-400 font-medium mb-1">Institution Type</label>
             <select
@@ -412,16 +414,16 @@ export const InstitutionDirectory: React.FC<InstitutionDirectoryProps> = ({
               onChange={(e) => setSelectedType(e.target.value)}
               className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200 focus:outline-none focus:border-amber-500"
             >
-              <option value="all">All Types</option>
-              <option value="university">Universities</option>
-              <option value="polytechnic">Polytechnics</option>
-              <option value="secondary_school">Secondary Schools</option>
-              <option value="primary_school">Primary Academies</option>
-              <option value="vocational_institute">Vocational & Tech Institutes</option>
+              <option value="all">{t('education.directory.allTypes')}</option>
+              <option value="university">{t('education.directory.universities')}</option>
+              <option value="polytechnic">{t('education.directory.polytechnics')}</option>
+              <option value="secondary_school">{t('education.directory.secondarySchools')}</option>
+              <option value="primary_school">{t('education.directory.primaryAcademies')}</option>
+              <option value="vocational_institute">{t('education.directory.vocationalInstitutes')}</option>
             </select>
           </div>
 
-          {/* Ownership */}
+          {/* {t('education.directory.ownership')} */}
           <div>
             <label className="block text-slate-400 font-medium mb-1">Ownership</label>
             <select
@@ -429,9 +431,9 @@ export const InstitutionDirectory: React.FC<InstitutionDirectoryProps> = ({
               onChange={(e) => setIsPublicFilter(e.target.value)}
               className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200 focus:outline-none focus:border-amber-500"
             >
-              <option value="all">All (Public & Private)</option>
-              <option value="public">Public / Federal / State</option>
-              <option value="private">Private Institutions</option>
+              <option value="all">{t('education.directory.allOwnership')}</option>
+              <option value="public">{t('education.directory.public')}</option>
+              <option value="private">{t('education.directory.private')}</option>
             </select>
           </div>
         </div>
