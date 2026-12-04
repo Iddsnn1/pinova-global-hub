@@ -85,6 +85,11 @@ export const haDictionary: TranslationDictionary = {
   'admin.i18n.title': 'Gudanar da Harsuna da Fassarorin Duniya',
   'admin.i18n.subtitle': 'Gudanar da fassarar harsuna 23, gyara fassarori, ajiye fayilolin fassara.',
   'admin.i18n.activeLangs': 'Harsuna Masu Aiki',
+  'footer.pstpStandard': 'Ma’aunin Kare Oda na Dandamali (PSTP)',
+  'footer.transparencyHeading': 'Sanarwar Bayyananniyar Harka:',
+  'footer.transparencyBody': 'An gina PiNova Global Hub ne bisa tsarin da ba ya riƙe kuɗin masu amfani (non-custodial). Ana sarrafa biyan kuɗi ta amfani da Official Pi SDK v2 da Pi Platform API. PiNova ba ta adanawa ko sarrafa private keys na walat ɗin Pi, recovery phrases, passphrases, blockchain infrastructure, ko ayyukan hukuma na Pi Network.',
+  'footer.operationalHeading': 'Sanarwar Aiki:',
+  'footer.operationalBody': 'Wasu fasalolin kasuwa suna dogara da masu samar da ayyuka na waje da ayyukan hukuma na Pi Platform. Samuwar fasali da lokacin amsawa na iya bambanta bisa samuwar mai bada sabis da matsayin Pi Platform.',
 
   'education.marketplaceBadge': 'Kasuwar Ilimi da Kayayyakin Koyo',
   'education.verifiedStudentDiscounts': 'Rangwamen Kuɗi ga Dalibai da aka Tabbatar',
