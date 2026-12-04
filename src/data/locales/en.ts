@@ -289,6 +289,7 @@ export const enDictionary: TranslationDictionary = {
   'cart.emptyDescription': "Browse our global marketplace catalog across 18 major categories and verified utility services to add items to your cart.",
   'cart.exploreNow': "Explore Marketplace Now",
   'cart.heading': "Shopping Cart & Order Summary",
+  'cart.itemCount': "{count} item(s) in cart",
   'cart.remove': "Remove",
   'cart.orderSummary': "Order Summary",
   'cart.discountPromoCode': "Discount Promo Code",
