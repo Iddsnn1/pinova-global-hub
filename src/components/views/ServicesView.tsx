@@ -61,7 +61,7 @@ export const ServicesView: React.FC<ServicesViewProps> = ({ userBalancePi }) => 
 
             <button
               disabled
-              title={t('services.bookingUnavailable')}"
+              title={t('services.bookingUnavailable')}
               className="w-full py-2.5 bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-bold text-xs rounded-xl flex items-center justify-center gap-2 cursor-not-allowed"
             >
               <Calendar className="w-4 h-4" />
