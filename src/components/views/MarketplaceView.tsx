@@ -696,7 +696,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({
                                   }}
                                   className="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-purple-100 dark:hover:bg-purple-900/60 text-slate-700 dark:text-slate-300 hover:text-purple-600 dark:hover:text-purple-300 text-[10px] font-semibold transition-colors"
                                 >
-                                  {sub}
+                                  {t(`marketplace.subcategory.${sub.trim().toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')}`, undefined, sub)}
                                 </button>
                               ))}
                             </div>
