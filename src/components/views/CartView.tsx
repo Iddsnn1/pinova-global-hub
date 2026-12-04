@@ -52,17 +52,17 @@ export const CartView: React.FC<CartViewProps> = ({
         </div>
         <div className="space-y-2">
           <h2 className="text-2xl font-black text-slate-900 dark:text-slate-100">
-            Your PiNova Cart is Empty
+            {t('cart.emptyTitle')}
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-            Browse our global marketplace catalog across 18 major categories and verified utility services to add items to your cart.
+            {t('cart.emptyDescription')}
           </p>
         </div>
         <button
           onClick={() => onNavigateSection('marketplace')}
           className="px-6 py-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-extrabold text-xs shadow-xl transition-colors"
         >
-          Explore Marketplace Now
+          {t('cart.exploreNow')}
         </button>
       </div>
     );
@@ -82,10 +82,10 @@ export const CartView: React.FC<CartViewProps> = ({
           </button>
           <div>
             <h1 className="text-2xl font-black text-slate-900 dark:text-slate-100">
-              Shopping Cart & Order Summary
+              {t('cart.heading')}
             </h1>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              {cart.length} item{cart.length > 1 ? 's' : ''} in cart
+              {t('cart.itemCount', { count: cart.length })}
             </p>
           </div>
         </div>
@@ -187,7 +187,7 @@ export const CartView: React.FC<CartViewProps> = ({
                     onClick={() => onRemoveItem(item.product.id)}
                     className="text-[10px] text-rose-500 hover:underline font-bold mt-0.5"
                   >
-                    Remove
+                    {t('cart.remove')}
                   </button>
                 </div>
               </div>
@@ -215,7 +215,7 @@ export const CartView: React.FC<CartViewProps> = ({
                   onClick={onRemoveCoupon}
                   className="text-rose-400 hover:text-rose-300 text-[10px] font-bold"
                 >
-                  Remove
+                  {t('cart.remove')}
                 </button>
               </div>
             ) : (
@@ -234,7 +234,7 @@ export const CartView: React.FC<CartViewProps> = ({
                   }}
                   className="px-3 py-2.5 bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold rounded-xl"
                 >
-                  Apply
+                  {t('cart.apply')}
                 </button>
               </div>
             )}
