@@ -306,4 +306,7 @@ export const haDictionary: TranslationDictionary = {
   'education.admissions.noVerifiedProvider': "Ba a samu kundin cibiyoyin ilimi na hukuma ba.",
   'education.admissions.programmeDirectoryUnavailable': "Ba a samu kundin shirye-shiryen karatu na hukuma ba.",
   'education.admissions.draft': "Daftari",
+  'education.examCards.unavailable': "Ba a Samu Sabis na Katunan Jarabawa ba",
+  'education.examCards.noCatalog': "Ba a wallafa kundin hukumomin jarabawa ba a yanzu. PiNova ba za ta nuna farashin ƙarya, samar da PIN na bogi ko ƙirƙirar cinikin kwaikwayo ba. Dole ne a haɗa ingantaccen mai bayar da katunan jarabawa da tsarin cikawa na uwar garke kafin a kunna sayayya.",
+  'education.examCards.providerRequired': "Ba a samu sayen katunan jarabawa a yanzu ba: ana buƙatar ingantaccen mai bayar da katunan jarabawa da tsarin cikawa na uwar garke.",
 };
