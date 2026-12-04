@@ -489,7 +489,7 @@ export const UtilitiesView: React.FC<UtilitiesViewProps> = ({
                     </div>
                     <div className="w-full">
                       <div className="text-xs font-black text-slate-900 dark:text-slate-100 truncate group-hover:text-purple-600 dark:group-hover:text-purple-400">
-                        {cat.name}
+                        {t(`utilities.category.${cat.id}.name`, undefined, cat.name)}
                       </div>
                       <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
                         {cat.badgeText}
@@ -686,7 +686,7 @@ export const UtilitiesView: React.FC<UtilitiesViewProps> = ({
                             </h3>
                           </div>
                           <p className="text-xs text-slate-500 dark:text-slate-400 pl-9">
-                            {family.description}
+                            {getFamilyDescription(family.id, family.description)}
                           </p>
                         </div>
                         <span className="text-[11px] font-black px-2.5 py-1 rounded-full bg-white dark:bg-slate-800 text-purple-700 dark:text-purple-300 border border-slate-200 dark:border-slate-700 self-start sm:self-auto shrink-0">
@@ -718,7 +718,7 @@ export const UtilitiesView: React.FC<UtilitiesViewProps> = ({
                                   <ArrowUpRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-purple-600 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all opacity-0 group-hover:opacity-100" />
                                 </h4>
                                 <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">
-                                  {getCleanDescription(cat.id, cat.description)}
+                                  {t(`utilities.category.${cat.id}.description`, undefined, getCleanDescription(cat.id, cat.description))}
                                 </p>
                               </div>
 
