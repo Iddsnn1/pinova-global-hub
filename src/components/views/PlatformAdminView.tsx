@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { useTranslation } from '../../context/LanguageContext';
 import { formatPiAmount } from '../../utils/formatters';
 import { 
   ShieldCheck, 
@@ -91,6 +92,8 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
   currentAdminUsername = 'Pi_Pioneer_01',
   onNavigateSection
 }) => {
+  const { t } = useTranslation();
+
   // Engine Instance
   const [engine] = useState(() => new PlatformAdminEngine());
 
@@ -507,7 +510,7 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white">
-                  Platform Administration Console
+                  {t('admin.title')}
                 </h1>
                 <span className="px-2 py-0.5 rounded-full bg-purple-950 text-purple-300 border border-purple-800 text-[10px] font-extrabold uppercase tracking-widest">
                   Module 9
@@ -524,13 +527,13 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <div className="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 flex items-center gap-2 text-xs">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-            <span className="text-slate-400 font-medium">Node Sync:</span>
-            <span className="font-bold text-emerald-400">In Sync (0.01s)</span>
+            <span className="text-slate-400 font-medium">{t('admin.nodeSync')}</span>
+            <span className="font-bold text-emerald-400">{t('admin.inSync')}</span>
           </div>
 
           <div className="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 flex items-center gap-2 text-xs">
             <Clock className="w-3.5 h-3.5 text-purple-400" />
-            <span className="text-slate-400 font-medium">Refreshed:</span>
+            <span className="text-slate-400 font-medium">{t('admin.refreshed')}</span>
             <span className="font-bold text-slate-200">{lastRefreshedAt}</span>
           </div>
 
@@ -539,7 +542,7 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
             className="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-md shadow-indigo-600/30"
           >
             <Code className="w-3.5 h-3.5 text-indigo-300" />
-            <span>Module 11 Dev Platform</span>
+            <span>{t('admin.devPlatform')}</span>
           </button>
 
           <button
@@ -547,7 +550,7 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
             className="px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-md shadow-purple-600/30"
           >
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-            <span>Module 10 Security Console</span>
+            <span>{t('admin.securityConsole')}</span>
           </button>
 
           <button
@@ -557,7 +560,7 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
             className="px-3 py-1.5 rounded-xl bg-purple-950 hover:bg-purple-900 border border-purple-800 text-purple-200 text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm active:scale-95 disabled:opacity-60 disabled:cursor-wait"
           >
             <RefreshCw className={`w-3.5 h-3.5 text-amber-400 ${isRefreshingMetrics ? 'animate-spin' : ''}`} />
-            <span>{isRefreshingMetrics ? 'Syncing…' : 'Sync Live Metrics'}</span>
+            <span>{isRefreshingMetrics ? t('admin.syncing') : t('admin.syncLiveMetrics')}</span>
           </button>
         </div>
       </div>
@@ -567,11 +570,11 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
         <Info className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
         <div className="space-y-1.5">
           <div>
-            <span className="font-bold text-amber-300 block">Governance Transparency Statement</span>
+            <span className="font-bold text-amber-300 block">{t('admin.governanceTransparency')}</span>
             <p className="text-amber-200/80 leading-relaxed">{engine.getComplianceNotice()}</p>
           </div>
           <div className="pt-1 border-t border-amber-500/20 text-[11px] text-amber-300/80">
-            <span className="font-bold text-amber-300">Performance Transparency Notice: </span>
+            <span className="font-bold text-amber-300">{t('admin.performanceTransparency')}</span>
             <span>{engine.getPerformanceNotice()}</span>
           </div>
         </div>
@@ -580,17 +583,17 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
       {/* Main Module Navigation Tabs */}
       <div className="flex items-center gap-2 border-b border-slate-800 overflow-x-auto no-scrollbar pb-1">
         {[
-          { id: 'overview', label: 'Overview & Executive Governance', icon: <Activity className="w-4 h-4" />, count: systemAlerts.filter(a => !a.resolved).length },
-          { id: 'disputes', label: 'Dispute & Case Management', icon: <Scale className="w-4 h-4" />, count: disputeAnalytics.openCases },
-          { id: 'monitoring', label: 'API & Integration Monitoring', icon: <Radio className="w-4 h-4" /> },
-          { id: 'feature_flags', label: 'Feature Rollout & Flags', icon: <SlidersHorizontal className="w-4 h-4" /> },
-          { id: 'backup_recovery', label: 'Backup & Recovery', icon: <HardDrive className="w-4 h-4" /> },
-          { id: 'incidents', label: 'Incident Management', icon: <Flame className="w-4 h-4" />, count: incidentsList.filter(i => i.status !== 'RESOLVED').length },
-          { id: 'vendor_compliance', label: 'Merchant Compliance Queue', icon: <UserCheck className="w-4 h-4" />, count: vendorApplications.filter(a => ['PENDING_REVIEW', 'UNDER_REVIEW', 'ACTION_REQUIRED'].includes(a?.status)).length },
-          { id: 'users', label: 'Users & Identity Directory', icon: <Users className="w-4 h-4" />, count: filteredUsers.length },
-          { id: 'rbac', label: 'RBAC & Permissions', icon: <Key className="w-4 h-4" />, count: roleDefinitions.length },
-          { id: 'config', label: 'Marketplace Configuration', icon: <Sliders className="w-4 h-4" /> },
-          { id: 'audit', label: 'Governance Audit Trail', icon: <FileText className="w-4 h-4" />, count: auditLogsList.length }
+          { id: 'overview', label: t('admin.overviewGovernance'), icon: <Activity className="w-4 h-4" />, count: systemAlerts.filter(a => !a.resolved).length },
+          { id: 'disputes', label: t('admin.disputeManagement'), icon: <Scale className="w-4 h-4" />, count: disputeAnalytics.openCases },
+          { id: 'monitoring', label: t('admin.apiMonitoring'), icon: <Radio className="w-4 h-4" /> },
+          { id: 'feature_flags', label: t('admin.featureFlags'), icon: <SlidersHorizontal className="w-4 h-4" /> },
+          { id: 'backup_recovery', label: t('admin.backupRecovery'), icon: <HardDrive className="w-4 h-4" /> },
+          { id: 'incidents', label: t('admin.incidentManagement'), icon: <Flame className="w-4 h-4" />, count: incidentsList.filter(i => i.status !== 'RESOLVED').length },
+          { id: 'vendor_compliance', label: t('admin.merchantCompliance'), icon: <UserCheck className="w-4 h-4" />, count: vendorApplications.filter(a => ['PENDING_REVIEW', 'UNDER_REVIEW', 'ACTION_REQUIRED'].includes(a?.status)).length },
+          { id: 'users', label: t('admin.usersDirectory'), icon: <Users className="w-4 h-4" />, count: filteredUsers.length },
+          { id: 'rbac', label: t('admin.rbacPermissions'), icon: <Key className="w-4 h-4" />, count: roleDefinitions.length },
+          { id: 'config', label: t('admin.marketplaceConfig'), icon: <Sliders className="w-4 h-4" /> },
+          { id: 'audit', label: t('admin.auditTrail'), icon: <FileText className="w-4 h-4" />, count: auditLogsList.length }
         ].map((tab) => (
           <button
             key={tab.id}
@@ -623,10 +626,10 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
               <div>
                 <h2 className="text-lg font-black text-white flex items-center gap-2">
                   <UserCheck className="w-5 h-5 text-emerald-400" />
-                  Merchant Compliance Review Queue
+                  {t('admin.complianceReviewQueue')}
                 </h2>
                 <p className="text-xs text-slate-400 mt-1">
-                  Server-authoritative review of submitted merchant applications. Reviewer identity is derived from the authenticated compliance session.
+                  {t('admin.complianceReviewDescription')}
                 </p>
               </div>
               <button
@@ -635,17 +638,17 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
                 className="px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 disabled:opacity-50 text-white text-xs font-bold flex items-center gap-2"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${vendorAppsLoading ? 'animate-spin' : ''}`} />
-                Refresh Queue
+                {t('admin.refreshQueue')}
               </button>
             </div>
           </div>
 
           {vendorAppsError && (
             <div className="p-4 rounded-2xl bg-red-950/40 border border-red-800 text-red-200 text-xs">
-              <div className="font-bold">Compliance queue unavailable</div>
+              <div className="font-bold">{t('admin.complianceUnavailable')}</div>
               <div className="mt-1">{vendorAppsError}</div>
               <div className="mt-2 text-red-300/80">
-                This does not bypass server authorization; sign in with an authorized PLATFORM_ADMIN or COMPLIANCE_OFFICER session.
+                {t('admin.complianceAuthNotice')}
               </div>
             </div>
           )}
@@ -653,8 +656,8 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
           {!vendorAppsLoading && !vendorAppsError && vendorApplications.length === 0 && (
             <div className="p-10 rounded-3xl bg-slate-900 border border-slate-800 text-center">
               <CheckCircle2 className="w-10 h-10 mx-auto text-emerald-400 mb-3" />
-              <div className="text-sm font-bold text-white">No submitted merchant applications in the queue</div>
-              <div className="text-xs text-slate-400 mt-1">Applications will appear here after a merchant submits onboarding.</div>
+              <div className="text-sm font-bold text-white">{t('admin.noMerchantApplications')}</div>
+              <div className="text-xs text-slate-400 mt-1">{t('admin.applicationsAppear')}</div>
             </div>
           )}
 
@@ -680,7 +683,7 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
                       </div>
                     </div>
                     <div className="text-xs text-slate-400">
-                      Seller access requires <span className="text-emerald-300 font-bold">APPROVED + Verified + Active</span>.
+                      {t('admin.sellerAccessRequires')} <span className="text-emerald-300 font-bold">APPROVED + Verified + Active</span>.
                     </div>
                   </div>
 
@@ -690,7 +693,7 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
                         <textarea
                           value={vendorReviewNotes}
                           onChange={(e) => setVendorReviewNotes(e.target.value)}
-                          placeholder="Compliance review notes (optional)..."
+                          placeholder={t('admin.complianceNotesPlaceholder')}
                           className="w-full h-20 bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-white focus:outline-none"
                         />
                       )}
@@ -700,7 +703,7 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
                           onClick={() => void handleVendorReview(app.id, 'ACTION_REQUIRED')}
                           className="px-3 py-2 rounded-xl bg-amber-950 text-amber-300 border border-amber-800 text-xs font-bold disabled:opacity-50"
                         >
-                          Request Changes
+                          {t('admin.requestChanges')}
                         </button>
                         <button
                           disabled={reviewing}
@@ -714,7 +717,7 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
                           onClick={() => void handleVendorReview(app.id, 'APPROVED')}
                           className="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold disabled:opacity-50"
                         >
-                          {reviewing ? 'Submitting…' : 'Approve Merchant'}
+                          {reviewing ? t('admin.submitting') : t('admin.approveMerchant')}
                         </button>
                       </div>
                     </div>
@@ -932,7 +935,7 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
                         onClick={() => handleResolveAlert(alert.id)}
                         className="px-3 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs shrink-0 border border-slate-700 transition-colors"
                       >
-                        Acknowledge & Resolve
+                        {t('admin.acknowledgeResolve')}
                       </button>
                     )}
                   </div>
@@ -1042,8 +1045,8 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
             <div className="flex items-center gap-3">
               <Scale className="w-5 h-5 text-amber-400 shrink-0" />
               <div>
-                <h3 className="font-bold text-white text-sm">Dispute & Case Governance Console</h3>
-                <p className="text-xs text-slate-400">Review claims, assign moderators, record administrative decisions, and generate official dispute reports.</p>
+                <h3 className="font-bold text-white text-sm">{t('admin.disputeGovernance')}</h3>
+                <p className="text-xs text-slate-400">{t('admin.disputeGovernanceDescription')}</p>
               </div>
             </div>
 
@@ -1067,7 +1070,7 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
                 className="px-3.5 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-md"
               >
                 <Download className="w-3.5 h-3.5 text-amber-300" />
-                <span>Export Dispute Report (CSV)</span>
+                <span>{t('admin.exportDisputeReport')}</span>
               </button>
             </div>
           </div>

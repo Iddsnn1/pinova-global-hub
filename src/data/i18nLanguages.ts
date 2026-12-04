@@ -29,7 +29,7 @@ export const INITIAL_SUPPORTED_LANGUAGES: LanguageMeta[] = [
     exchangeRateToUsd: 1500.0,
     dateFormat: 'D MMM YYYY',
     timeFormat: '24h',
-    completionPercentage: 100
+    completionPercentage: 10
   },
   {
     code: 'ar',

@@ -25,6 +25,7 @@ import { Order, UserRole } from '../../types';
 import { BuyerOrderHub } from '../orders/BuyerOrderHub';
 import { SellerFulfillmentCenter } from '../orders/SellerFulfillmentCenter';
 import { AdminOrderCenter } from '../orders/AdminOrderCenter';
+import { useTranslation } from '../../context/LanguageContext';
 
 interface OrdersViewProps {
   orders: Order[];
@@ -56,6 +57,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   onOrderUpdated
 }) => {
   const [activeTab, setActiveTab] = useState<'buyer' | 'seller' | 'admin' | 'audit'>('buyer');
+  const { t } = useTranslation();
 
   // Switch to buyer tracking if initialOrderId is provided
   useEffect(() => {
@@ -85,13 +87,13 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
         <div className="relative z-10 space-y-3">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-950 border border-purple-800 text-purple-300 text-xs font-bold">
             <ShieldCheck className="w-4 h-4 text-emerald-400" />
-            <span>PiNova Global Hub — Track Order & Order Lifecycle Engine</span>
+            <span>{t('orders.badge')}</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
-            Order Tracking & Lifecycle Management
+            {t('orders.title')}
           </h1>
           <p className="text-xs sm:text-sm text-slate-300 max-w-2xl">
-            Live carrier tracking, server-verified Pi payments, instant digital delivery, official printable receipts, returns, and dispute arbitration.
+            {t('orders.description')}
           </p>
         </div>
       </div>
@@ -107,7 +109,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
           }`}
         >
           <Package className="w-4 h-4" />
-          <span>Track Order & Buyer Hub ({orders.length})</span>
+          <span>{t('orders.buyerHub')} ({orders.length})</span>
         </button>
 
         <button
@@ -119,7 +121,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
           }`}
         >
           <Store className="w-4 h-4" />
-          <span>Seller Fulfillment Center</span>
+          <span>{t('orders.sellerCenter')}</span>
         </button>
 
         <button
@@ -131,7 +133,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
           }`}
         >
           <ShieldAlert className="w-4 h-4 text-amber-400" />
-          <span>Admin & Dispute Arbitration</span>
+          <span>{t('orders.adminDisputes')}</span>
         </button>
 
         <button
@@ -143,7 +145,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
           }`}
         >
           <History className="w-4 h-4 text-emerald-400" />
-          <span>Append-only Audit Logs ({auditLogs.length})</span>
+          <span>{t('orders.auditLogs')} ({auditLogs.length})</span>
         </button>
       </div>
 
@@ -183,7 +185,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
             <div>
               <h2 className="text-lg font-black text-slate-900 dark:text-slate-100 flex items-center gap-2">
                 <History className="w-5 h-5 text-emerald-500" />
-                <span>Append-only Lifecycle Audit Trail</span>
+                <span>{t('orders.auditTrail')}</span>
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                 A server-side chronological record of order lifecycle events. Historical events are not edited or removed through normal application workflows.
@@ -196,12 +198,12 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
             <table className="w-full text-left text-xs border-collapse">
               <thead>
                 <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 font-bold">
-                  <th className="py-2.5 px-3">Audit Log ID</th>
-                  <th className="py-2.5 px-3">Order ID</th>
-                  <th className="py-2.5 px-3">Status</th>
-                  <th className="py-2.5 px-3">Timestamp</th>
-                  <th className="py-2.5 px-3">Actor (Role)</th>
-                  <th className="py-2.5 px-3">Transition Note</th>
+                  <th className="py-2.5 px-3">{t('orders.auditLogId')}</th>
+                  <th className="py-2.5 px-3">{t('orders.orderId')}</th>
+                  <th className="py-2.5 px-3">{t('orders.status')}</th>
+                  <th className="py-2.5 px-3">{t('orders.timestamp')}</th>
+                  <th className="py-2.5 px-3">{t('orders.actorRole')}</th>
+                  <th className="py-2.5 px-3">{t('orders.transitionNote')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 dark:divide-slate-800">

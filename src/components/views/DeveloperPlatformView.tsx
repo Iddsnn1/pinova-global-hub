@@ -4,6 +4,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from '../../context/LanguageContext';
 import {
   Code,
   Terminal,
@@ -63,6 +64,7 @@ export const DeveloperPlatformView: React.FC<DeveloperPlatformViewProps> = ({
   userRole = 'Admin',
   onNavigateSection
 }) => {
+  const { t } = useTranslation();
   const engine = getDeveloperPlatformEngine();
 
   // Active Main Tab
@@ -281,10 +283,10 @@ export const DeveloperPlatformView: React.FC<DeveloperPlatformViewProps> = ({
         <div>
           <h1 className="text-2xl font-black text-white flex items-center gap-2">
             <Code className="w-7 h-7 text-purple-400" />
-            <span>Developer Platform & Integrations</span>
+            <span>{t('developer.title')}</span>
           </h1>
           <p className="text-xs text-slate-400">
-            Centralized API Gateway, Integration Hub, Webhook Engine, Extension Framework & Governance
+            {t('developer.subtitle')}
           </p>
         </div>
 
@@ -292,7 +294,7 @@ export const DeveloperPlatformView: React.FC<DeveloperPlatformViewProps> = ({
         <div className="flex items-center gap-3 flex-wrap">
           <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800">
             <Globe className="w-3.5 h-3.5 text-purple-400" />
-            <span className="text-xs font-bold text-slate-400">Environment:</span>
+            <span className="text-xs font-bold text-slate-400">{t('developer.environment')}</span>
             <div className="flex items-center gap-1">
               {(['SANDBOX', 'STAGING', 'PRODUCTION'] as EnvironmentProfile[]).map(env => (
                 <button
@@ -317,10 +319,10 @@ export const DeveloperPlatformView: React.FC<DeveloperPlatformViewProps> = ({
           <button
             onClick={() => onNavigateSection && onNavigateSection('pi-diagnostic')}
             className="px-3 py-1.5 rounded-xl bg-indigo-900/80 hover:bg-indigo-800 border border-indigo-600 text-indigo-200 text-xs font-bold transition-all flex items-center gap-1.5"
-            title="Launch Isolated Pi SDK & Authentication Diagnostic Tool"
+            title={t('developer.launchDiagnostics')}
           >
             <Terminal className="w-3.5 h-3.5 text-indigo-300" />
-            <span>Pi SDK Diagnostics</span>
+            <span>{t('developer.piDiagnostics')}</span>
           </button>
 
           <button
@@ -328,7 +330,7 @@ export const DeveloperPlatformView: React.FC<DeveloperPlatformViewProps> = ({
             className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-amber-400 text-xs font-bold transition-all flex items-center gap-1.5"
           >
             <ShieldCheck className="w-3.5 h-3.5 text-amber-400" />
-            <span>Admin Center</span>
+            <span>{t('developer.adminCenter')}</span>
           </button>
         </div>
       </div>
@@ -336,7 +338,7 @@ export const DeveloperPlatformView: React.FC<DeveloperPlatformViewProps> = ({
       {/* Top Health KPI Bar */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         <div className="p-3.5 rounded-2xl bg-slate-900 border border-slate-800 space-y-1">
-          <span className="text-[10px] text-slate-400 font-bold block uppercase">Platform Status</span>
+          <span className="text-[10px] text-slate-400 font-bold block uppercase">{t('developer.platformStatus')}</span>
           <div className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
             <span className="text-sm font-black text-emerald-400">{health.overallStatus}</span>
@@ -345,31 +347,31 @@ export const DeveloperPlatformView: React.FC<DeveloperPlatformViewProps> = ({
         </div>
 
         <div className="p-3.5 rounded-2xl bg-slate-900 border border-slate-800 space-y-1">
-          <span className="text-[10px] text-slate-400 font-bold block uppercase">API Gateway</span>
+          <span className="text-[10px] text-slate-400 font-bold block uppercase">{t('developer.apiGateway')}</span>
           <span className="text-lg font-black text-white">{health.activeEndpointsCount} Routes</span>
           <span className="text-[10px] text-purple-400 block font-medium">Avg Latency {health.avgApiLatencyMs}ms</span>
         </div>
 
         <div className="p-3.5 rounded-2xl bg-slate-900 border border-slate-800 space-y-1">
-          <span className="text-[10px] text-slate-400 font-bold block uppercase">Connectors</span>
+          <span className="text-[10px] text-slate-400 font-bold block uppercase">{t('developer.connectors')}</span>
           <span className="text-lg font-black text-emerald-400">{health.connectedIntegrationsCount} Connected</span>
           <span className="text-[10px] text-slate-500 block">Payment, Utility, AI, ERP</span>
         </div>
 
         <div className="p-3.5 rounded-2xl bg-slate-900 border border-slate-800 space-y-1">
-          <span className="text-[10px] text-slate-400 font-bold block uppercase">Plugins Active</span>
+          <span className="text-[10px] text-slate-400 font-bold block uppercase">{t('developer.pluginsActive')}</span>
           <span className="text-lg font-black text-indigo-400">{health.activePluginsCount} Extensions</span>
           <span className="text-[10px] text-slate-500 block">Marketplace & Admin</span>
         </div>
 
         <div className="p-3.5 rounded-2xl bg-slate-900 border border-slate-800 space-y-1">
-          <span className="text-[10px] text-slate-400 font-bold block uppercase">Webhook Success</span>
+          <span className="text-[10px] text-slate-400 font-bold block uppercase">{t('developer.webhookSuccess')}</span>
           <span className="text-lg font-black text-amber-400">{health.webhookSuccessRate24h}%</span>
           <span className="text-[10px] text-slate-500 block">HMAC SHA-256 Verified</span>
         </div>
 
         <div className="p-3.5 rounded-2xl bg-slate-900 border border-slate-800 space-y-1">
-          <span className="text-[10px] text-slate-400 font-bold block uppercase">Job Queue</span>
+          <span className="text-[10px] text-slate-400 font-bold block uppercase">{t('developer.jobQueue')}</span>
           <span className="text-lg font-black text-purple-300">{health.activeJobsInQueue} Active</span>
           <span className="text-[10px] text-slate-500 block">Background Queue Engine</span>
         </div>
@@ -378,15 +380,15 @@ export const DeveloperPlatformView: React.FC<DeveloperPlatformViewProps> = ({
       {/* Main Tab Bar */}
       <div className="flex items-center gap-1 overflow-x-auto no-scrollbar pb-2 border-b border-slate-800">
         {[
-          { id: 'gateway', label: 'API Gateway & Routes', icon: Server },
-          { id: 'integrations', label: 'Enterprise Integration Hub', icon: Layers },
-          { id: 'webhooks', label: 'Webhook & DLQ Engine', icon: Webhook },
-          { id: 'plugins', label: 'Plugin Marketplace', icon: Package },
-          { id: 'portal', label: 'Interactive API Portal', icon: Terminal },
-          { id: 'config', label: 'Config & Feature Flags', icon: Sliders },
-          { id: 'event_bus', label: 'Event Bus & Workflows', icon: Radio },
-          { id: 'observability', label: 'Observability & SLA', icon: Activity },
-          { id: 'access_security', label: 'API Keys & Audit Governance', icon: Key }
+          { id: 'gateway', label: t('developer.apiGateway') + ' & Routes', icon: Server },
+          { id: 'integrations', label: t('developer.integrationHub'), icon: Layers },
+          { id: 'webhooks', label: t('developer.webhookEngine'), icon: Webhook },
+          { id: 'plugins', label: t('developer.pluginMarketplace'), icon: Package },
+          { id: 'portal', label: t('developer.apiPortal'), icon: Terminal },
+          { id: 'config', label: t('developer.configFlags'), icon: Sliders },
+          { id: 'event_bus', label: t('developer.eventBus'), icon: Radio },
+          { id: 'observability', label: t('developer.observability'), icon: Activity },
+          { id: 'access_security', label: t('developer.apiKeysAudit'), icon: Key }
         ].map(tab => {
           const IconComponent = tab.icon;
           const isActive = activeTab === tab.id;
@@ -414,10 +416,10 @@ export const DeveloperPlatformView: React.FC<DeveloperPlatformViewProps> = ({
             <div>
               <h3 className="font-bold text-white text-base flex items-center gap-2">
                 <Server className="w-5 h-5 text-purple-400" />
-                <span>Centralized API Gateway & Endpoint Registry</span>
+                <span>Centralized {t('developer.apiGateway')} & Endpoint Registry</span>
               </h3>
               <p className="text-xs text-slate-400">
-                Manage versioning, endpoint rate limits, SLA metrics, latency distribution, and deprecation policies.
+                {t('developer.gatewayDescription')}
               </p>
             </div>
             <button
@@ -425,7 +427,7 @@ export const DeveloperPlatformView: React.FC<DeveloperPlatformViewProps> = ({
               className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-300 flex items-center gap-1.5"
             >
               <RefreshCw className="w-3.5 h-3.5 text-purple-400" />
-              <span>Refresh Gateway</span>
+              <span>{t('developer.refreshGateway')}</span>
             </button>
           </div>
 
@@ -521,7 +523,7 @@ export const DeveloperPlatformView: React.FC<DeveloperPlatformViewProps> = ({
             <div>
               <h3 className="font-bold text-white text-base flex items-center gap-2">
                 <Layers className="w-5 h-5 text-emerald-400" />
-                <span>Enterprise Integration Hub & Connectors</span>
+                <span>{t('developer.integrationHub')} & {t('developer.connectors')}</span>
               </h3>
               <p className="text-xs text-slate-400">
                 Agnostic enterprise connectors for Payments, Telco Utilities, Shipping, Notifications, AI Models, and ERP/CRM systems.

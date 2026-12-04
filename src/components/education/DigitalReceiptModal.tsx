@@ -1,5 +1,6 @@
 import React from 'react';
 import { DigitalEducationReceipt } from '../../types/education';
+import { useTranslation } from '../../context/LanguageContext';
 import { ShieldCheck, CheckCircle2, Download, Printer, X, Building2, Calendar, Hash } from 'lucide-react';
 
 interface DigitalReceiptModalProps {
@@ -8,6 +9,7 @@ interface DigitalReceiptModalProps {
 }
 
 export const DigitalReceiptModal: React.FC<DigitalReceiptModalProps> = ({ receipt, onClose }) => {
+  const { t } = useTranslation();
   if (!receipt) return null;
 
   const handlePrint = () => {
@@ -32,13 +34,13 @@ export const DigitalReceiptModal: React.FC<DigitalReceiptModalProps> = ({ receip
             </div>
             <div>
               <span className="text-xs font-semibold uppercase tracking-wider text-emerald-400 bg-emerald-950/60 px-2.5 py-0.5 rounded-full border border-emerald-800/60">
-                Official Digital Education Receipt
+                {t('education.receipt.officialTitle')}
               </span>
-              <h3 className="text-xl font-bold text-white mt-1">Verified Payment Clearance</h3>
+              <h3 className="text-xl font-bold text-white mt-1">{t('education.receipt.verifiedClearance')}</h3>
             </div>
           </div>
           <p className="text-xs text-slate-300">
-            Tamper-resistant institutional receipt verified by the PiNova Global Education Ecosystem.
+            {t('education.receipt.description')}
           </p>
         </div>
 
@@ -49,45 +51,45 @@ export const DigitalReceiptModal: React.FC<DigitalReceiptModalProps> = ({ receip
             <div>
               <div className="text-xs text-slate-400 flex items-center gap-1.5 mb-1">
                 <Building2 className="w-3.5 h-3.5 text-slate-400" />
-                <span>Educational Institution</span>
+                <span>{t('education.receipt.institution')}</span>
               </div>
               <p className="text-sm font-semibold text-white">{receipt.institutionName}</p>
-              <p className="text-xs text-slate-400 mt-1">Invoice Ref: {receipt.invoiceNumber}</p>
+              <p className="text-xs text-slate-400 mt-1">{t('education.receipt.invoiceRef')} {receipt.invoiceNumber}</p>
             </div>
 
             <div>
               <div className="text-xs text-slate-400 flex items-center gap-1.5 mb-1">
                 <Hash className="w-3.5 h-3.5 text-slate-400" />
-                <span>Student Details</span>
+                <span>{t('education.receipt.studentDetails')}</span>
               </div>
               <p className="text-sm font-semibold text-white">{receipt.studentName}</p>
-              <p className="text-xs text-emerald-400 font-mono mt-0.5">Matric/Reg: {receipt.studentMatricOrReg}</p>
+              <p className="text-xs text-emerald-400 font-mono mt-0.5">{t('education.receipt.matricReg')} {receipt.studentMatricOrReg}</p>
             </div>
           </div>
 
           {/* Academic Session & Charge Details */}
           <div className="border-t border-b border-slate-800 py-4 grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
             <div>
-              <span className="text-slate-400 block mb-1">Session</span>
+              <span className="text-slate-400 block mb-1">{t('education.receipt.session')}</span>
               <span className="text-slate-200 font-medium">{receipt.academicSession}</span>
             </div>
             <div>
-              <span className="text-slate-400 block mb-1">Term / Semester</span>
+              <span className="text-slate-400 block mb-1">{t('education.receipt.termSemester')}</span>
               <span className="text-slate-200 font-medium">{receipt.termOrSemester}</span>
             </div>
             <div>
-              <span className="text-slate-400 block mb-1">Class / Level</span>
+              <span className="text-slate-400 block mb-1">{t('education.receipt.classLevel')}</span>
               <span className="text-slate-200 font-medium">{receipt.educationLevel}</span>
             </div>
             <div>
-              <span className="text-slate-400 block mb-1">Payment Date</span>
+              <span className="text-slate-400 block mb-1">{t('education.receipt.paymentDate')}</span>
               <span className="text-slate-200 font-medium">{new Date(receipt.paymentDate).toLocaleDateString()}</span>
             </div>
           </div>
 
           {/* Charge Itemization */}
           <div className="space-y-2">
-            <span className="text-xs font-semibold text-slate-300 uppercase tracking-wider">Fee Description</span>
+            <span className="text-xs font-semibold text-slate-300 uppercase tracking-wider">{t('education.receipt.feeDescription')}</span>
             <div className="bg-slate-950/70 p-3 rounded-lg border border-slate-800 flex justify-between items-center">
               <span className="text-sm text-slate-200">{receipt.chargeDescription}</span>
               <span className="text-sm font-bold text-white">${receipt.amountPaid.toFixed(2)} {receipt.currency}</span>
@@ -97,16 +99,16 @@ export const DigitalReceiptModal: React.FC<DigitalReceiptModalProps> = ({ receip
           {/* Settlement Breakdown in USD & Pi */}
           <div className="bg-emerald-950/30 border border-emerald-500/30 rounded-xl p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
             <div>
-              <span className="text-xs text-emerald-300 uppercase tracking-wider font-semibold">Total Amount Settled</span>
+              <span className="text-xs text-emerald-300 uppercase tracking-wider font-semibold">{t('education.receipt.totalSettled')}</span>
               <div className="text-2xl font-black text-white mt-0.5">
                 ${receipt.amountPaid.toFixed(2)} <span className="text-sm font-normal text-slate-400">USD</span>
               </div>
             </div>
 
             <div className="text-left sm:text-right">
-              <span className="text-xs text-amber-400 uppercase tracking-wider font-semibold">Pi Network Payment</span>
+              <span className="text-xs text-amber-400 uppercase tracking-wider font-semibold">{t('education.receipt.piPayment')}</span>
               <div className="text-xl font-bold text-amber-300 font-mono">
-                {receipt.piAmount ? `${receipt.piAmount.toFixed(6)} π` : 'Direct Escrow'}
+                {receipt.piAmount ? `${receipt.piAmount.toFixed(6)} π` : t('education.receipt.directEscrow')}
               </div>
               {receipt.piTxid && (
                 <span className="text-[10px] text-slate-400 font-mono block truncate max-w-[200px]">
@@ -121,13 +123,13 @@ export const DigitalReceiptModal: React.FC<DigitalReceiptModalProps> = ({ receip
             <div className="flex items-center justify-between text-xs">
               <span className="text-slate-400 flex items-center gap-1.5">
                 <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                <span className="text-emerald-300 font-medium">Cryptographically Verified Receipt</span>
+                <span className="text-emerald-300 font-medium">{t('education.receipt.verifiedBadge')}</span>
               </span>
               <span className="font-mono text-slate-300 font-bold">{receipt.receiptNumber}</span>
             </div>
 
             <div className="text-[10px] text-slate-500 font-mono truncate">
-              SHA-256 Audit Hash: <span className="text-slate-400">{receipt.verificationHash}</span>
+              {t('education.receipt.auditHash')} <span className="text-slate-400">{receipt.verificationHash}</span>
             </div>
           </div>
         </div>
@@ -135,7 +137,7 @@ export const DigitalReceiptModal: React.FC<DigitalReceiptModalProps> = ({ receip
         {/* Footer Actions */}
         <div className="bg-slate-800/80 p-4 border-t border-slate-700 flex justify-between items-center gap-3">
           <span className="text-xs text-slate-400">
-            Verification Ref: <span className="font-mono text-slate-200">{receipt.verificationReference}</span>
+            {t('education.receipt.verificationRef')} <span className="font-mono text-slate-200">{receipt.verificationReference}</span>
           </span>
 
           <div className="flex gap-2">
@@ -144,13 +146,13 @@ export const DigitalReceiptModal: React.FC<DigitalReceiptModalProps> = ({ receip
               className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-semibold transition"
             >
               <Printer className="w-3.5 h-3.5" />
-              <span>Print</span>
+              <span>{t('education.receipt.print')}</span>
             </button>
             <button
               onClick={onClose}
               className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition"
             >
-              Close
+              {t('education.receipt.close')}
             </button>
           </div>
         </div>

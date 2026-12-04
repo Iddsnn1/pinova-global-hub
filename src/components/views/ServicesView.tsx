@@ -1,12 +1,14 @@
 import React from 'react';
 import { Briefcase, Calendar } from 'lucide-react';
 import { SERVICE_CATEGORIES } from '../../data/categoryData';
+import { useTranslation } from '../../context/LanguageContext';
 
 interface ServicesViewProps {
   userBalancePi: number;
 }
 
 export const ServicesView: React.FC<ServicesViewProps> = ({ userBalancePi }) => {
+  const { t } = useTranslation();
   return (
     <div className="space-y-8 pb-20 max-w-7xl mx-auto px-4 sm:px-6">
       
@@ -15,13 +17,13 @@ export const ServicesView: React.FC<ServicesViewProps> = ({ userBalancePi }) => 
         <div className="relative z-10 max-w-3xl space-y-3">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-950 border border-blue-800 text-blue-300 text-xs font-bold">
             <Briefcase className="w-4 h-4 text-blue-400" />
-            <span>Enterprise Services & Freelance Marketplace</span>
+            <span>{t('services.badge')}</span>
           </div>
           <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-white">
-            Professional Services & Bookings
+            {t('services.title')}
           </h1>
           <p className="text-xs sm:text-sm text-slate-300">
-            Hire verified Pioneer professionals for software development, technical consulting, smartphone & hardware repairs, media production, and home maintenance with PSTP Escrow protection.
+            {t('services.description')}
           </p>
         </div>
       </div>
@@ -39,31 +41,31 @@ export const ServicesView: React.FC<ServicesViewProps> = ({ userBalancePi }) => 
                   <Briefcase className="w-6 h-6" />
                 </div>
                 <span className="text-xs font-bold text-slate-500 bg-slate-500/10 px-2.5 py-1 rounded-full border border-slate-500/20">
-                  Provider listings required
+                  {t('services.providerListingsRequired')}
                 </span>
               </div>
 
               <div>
                 <h2 className="font-extrabold text-base text-slate-900 dark:text-slate-100">
-                  {serv.name}
+                  {t(`services.category.${serv.id}.name`, undefined, serv.name)}
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                  {serv.description}
+                  {t(`services.category.${serv.id}.description`, undefined, serv.description)}
                 </p>
               </div>
 
               <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
-                Service discovery is available, but no verified provider listings are currently connected to the Hub. Booking and escrow remain disabled until provider, availability, pricing, and server-side booking records exist.
+                {t('services.noProvidersNotice')}
               </div>
             </div>
 
             <button
               disabled
-              title="Booking is unavailable until verified provider listings and server-side booking are available"
+              title={t('services.bookingUnavailable')}
               className="w-full py-2.5 bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-bold text-xs rounded-xl flex items-center justify-center gap-2 cursor-not-allowed"
             >
               <Calendar className="w-4 h-4" />
-              <span>Book Appointment</span>
+              <span>{t('services.bookAppointment')}</span>
             </button>
           </div>
         ))}

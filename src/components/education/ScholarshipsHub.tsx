@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { ScholarshipOpportunity } from '../../types/education';
+import { useTranslation } from '../../context/LanguageContext';
 import { educationService } from '../../services/educationService';
 import {
   Award,
@@ -16,6 +17,7 @@ import {
 } from 'lucide-react';
 
 export const ScholarshipsHub: React.FC = () => {
+  const { t } = useTranslation();
   const [scholarships, setScholarships] = useState<ScholarshipOpportunity[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedTier, setSelectedTier] = useState('all');
@@ -41,7 +43,7 @@ export const ScholarshipsHub: React.FC = () => {
   };
 
   const handleApply = (_sch: ScholarshipOpportunity) => {
-    setApplicationNotice('Scholarship applications are unavailable until a verified scholarship provider and server-side application workflow are connected. No application was submitted.');
+    setApplicationNotice(t('education.scholarships.unavailable'));
     setTimeout(() => setApplicationNotice(null), 5000);
   };
 
@@ -52,31 +54,31 @@ export const ScholarshipsHub: React.FC = () => {
         <div>
           <div className="flex items-center gap-2">
             <span className="text-xs font-bold text-amber-400 uppercase tracking-wider bg-amber-950/60 border border-amber-800/60 px-2.5 py-0.5 rounded-full">
-              Global Scholarship & Financial Aid Pool
+              {t('education.scholarships.banner')}
             </span>
             <span className="text-xs text-emerald-400 flex items-center gap-1">
               <ShieldCheck className="w-3.5 h-3.5" />
-              <span>Direct-to-Institution Payout</span>
+              <span>{t('education.scholarships.directPayout')}</span>
             </span>
           </div>
-          <h3 className="text-xl font-black text-white mt-1.5">Education Grants & Scholarships</h3>
+          <h3 className="text-xl font-black text-white mt-1.5">{t('education.scholarships.title')}</h3>
           <p className="text-xs text-slate-400 mt-0.5">
-            Merit, need-based, STEM, and sponsor-funded grants distributed directly to student tuition ledgers.
+            {t('education.scholarships.description')}
           </p>
         </div>
 
         {/* Filter */}
         <div className="bg-slate-950 p-2 rounded-xl border border-slate-800 flex items-center gap-2 text-xs">
-          <span className="text-slate-400 pl-2">Filter Level:</span>
+          <span className="text-slate-400 pl-2">{t('education.scholarships.filterLevel')}</span>
           <select
             value={selectedTier}
             onChange={(e) => setSelectedTier(e.target.value)}
             className="bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-slate-200 focus:outline-none focus:border-amber-500"
           >
-            <option value="all">All Education Tiers</option>
-            <option value="tertiary">Higher Education / University</option>
-            <option value="technical_vocational">Technical & Vocational</option>
-            <option value="secondary">Secondary Schools</option>
+            <option value="all">{t('education.scholarships.allTiers')}</option>
+            <option value="tertiary">{t('education.scholarships.higherEducation')}</option>
+            <option value="technical_vocational">{t('education.scholarships.technicalVocational')}</option>
+            <option value="secondary">{t('education.scholarships.secondary')}</option>
           </select>
         </div>
       </div>
@@ -107,7 +109,7 @@ export const ScholarshipsHub: React.FC = () => {
                   <div className="flex items-start justify-between gap-3 mb-2">
                     <div>
                       <span className="text-[10px] font-bold text-amber-400 uppercase tracking-wider bg-amber-950/60 border border-amber-900/60 px-2.5 py-0.5 rounded-full">
-                        {sch.sponsorType} Sponsor
+                        {sch.sponsorType} {t('education.scholarships.sponsorSuffix')}
                       </span>
                       <h4 className="text-base font-bold text-white group-hover:text-amber-400 transition mt-1">
                         {sch.title}
@@ -116,7 +118,7 @@ export const ScholarshipsHub: React.FC = () => {
                     </div>
 
                     <div className="text-right shrink-0">
-                      <span className="text-xs text-slate-400 block">Grant Value</span>
+                      <span className="text-xs text-slate-400 block">{t('education.scholarships.grantValue')}</span>
                       <span className="text-base font-black text-emerald-400">
                         {sch.amountValue}
                       </span>
@@ -129,14 +131,14 @@ export const ScholarshipsHub: React.FC = () => {
 
                   {/* Coverage Pill */}
                   <div className="bg-slate-950 p-2.5 rounded-xl border border-slate-800/80 text-xs flex justify-between items-center">
-                    <span className="text-slate-400">Award Coverage:</span>
+                    <span className="text-slate-400">{t('education.scholarships.awardCoverage')}</span>
                     <span className="text-slate-200 font-semibold">{sch.coverageType}</span>
                   </div>
 
                   {/* Eligibility Checklist */}
                   <div className="mt-3 space-y-1 text-xs">
                     <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-1">
-                      Eligibility Requirements
+                      {t('education.scholarships.eligibility')}
                     </span>
                     {sch.eligibilityCriteria.map((crit, idx) => (
                       <div key={idx} className="flex items-center gap-1.5 text-slate-300 text-[11px]">
@@ -166,11 +168,11 @@ export const ScholarshipsHub: React.FC = () => {
                     {hasApplied ? (
                       <>
                         <CheckCircle2 className="w-3.5 h-3.5" />
-                        <span>Application Submitted</span>
+                        <span>{t('education.scholarships.applicationSubmitted')}</span>
                       </>
                     ) : (
                       <>
-                        <span>Provider Application Required</span>
+                        <span>{t('education.scholarships.providerRequired')}</span>
                         <ChevronRight className="w-3.5 h-3.5" />
                       </>
                     )}

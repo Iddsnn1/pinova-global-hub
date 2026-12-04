@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { Product, Order, Vendor, PiUser } from '../../types';
 import { MainSection, MarketplaceCategory } from '../../types/navigation';
+import { useTranslation } from '../../context/LanguageContext';
 
 interface HomeViewProps {
   user: PiUser;
@@ -55,6 +56,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
   onOpenVendorApplication
 }) => {
   const [trackingQuery, setTrackingQuery] = useState('');
+  const { t } = useTranslation();
   return (
     <div className="relative max-w-7xl mx-auto px-3 sm:px-6 space-y-7 sm:space-y-9 pb-24 animate-fade-in">
       
@@ -74,16 +76,16 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 <Sparkles className="w-3.5 h-3.5 text-amber-300" /> PiNova Global Hub
               </span>
               <span className="inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-bold text-emerald-300">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" /> Built for the Pi ecosystem
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" /> {t('home.builtForPi')}
               </span>
             </div>
             <div className="space-y-3">
               <h1 className="text-[1.8rem] sm:text-[2.55rem] lg:text-[3rem] font-black tracking-[-.055em] leading-[1.04] max-w-3xl">
-                One global hub.
-                <span className="block text-transparent bg-clip-text bg-gradient-to-r from-violet-300 via-fuchsia-200 to-cyan-200">Endless possibilities.</span>
+                {t('home.titleStart')}
+                <span className="block text-transparent bg-clip-text bg-gradient-to-r from-violet-300 via-fuchsia-200 to-cyan-200">{t('home.titleEnd')}</span>
               </h1>
               <p className="text-[13px] sm:text-sm lg:text-base text-slate-300 leading-relaxed max-w-xl">
-                Discover products, access everyday services, explore global utilities and connect with merchants across the Pi community.
+                {t('home.description')}
               </p>
             </div>
             <div className="pt-1">
@@ -97,17 +99,17 @@ export const HomeView: React.FC<HomeViewProps> = ({
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <Search className="w-5 h-5 text-violet-300 shrink-0" />
-                  <span className="text-xs sm:text-sm text-slate-300 truncate">Search products, merchants, services and utilities</span>
+                  <span className="text-xs sm:text-sm text-slate-300 truncate">{t('home.searchPlaceholder')}</span>
                 </div>
-                <span className="rounded-lg bg-white/10 px-3 py-2 text-xs font-bold text-white group-hover:bg-violet-500 shrink-0">Search</span>
+                <span className="rounded-lg bg-white/10 px-3 py-2 text-xs font-bold text-white group-hover:bg-violet-500 shrink-0">{t('home.search')}</span>
               </div>
               <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pt-3 pb-1">
                 {[
-                  { id: 'pop-airtime', label: '⚡ Airtime', action: () => onNavigateSection('utilities', 'airtime' as any) },
-                  { id: 'pop-phones', label: '📱 Phones', action: () => onNavigateSection('marketplace', 'phones_mobile') },
-                  { id: 'pop-electricity', label: '💡 Electricity', action: () => onNavigateSection('utilities', 'electricity' as any) },
-                  { id: 'pop-laptops', label: '💻 Laptops', action: () => onNavigateSection('marketplace', 'computers_technology') },
-                  { id: 'pop-services', label: '🛠 Services', action: () => onNavigateSection('marketplace', 'professional_services') }
+                  { id: 'pop-airtime', label: t('home.airtime'), action: () => onNavigateSection('utilities', 'airtime' as any) },
+                  { id: 'pop-phones', label: t('home.phones'), action: () => onNavigateSection('marketplace', 'phones_mobile') },
+                  { id: 'pop-electricity', label: t('home.electricity'), action: () => onNavigateSection('utilities', 'electricity' as any) },
+                  { id: 'pop-laptops', label: t('home.laptops'), action: () => onNavigateSection('marketplace', 'computers_technology') },
+                  { id: 'pop-services', label: t('home.services'), action: () => onNavigateSection('marketplace', 'professional_services') }
                 ].map((chip) => (
                   <button key={chip.id} id={chip.id} onClick={chip.action} className="shrink-0 rounded-full border border-white/10 bg-white/[.06] px-3 py-1.5 text-[11px] font-semibold text-slate-300 hover:text-white hover:bg-white/15 transition-colors">{chip.label}</button>
                 ))}
@@ -121,42 +123,42 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 <div className="flex items-center gap-2">
                   <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-400 to-indigo-600 flex items-center justify-center text-xl font-black text-white">π</div>
                   <div>
-                    <div className="text-xs font-extrabold text-white">Global ecosystem</div>
+                    <div className="text-xs font-extrabold text-white">{t('home.globalEcosystem')}</div>
                     <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                      <button type="button" onClick={() => onNavigateSection('marketplace', 'all')} className="text-[10px] text-slate-300 hover:text-white underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 rounded-sm" aria-label="Open Commerce marketplace">Commerce</button>
+                      <button type="button" onClick={() => onNavigateSection('marketplace', 'all')} className="text-[10px] text-slate-300 hover:text-white underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 rounded-sm" aria-label={t('home.commerce')}>{t('home.commerce')}</button>
                       <span className="text-[10px] text-slate-600">·</span>
-                      <button type="button" onClick={() => onNavigateSection('utilities')} className="text-[10px] text-slate-300 hover:text-white underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 rounded-sm" aria-label="Open Global Utilities">Utilities</button>
+                      <button type="button" onClick={() => onNavigateSection('utilities')} className="text-[10px] text-slate-300 hover:text-white underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 rounded-sm" aria-label={t('home.globalUtilities')}>{t('home.utilities')}</button>
                       <span className="text-[10px] text-slate-600">·</span>
-                      <button type="button" onClick={() => onNavigateSection('services')} className="text-[10px] text-slate-300 hover:text-white underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 rounded-sm" aria-label="Open Services">Services</button>
+                      <button type="button" onClick={() => onNavigateSection('services')} className="text-[10px] text-slate-300 hover:text-white underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 rounded-sm" aria-label={t('home.servicesShort')}>{t('home.servicesShort')}</button>
                     </div>
                   </div>
                 </div>
-                <span className="rounded-full border border-emerald-300/20 bg-emerald-300/10 px-2.5 py-1 text-[9px] font-bold text-emerald-300">Pi ecosystem</span>
+                <span className="rounded-full border border-emerald-300/20 bg-emerald-300/10 px-2.5 py-1 text-[9px] font-bold text-emerald-300">{t('home.piEcosystem')}</span>
               </div>
               <div className="space-y-2 py-2.5">
                 <div className="rounded-xl border border-violet-200/15 bg-gradient-to-r from-violet-500/15 via-indigo-500/10 to-cyan-500/10 p-3">
                   <div className="flex items-center gap-2 text-violet-100">
                     <Compass className="w-5 h-5 text-cyan-200" />
-                    <span className="text-xs font-extrabold tracking-wide">GLOBAL REACH</span>
+                    <span className="text-xs font-extrabold tracking-wide">{t('home.globalReach')}</span>
                   </div>
-                  <p className="mt-2 text-sm font-bold text-white">Connect beyond borders</p>
-                  <p className="mt-1 text-[11px] leading-relaxed text-slate-400">A connected experience for people, merchants and services across the Pi ecosystem.</p>
+                  <p className="mt-2 text-sm font-bold text-white">{t('home.connectBeyondBorders')}</p>
+                  <p className="mt-1 text-[11px] leading-relaxed text-slate-400">{t('home.connectedExperience')}</p>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
-                  <button type="button" onClick={onOpenPstpShield} className="group rounded-xl border border-emerald-200/15 bg-emerald-500/10 p-2 text-left transition-all hover:border-emerald-200/40 hover:bg-emerald-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200" aria-label="Open PSTP Security Center">
+                  <button type="button" onClick={onOpenPstpShield} className="group rounded-xl border border-emerald-200/15 bg-emerald-500/10 p-2 text-left transition-all hover:border-emerald-200/40 hover:bg-emerald-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200" aria-label={t('home.openPstpCenter')}>
                     <ShieldCheck className="mb-2 h-5 w-5 text-emerald-200 group-hover:scale-110 transition-transform" />
-                    <div className="text-xs font-extrabold text-white">PSTP framework <ArrowRight className="inline h-3 w-3 opacity-70" /></div>
-                    <div className="mt-1 text-[10px] text-slate-400">Protection-first flows</div>
+                    <div className="text-xs font-extrabold text-white">{t('home.pstpFramework')} <ArrowRight className="inline h-3 w-3 opacity-70" /></div>
+                    <div className="mt-1 text-[10px] text-slate-400">{t('home.protectionFirst')}</div>
                   </button>
-                  <button type="button" onClick={() => document.getElementById('global-hub-modules')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="group rounded-xl border border-amber-200/15 bg-amber-500/10 p-2 text-left transition-all hover:border-amber-200/40 hover:bg-amber-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200" aria-label="Explore all PiNova Global Hub modules">
+                  <button type="button" onClick={() => document.getElementById('global-hub-modules')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="group rounded-xl border border-amber-200/15 bg-amber-500/10 p-2 text-left transition-all hover:border-amber-200/40 hover:bg-amber-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200" aria-label={t('home.exploreAllModules')}>
                     <Sparkles className="mb-2 h-5 w-5 text-amber-200 group-hover:scale-110 transition-transform" />
-                    <div className="text-xs font-extrabold text-white">One ecosystem <ArrowRight className="inline h-3 w-3 opacity-70" /></div>
-                    <div className="mt-1 text-[10px] text-slate-400">Designed to work together</div>
+                    <div className="text-xs font-extrabold text-white">{t('home.oneEcosystem')} <ArrowRight className="inline h-3 w-3 opacity-70" /></div>
+                    <div className="mt-1 text-[10px] text-slate-400">{t('home.designedTogether')}</div>
                   </button>
                 </div>
               </div>
               <div className="flex items-center justify-between rounded-xl bg-slate-950/50 border border-white/10 px-3 py-2">
-                <span className="text-[10px] font-semibold text-slate-300">A connected Pi experience</span>
+                <span className="text-[10px] font-semibold text-slate-300">{t('home.connectedPiExperience')}</span>
                 <Sparkles className="w-4 h-4 text-amber-300" />
               </div>
             </div>
@@ -174,10 +176,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
           <div>
             <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-100 flex items-center gap-2">
               <Zap className="w-5 h-5 text-amber-500" />
-              <span>PiNova Global Hub Modules</span>
+              <span>{t('home.modulesTitle')}</span>
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-              Enterprise ecosystem for commerce, utilities, transport, logistics & digital services
+              {t('home.modulesSubtitle')}
             </p>
           </div>
           <span className="hidden sm:inline-block text-xs text-purple-400 font-bold bg-purple-500/10 px-3 py-1 rounded-full border border-purple-500/20">
@@ -201,9 +203,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </div>
             <div>
               <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 group-hover:text-purple-500 transition-colors">
-                Marketplace
+                {t('home.marketplace')}
               </h3>
-              <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Goods & Catalog</p>
+              <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{t('home.goodsCatalog')}</p>
             </div>
           </div>
 
@@ -221,13 +223,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </div>
             <div>
               <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 group-hover:text-emerald-500 transition-colors">
-                Global Utilities
+                {t('home.globalUtilities')}
               </h3>
-              <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Airtime, Power & TV</p>
+              <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{t('home.airtimePowerTv')}</p>
             </div>
           </div>
 
-          {/* Module 3: Travel & Transport */}
+          {/* Module 3: {t('home.travelTransport')} */}
           <div
             id="hub-module-transport"
             onClick={() => onNavigateSection('utilities', 'transport' as any)}
@@ -241,9 +243,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </div>
             <div>
               <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 group-hover:text-cyan-500 transition-colors">
-                Travel & Transport
+                {t('home.travelTransport')}
               </h3>
-              <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Flights & Mobility</p>
+              <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{t('home.flightsMobility')}</p>
             </div>
           </div>
 
@@ -263,11 +265,11 @@ export const HomeView: React.FC<HomeViewProps> = ({
               <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 group-hover:text-blue-500 transition-colors">
                 Services
               </h3>
-              <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Freelance & Tech</p>
+              <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{t('home.freelanceTech')}</p>
             </div>
           </div>
 
-          {/* Module 5: AI Concierge */}
+          {/* Module 5: {t('home.aiConcierge')} */}
           <div
             id="hub-module-ai-concierge"
             onClick={() => onNavigateSection('ai_search')}
@@ -281,9 +283,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </div>
             <div>
               <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 group-hover:text-amber-500 transition-colors">
-                AI Concierge
+                {t('home.aiConcierge')}
               </h3>
-              <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Intelligence & Chat</p>
+              <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{t('home.intelligenceChat')}</p>
             </div>
           </div>
 
@@ -301,13 +303,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </div>
             <div>
               <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 group-hover:text-emerald-500 transition-colors">
-                PSTP Security
+                {t('home.pstpSecurity')}
               </h3>
-              <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Escrow Protection</p>
+              <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{t('home.escrowProtection')}</p>
             </div>
           </div>
 
-          {/* Module 7: Developer SDK */}
+          {/* Module 7: {t('home.developerSdk')} */}
           <div
             id="hub-module-developer"
             onClick={() => onNavigateSection('developer_platform' as any)}
@@ -321,13 +323,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </div>
             <div>
               <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 group-hover:text-purple-500 transition-colors">
-                Developer SDK
+                {t('home.developerSdk')}
               </h3>
-              <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">APIs & Integrations</p>
+              <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{t('home.apisIntegrations')}</p>
             </div>
           </div>
 
-          {/* Module 8: Future Services */}
+          {/* Module 8: {t('home.futureServices')} */}
           <div
             id="hub-module-future-services"
             onClick={() => onNavigateSection('future_services')}
@@ -341,9 +343,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </div>
             <div>
               <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 group-hover:text-indigo-500 transition-colors">
-                Future Services
+                {t('home.futureServices')}
               </h3>
-              <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Ecosystem Expansion</p>
+              <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{t('home.ecosystemExpansion')}</p>
             </div>
           </div>
 
@@ -351,7 +353,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
       </section>
 
       {/* ========================================================================= */}
-      {/* 3. INDEPENDENT PLATFORM SECTION: TRACK ORDER                              */}
+      {/* 3. INDEPENDENT PLATFORM SECTION: {t('home.trackOrder')}                              */}
       {/* ========================================================================= */}
       <section 
         id="track-order-section" 
@@ -365,14 +367,14 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 <Package className="w-3.5 h-3.5" />
               </div>
               <h2 className="text-sm sm:text-base font-black text-slate-900 dark:text-slate-100 tracking-tight">
-                TRACK ORDER
+                {t('home.trackOrder')}
               </h2>
               <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-950/80 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800">
-                Order Tracking
+                {t('home.orderTracking')}
               </span>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 font-medium pl-8 sm:pl-8">
-              Track your order from payment to delivery.
+              {t('home.trackOrderDescription')}
             </p>
           </div>
         </div>
@@ -381,7 +383,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
         {(() => {
           const displayOrder = activeOrders && activeOrders.length > 0 ? activeOrders[0] : null;
           const orderId = displayOrder?.id || '';
-          const orderStatus = displayOrder ? (displayOrder.pstpStatus || displayOrder.escrowStatus || 'STATUS PENDING').replace('_', ' ').toUpperCase() : 'NO ACTIVE ORDER';
+          const orderStatus = displayOrder ? (displayOrder.pstpStatus || displayOrder.escrowStatus || 'STATUS PENDING').replace('_', ' ').toUpperCase() : t('home.noActiveOrderTitle');
 
           return (
             <div className="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 p-3 sm:p-3.5 space-y-2.5">
@@ -389,7 +391,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <div className="flex items-center gap-2">
                   <span className="font-mono text-xs sm:text-sm font-black text-slate-900 dark:text-white">
-                    {orderId || 'No active order'}
+                    {orderId || t('home.noActiveOrder')}
                   </span>
                   {displayOrder && (
                     <span className="text-[11px] text-amber-500 dark:text-amber-400 font-bold hidden sm:inline">
@@ -407,27 +409,27 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap text-[11px] text-slate-600 dark:text-slate-300 pt-2 border-t border-slate-200/60 dark:border-slate-700/50">
                   <span className="inline-flex items-center gap-1 font-medium text-purple-600 dark:text-purple-400">
                     <CreditCard className="w-3 h-3 text-purple-500 shrink-0" />
-                    <span>Payment</span>
+                    <span>{t('home.payment')}</span>
                   </span>
                   <span className="text-slate-300 dark:text-slate-600 font-mono text-[10px]">→</span>
                   <span className="inline-flex items-center gap-1 font-medium text-blue-600 dark:text-blue-400">
                     <Box className="w-3 h-3 text-blue-500 shrink-0" />
-                    <span>Fulfillment</span>
+                    <span>{t('home.fulfillment')}</span>
                   </span>
                   <span className="text-slate-300 dark:text-slate-600 font-mono text-[10px]">→</span>
                   <span className="inline-flex items-center gap-1 font-medium text-slate-500 dark:text-slate-400">
                     <Truck className="w-3 h-3 shrink-0" />
-                    <span>Shipment</span>
+                    <span>{t('home.shipment')}</span>
                   </span>
                   <span className="text-slate-300 dark:text-slate-600 font-mono text-[10px]">→</span>
                   <span className="inline-flex items-center gap-1 font-medium text-slate-400 dark:text-slate-500">
                     <ShieldCheck className="w-3 h-3 text-slate-400 dark:text-slate-500 shrink-0" />
-                    <span>Delivery</span>
+                    <span>{t('home.delivery')}</span>
                   </span>
                 </div>
               ) : (
                 <p className="pt-2 border-t border-slate-200/60 dark:border-slate-700/50 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
-                  Your order journey will appear here when you have an active order.
+                  {t('home.noActiveOrderDescription')}
                 </p>
               )}
             </div>
@@ -455,7 +457,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 type="text"
                 value={trackingQuery}
                 onChange={(e) => setTrackingQuery(e.target.value)}
-                placeholder="Order ID / Tracking Number"
+                placeholder={t('home.orderIdPlaceholder')}
                 className="w-full pl-8 pr-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all font-mono"
               />
               <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -467,7 +469,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold transition-all shadow-sm active:scale-95 flex items-center justify-center gap-1.5 shrink-0"
             >
               <Package className="w-3.5 h-3.5" />
-              <span>Track Order</span>
+              <span>{t('home.trackOrderButton')}</span>
             </button>
           </form>
 
@@ -476,7 +478,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             onClick={() => onNavigateSection('orders')}
             className="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-300 text-xs font-bold transition-all flex items-center justify-center gap-1.5 shrink-0"
           >
-            <span>View All Orders</span>
+            <span>{t('home.viewAllOrders')}</span>
             <ChevronRight className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -496,13 +498,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
           <div className="space-y-1.5 sm:space-y-2 max-w-2xl">
             <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 font-black text-[10px] uppercase tracking-wider shadow-sm">
               <Flame className="w-3.5 h-3.5" />
-              <span>Explore the Global Hub</span>
+              <span>{t('home.exploreGlobalHub')}</span>
             </div>
             <h3 className="text-base sm:text-lg md:text-xl lg:text-2xl font-black text-white leading-snug">
-              Discover products, services and everyday utilities
+              {t('home.discoverDescription')}
             </h3>
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Browse marketplace categories and available services. Seller eligibility, payment options and protection features are shown in the relevant flows as they become available.
+              {t('home.browseDescription')}
             </p>
           </div>
 
@@ -511,7 +513,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             onClick={() => onNavigateSection('marketplace', 'deals')}
             className="px-5 sm:px-6 py-2.5 sm:py-3 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold text-xs sm:text-sm rounded-xl shadow-lg shadow-purple-600/30 inline-flex items-center gap-2 transition-all shrink-0 active:scale-95"
           >
-            <span>Explore Marketplace</span>
+            <span>{t('home.exploreMarketplace')}</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>
@@ -527,13 +529,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
         <div className="space-y-1.5 sm:space-y-2 max-w-xl">
           <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40 text-[10px] font-black uppercase tracking-wider">
             <Store className="w-3.5 h-3.5 text-amber-400" />
-            <span>Merchant Applications</span>
+            <span>{t('home.merchantApplications')}</span>
           </div>
           <h3 className="text-base sm:text-lg md:text-xl font-black text-white">
-            Sell Your Products & Services for Pi
+            {t('home.sellTitle')}
           </h3>
           <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-            Submit a merchant application, complete the required verification steps and manage your store through Seller Studio. Available payment and order-protection options are presented during the relevant checkout flow.
+            {t('home.merchantDescription')}
           </p>
         </div>
 
@@ -545,7 +547,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               className="px-4 sm:px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 via-amber-600 to-purple-600 hover:opacity-95 text-slate-950 font-black text-xs sm:text-sm shadow-lg flex items-center gap-2 transition-all active:scale-95"
             >
               <ShieldCheck className="w-4 h-4 text-slate-950" />
-              <span>Apply to Become a Merchant</span>
+              <span>{t('home.applyMerchant')}</span>
             </button>
           )}
           <button
@@ -553,7 +555,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             onClick={() => onNavigateSection('seller_studio' as any)}
             className="px-3.5 sm:px-4 py-2.5 rounded-xl bg-slate-850 hover:bg-slate-800 text-slate-200 font-bold text-xs sm:text-sm border border-slate-700 hover:border-slate-600 transition-all active:scale-95 flex items-center gap-1.5"
           >
-            <span>Open Seller Studio</span>
+            <span>{t('home.openSellerStudio')}</span>
             <ChevronRight className="w-4 h-4 text-slate-400" />
           </button>
         </div>

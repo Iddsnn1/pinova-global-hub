@@ -3,6 +3,7 @@ import { EducationInvoice, DigitalEducationReceipt, InstitutionProfile, Educatio
 import { educationService } from '../../services/educationService';
 import { executePiPayment } from '../../lib/piSdk';
 import { DigitalReceiptModal } from './DigitalReceiptModal';
+import { useTranslation } from '../../context/LanguageContext';
 import {
   CreditCard,
   Building2,
@@ -34,6 +35,7 @@ export const SchoolFeesEngine: React.FC<SchoolFeesEngineProps> = ({
   preselectedInstitution,
   onPaymentCompleted
 }) => {
+  const { t } = useTranslation();
   const [invoices, setInvoices] = useState<EducationInvoice[]>([]);
   const [selectedInvoice, setSelectedInvoice] = useState<EducationInvoice | null>(null);
   const [payments, setPayments] = useState<EducationPaymentTransaction[]>([]);
@@ -332,28 +334,28 @@ export const SchoolFeesEngine: React.FC<SchoolFeesEngineProps> = ({
           <div>
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold text-amber-400 uppercase tracking-wider bg-amber-950/60 border border-amber-800/60 px-2.5 py-0.5 rounded-full">
-                Global Fees Billing & Settlement Engine
+                {t('education.schoolFees.banner')}
               </span>
               <span className="text-xs text-emerald-400 flex items-center gap-1">
                 <ShieldCheck className="w-3.5 h-3.5" />
-                <span>Zero-Trust Server Verified</span>
+                <span>{t('education.schoolFees.verified')}</span>
               </span>
             </div>
-            <h3 className="text-xl font-black text-white mt-1.5">Official School Fees Settlement</h3>
+            <h3 className="text-xl font-black text-white mt-1.5">{t('education.schoolFees.title')}</h3>
             <p className="text-xs text-slate-400 mt-0.5">
-              Settle tuition, examination, developmental, laboratory, and institutional charges with verified Pi Network payments.
+              {t('education.schoolFees.description')}
             </p>
           </div>
 
           <div className="bg-slate-950 px-4 py-2.5 rounded-xl border border-slate-800 text-xs flex items-center gap-3">
             <div>
-              <span className="text-slate-400 block">Settlement Currency</span>
+              <span className="text-slate-400 block">{t('education.schoolFees.currency')}</span>
               <span className="text-white font-mono font-bold">Pi (π)</span>
             </div>
             <div className="h-6 w-px bg-slate-800" />
             <div>
-              <span className="text-slate-400 block">Settlement Speed</span>
-              <span className="text-emerald-400 font-semibold">Instant & Receipted</span>
+              <span className="text-slate-400 block">{t('education.schoolFees.speed')}</span>
+              <span className="text-emerald-400 font-semibold">{t('education.schoolFees.instant')}</span>
             </div>
           </div>
         </div>
@@ -366,9 +368,9 @@ export const SchoolFeesEngine: React.FC<SchoolFeesEngineProps> = ({
             <div className="flex items-center justify-between mb-3">
               <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
                 <FileText className="w-4 h-4 text-amber-400" />
-                <span>Active School Invoices</span>
+                <span>{t('education.schoolFees.activeInvoices')}</span>
               </h4>
-              <span className="text-xs text-slate-400">{filteredInvoices.length} invoices</span>
+              <span className="text-xs text-slate-400">{filteredInvoices.length} {t('education.schoolFees.invoiceCount')}</span>
             </div>
 
             {/* Invoice Search */}
@@ -378,7 +380,7 @@ export const SchoolFeesEngine: React.FC<SchoolFeesEngineProps> = ({
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search by student name, matric or invoice..."
+                placeholder="{t('education.schoolFees.search')}"
                 className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-amber-500"
               />
             </div>
@@ -419,7 +421,7 @@ export const SchoolFeesEngine: React.FC<SchoolFeesEngineProps> = ({
                     <div className="flex justify-between items-center pt-2 border-t border-slate-800/80">
                       <span className="font-mono text-[10px] text-slate-400">{inv.studentMatricOrReg}</span>
                       <div className="text-right">
-                        <span className="text-[10px] text-slate-400 block">Balance:</span>
+                        <span className="text-[10px] text-slate-400 block">{t('education.schoolFees.balance')}</span>
                         <span className="font-bold text-white">{inv.outstandingBalance.toFixed(12)} π</span>
                       </div>
                     </div>
@@ -449,7 +451,7 @@ export const SchoolFeesEngine: React.FC<SchoolFeesEngineProps> = ({
                   </div>
 
                   <div className="text-left sm:text-right">
-                    <span className="text-xs text-slate-400 block">Due Date</span>
+                    <span className="text-xs text-slate-400 block">{t('education.schoolFees.dueDate')}</span>
                     <span className="text-xs font-semibold text-rose-400">
                       {new Date(selectedInvoice.dueDate).toLocaleDateString()}
                     </span>
@@ -459,7 +461,7 @@ export const SchoolFeesEngine: React.FC<SchoolFeesEngineProps> = ({
                 {/* Itemized Fee Breakdown */}
                 <div>
                   <h5 className="text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">
-                    Institutional Fee Schedule Breakdown
+                    {t('education.schoolFees.feeBreakdown')}
                   </h5>
                   <div className="bg-slate-950 rounded-xl border border-slate-800 overflow-hidden divide-y divide-slate-800/80">
                     {selectedInvoice.items.map((item) => (
@@ -477,15 +479,15 @@ export const SchoolFeesEngine: React.FC<SchoolFeesEngineProps> = ({
                 {/* Financial Balance Summary */}
                 <div className="grid grid-cols-3 gap-3 bg-slate-950 p-4 rounded-xl border border-slate-800 text-xs">
                   <div>
-                    <span className="text-slate-400 block mb-0.5">Total Billed</span>
+                    <span className="text-slate-400 block mb-0.5">{t('education.schoolFees.totalBilled')}</span>
                     <span className="text-sm font-bold text-white">{selectedInvoice.totalAmount.toFixed(12)} π</span>
                   </div>
                   <div>
-                    <span className="text-slate-400 block mb-0.5">Amount Paid</span>
+                    <span className="text-slate-400 block mb-0.5">{t('education.schoolFees.amountPaid')}</span>
                     <span className="text-sm font-bold text-emerald-400">{selectedInvoice.amountPaid.toFixed(12)} π</span>
                   </div>
                   <div>
-                    <span className="text-slate-400 block mb-0.5">Remaining Balance</span>
+                    <span className="text-slate-400 block mb-0.5">{t('education.schoolFees.remaining')}</span>
                     <span className="text-sm font-bold text-amber-400 font-mono">{selectedInvoice.outstandingBalance.toFixed(12)} π</span>
                   </div>
                 </div>
@@ -495,7 +497,7 @@ export const SchoolFeesEngine: React.FC<SchoolFeesEngineProps> = ({
                   <div className="space-y-4 pt-2">
                     <div className="space-y-2">
                       <label className="text-xs font-bold text-slate-300 uppercase tracking-wider block">
-                        Choose Payment Option
+                        {t('education.schoolFees.paymentOption')}
                       </label>
                       <div className="grid grid-cols-2 gap-3">
                         <button
@@ -507,7 +509,7 @@ export const SchoolFeesEngine: React.FC<SchoolFeesEngineProps> = ({
                               : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700'
                           }`}
                         >
-                          <span className="block font-bold">Pay Full Balance</span>
+                          <span className="block font-bold">{t('education.schoolFees.payFull')}</span>
                           <span className="text-[11px] text-slate-400 mt-0.5 block">
                             {selectedInvoice.outstandingBalance.toFixed(12)} π
                           </span>
@@ -522,7 +524,7 @@ export const SchoolFeesEngine: React.FC<SchoolFeesEngineProps> = ({
                               : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700'
                           }`}
                         >
-                          <span className="block font-bold">Pay 50% Installment</span>
+                          <span className="block font-bold">{t('education.schoolFees.payHalf')}</span>
                           <span className="text-[11px] text-slate-400 mt-0.5 block">
                             {(selectedInvoice.outstandingBalance / 2).toFixed(12)} π
                           </span>
@@ -533,7 +535,7 @@ export const SchoolFeesEngine: React.FC<SchoolFeesEngineProps> = ({
                     {/* Payment Amount Confirmation */}
                     <div className="bg-gradient-to-r from-amber-950/40 via-slate-950 to-slate-950 p-4 rounded-xl border border-amber-500/30 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
                       <div>
-                        <span className="text-xs text-slate-400">Total Settlement Amount (Pi)</span>
+                        <span className="text-xs text-slate-400">{t('education.schoolFees.totalSettlement')}</span>
                         <div className="text-2xl font-black text-white mt-0.5">
                           {customAmount.toFixed(12)} <span className="text-xs text-slate-400 font-normal">π</span>
                         </div>
@@ -542,7 +544,7 @@ export const SchoolFeesEngine: React.FC<SchoolFeesEngineProps> = ({
                       <div className="text-left sm:text-right">
                         <span className="text-xs text-amber-400 font-semibold flex items-center sm:justify-end gap-1">
                           <Sparkles className="w-3.5 h-3.5" />
-                          <span>Pi Amount Due</span>
+                          <span>{t('education.schoolFees.piDue')}</span>
                         </span>
                         <div className="text-xl font-bold text-amber-300 font-mono mt-0.5">
                           {nativePiAmount.toFixed(12)} π
@@ -554,7 +556,7 @@ export const SchoolFeesEngine: React.FC<SchoolFeesEngineProps> = ({
                     {isProcessing && (
                       <div className="p-3.5 rounded-xl bg-amber-950/40 border border-amber-700/60 text-xs text-amber-200 flex items-center gap-2.5 animate-pulse">
                         <Loader2 className="w-4 h-4 animate-spin text-amber-400 shrink-0" />
-                        <span>{processingStatus || 'Communicating with Pi Network wallet & ledger...'}</span>
+                        <span>{processingStatus || t('education.schoolFees.processing')}</span>
                       </div>
                     )}
 
@@ -598,9 +600,9 @@ export const SchoolFeesEngine: React.FC<SchoolFeesEngineProps> = ({
                   /* Fully Paid State */
                   <div className="bg-emerald-950/40 border border-emerald-800/60 p-5 rounded-xl text-center space-y-2">
                     <CheckCircle2 className="w-8 h-8 text-emerald-400 mx-auto" />
-                    <h5 className="text-sm font-bold text-white">This Invoice is Fully Paid & Cleared</h5>
+                    <h5 className="text-sm font-bold text-white">{t('education.schoolFees.fullyPaid')}</h5>
                     <p className="text-xs text-slate-300 max-w-md mx-auto">
-                      No outstanding balance remains on this academic invoice. All institutional fee items have been verified and receipted.
+                      {t('education.schoolFees.paidDescription')}
                     </p>
                     <div className="pt-2">
                       <button
@@ -608,14 +610,14 @@ export const SchoolFeesEngine: React.FC<SchoolFeesEngineProps> = ({
                         className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl transition inline-flex items-center gap-2 min-h-[44px]"
                       >
                         <Receipt className="w-4 h-4" />
-                        <span>View Official Clearance Receipt</span>
+                        <span>{t('education.schoolFees.viewClearance')}</span>
                       </button>
                     </div>
                   </div>
                 )}
               </div>
 
-              {/* Payment & Settlement History Section */}
+              {/* {t('education.schoolFees.history')} Section */}
               <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
                 <div className="flex items-center justify-between pb-3 border-b border-slate-800">
                   <div className="flex items-center gap-2">
@@ -625,20 +627,20 @@ export const SchoolFeesEngine: React.FC<SchoolFeesEngineProps> = ({
                     </h5>
                   </div>
                   <span className="text-xs text-slate-400">
-                    {payments.length} {payments.length === 1 ? 'Transaction' : 'Transactions'}
+                    {payments.length} {payments.length === 1 ? t('education.schoolFees.transaction') : t('education.schoolFees.transactions')}
                   </span>
                 </div>
 
                 {isLoadingPayments ? (
                   <div className="py-8 text-center text-xs text-slate-400 flex items-center justify-center gap-2">
                     <Loader2 className="w-4 h-4 animate-spin text-amber-400" />
-                    <span>Loading payment transactions ledger...</span>
+                    <span>{t('education.schoolFees.loadingLedger')}</span>
                   </div>
                 ) : payments.length === 0 ? (
                   <div className="bg-slate-950/60 rounded-xl p-6 text-center border border-slate-800/60">
                     <Receipt className="w-8 h-8 text-slate-600 mx-auto mb-2" />
                     <p className="text-xs text-slate-400">
-                      No payment transactions recorded yet for this invoice.
+                      {t('education.schoolFees.noTransactions')}
                     </p>
                   </div>
                 ) : (
@@ -659,7 +661,7 @@ export const SchoolFeesEngine: React.FC<SchoolFeesEngineProps> = ({
                               </span>
                             )}
                             <span className="px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-800 text-[10px] font-bold">
-                              VERIFIED & SETTLED
+                              {t('education.schoolFees.verifiedSettled')}
                             </span>
                           </div>
 
@@ -689,7 +691,7 @@ export const SchoolFeesEngine: React.FC<SchoolFeesEngineProps> = ({
                             className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition flex items-center gap-1 min-h-[36px]"
                           >
                             <Receipt className="w-3.5 h-3.5 text-amber-400" />
-                            <span>View Receipt</span>
+                            <span>{t('education.schoolFees.viewReceipt')}</span>
                           </button>
                         </div>
                       </div>
@@ -701,9 +703,9 @@ export const SchoolFeesEngine: React.FC<SchoolFeesEngineProps> = ({
           ) : (
             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-12 text-center">
               <FileText className="w-12 h-12 text-slate-600 mx-auto mb-3" />
-              <h4 className="text-base font-bold text-white mb-1">Select an Invoice to Settle</h4>
+              <h4 className="text-base font-bold text-white mb-1">{t('education.schoolFees.selectInvoice')}</h4>
               <p className="text-xs text-slate-400 max-w-md mx-auto">
-                Choose a student invoice from the left panel to review institutional fee breakdowns, select full or installment settlement, and pay authoritatively with Pi.
+                {t('education.schoolFees.selectInvoiceHelp')}
               </p>
             </div>
           )}
