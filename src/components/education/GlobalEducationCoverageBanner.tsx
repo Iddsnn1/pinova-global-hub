@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Globe2, ShieldCheck, AlertTriangle } from 'lucide-react';
+import { useTranslation } from '../../context/LanguageContext';
 import { globalEducationRegistryService } from '../../services/globalEducationRegistryService';
 
 export const GlobalEducationCoverageBanner: React.FC = () => {
+  const { t } = useTranslation();
   const [summary, setSummary] = useState<Awaited<ReturnType<typeof globalEducationRegistryService.getDirectorySnapshot>>['summary'] | null>(null);
   const [loading, setLoading] = useState(true);
 
