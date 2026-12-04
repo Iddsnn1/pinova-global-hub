@@ -27,5 +27,10 @@ assert.deepEqual(
 );
 assert.throws(() => parseTranslationResponse('not-json', ['common.save']), /JSON/);
 assert.throws(() => parseTranslationResponse('[]', ['common.save']), /TRANSLATION_RESPONSE_INVALID/);
+assert.deepEqual(
+  parseTranslationResponse('{"greeting":"Bonjour {nom}","safe":"Bonjour {name}"}', ['greeting', 'safe'], { greeting: 'Hello {name}', safe: 'Hello {name}' }),
+  { safe: 'Bonjour {name}' },
+  'Translations that alter placeholders must be discarded so English fallback remains available'
+);
 
 console.log('i18n auto-translation contract: PASS');
