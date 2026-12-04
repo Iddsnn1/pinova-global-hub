@@ -1250,4 +1250,7 @@ export const enDictionary: TranslationDictionary = {
   'education.admissions.noVerifiedProvider': "The authoritative institution directory is unavailable.",
   'education.admissions.programmeDirectoryUnavailable': "The authoritative programme directory is unavailable.",
   'education.admissions.draft': "Draft",
+  'education.examCards.unavailable': "Examination card service unavailable",
+  'education.examCards.noCatalog': "No examination-board catalog is currently published. PiNova will not display synthetic prices, generate PINs, or create simulated transactions. A verified examination-board provider and server-side fulfillment integration must be connected before purchases can be enabled.",
+  'education.examCards.providerRequired': "Exam card purchases are currently unavailable: a verified examination-board provider and server-side fulfillment integration are required.",
 };
