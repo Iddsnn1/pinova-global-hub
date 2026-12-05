@@ -274,7 +274,7 @@ export const DeveloperPlatformView: React.FC<DeveloperPlatformViewProps> = ({
           </span>
         </div>
         <p className="text-[11px] text-slate-300 leading-relaxed">
-          <strong>Official Compliance Notice:</strong> PiNova Global Hub is built on a non-custodial architecture. Payment processing relies on the Official Pi SDK v2 and Pi Platform API. PiNova never stores or manages Pi wallet private keys, recovery phrases, passphrases, blockchain infrastructure, or official Pi Network services. Payment approval and completion are processed through the Official Pi SDK v2 payment workflow and Pi Platform API according to their documented integration flow, and PiNova never performs wallet custody, settlement, blockchain validation, or transaction finality. Certain capabilities rely on external service providers and official Pi Platform services; feature availability, response times, and service outcomes may vary depending on provider availability, network connectivity, and Official Pi Platform service status. All developer integrations, API routing gateways, and extensions operate strictly within the application sandbox for testing and validation.
+          <strong>{t('developer.ui.0')}</strong> PiNova Global Hub is built on a non-custodial architecture. Payment processing relies on the Official Pi SDK v2 and Pi Platform API. PiNova never stores or manages Pi wallet private keys, recovery phrases, passphrases, blockchain infrastructure, or official Pi Network services. Payment approval and completion are processed through the Official Pi SDK v2 payment workflow and Pi Platform API according to their documented integration flow, and PiNova never performs wallet custody, settlement, blockchain validation, or transaction finality. Certain capabilities rely on external service providers and official Pi Platform services; feature availability, response times, and service outcomes may vary depending on provider availability, network connectivity, and Official Pi Platform service status. All developer integrations, API routing gateways, and extensions operate strictly within the application sandbox for testing and validation.
         </p>
       </div>
 
@@ -355,25 +355,25 @@ export const DeveloperPlatformView: React.FC<DeveloperPlatformViewProps> = ({
         <div className="p-3.5 rounded-2xl bg-slate-900 border border-slate-800 space-y-1">
           <span className="text-[10px] text-slate-400 font-bold block uppercase">{t('developer.connectors')}</span>
           <span className="text-lg font-black text-emerald-400">{health.connectedIntegrationsCount} Connected</span>
-          <span className="text-[10px] text-slate-500 block">Payment, Utility, AI, ERP</span>
+          <span className="text-[10px] text-slate-500 block">{t('developer.ui.1')}</span>
         </div>
 
         <div className="p-3.5 rounded-2xl bg-slate-900 border border-slate-800 space-y-1">
           <span className="text-[10px] text-slate-400 font-bold block uppercase">{t('developer.pluginsActive')}</span>
           <span className="text-lg font-black text-indigo-400">{health.activePluginsCount} Extensions</span>
-          <span className="text-[10px] text-slate-500 block">Marketplace & Admin</span>
+          <span className="text-[10px] text-slate-500 block">{t('developer.ui.2')}</span>
         </div>
 
         <div className="p-3.5 rounded-2xl bg-slate-900 border border-slate-800 space-y-1">
           <span className="text-[10px] text-slate-400 font-bold block uppercase">{t('developer.webhookSuccess')}</span>
           <span className="text-lg font-black text-amber-400">{health.webhookSuccessRate24h}%</span>
-          <span className="text-[10px] text-slate-500 block">HMAC SHA-256 Verified</span>
+          <span className="text-[10px] text-slate-500 block">{t('developer.ui.3')}</span>
         </div>
 
         <div className="p-3.5 rounded-2xl bg-slate-900 border border-slate-800 space-y-1">
           <span className="text-[10px] text-slate-400 font-bold block uppercase">{t('developer.jobQueue')}</span>
           <span className="text-lg font-black text-purple-300">{health.activeJobsInQueue} Active</span>
-          <span className="text-[10px] text-slate-500 block">Background Queue Engine</span>
+          <span className="text-[10px] text-slate-500 block">{t('developer.ui.4')}</span>
         </div>
       </div>
 
@@ -435,14 +435,14 @@ export const DeveloperPlatformView: React.FC<DeveloperPlatformViewProps> = ({
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-950/80 text-slate-400 border-b border-slate-800 font-bold uppercase tracking-wider text-[10px]">
                 <tr>
-                  <th className="p-3.5">Method & Path</th>
-                  <th className="p-3.5">Endpoint Name & Version</th>
-                  <th className="p-3.5">Category</th>
-                  <th className="p-3.5">Rate Limit</th>
-                  <th className="p-3.5">24h Requests</th>
-                  <th className="p-3.5">Latency</th>
-                  <th className="p-3.5">SLA %</th>
-                  <th className="p-3.5">Status</th>
+                  <th className="p-3.5">{t('developer.ui.5')}</th>
+                  <th className="p-3.5">{t('developer.ui.6')}</th>
+                  <th className="p-3.5">{t('developer.ui.7')}</th>
+                  <th className="p-3.5">{t('developer.ui.8')}</th>
+                  <th className="p-3.5">{t('developer.ui.9')}</th>
+                  <th className="p-3.5">{t('developer.ui.10')}</th>
+                  <th className="p-3.5">{t('developer.ui.11')}</th>
+                  <th className="p-3.5">{t('developer.ui.12')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800 text-slate-200">
@@ -558,7 +558,7 @@ export const DeveloperPlatformView: React.FC<DeveloperPlatformViewProps> = ({
 
                 <div className="space-y-3 pt-3 border-t border-slate-800">
                   <div className="space-y-1">
-                    <span className="text-[10px] text-slate-500 font-bold uppercase block">Provider & Docs</span>
+                    <span className="text-[10px] text-slate-500 font-bold uppercase block">{t('developer.ui.13')}</span>
                     <div className="flex justify-between items-center text-xs">
                       <span className="text-slate-300 font-semibold">{conn.provider}</span>
                       <a
@@ -567,14 +567,14 @@ export const DeveloperPlatformView: React.FC<DeveloperPlatformViewProps> = ({
                         rel="noreferrer"
                         className="text-purple-400 hover:text-purple-300 flex items-center gap-1 text-[10px] font-bold"
                       >
-                        <span>Docs</span>
+                        <span>{t('developer.ui.14')}</span>
                         <ExternalLink className="w-3 h-3" />
                       </a>
                     </div>
                   </div>
 
                   <div className="space-y-1 bg-slate-950 p-2.5 rounded-xl border border-slate-800 text-[11px] font-mono">
-                    <span className="text-[9px] text-slate-500 font-bold uppercase block">Active Configuration</span>
+                    <span className="text-[9px] text-slate-500 font-bold uppercase block">{t('developer.ui.15')}</span>
                     {Object.entries(conn.activeConfig).map(([k, v]) => (
                       <div key={k} className="flex justify-between text-slate-400">
                         <span className="text-slate-500">{k}:</span>
@@ -589,7 +589,7 @@ export const DeveloperPlatformView: React.FC<DeveloperPlatformViewProps> = ({
                       className="flex-1 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-md shadow-purple-600/30"
                     >
                       <Zap className="w-3.5 h-3.5 text-amber-300" />
-                      <span>Test Ping</span>
+                      <span>{t('developer.ui.16')}</span>
                     </button>
                     <button
                       onClick={() => handleToggleConnector(conn.id)}
@@ -612,17 +612,17 @@ export const DeveloperPlatformView: React.FC<DeveloperPlatformViewProps> = ({
             <div>
               <h3 className="font-bold text-white text-base flex items-center gap-2">
                 <Webhook className="w-5 h-5 text-amber-400" />
-                <span>Webhook Management Engine & Dead Letter Queue (DLQ)</span>
+                <span>{t('developer.ui.17')}</span>
               </h3>
               <p className="text-xs text-slate-400">
-                Manage event delivery targets, HMAC SHA-256 signature verification (<code className="text-amber-400 font-mono">X-PiNova-Signature</code>), retry queues, and event replay.
+                Manage event delivery targets, HMAC SHA-256 signature verification (<code className="text-amber-400 font-mono">{t('developer.ui.18')}</code>), retry queues, and event replay.
               </p>
             </div>
           </div>
 
           {/* Webhook Registry */}
           <div className="space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">Active Webhook Subscriptions</h4>
+            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">{t('developer.ui.19')}</h4>
             <div className="space-y-3">
               {webhooks.map(wh => (
                 <div key={wh.id} className="p-4 rounded-2xl bg-slate-900 border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -647,7 +647,7 @@ export const DeveloperPlatformView: React.FC<DeveloperPlatformViewProps> = ({
                       className="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-md"
                     >
                       <Play className="w-3.5 h-3.5" />
-                      <span>Trigger Test Payload</span>
+                      <span>{t('developer.ui.20')}</span>
                     </button>
                   </div>
                 </div>
@@ -657,18 +657,18 @@ export const DeveloperPlatformView: React.FC<DeveloperPlatformViewProps> = ({
 
           {/* Delivery Logs & DLQ */}
           <div className="space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">Recent Delivery History & DLQ Status</h4>
+            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">{t('developer.ui.21')}</h4>
             <div className="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-900">
               <table className="w-full text-left text-xs">
                 <thead className="bg-slate-950/80 text-slate-400 border-b border-slate-800 font-bold uppercase tracking-wider text-[10px]">
                   <tr>
-                    <th className="p-3.5">Timestamp</th>
-                    <th className="p-3.5">Event Type</th>
-                    <th className="p-3.5">Target Endpoint</th>
-                    <th className="p-3.5">Status & Code</th>
-                    <th className="p-3.5">Duration</th>
-                    <th className="p-3.5">HMAC Signature</th>
-                    <th className="p-3.5">Actions</th>
+                    <th className="p-3.5">{t('developer.ui.22')}</th>
+                    <th className="p-3.5">{t('developer.ui.23')}</th>
+                    <th className="p-3.5">{t('developer.ui.24')}</th>
+                    <th className="p-3.5">{t('developer.ui.25')}</th>
+                    <th className="p-3.5">{t('developer.ui.26')}</th>
+                    <th className="p-3.5">{t('developer.ui.27')}</th>
+                    <th className="p-3.5">{t('developer.ui.28')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800 text-slate-200">
@@ -704,7 +704,7 @@ export const DeveloperPlatformView: React.FC<DeveloperPlatformViewProps> = ({
                           className="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-purple-300 text-[10px] font-bold flex items-center gap-1"
                         >
                           <RefreshCw className="w-3 h-3" />
-                          <span>Replay</span>
+                          <span>{t('developer.ui.29')}</span>
                         </button>
                       </td>
                     </tr>
@@ -723,7 +723,7 @@ export const DeveloperPlatformView: React.FC<DeveloperPlatformViewProps> = ({
             <div>
               <h3 className="font-bold text-white text-base flex items-center gap-2">
                 <Package className="w-5 h-5 text-indigo-400" />
-                <span>Plugin & Extensibility Framework</span>
+                <span>{t('developer.ui.30')}</span>
               </h3>
               <p className="text-xs text-slate-400">
                 Modular ecosystem plugins for Marketplace Export, AI Pricing, Carrier Logistics, and Security Policy Auditing.
@@ -753,7 +753,7 @@ export const DeveloperPlatformView: React.FC<DeveloperPlatformViewProps> = ({
                   <p className="text-xs text-slate-300 leading-relaxed">{plug.description}</p>
 
                   <div className="space-y-1">
-                    <span className="text-[10px] font-bold text-slate-500 uppercase block">Required Scope Permissions</span>
+                    <span className="text-[10px] font-bold text-slate-500 uppercase block">{t('developer.ui.31')}</span>
                     <div className="flex items-center gap-1 flex-wrap">
                       {plug.permissions.map(perm => (
                         <span key={perm} className="px-2 py-0.5 rounded bg-slate-950 text-purple-300 text-[10px] font-mono border border-slate-800">
@@ -801,7 +801,7 @@ export const DeveloperPlatformView: React.FC<DeveloperPlatformViewProps> = ({
             <div>
               <h3 className="font-bold text-white text-base flex items-center gap-2">
                 <Terminal className="w-5 h-5 text-purple-400" />
-                <span>Sandboxed Developer Playground & Integration Sandbox</span>
+                <span>{t('developer.ui.32')}</span>
               </h3>
               <p className="text-xs text-slate-400">
                 Execute live API Request Testing payloads against PiNova developer endpoints, perform Pi SDK v2 Integration Testing & Pi Platform API Integration Testing, and achieve complete SDK Integration Validation.
@@ -823,7 +823,7 @@ export const DeveloperPlatformView: React.FC<DeveloperPlatformViewProps> = ({
           <div className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 text-[11px] text-slate-300 flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
             <span>
-              <strong>Sandbox Purpose Disclaimer:</strong> The Developer Integration Sandbox is provided solely for application development, API integration testing, and SDK validation. It does not execute smart contracts, on-chain contract deployments, or official Pi Network blockchain operations.
+              <strong>{t('developer.ui.33')}</strong> The Developer Integration Sandbox is provided solely for application development, API integration testing, and SDK validation. It does not execute smart contracts, on-chain contract deployments, or official Pi Network blockchain operations.
             </span>
           </div>
 
@@ -832,21 +832,21 @@ export const DeveloperPlatformView: React.FC<DeveloperPlatformViewProps> = ({
             <div className="lg:col-span-6 space-y-4 p-5 rounded-2xl bg-slate-900 border border-slate-800">
               <h4 className="font-bold text-white text-sm flex items-center gap-2 border-b border-slate-800 pb-2">
                 <Play className="w-4 h-4 text-emerald-400" />
-                <span>API Request Testing Engine</span>
+                <span>{t('developer.ui.34')}</span>
               </h4>
 
               <div className="space-y-3">
                 <div className="space-y-1">
-                  <label className="text-[10px] font-bold text-slate-400 uppercase">Endpoint Path</label>
+                  <label className="text-[10px] font-bold text-slate-400 uppercase">{t('developer.ui.35')}</label>
                   <div className="flex gap-2">
                     <select
                       value={apiTestMethod}
                       onChange={e => setApiTestMethod(e.target.value)}
                       className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold text-white"
                     >
-                      <option value="POST">POST</option>
-                      <option value="GET">GET</option>
-                      <option value="PUT">PUT</option>
+                      <option value="POST">{t('developer.ui.36')}</option>
+                      <option value="GET">{t('developer.ui.37')}</option>
+                      <option value="PUT">{t('developer.ui.38')}</option>
                     </select>
                     <input
                       type="text"
@@ -858,7 +858,7 @@ export const DeveloperPlatformView: React.FC<DeveloperPlatformViewProps> = ({
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-[10px] font-bold text-slate-400 uppercase">Request Headers (JSON)</label>
+                  <label className="text-[10px] font-bold text-slate-400 uppercase">{t('developer.ui.39')}</label>
                   <textarea
                     rows={3}
                     value={apiTestHeaders}
@@ -868,7 +868,7 @@ export const DeveloperPlatformView: React.FC<DeveloperPlatformViewProps> = ({
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-[10px] font-bold text-slate-400 uppercase">Request Body (JSON Payload)</label>
+                  <label className="text-[10px] font-bold text-slate-400 uppercase">{t('developer.ui.40')}</label>
                   <textarea
                     rows={4}
                     value={apiTestBody}
@@ -885,12 +885,12 @@ export const DeveloperPlatformView: React.FC<DeveloperPlatformViewProps> = ({
                   {isExecutingApiTest ? (
                     <>
                       <RefreshCw className="w-4 h-4 animate-spin text-amber-300" />
-                      <span>Executing API Request...</span>
+                      <span>{t('developer.ui.41')}</span>
                     </>
                   ) : (
                     <>
                       <Zap className="w-4 h-4 text-amber-300" />
-                      <span>Execute API Request</span>
+                      <span>{t('developer.ui.42')}</span>
                     </>
                   )}
                 </button>
@@ -903,7 +903,7 @@ export const DeveloperPlatformView: React.FC<DeveloperPlatformViewProps> = ({
                 <div className="flex justify-between items-center border-b border-slate-800 pb-2 mb-3">
                   <h4 className="font-bold text-white text-sm flex items-center gap-2">
                     <FileText className="w-4 h-4 text-purple-400" />
-                    <span>Response Output</span>
+                    <span>{t('developer.ui.43')}</span>
                   </h4>
                   {apiTestResult && (
                     <span className="px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 text-[10px] font-bold border border-emerald-800">
@@ -915,7 +915,7 @@ export const DeveloperPlatformView: React.FC<DeveloperPlatformViewProps> = ({
                 {apiTestResult ? (
                   <div className="space-y-3 font-mono text-xs">
                     <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
-                      <span className="text-[9px] text-slate-500 uppercase font-bold block">Response Headers</span>
+                      <span className="text-[9px] text-slate-500 uppercase font-bold block">{t('developer.ui.44')}</span>
                       {Object.entries(apiTestResult.responseHeaders).map(([k, v]) => (
                         <div key={k} className="text-slate-400 text-[10px]">
                           <span className="text-purple-400">{k}:</span> {String(v)}
@@ -924,7 +924,7 @@ export const DeveloperPlatformView: React.FC<DeveloperPlatformViewProps> = ({
                     </div>
 
                     <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
-                      <span className="text-[9px] text-slate-500 uppercase font-bold block">Response Payload Body</span>
+                      <span className="text-[9px] text-slate-500 uppercase font-bold block">{t('developer.ui.45')}</span>
                       <pre className="text-emerald-400 text-[11px] overflow-x-auto whitespace-pre-wrap">
                         {JSON.stringify(apiTestResult.responseBody, null, 2)}
                       </pre>
@@ -933,7 +933,7 @@ export const DeveloperPlatformView: React.FC<DeveloperPlatformViewProps> = ({
                 ) : (
                   <div className="p-8 text-center text-slate-500 text-xs space-y-2">
                     <Terminal className="w-8 h-8 text-slate-700 mx-auto" />
-                    <p>Click "Execute API Request" to test endpoint routing in real-time.</p>
+                    <p>{t('developer.ui.46')}</p>
                   </div>
                 )}
               </div>
@@ -941,7 +941,7 @@ export const DeveloperPlatformView: React.FC<DeveloperPlatformViewProps> = ({
               {/* Code Generator Tab */}
               <div className="pt-4 border-t border-slate-800 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase">SDK Code Snippet Generator</span>
+                  <span className="text-[10px] font-bold text-slate-400 uppercase">{t('developer.ui.47')}</span>
                   <div className="flex gap-1">
                     {(['typescript', 'python', 'curl'] as const).map(lang => (
                       <button
@@ -996,7 +996,7 @@ response = client.payments.verify(
             <div>
               <h3 className="font-bold text-white text-base flex items-center gap-2">
                 <Sliders className="w-5 h-5 text-purple-400" />
-                <span>Centralized Configuration & Feature Flags</span>
+                <span>{t('developer.ui.48')}</span>
               </h3>
               <p className="text-xs text-slate-400">
                 Control runtime environment profiles, feature toggles, HMAC headers, and system preferences.
@@ -1005,7 +1005,7 @@ response = client.payments.verify(
           </div>
 
           <div className="space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">Feature Flags Toggle Matrix</h4>
+            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">{t('developer.ui.49')}</h4>
             <div className="space-y-3">
               {featureFlags.map(flag => (
                 <div key={flag.key} className="p-4 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-between gap-4">
@@ -1044,7 +1044,7 @@ response = client.payments.verify(
             <div>
               <h3 className="font-bold text-white text-base flex items-center gap-2">
                 <Radio className="w-5 h-5 text-emerald-400" />
-                <span>Enterprise Event Bus & Background Jobs Queue</span>
+                <span>{t('developer.ui.50')}</span>
               </h3>
               <p className="text-xs text-slate-400">
                 Publish-subscribe event stream, job processing queues, retry policies, and workflow triggers.
@@ -1057,7 +1057,7 @@ response = client.payments.verify(
             <div className="space-y-3 p-5 rounded-2xl bg-slate-900 border border-slate-800">
               <h4 className="font-bold text-white text-sm flex items-center gap-2 border-b border-slate-800 pb-2">
                 <Radio className="w-4 h-4 text-purple-400" />
-                <span>Published System Event Stream</span>
+                <span>{t('developer.ui.51')}</span>
               </h4>
               <div className="space-y-3">
                 {eventMessages.map(msg => (
@@ -1080,7 +1080,7 @@ response = client.payments.verify(
             <div className="space-y-3 p-5 rounded-2xl bg-slate-900 border border-slate-800">
               <h4 className="font-bold text-white text-sm flex items-center gap-2 border-b border-slate-800 pb-2">
                 <Cpu className="w-4 h-4 text-emerald-400" />
-                <span>Background Processing Queue Status</span>
+                <span>{t('developer.ui.52')}</span>
               </h4>
               <div className="space-y-3">
                 {backgroundJobs.map(job => (
@@ -1126,7 +1126,7 @@ response = client.payments.verify(
             <div>
               <h3 className="font-bold text-white text-base flex items-center gap-2">
                 <Activity className="w-5 h-5 text-purple-400" />
-                <span>Observability, Telemetry & SLA Compliance</span>
+                <span>{t('developer.ui.53')}</span>
               </h3>
               <p className="text-xs text-slate-400">
                 Real-time API latency breakdown, SLA tracking, error budgets, and system health metrics.
@@ -1136,19 +1136,19 @@ response = client.payments.verify(
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
-              <span className="text-xs font-bold text-slate-400 block uppercase">Gateway SLA Compliance</span>
+              <span className="text-xs font-bold text-slate-400 block uppercase">{t('developer.ui.54')}</span>
               <div className="text-3xl font-black text-emerald-400">99.98%</div>
               <p className="text-[11px] text-slate-400">Exceeds target 99.90% SLA commitment across 6 endpoints.</p>
             </div>
 
             <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
-              <span className="text-xs font-bold text-slate-400 block uppercase">Average Latency (P99)</span>
+              <span className="text-xs font-bold text-slate-400 block uppercase">{t('developer.ui.55')}</span>
               <div className="text-3xl font-black text-purple-300">42 ms</div>
               <p className="text-[11px] text-slate-400">Optimized via in-memory cached configuration layers.</p>
             </div>
 
             <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
-              <span className="text-xs font-bold text-slate-400 block uppercase">Error Budget Remaining</span>
+              <span className="text-xs font-bold text-slate-400 block uppercase">{t('developer.ui.56')}</span>
               <div className="text-3xl font-black text-amber-400">98.4%</div>
               <p className="text-[11px] text-slate-400">Zero catastrophic outage incidents recorded in 30 days.</p>
             </div>
@@ -1163,7 +1163,7 @@ response = client.payments.verify(
             <div>
               <h3 className="font-bold text-white text-base flex items-center gap-2">
                 <Key className="w-5 h-5 text-amber-400" />
-                <span>API Keys, OAuth Clients & Audit Governance</span>
+                <span>{t('developer.ui.57')}</span>
               </h3>
               <p className="text-xs text-slate-400">
                 Manage developer credentials with granular scopes, secret revocation, and export append-only audit records.
@@ -1175,30 +1175,30 @@ response = client.payments.verify(
                 className="px-3.5 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-md shadow-purple-600/30"
               >
                 <Plus className="w-4 h-4" />
-                <span>Generate API Key</span>
+                <span>{t('developer.ui.58')}</span>
               </button>
               <button
                 onClick={handleExportAuditCSV}
                 className="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold transition-all flex items-center gap-1.5"
               >
                 <Download className="w-3.5 h-3.5 text-purple-400" />
-                <span>Export Audit CSV</span>
+                <span>{t('developer.ui.59')}</span>
               </button>
             </div>
           </div>
 
           {/* API Keys Table */}
           <div className="space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">Active Developer API Keys</h4>
+            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">{t('developer.ui.60')}</h4>
             <div className="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-900">
               <table className="w-full text-left text-xs">
                 <thead className="bg-slate-950/80 text-slate-400 border-b border-slate-800 font-bold uppercase tracking-wider text-[10px]">
                   <tr>
-                    <th className="p-3.5">Key Name</th>
-                    <th className="p-3.5">Masked Key</th>
-                    <th className="p-3.5">Role</th>
-                    <th className="p-3.5">Rate Limit</th>
-                    <th className="p-3.5">Status</th>
+                    <th className="p-3.5">{t('developer.ui.61')}</th>
+                    <th className="p-3.5">{t('developer.ui.62')}</th>
+                    <th className="p-3.5">{t('developer.ui.63')}</th>
+                    <th className="p-3.5">{t('developer.ui.8')}</th>
+                    <th className="p-3.5">{t('developer.ui.12')}</th>
                     <th className="p-3.5">Action</th>
                   </tr>
                 </thead>
@@ -1244,7 +1244,7 @@ response = client.payments.verify(
           {/* Audit Log Table */}
           <div className="space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">Developer Audit & Governance Log</h4>
+              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">{t('developer.ui.64')}</h4>
               <div className="flex items-center gap-2">
                 <input
                   type="text"
@@ -1260,11 +1260,11 @@ response = client.payments.verify(
               <table className="w-full text-left text-xs">
                 <thead className="bg-slate-950/80 text-slate-400 border-b border-slate-800 font-bold uppercase tracking-wider text-[10px]">
                   <tr>
-                    <th className="p-3.5">Timestamp</th>
-                    <th className="p-3.5">Actor</th>
+                    <th className="p-3.5">{t('developer.ui.22')}</th>
+                    <th className="p-3.5">{t('developer.ui.65')}</th>
                     <th className="p-3.5">Action</th>
-                    <th className="p-3.5">Module & Integration</th>
-                    <th className="p-3.5">Details</th>
+                    <th className="p-3.5">{t('developer.ui.66')}</th>
+                    <th className="p-3.5">{t('developer.ui.67')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800 text-slate-200">
@@ -1295,12 +1295,12 @@ response = client.payments.verify(
           <div className="w-full max-w-md p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-4 shadow-2xl">
             <h3 className="text-base font-bold text-white flex items-center gap-2">
               <Key className="w-5 h-5 text-amber-400" />
-              <span>Generate New Developer API Key</span>
+              <span>{t('developer.ui.68')}</span>
             </h3>
 
             <form onSubmit={handleCreateKeySubmit} className="space-y-4">
               <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-300">Key Identifier Name</label>
+                <label className="text-xs font-bold text-slate-300">{t('developer.ui.69')}</label>
                 <input
                   type="text"
                   required
@@ -1312,15 +1312,15 @@ response = client.payments.verify(
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-300">Role & Access Scope</label>
+                <label className="text-xs font-bold text-slate-300">{t('developer.ui.70')}</label>
                 <select
                   value={newKeyRole}
                   onChange={e => setNewKeyRole(e.target.value as any)}
                   className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white"
                 >
-                  <option value="FULL_DEVELOPER">Full Developer (Read & Write)</option>
-                  <option value="READ_ONLY">Read Only Streamer</option>
-                  <option value="ADMIN_INTEGRATION">Admin Integration (High Throughput)</option>
+                  <option value="FULL_DEVELOPER">{t('developer.ui.71')}</option>
+                  <option value="READ_ONLY">{t('developer.ui.72')}</option>
+                  <option value="ADMIN_INTEGRATION">{t('developer.ui.73')}</option>
                 </select>
               </div>
 
