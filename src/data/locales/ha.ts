@@ -982,4 +982,17 @@ export const haDictionary: TranslationDictionary = {
   'future.backHome': "Koma Babban Shafin Duniya",
   'future.paymentVerificationBefore': "Dukkan ayyukan gaba suna bin tsarin tabbatar da biyan kuɗin Pi Network Platform API wanda ke ƙin ci gaba idan tabbatarwa ta gaza (",
   'future.paymentVerificationAfter': ") tare da kariyar PSTP Escrow.",
+
+  // AI search workspace localization
+  'aiHub.hideReasoning': "Ɓoye Dalilin Shawarar",
+  'aiHub.whyRecommendation': "Me ya sa aka ba da wannan shawarar?",
+  'aiHub.provider': "Mai Bayar da AI",
+  'aiHub.lastModelUpdate': "Sabuntawar Samfurin AI ta Ƙarshe",
+  'aiHub.informationSources': "Tushen Bayanan da Aka Yi Amfani da Su",
+  'aiHub.recommendationReason': "Dalilin Shawarar",
+  'aiHub.personalization': "Keɓancewa",
+  'aiHub.marketplaceAiDistinction': "An tabbatar da bambancin bayanan kasuwa da aka tantance da shawarwarin AI",
+  'aiHub.feedback': "Ra'ayi",
+  'aiHub.shoppingTitle': "Mataimakin Siyayya na AI da Bincike ta Harshe na Yau da Kullum",
+  'aiHub.shoppingSubtitle': "Mataimakin siyayya mai amfani da masu samar da AI daban-daban, tare da binciken kundin Pi kai tsaye, tsara sakamako bisa ma'ana, da taimako mai hulɗa.",
 };
