@@ -1598,4 +1598,17 @@ export const enDictionary: TranslationDictionary = {
   'admin.ui.80': "Rukunin Masu Gwajin Beta",
   'admin.ui.81': "Mai Sa-ido kan Shirye-shiryen Ajiyar Bayanai da Maido da Su",
   'admin.ui.82': "Makin Lafiyar Database",
+
+  // AI search workspace localization
+  'aiHub.hideReasoning': "Hide Reasoning",
+  'aiHub.whyRecommendation': "Why this recommendation?",
+  'aiHub.provider': "AI Provider",
+  'aiHub.lastModelUpdate': "Last Model Update",
+  'aiHub.informationSources': "Information Sources Used",
+  'aiHub.recommendationReason': "Recommendation Reason",
+  'aiHub.personalization': "Personalization",
+  'aiHub.marketplaceAiDistinction': "Verified Marketplace Data vs AI Advisory Distinction Verified",
+  'aiHub.feedback': "Feedback",
+  'aiHub.shoppingTitle': "AI Shopping Assistant & Natural Search Workspace",
+  'aiHub.shoppingSubtitle': "Autonomous multi-provider shopping concierge with real-time Pi catalog querying, semantic ranking, and interactive support.",
 };
