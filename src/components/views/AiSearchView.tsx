@@ -160,7 +160,7 @@ export const AIExplainabilityFooter: React.FC<AIExplainabilityFooterProps> = ({
           onClick={() => setShowReasoning(!showReasoning)}
           className="text-[10px] font-bold text-purple-600 dark:text-purple-400 hover:underline flex items-center gap-1"
         >
-          <Info className="w-3 h-3" /> {showReasoning ? 'Hide Reasoning' : 'Why this recommendation?'}
+          <Info className="w-3 h-3" /> {showReasoning ? t('aiHub.hideReasoning') : t('aiHub.whyRecommendation')}
         </button>
       </div>
 
@@ -169,17 +169,17 @@ export const AIExplainabilityFooter: React.FC<AIExplainabilityFooterProps> = ({
         <div className="p-3 rounded-xl bg-slate-100/80 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2 text-[11px] text-slate-700 dark:text-slate-300">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div>
-              <span className="font-bold text-slate-900 dark:text-white block">AI Provider:</span>
+              <span className="font-bold text-slate-900 dark:text-white block">{t('aiHub.provider')}:</span>
               <span className="text-[10px] text-slate-500">{meta.providerName} ({meta.modelName})</span>
             </div>
             <div>
-              <span className="font-bold text-slate-900 dark:text-white block">Last Model Update:</span>
+              <span className="font-bold text-slate-900 dark:text-white block">{t('aiHub.lastModelUpdate')}:</span>
               <span className="text-[10px] text-slate-500">{meta.lastUpdated}</span>
             </div>
           </div>
 
           <div>
-            <span className="font-bold text-slate-900 dark:text-white block">Information Sources Used:</span>
+            <span className="font-bold text-slate-900 dark:text-white block">{t('aiHub.informationSources')}:</span>
             <div className="flex flex-wrap gap-1 mt-0.5">
               {meta.sourcesUsed.map((src, i) => (
                 <span key={i} className="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-[9px] font-semibold text-slate-600 dark:text-slate-400">
@@ -190,13 +190,13 @@ export const AIExplainabilityFooter: React.FC<AIExplainabilityFooterProps> = ({
           </div>
 
           <div>
-            <span className="font-bold text-slate-900 dark:text-white block">Recommendation Reason:</span>
+            <span className="font-bold text-slate-900 dark:text-white block">{t('aiHub.recommendationReason')}:</span>
             <p className="text-[10px] text-slate-500 leading-relaxed">{meta.recommendationReason}</p>
           </div>
 
           <div className="flex items-center justify-between text-[10px] text-slate-400 pt-1 border-t border-slate-200 dark:border-slate-800">
-            <span>Personalization: <strong>{meta.personalizationStatus}</strong></span>
-            <span className="text-amber-500 font-bold">Verified Marketplace Data vs AI Advisory Distinction Verified</span>
+            <span>{t('aiHub.personalization')}: <strong>{meta.personalizationStatus}</strong></span>
+            <span className="text-amber-500 font-bold">{t('aiHub.marketplaceAiDistinction')}</span>
           </div>
         </div>
       )}
@@ -204,7 +204,7 @@ export const AIExplainabilityFooter: React.FC<AIExplainabilityFooterProps> = ({
       {/* Escalation & Actions Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
         <div className="flex items-center gap-1.5 text-[10px]">
-          <span className="text-slate-400 font-bold">Feedback:</span>
+          <span className="text-slate-400 font-bold">{t('aiHub.feedback')}:</span>
           <button
             onClick={() => {
               setUserRating('liked');
@@ -1523,8 +1523,8 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
       {activeTab === 'shopping_assistant' && (
         <div className="space-y-6">
           <WorkspaceHeader
-            title="AI Shopping Assistant & Natural Search Workspace"
-            subtitle="Autonomous multi-provider shopping concierge with real-time Pi catalog querying, semantic ranking, and interactive support."
+            title={t('aiHub.shoppingTitle')}
+            subtitle={t('aiHub.shoppingSubtitle')}
             icon={Bot}
             serviceNumber="Services 1 & 2"
             actionName="Shopping Concierge & Smart Search"
