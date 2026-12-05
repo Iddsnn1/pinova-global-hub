@@ -596,9 +596,9 @@ export const FinanceAnalyticsView: React.FC<FinanceAnalyticsViewProps> = ({
                 <LayoutGrid className="w-4 h-4 text-amber-400" />
                 <span>{t('finance.personalizeLayout')}</span>
               </h3>
-              <p className="text-xs text-slate-400">Drag/reorder widgets, adjust dimensions, or save layout profiles per workflow.</p>
+              <p className="text-xs text-slate-400">{t('finance.ui.0')}</p>
             </div>
-            <button onClick={() => setShowWidgetCustomizer(false)} className="text-slate-400 hover:text-white font-bold text-sm">✕ Close</button>
+            <button onClick={() => setShowWidgetCustomizer(false)} className="text-slate-400 hover:text-white font-bold text-sm">{t('finance.ui.1')}</button>
           </div>
 
           <div className="space-y-3">
@@ -680,7 +680,7 @@ export const FinanceAnalyticsView: React.FC<FinanceAnalyticsViewProps> = ({
               <Lock className="w-4 h-4 text-amber-400" />
               <span>{t('finance.rbacPermissions')}</span>
             </h3>
-            <button onClick={() => setShowRbacModal(false)} className="text-slate-400 hover:text-white font-bold text-sm">✕ Close</button>
+            <button onClick={() => setShowRbacModal(false)} className="text-slate-400 hover:text-white font-bold text-sm">{t('finance.ui.1')}</button>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
@@ -730,9 +730,9 @@ export const FinanceAnalyticsView: React.FC<FinanceAnalyticsViewProps> = ({
       <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs flex items-start gap-3 shadow-sm">
         <HelpCircle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
         <div className="space-y-1">
-          <span className="font-bold text-amber-300 block mb-0.5">Revenue & Operational Transparency Notice</span>
-          <p>Revenue reports and financial dashboards represent platform operational reporting only. PiNova Global Hub does not provide Pi wallet custody, settlement services, blockchain verification, or official Pi Network financial reporting.</p>
-          <p className="text-[11px] text-amber-300/80 italic">Certain marketplace capabilities rely on external service providers and official Pi Platform services. Feature availability, response times, and service outcomes may vary depending on provider availability, network connectivity, and Official Pi Platform service status.</p>
+          <span className="font-bold text-amber-300 block mb-0.5">{t('finance.ui.2')}</span>
+          <p>{t('finance.ui.3')}</p>
+          <p className="text-[11px] text-amber-300/80 italic">{t('finance.ui.4')}</p>
         </div>
       </div>
 
@@ -799,8 +799,8 @@ export const FinanceAnalyticsView: React.FC<FinanceAnalyticsViewProps> = ({
             onChange={(e) => setComparisonPeriod(e.target.value as any)}
             className="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-700 dark:text-slate-300"
           >
-            <option value="previous_period">vs Previous Period</option>
-            <option value="year_over_year">vs Year Over Year (YoY)</option>
+            <option value="previous_period">{t('finance.ui.5')}</option>
+            <option value="year_over_year">{t('finance.ui.6')}</option>
             <option value="none">{t('finance.noComparison')}</option>
           </select>
         </div>
@@ -896,7 +896,7 @@ export const FinanceAnalyticsView: React.FC<FinanceAnalyticsViewProps> = ({
                   </div>
                   <div className="flex items-center gap-1.5 text-[11px] text-purple-400 font-extrabold mt-1">
                     <Zap className="w-3.5 h-3.5 text-amber-400" />
-                    <span>0.00% Pioneer Platform Fee</span>
+                    <span>{t('finance.ui.7')}</span>
                   </div>
                 </div>
               </div>
@@ -924,7 +924,7 @@ export const FinanceAnalyticsView: React.FC<FinanceAnalyticsViewProps> = ({
                   </div>
                   <div className="flex items-center gap-1.5 text-[11px] text-emerald-500 font-extrabold mt-1">
                     <CheckCircle2 className="w-3.5 h-3.5" />
-                    <span>98.6% Settlement Completion</span>
+                    <span>{t('finance.ui.8')}</span>
                   </div>
                 </div>
               </div>
@@ -952,7 +952,7 @@ export const FinanceAnalyticsView: React.FC<FinanceAnalyticsViewProps> = ({
                   </div>
                   <div className="flex items-center gap-1.5 text-[11px] text-slate-400 font-extrabold mt-1">
                     <Award className="w-3.5 h-3.5 text-indigo-400" />
-                    <span>High-value physical & utility cart mix</span>
+                    <span>{t('finance.ui.9')}</span>
                   </div>
                 </div>
               </div>
@@ -967,7 +967,7 @@ export const FinanceAnalyticsView: React.FC<FinanceAnalyticsViewProps> = ({
                 <div>
                   <h3 className="font-extrabold text-base sm:text-lg text-slate-900 dark:text-white flex items-center gap-2">
                     <TrendingUp className="w-5 h-5 text-purple-500" />
-                    <span>Gross Sales & Verified Payment Velocity</span>
+                    <span>{t('finance.ui.10')}</span>
                   </h3>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
                     Daily revenue trajectory tracking Pi SDK v2 completed checkouts across physical and digital goods.
@@ -1064,7 +1064,7 @@ export const FinanceAnalyticsView: React.FC<FinanceAnalyticsViewProps> = ({
                     <FileText className="w-4 h-4 text-emerald-500" />
                     <span>{t('finance.verifiedLedger')}</span>
                   </h3>
-                  <p className="text-xs text-slate-500">Live verified payments with Pi SDK v2 IDs and audit timestamps.</p>
+                  <p className="text-xs text-slate-500">{t('finance.ui.11')}</p>
                 </div>
                 <ProvenanceBadge provenance="verified_marketplace_ledger" />
               </div>
@@ -1073,11 +1073,11 @@ export const FinanceAnalyticsView: React.FC<FinanceAnalyticsViewProps> = ({
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
                     <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-400 uppercase font-bold text-[10px]">
-                      <th className="py-3 px-3">Invoice #</th>
-                      <th className="py-3 px-3">Order ID</th>
-                      <th className="py-3 px-3">Amount (π)</th>
-                      <th className="py-3 px-3">SDK Payment ID</th>
-                      <th className="py-3 px-3">Date</th>
+                      <th className="py-3 px-3">{t('finance.ui.12')}</th>
+                      <th className="py-3 px-3">{t('finance.ui.13')}</th>
+                      <th className="py-3 px-3">{t('finance.ui.14')}</th>
+                      <th className="py-3 px-3">{t('finance.ui.15')}</th>
+                      <th className="py-3 px-3">{t('finance.ui.16')}</th>
                       <th className="py-3 px-3">{t('finance.status')}</th>
                     </tr>
                   </thead>
@@ -1153,15 +1153,15 @@ export const FinanceAnalyticsView: React.FC<FinanceAnalyticsViewProps> = ({
             </div>
 
             <div className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
-              <span className="text-xs font-bold text-slate-400">Pending Order Protection Status</span>
+              <span className="text-xs font-bold text-slate-400">{t('finance.ui.17')}</span>
               <div className="text-2xl font-black text-amber-500">
                 {merchantMetrics.pendingEscrowPi.toLocaleString()} π
               </div>
-              <span className="text-[10px] text-amber-500/80 font-bold">Buyer Protection Processing</span>
+              <span className="text-[10px] text-amber-500/80 font-bold">{t('finance.ui.18')}</span>
             </div>
 
             <div className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
-              <span className="text-xs font-bold text-slate-400">Total Catalog Inventory Value</span>
+              <span className="text-xs font-bold text-slate-400">{t('finance.ui.19')}</span>
               <div className="text-2xl font-black text-purple-500 tracking-tight">
                 {merchantMetrics.totalInventoryValuePi.toLocaleString()} π
               </div>
@@ -1184,7 +1184,7 @@ export const FinanceAnalyticsView: React.FC<FinanceAnalyticsViewProps> = ({
                 <thead>
                   <tr className="border-b border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
                     <th className="py-3 px-2 font-bold">{t('finance.productTitle')}</th>
-                    <th className="py-3 px-2 font-bold">Category</th>
+                    <th className="py-3 px-2 font-bold">{t('finance.ui.20')}</th>
                     <th className="py-3 px-2 font-bold">{t('finance.unitsSold')}</th>
                     <th className="py-3 px-2 font-bold">{t('finance.revenuePi')}</th>
                     <th className="py-3 px-2 font-bold">{t('finance.inStockQty')}</th>
@@ -1290,8 +1290,8 @@ export const FinanceAnalyticsView: React.FC<FinanceAnalyticsViewProps> = ({
           <div className="p-4 rounded-2xl bg-purple-500/10 border border-purple-500/30 text-purple-200 text-xs flex items-start gap-3 shadow-sm">
             <Sparkles className="w-5 h-5 text-purple-400 shrink-0 mt-0.5" />
             <div>
-              <span className="font-bold text-purple-300 block mb-0.5">AI Forecasting Governance Notice</span>
-              <span>Forecasts are AI-generated operational estimates based on historical marketplace activity and should not be interpreted as guaranteed future performance.</span>
+              <span className="font-bold text-purple-300 block mb-0.5">{t('finance.ui.21')}</span>
+              <span>{t('finance.ui.22')}</span>
             </div>
           </div>
 
@@ -1313,19 +1313,19 @@ export const FinanceAnalyticsView: React.FC<FinanceAnalyticsViewProps> = ({
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-2">
               <div className="p-3 rounded-2xl bg-white/5 border border-white/10 space-y-1">
-                <span className="text-[10px] text-slate-400 font-bold uppercase">GMS Target Progress</span>
+                <span className="text-[10px] text-slate-400 font-bold uppercase">{t('finance.ui.23')}</span>
                 <div className="text-xl font-black text-amber-400">{biData.kpiScorecard.grossSalesTargetProgressPercent}%</div>
               </div>
               <div className="p-3 rounded-2xl bg-white/5 border border-white/10 space-y-1">
-                <span className="text-[10px] text-slate-400 font-bold uppercase">Fulfillment SLA</span>
+                <span className="text-[10px] text-slate-400 font-bold uppercase">{t('finance.ui.24')}</span>
                 <div className="text-xl font-black text-emerald-400">{biData.kpiScorecard.fulfillmentSlaPercent}%</div>
               </div>
               <div className="p-3 rounded-2xl bg-white/5 border border-white/10 space-y-1">
-                <span className="text-[10px] text-slate-400 font-bold uppercase">Dispute Rate</span>
+                <span className="text-[10px] text-slate-400 font-bold uppercase">{t('finance.ui.25')}</span>
                 <div className="text-xl font-black text-purple-300">{biData.kpiScorecard.disputeRatePercent}%</div>
               </div>
               <div className="p-3 rounded-2xl bg-white/5 border border-white/10 space-y-1">
-                <span className="text-[10px] text-slate-400 font-bold uppercase">Customer CSAT</span>
+                <span className="text-[10px] text-slate-400 font-bold uppercase">{t('finance.ui.26')}</span>
                 <div className="text-xl font-black text-amber-300">{biData.kpiScorecard.customerSatisfactionScore} / 5.0</div>
               </div>
             </div>
@@ -1388,7 +1388,7 @@ export const FinanceAnalyticsView: React.FC<FinanceAnalyticsViewProps> = ({
                       {rec.category} • {rec.confidencePercent}% Confidence
                     </span>
                     {rec.applied && (
-                      <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 text-[10px] font-bold">Applied</span>
+                      <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 text-[10px] font-bold">{t('finance.ui.27')}</span>
                     )}
                   </div>
                   <h4 className="font-bold text-sm text-slate-900 dark:text-white">{rec.title}</h4>
@@ -1421,7 +1421,7 @@ export const FinanceAnalyticsView: React.FC<FinanceAnalyticsViewProps> = ({
                 <Bookmark className="w-5 h-5 text-purple-500" />
                 <span>{t('finance.savedReports')}</span>
               </h3>
-              <p className="text-xs text-slate-500">Save custom filter states, manage automated schedules, and share reports across RBAC roles.</p>
+              <p className="text-xs text-slate-500">{t('finance.ui.28')}</p>
             </div>
 
             <div className="flex items-center gap-2">
@@ -1520,7 +1520,7 @@ export const FinanceAnalyticsView: React.FC<FinanceAnalyticsViewProps> = ({
           <form onSubmit={handleSaveReport} className="w-full max-w-md p-6 rounded-3xl bg-slate-900 border border-purple-500/40 text-white shadow-2xl space-y-4">
             <h3 className="font-black text-sm text-amber-400 flex items-center gap-2">
               <Bookmark className="w-4 h-4 text-amber-400" />
-              <span>Save Current View as Custom Report</span>
+              <span>{t('finance.ui.29')}</span>
             </h3>
 
             <div className="space-y-3 text-xs">
@@ -1537,7 +1537,7 @@ export const FinanceAnalyticsView: React.FC<FinanceAnalyticsViewProps> = ({
               </div>
 
               <div>
-                <label className="font-bold text-slate-300 block mb-1">Description</label>
+                <label className="font-bold text-slate-300 block mb-1">{t('finance.ui.30')}</label>
                 <textarea
                   placeholder="Brief description of this saved report context..."
                   value={newReportDesc}
@@ -1578,12 +1578,12 @@ export const FinanceAnalyticsView: React.FC<FinanceAnalyticsViewProps> = ({
           <form onSubmit={handleCreateSchedule} className="w-full max-w-md p-6 rounded-3xl bg-slate-900 border border-purple-500/40 text-white shadow-2xl space-y-4">
             <h3 className="font-black text-sm text-amber-400 flex items-center gap-2">
               <Bell className="w-4 h-4 text-amber-400" />
-              <span>Configure Automated Report Schedule</span>
+              <span>{t('finance.ui.34')}</span>
             </h3>
 
             <div className="space-y-3 text-xs">
               <div>
-                <label className="font-bold text-slate-300 block mb-1">Select Report Template</label>
+                <label className="font-bold text-slate-300 block mb-1">{t('finance.ui.35')}</label>
                 <select
                   value={selectedReportForSched}
                   onChange={(e) => setSelectedReportForSched(e.target.value)}
@@ -1596,17 +1596,17 @@ export const FinanceAnalyticsView: React.FC<FinanceAnalyticsViewProps> = ({
               </div>
 
               <div>
-                <label className="font-bold text-slate-300 block mb-1">Delivery Frequency</label>
+                <label className="font-bold text-slate-300 block mb-1">{t('finance.ui.36')}</label>
                 <select
                   value={schedFreq}
                   onChange={(e) => setSchedFreq(e.target.value as ScheduleFrequency)}
                   className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-purple-500"
                 >
-                  <option value="Daily">Daily</option>
-                  <option value="Weekly">Weekly</option>
-                  <option value="Monthly">Monthly</option>
-                  <option value="Quarterly">Quarterly</option>
-                  <option value="Yearly">Yearly</option>
+                  <option value="Daily">{t('finance.ui.37')}</option>
+                  <option value="Weekly">{t('finance.ui.38')}</option>
+                  <option value="Monthly">{t('finance.ui.39')}</option>
+                  <option value="Quarterly">{t('finance.ui.40')}</option>
+                  <option value="Yearly">{t('finance.ui.41')}</option>
                 </select>
               </div>
             </div>
@@ -1641,9 +1641,9 @@ export const FinanceAnalyticsView: React.FC<FinanceAnalyticsViewProps> = ({
               <div>
                 <h3 className="font-extrabold text-base text-slate-900 dark:text-white flex items-center gap-2">
                   <ShieldCheck className="w-5 h-5 text-emerald-500" />
-                  <span>Append-only Financial & Analytics Audit Governance Ledger</span>
+                  <span>{t('finance.ui.42')}</span>
                 </h3>
-                <p className="text-xs text-slate-500">Every report export, calculation, and RBAC policy edit creates an append-only log record.</p>
+                <p className="text-xs text-slate-500">{t('finance.ui.43')}</p>
               </div>
 
               <div className="flex items-center gap-2">
@@ -1661,12 +1661,12 @@ export const FinanceAnalyticsView: React.FC<FinanceAnalyticsViewProps> = ({
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-400 font-bold uppercase text-[10px]">
-                    <th className="py-2.5 px-3">Audit ID</th>
-                    <th className="py-2.5 px-3">Timestamp</th>
-                    <th className="py-2.5 px-3">Actor / Role</th>
-                    <th className="py-2.5 px-3">Action Type</th>
-                    <th className="py-2.5 px-3">Data Provenance</th>
-                    <th className="py-2.5 px-3">Metadata</th>
+                    <th className="py-2.5 px-3">{t('finance.ui.44')}</th>
+                    <th className="py-2.5 px-3">{t('finance.ui.45')}</th>
+                    <th className="py-2.5 px-3">{t('finance.ui.46')}</th>
+                    <th className="py-2.5 px-3">{t('finance.ui.47')}</th>
+                    <th className="py-2.5 px-3">{t('finance.ui.48')}</th>
+                    <th className="py-2.5 px-3">{t('finance.ui.49')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
