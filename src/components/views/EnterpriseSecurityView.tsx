@@ -299,7 +299,7 @@ export const EnterpriseSecurityView: React.FC<EnterpriseSecurityViewProps> = () 
         <div className="p-4 rounded-2xl bg-amber-950/30 border border-amber-500/30 text-amber-200/90 text-xs flex items-start gap-3 shadow-sm">
           <Info className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
           <div className="space-y-1">
-            <span className="font-bold text-amber-300 block">Pi Network Security & Non-Custody Transparency</span>
+            <span className="font-bold text-amber-300 block">{t('security.ui.0')}</span>
             <p className="text-amber-200/80 leading-relaxed text-[11px]">{engine.getComplianceNotice()}</p>
           </div>
         </div>
@@ -307,7 +307,7 @@ export const EnterpriseSecurityView: React.FC<EnterpriseSecurityViewProps> = () 
         <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 text-slate-300 text-xs flex items-start gap-3 shadow-sm">
           <Activity className="w-5 h-5 text-purple-400 shrink-0 mt-0.5" />
           <div className="space-y-1">
-            <span className="font-bold text-purple-300 block">Performance Transparency Statement</span>
+            <span className="font-bold text-purple-300 block">{t('security.ui.1')}</span>
             <p className="text-slate-400 leading-relaxed text-[11px]">{engine.getPerformanceNotice()}</p>
           </div>
         </div>
@@ -536,7 +536,7 @@ export const EnterpriseSecurityView: React.FC<EnterpriseSecurityViewProps> = () 
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 <Key className="w-5 h-5 text-amber-400" />
-                <h3 className="font-bold text-white text-base">Multi-Factor Authentication (MFA)</h3>
+                <h3 className="font-bold text-white text-base">{t('security.ui.2')}</h3>
                 <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black ${
                   mfaConfig.enabled ? 'bg-emerald-950 text-emerald-400 border border-emerald-800' : 'bg-rose-950 text-rose-400 border border-rose-800'
                 }`}>
@@ -567,7 +567,7 @@ export const EnterpriseSecurityView: React.FC<EnterpriseSecurityViewProps> = () 
                 <Laptop className="w-4 h-4 text-purple-400" />
                 <span>Active Login Sessions ({sessions.length})</span>
               </h3>
-              <span className="text-xs text-slate-400">All sessions use privacy-protected client IDs</span>
+              <span className="text-xs text-slate-400">{t('security.ui.3')}</span>
             </div>
 
             <div className="overflow-x-auto">
@@ -646,7 +646,7 @@ export const EnterpriseSecurityView: React.FC<EnterpriseSecurityViewProps> = () 
                         Revoke Trust
                       </button>
                     ) : (
-                      <span className="text-[10px] font-bold text-rose-400">REVOKED</span>
+                      <span className="text-[10px] font-bold text-rose-400">{t('security.ui.4')}</span>
                     )}
                   </div>
                 ))}
@@ -723,7 +723,7 @@ export const EnterpriseSecurityView: React.FC<EnterpriseSecurityViewProps> = () 
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <span className="text-xs text-slate-400 font-medium">Risk Score:</span>
+                      <span className="text-xs text-slate-400 font-medium">{t('security.ui.5')}</span>
                       <span className={`px-2.5 py-0.5 rounded-full font-black text-xs ${
                         rec.riskScore >= 70 ? 'bg-rose-950 text-rose-400 border border-rose-800' : 'bg-emerald-950 text-emerald-400 border border-emerald-800'
                       }`}>
@@ -743,19 +743,19 @@ export const EnterpriseSecurityView: React.FC<EnterpriseSecurityViewProps> = () 
                   {/* Velocity Metrics Grid */}
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] font-mono">
                     <div className="p-2 rounded-xl bg-slate-950 border border-slate-800">
-                      <span className="text-slate-500 block text-[9px]">24h Tx Count</span>
+                      <span className="text-slate-500 block text-[9px]">{t('security.ui.6')}</span>
                       <span className="font-bold text-white">{rec.velocityMetrics.txCount24h}</span>
                     </div>
                     <div className="p-2 rounded-xl bg-slate-950 border border-slate-800">
-                      <span className="text-slate-500 block text-[9px]">24h Volume</span>
+                      <span className="text-slate-500 block text-[9px]">{t('security.ui.7')}</span>
                       <span className="font-bold text-amber-400">{rec.velocityMetrics.totalPi24h} π</span>
                     </div>
                     <div className="p-2 rounded-xl bg-slate-950 border border-slate-800">
-                      <span className="text-slate-500 block text-[9px]">Cancel Rate</span>
+                      <span className="text-slate-500 block text-[9px]">{t('security.ui.8')}</span>
                       <span className="font-bold text-rose-400">{rec.velocityMetrics.cancelRatePct}%</span>
                     </div>
                     <div className="p-2 rounded-xl bg-slate-950 border border-slate-800">
-                      <span className="text-slate-500 block text-[9px]">IP Clusters</span>
+                      <span className="text-slate-500 block text-[9px]">{t('security.ui.9')}</span>
                       <span className="font-bold text-purple-400">{rec.velocityMetrics.duplicateIpMatches}</span>
                     </div>
                   </div>
@@ -793,13 +793,13 @@ export const EnterpriseSecurityView: React.FC<EnterpriseSecurityViewProps> = () 
                 <div className="p-3 rounded-2xl bg-slate-950 border border-slate-800 space-y-1">
                   <span className="font-bold text-white block">{t('security.fraudAlertThreshold')}</span>
                   <span className="text-amber-400 font-mono text-sm">{policySettings.fraudAlertThresholdScore} / 100</span>
-                  <p className="text-[10px] text-slate-400">Risk scores exceeding threshold trigger automatic manual review flags.</p>
+                  <p className="text-[10px] text-slate-400">{t('security.ui.10')}</p>
                 </div>
 
                 <div className="p-3 rounded-2xl bg-slate-950 border border-slate-800 space-y-1">
-                  <span className="font-bold text-white block">Max Velocity Tx Count / 24h</span>
-                  <span className="text-purple-400 font-mono text-sm">30 Transactions</span>
-                  <p className="text-[10px] text-slate-400">Triggers duplicate account cluster review when threshold is breached.</p>
+                  <span className="font-bold text-white block">{t('security.ui.11')}</span>
+                  <span className="text-purple-400 font-mono text-sm">{t('security.ui.12')}</span>
+                  <p className="text-[10px] text-slate-400">{t('security.ui.13')}</p>
                 </div>
               </div>
             </div>
@@ -922,7 +922,7 @@ export const EnterpriseSecurityView: React.FC<EnterpriseSecurityViewProps> = () 
               <div className="p-4 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-between">
                 <div>
                   <span className="font-bold text-white block">{t('security.analyticsCookies')}</span>
-                  <span className="text-[10px] text-slate-400">Anonymous session analytics to improve marketplace loading.</span>
+                  <span className="text-[10px] text-slate-400">{t('security.ui.14')}</span>
                 </div>
                 <button
                   onClick={() => handleToggleConsent('analyticsCookies')}
@@ -935,7 +935,7 @@ export const EnterpriseSecurityView: React.FC<EnterpriseSecurityViewProps> = () 
               <div className="p-4 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-between">
                 <div>
                   <span className="font-bold text-white block">{t('security.thirdPartySharing')}</span>
-                  <span className="text-[10px] text-slate-400">Strictly disabled across all PiNova Global Hub services.</span>
+                  <span className="text-[10px] text-slate-400">{t('security.ui.15')}</span>
                 </div>
                 <button
                   onClick={() => handleToggleConsent('thirdPartyDataSharing')}
@@ -1014,21 +1014,21 @@ export const EnterpriseSecurityView: React.FC<EnterpriseSecurityViewProps> = () 
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
             <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-1">
-              <span className="text-slate-400 font-medium block">RPO Target (Recovery Point)</span>
+              <span className="text-slate-400 font-medium block">{t('security.ui.16')}</span>
               <span className="text-xl font-black text-amber-400">{businessContinuity.rpoMinutes} Minutes</span>
-              <span className="text-[10px] text-slate-500 block">Automated system backup snapshot frequency</span>
+              <span className="text-[10px] text-slate-500 block">{t('security.ui.17')}</span>
             </div>
 
             <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-1">
-              <span className="text-slate-400 font-medium block">RTO Target (Recovery Time)</span>
+              <span className="text-slate-400 font-medium block">{t('security.ui.18')}</span>
               <span className="text-xl font-black text-emerald-400">{businessContinuity.rtoMinutes} Minutes</span>
-              <span className="text-[10px] text-slate-500 block">Infrastructure availability standby window</span>
+              <span className="text-[10px] text-slate-500 block">{t('security.ui.19')}</span>
             </div>
 
             <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-1">
-              <span className="text-slate-400 font-medium block">Last Recovery Readiness Review</span>
+              <span className="text-slate-400 font-medium block">{t('security.ui.20')}</span>
               <span className="text-sm font-bold text-white">{new Date(businessContinuity.lastDrillIso).toLocaleString()}</span>
-              <span className="text-[10px] text-emerald-400 block font-bold">VERIFIED OPERATIONAL</span>
+              <span className="text-[10px] text-emerald-400 block font-bold">{t('security.ui.21')}</span>
             </div>
           </div>
 
@@ -1101,11 +1101,11 @@ export const EnterpriseSecurityView: React.FC<EnterpriseSecurityViewProps> = () 
                 onChange={(e) => setAuditModuleFilter(e.target.value)}
                 className="bg-slate-950 border border-slate-800 text-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold focus:outline-none"
               >
-                <option value="ALL">All Modules</option>
-                <option value="Identity & Access">Identity & Access</option>
-                <option value="Fraud Prevention">Fraud Prevention</option>
-                <option value="Business Continuity">Business Continuity</option>
-                <option value="Security Operations">Security Operations</option>
+                <option value="ALL">{t('security.ui.22')}</option>
+                <option value="Identity & Access">{t('security.ui.23')}</option>
+                <option value="Fraud Prevention">{t('security.ui.24')}</option>
+                <option value="Business Continuity">{t('security.ui.25')}</option>
+                <option value="Security Operations">{t('security.ui.26')}</option>
               </select>
 
               <select
@@ -1113,11 +1113,11 @@ export const EnterpriseSecurityView: React.FC<EnterpriseSecurityViewProps> = () 
                 onChange={(e) => setAuditRiskFilter(e.target.value)}
                 className="bg-slate-950 border border-slate-800 text-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold focus:outline-none"
               >
-                <option value="ALL">All Risk Levels</option>
-                <option value="LOW">Low</option>
-                <option value="MEDIUM">Medium</option>
-                <option value="HIGH">High</option>
-                <option value="CRITICAL">Critical</option>
+                <option value="ALL">{t('security.ui.27')}</option>
+                <option value="LOW">{t('security.ui.28')}</option>
+                <option value="MEDIUM">{t('security.ui.29')}</option>
+                <option value="HIGH">{t('security.ui.30')}</option>
+                <option value="CRITICAL">{t('security.ui.31')}</option>
               </select>
             </div>
           </div>
@@ -1127,13 +1127,13 @@ export const EnterpriseSecurityView: React.FC<EnterpriseSecurityViewProps> = () 
             <table className="w-full text-left text-xs text-slate-300">
               <thead className="bg-slate-950 text-slate-400 font-bold uppercase text-[10px]">
                 <tr>
-                  <th className="p-3">Timestamp</th>
-                  <th className="p-3">Actor & Role</th>
-                  <th className="p-3">Action</th>
-                  <th className="p-3">Module</th>
-                  <th className="p-3">Risk Level</th>
-                  <th className="p-3">Privacy Client ID</th>
-                  <th className="p-3">Details</th>
+                  <th className="p-3">{t('security.ui.32')}</th>
+                  <th className="p-3">{t('security.ui.33')}</th>
+                  <th className="p-3">{t('security.ui.34')}</th>
+                  <th className="p-3">{t('security.ui.35')}</th>
+                  <th className="p-3">{t('security.ui.36')}</th>
+                  <th className="p-3">{t('security.ui.37')}</th>
+                  <th className="p-3">{t('security.ui.38')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800/60 font-medium">
@@ -1174,7 +1174,7 @@ export const EnterpriseSecurityView: React.FC<EnterpriseSecurityViewProps> = () 
             <div>
               <h3 className="font-bold text-white text-base flex items-center gap-2">
                 <Sliders className="w-5 h-5 text-amber-400" />
-                <span>Administrator Security Policy & Governance Rules</span>
+                <span>{t('security.ui.39')}</span>
               </h3>
               <p className="text-xs text-slate-400 max-w-xl">
                 Configure platform-wide security policies, rate controls, and automated quarantine triggers.
@@ -1186,8 +1186,8 @@ export const EnterpriseSecurityView: React.FC<EnterpriseSecurityViewProps> = () 
             <div className="space-y-3 text-xs">
               <div className="p-4 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-between">
                 <div>
-                  <span className="font-bold text-white block">Enforce MFA for Administrator Accounts</span>
-                  <span className="text-[10px] text-slate-400">Requires mandatory TOTP MFA for all admin and compliance staff logins.</span>
+                  <span className="font-bold text-white block">{t('security.ui.40')}</span>
+                  <span className="text-[10px] text-slate-400">{t('security.ui.41')}</span>
                 </div>
                 <button
                   onClick={() => {
@@ -1203,8 +1203,8 @@ export const EnterpriseSecurityView: React.FC<EnterpriseSecurityViewProps> = () 
 
               <div className="p-4 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-between">
                 <div>
-                  <span className="font-bold text-white block">Auto-Quarantine Suspicious Reviews</span>
-                  <span className="text-[10px] text-slate-400">Automatically flag reviews soliciting off-platform transactions or spam.</span>
+                  <span className="font-bold text-white block">{t('security.ui.42')}</span>
+                  <span className="text-[10px] text-slate-400">{t('security.ui.43')}</span>
                 </div>
                 <button
                   onClick={() => {
@@ -1230,7 +1230,7 @@ export const EnterpriseSecurityView: React.FC<EnterpriseSecurityViewProps> = () 
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-white flex items-center gap-2">
                 <Key className="w-5 h-5 text-amber-400" />
-                <span>Configure Multi-Factor Authentication</span>
+                <span>{t('security.ui.44')}</span>
               </h3>
               <button onClick={() => setShowMfaModal(false)} className="text-slate-400 hover:text-white">
                 <XCircle className="w-5 h-5" />
@@ -1239,7 +1239,7 @@ export const EnterpriseSecurityView: React.FC<EnterpriseSecurityViewProps> = () 
 
             {mfaModalStep === 'qr' ? (
               <div className="space-y-4 text-xs text-center">
-                <p className="text-slate-300">Scan this setup QR code with Google Authenticator or Authy:</p>
+                <p className="text-slate-300">{t('security.ui.45')}</p>
                 <div className="w-44 h-44 bg-white mx-auto rounded-2xl p-3 flex items-center justify-center border-4 border-purple-600">
                   <div className="w-full h-full border-2 border-dashed border-slate-900 rounded-xl flex items-center justify-center text-slate-900 font-bold text-[10px]">
                     [PINOVA-TOTP-QR]
@@ -1265,8 +1265,8 @@ export const EnterpriseSecurityView: React.FC<EnterpriseSecurityViewProps> = () 
             ) : (
               <div className="text-center space-y-3">
                 <CheckCircle2 className="w-12 h-12 text-emerald-400 mx-auto" />
-                <h4 className="font-bold text-white text-base">MFA Successfully Enabled!</h4>
-                <p className="text-xs text-slate-400">Your account is now protected with Multi-Factor Authentication.</p>
+                <h4 className="font-bold text-white text-base">{t('security.ui.46')}</h4>
+                <p className="text-xs text-slate-400">{t('security.ui.47')}</p>
                 <button
                   onClick={() => setShowMfaModal(false)}
                   className="w-full py-2 rounded-xl bg-purple-600 text-white font-bold text-xs"
@@ -1286,7 +1286,7 @@ export const EnterpriseSecurityView: React.FC<EnterpriseSecurityViewProps> = () 
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-white flex items-center gap-2">
                 <ShieldAlert className="w-5 h-5 text-amber-400" />
-                <span>Submit Abuse or Policy Report</span>
+                <span>{t('security.ui.48')}</span>
               </h3>
               <button type="button" onClick={() => setShowNewReportModal(false)} className="text-slate-400 hover:text-white">
                 <XCircle className="w-5 h-5" />
@@ -1295,21 +1295,21 @@ export const EnterpriseSecurityView: React.FC<EnterpriseSecurityViewProps> = () 
 
             <div className="space-y-3 text-xs">
               <div>
-                <label className="text-slate-300 font-bold block mb-1">Target Type</label>
+                <label className="text-slate-300 font-bold block mb-1">{t('security.ui.49')}</label>
                 <select
                   value={reportTargetType}
                   onChange={(e) => setReportTargetType(e.target.value as AbuseReportItem['targetType'])}
                   className="w-full bg-slate-950 border border-slate-800 text-white rounded-xl px-3 py-2"
                 >
-                  <option value="LISTING">Product Listing</option>
-                  <option value="USER">User / Account</option>
-                  <option value="STORE">Merchant Store</option>
-                  <option value="MESSAGE">Chat Message</option>
+                  <option value="LISTING">{t('security.ui.50')}</option>
+                  <option value="USER">{t('security.ui.51')}</option>
+                  <option value="STORE">{t('security.ui.52')}</option>
+                  <option value="MESSAGE">{t('security.ui.53')}</option>
                 </select>
               </div>
 
               <div>
-                <label className="text-slate-300 font-bold block mb-1">Target ID or Name</label>
+                <label className="text-slate-300 font-bold block mb-1">{t('security.ui.54')}</label>
                 <input
                   type="text"
                   placeholder="e.g. prod-008 or user_xyz"
@@ -1320,21 +1320,21 @@ export const EnterpriseSecurityView: React.FC<EnterpriseSecurityViewProps> = () 
               </div>
 
               <div>
-                <label className="text-slate-300 font-bold block mb-1">Violation Category</label>
+                <label className="text-slate-300 font-bold block mb-1">{t('security.ui.55')}</label>
                 <select
                   value={reportCategory}
                   onChange={(e) => setReportCategory(e.target.value as AbuseReportItem['reasonCategory'])}
                   className="w-full bg-slate-950 border border-slate-800 text-white rounded-xl px-3 py-2"
                 >
-                  <option value="FRAUD">Fraud or Scam Attempt</option>
-                  <option value="COUNTERFEIT">Counterfeit / Fake Product</option>
-                  <option value="HARASSMENT">Off-platform Harassment / Spam</option>
-                  <option value="POLICY_VIOLATION">Marketplace Policy Violation</option>
+                  <option value="FRAUD">{t('security.ui.56')}</option>
+                  <option value="COUNTERFEIT">{t('security.ui.57')}</option>
+                  <option value="HARASSMENT">{t('security.ui.58')}</option>
+                  <option value="POLICY_VIOLATION">{t('security.ui.59')}</option>
                 </select>
               </div>
 
               <div>
-                <label className="text-slate-300 font-bold block mb-1">Detailed Explanation & Evidence</label>
+                <label className="text-slate-300 font-bold block mb-1">{t('security.ui.60')}</label>
                 <textarea
                   rows={3}
                   placeholder="Describe the suspicious behavior or policy violation..."
@@ -1370,7 +1370,7 @@ export const EnterpriseSecurityView: React.FC<EnterpriseSecurityViewProps> = () 
           <div className="bg-slate-900 border border-rose-800/80 rounded-3xl max-w-md w-full p-6 space-y-4 text-slate-200">
             <h3 className="text-base font-bold text-rose-400 flex items-center gap-2">
               <Trash2 className="w-5 h-5" />
-              <span>Staged Account Erasure Request</span>
+              <span>{t('security.ui.61')}</span>
             </h3>
             
             <p className="text-xs text-slate-300 leading-relaxed">
@@ -1378,7 +1378,7 @@ export const EnterpriseSecurityView: React.FC<EnterpriseSecurityViewProps> = () 
             </p>
 
             <div className="space-y-2 text-xs">
-              <label className="text-slate-400 font-medium">Type "DELETE" to confirm:</label>
+              <label className="text-slate-400 font-medium">{t('security.ui.62')}</label>
               <input
                 type="text"
                 placeholder="DELETE"
