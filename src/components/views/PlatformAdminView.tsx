@@ -676,14 +676,14 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
                         <span className="px-2 py-1 rounded-lg bg-slate-800 text-slate-300 text-[10px] font-black">{app.sellerStatus || 'Inactive'}</span>
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3 text-xs">
-                        <div><span className="text-slate-500">Application:</span> <span className="text-slate-200 font-mono">{app.id}</span></div>
-                        <div><span className="text-slate-500">Pioneer:</span> <span className="text-slate-200">{app.username || app.pioneerUsername || '—'}</span></div>
-                        <div><span className="text-slate-500">Business:</span> <span className="text-slate-200">{app.businessName || '—'}</span></div>
-                        <div><span className="text-slate-500">Submitted:</span> <span className="text-slate-200">{app.createdAt ? new Date(app.createdAt).toLocaleString() : '—'}</span></div>
+                        <div><span className="text-slate-500">{t('admin.ui.0')}</span> <span className="text-slate-200 font-mono">{app.id}</span></div>
+                        <div><span className="text-slate-500">{t('admin.ui.1')}</span> <span className="text-slate-200">{app.username || app.pioneerUsername || '—'}</span></div>
+                        <div><span className="text-slate-500">{t('admin.ui.2')}</span> <span className="text-slate-200">{app.businessName || '—'}</span></div>
+                        <div><span className="text-slate-500">{t('admin.ui.3')}</span> <span className="text-slate-200">{app.createdAt ? new Date(app.createdAt).toLocaleString() : '—'}</span></div>
                       </div>
                     </div>
                     <div className="text-xs text-slate-400">
-                      {t('admin.sellerAccessRequires')} <span className="text-emerald-300 font-bold">APPROVED + Verified + Active</span>.
+                      {t('admin.sellerAccessRequires')} <span className="text-emerald-300 font-bold">{t('admin.ui.4')}</span>.
                     </div>
                   </div>
 
@@ -738,7 +738,7 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
             <div className="flex items-center justify-between">
               <h3 className="font-bold text-white text-sm flex items-center gap-2">
                 <Gauge className="w-5 h-5 text-amber-400" />
-                <span>Executive Governance Metrics & Platform Risk Scorecard</span>
+                <span>{t('admin.ui.5')}</span>
               </h3>
               <span className="text-[10px] font-bold text-emerald-400 px-2 py-0.5 rounded bg-emerald-950 border border-emerald-800">
                 GOVERNANCE AUDITED
@@ -747,40 +747,40 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
 
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
               <div className="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 space-y-1">
-                <span className="text-slate-400 text-[10px] font-bold uppercase block">Operational Compliance</span>
+                <span className="text-slate-400 text-[10px] font-bold uppercase block">{t('admin.ui.6')}</span>
                 <span className="text-lg font-black text-emerald-400">{executiveGovernance.operationalComplianceScore}/100</span>
-                <span className="text-[9px] text-slate-500 block">Non-Custodial Rules</span>
+                <span className="text-[9px] text-slate-500 block">{t('admin.ui.7')}</span>
               </div>
               <div className="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 space-y-1">
-                <span className="text-slate-400 text-[10px] font-bold uppercase block">Security Score</span>
+                <span className="text-slate-400 text-[10px] font-bold uppercase block">{t('admin.ui.8')}</span>
                 <span className="text-lg font-black text-indigo-400">{executiveGovernance.securityScore}/100</span>
-                <span className="text-[9px] text-slate-500 block">RBAC & API Shield</span>
+                <span className="text-[9px] text-slate-500 block">{t('admin.ui.9')}</span>
               </div>
               <div className="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 space-y-1">
-                <span className="text-slate-400 text-[10px] font-bold uppercase block">Marketplace Trust</span>
+                <span className="text-slate-400 text-[10px] font-bold uppercase block">{t('admin.ui.10')}</span>
                 <span className="text-lg font-black text-purple-400">{executiveGovernance.marketplaceTrustScore}/100</span>
-                <span className="text-[9px] text-slate-500 block">Verified Merchants</span>
+                <span className="text-[9px] text-slate-500 block">{t('admin.ui.11')}</span>
               </div>
               <div className="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 space-y-1">
-                <span className="text-slate-400 text-[10px] font-bold uppercase block">System Reliability</span>
+                <span className="text-slate-400 text-[10px] font-bold uppercase block">{t('admin.ui.12')}</span>
                 <span className="text-lg font-black text-emerald-400">{executiveGovernance.systemReliabilityPercent}%</span>
-                <span className="text-[9px] text-slate-500 block">High Availability</span>
+                <span className="text-[9px] text-slate-500 block">{t('admin.ui.13')}</span>
               </div>
               <div className="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 space-y-1">
-                <span className="text-slate-400 text-[10px] font-bold uppercase block">SLA Performance</span>
+                <span className="text-slate-400 text-[10px] font-bold uppercase block">{t('admin.ui.14')}</span>
                 <span className="text-lg font-black text-blue-400">{executiveGovernance.slaPerformancePercent}%</span>
-                <span className="text-[9px] text-slate-500 block">Microservices SLA</span>
+                <span className="text-[9px] text-slate-500 block">{t('admin.ui.15')}</span>
               </div>
               <div className="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 space-y-1">
-                <span className="text-slate-400 text-[10px] font-bold uppercase block">Platform Uptime</span>
+                <span className="text-slate-400 text-[10px] font-bold uppercase block">{t('admin.ui.16')}</span>
                 <span className="text-lg font-black text-amber-400">{executiveGovernance.platformAvailabilityPercent}%</span>
-                <span className="text-[9px] text-slate-500 block">Core Gateways</span>
+                <span className="text-[9px] text-slate-500 block">{t('admin.ui.17')}</span>
               </div>
             </div>
 
             {/* Risk Indicators Scorecard */}
             <div className="pt-2">
-              <span className="text-[11px] font-bold uppercase text-slate-400 block mb-2">Real-time Risk Indicators</span>
+              <span className="text-[11px] font-bold uppercase text-slate-400 block mb-2">{t('admin.ui.18')}</span>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 {executiveGovernance.riskIndicators.map((risk) => (
                   <div key={risk.id} className="p-3 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-1 text-xs">
@@ -803,39 +803,39 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
           {/* Operational KPIs Row */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
             <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-1">
-              <span className="text-slate-400 text-[11px] font-medium block">Active Users</span>
+              <span className="text-slate-400 text-[11px] font-medium block">{t('admin.ui.19')}</span>
               <span className="text-xl font-black text-white">{kpiData.totalActiveUsers.toLocaleString()}</span>
               <span className="text-[10px] font-bold text-emerald-400 block">+4.2% this week</span>
             </div>
 
             <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-1">
-              <span className="text-slate-400 text-[11px] font-medium block">Active Merchants</span>
+              <span className="text-slate-400 text-[11px] font-medium block">{t('admin.ui.20')}</span>
               <span className="text-xl font-black text-white">{kpiData.totalActiveMerchants.toLocaleString()}</span>
-              <span className="text-[10px] font-bold text-emerald-400 block">Level 3 Enterprise</span>
+              <span className="text-[10px] font-bold text-emerald-400 block">{t('admin.ui.21')}</span>
             </div>
 
             <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-1">
-              <span className="text-slate-400 text-[11px] font-medium block">Active Marketplace Orders</span>
+              <span className="text-slate-400 text-[11px] font-medium block">{t('admin.ui.22')}</span>
               <span className="text-xl font-black text-white">{kpiData.totalActiveOrders.toLocaleString()}</span>
-              <span className="text-[10px] font-bold text-purple-400 block">Protection Active</span>
+              <span className="text-[10px] font-bold text-purple-400 block">{t('admin.ui.23')}</span>
             </div>
 
             <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-1">
-              <span className="text-slate-400 text-[11px] font-medium block">Total Pi GMV</span>
+              <span className="text-slate-400 text-[11px] font-medium block">{t('admin.ui.24')}</span>
               <span className="text-xl font-black text-amber-400">{kpiData.totalPiGmv.toLocaleString()} π</span>
-              <span className="text-[10px] font-bold text-amber-500/80 block">Verified On-Chain</span>
+              <span className="text-[10px] font-bold text-amber-500/80 block">{t('admin.ui.25')}</span>
             </div>
 
             <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-1">
-              <span className="text-slate-400 text-[11px] font-medium block">Platform SLA</span>
+              <span className="text-slate-400 text-[11px] font-medium block">{t('admin.ui.26')}</span>
               <span className="text-xl font-black text-emerald-400">{kpiData.systemSlaPercent}%</span>
-              <span className="text-[10px] font-bold text-emerald-500/80 block">Optimized Performance</span>
+              <span className="text-[10px] font-bold text-emerald-500/80 block">{t('admin.ui.27')}</span>
             </div>
 
             <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-1">
-              <span className="text-slate-400 text-[11px] font-medium block">Dispute Rate</span>
+              <span className="text-slate-400 text-[11px] font-medium block">{t('admin.ui.28')}</span>
               <span className="text-xl font-black text-blue-400">{kpiData.disputeRatePercent}%</span>
-              <span className="text-[10px] font-bold text-blue-500/80 block">Low Escalation</span>
+              <span className="text-[10px] font-bold text-blue-500/80 block">{t('admin.ui.29')}</span>
             </div>
           </div>
 
@@ -847,7 +847,7 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Cpu className="w-5 h-5 text-purple-400" />
-                  <h3 className="font-bold text-white text-sm">System Resource Monitor</h3>
+                  <h3 className="font-bold text-white text-sm">{t('admin.ui.30')}</h3>
                 </div>
                 <span className="text-[10px] font-bold text-emerald-400 px-2 py-0.5 rounded bg-emerald-950 border border-emerald-800">
                   HEALTHY
@@ -857,7 +857,7 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
               <div className="space-y-3 text-xs">
                 <div>
                   <div className="flex justify-between font-semibold mb-1 text-slate-300">
-                    <span>CPU Allocation</span>
+                    <span>{t('admin.ui.31')}</span>
                     <span>{liveMetrics.cpuUsagePercent}%</span>
                   </div>
                   <div className="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
@@ -867,7 +867,7 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
 
                 <div>
                   <div className="flex justify-between font-semibold mb-1 text-slate-300">
-                    <span>Memory Usage</span>
+                    <span>{t('admin.ui.32')}</span>
                     <span>{liveMetrics.memoryUsagePercent}%</span>
                   </div>
                   <div className="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
@@ -877,11 +877,11 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
 
                 <div className="pt-2 border-t border-slate-800 grid grid-cols-2 gap-2 text-[11px]">
                   <div className="p-2 rounded-xl bg-slate-950 border border-slate-800/80">
-                    <span className="text-slate-500 block">WebSocket Sessions</span>
+                    <span className="text-slate-500 block">{t('admin.ui.33')}</span>
                     <span className="font-bold text-white text-sm">{liveMetrics.activeWebSocketConnections.toLocaleString()}</span>
                   </div>
                   <div className="p-2 rounded-xl bg-slate-950 border border-slate-800/80">
-                    <span className="text-slate-500 block">Webhook Queue</span>
+                    <span className="text-slate-500 block">{t('admin.ui.34')}</span>
                     <span className="font-bold text-amber-400 text-sm">{liveMetrics.webhookQueueLength} pending</span>
                   </div>
                 </div>
@@ -893,7 +893,7 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <ShieldAlert className="w-5 h-5 text-amber-400" />
-                  <h3 className="font-bold text-white text-sm">Real-time Critical Platform Alerts</h3>
+                  <h3 className="font-bold text-white text-sm">{t('admin.ui.35')}</h3>
                 </div>
                 <span className="text-xs font-bold text-slate-400">
                   {systemAlerts.filter(a => !a.resolved).length} Unresolved
@@ -949,19 +949,19 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
           <div className="p-5 rounded-3xl bg-slate-900 border border-slate-800 space-y-4">
             <h3 className="font-bold text-white text-sm flex items-center gap-2">
               <Server className="w-4 h-4 text-indigo-400" />
-              <span>Enterprise Core Microservices Health</span>
+              <span>{t('admin.ui.36')}</span>
             </h3>
 
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs text-slate-300">
                 <thead className="bg-slate-950 text-slate-400 font-bold uppercase text-[10px] border-b border-slate-800">
                   <tr>
-                    <th className="p-3">Service Name</th>
-                    <th className="p-3">Status</th>
-                    <th className="p-3">API Latency</th>
-                    <th className="p-3">Uptime (30d)</th>
-                    <th className="p-3">Error Rate</th>
-                    <th className="p-3">Last Ping</th>
+                    <th className="p-3">{t('admin.ui.37')}</th>
+                    <th className="p-3">{t('admin.ui.38')}</th>
+                    <th className="p-3">{t('admin.ui.39')}</th>
+                    <th className="p-3">{t('admin.ui.40')}</th>
+                    <th className="p-3">{t('admin.ui.41')}</th>
+                    <th className="p-3">{t('admin.ui.42')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800/60 font-medium">
@@ -999,44 +999,44 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
           {/* Dispute Analytics Summary Header */}
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
             <div className="p-3.5 rounded-2xl bg-slate-900 border border-slate-800">
-              <span className="text-[10px] font-extrabold uppercase text-slate-400 block">Total Cases</span>
+              <span className="text-[10px] font-extrabold uppercase text-slate-400 block">{t('admin.ui.43')}</span>
               <span className="text-xl font-black text-white">{disputeAnalytics.totalCases}</span>
-              <span className="text-[9px] text-slate-500 block">Historical</span>
+              <span className="text-[9px] text-slate-500 block">{t('admin.ui.44')}</span>
             </div>
             <div className="p-3.5 rounded-2xl bg-slate-900 border border-slate-800">
-              <span className="text-[10px] font-extrabold uppercase text-slate-400 block">Open Cases</span>
+              <span className="text-[10px] font-extrabold uppercase text-slate-400 block">{t('admin.ui.45')}</span>
               <span className="text-xl font-black text-amber-400">{disputeAnalytics.openCases}</span>
-              <span className="text-[9px] text-amber-500/80 block">Requires Review</span>
+              <span className="text-[9px] text-amber-500/80 block">{t('admin.ui.46')}</span>
             </div>
             <div className="p-3.5 rounded-2xl bg-slate-900 border border-slate-800">
-              <span className="text-[10px] font-extrabold uppercase text-slate-400 block">In Review</span>
+              <span className="text-[10px] font-extrabold uppercase text-slate-400 block">{t('admin.ui.47')}</span>
               <span className="text-xl font-black text-indigo-400">{disputeAnalytics.inReviewCases}</span>
-              <span className="text-[9px] text-indigo-400/80 block">Assigned Staff</span>
+              <span className="text-[9px] text-indigo-400/80 block">{t('admin.ui.48')}</span>
             </div>
             <div className="p-3.5 rounded-2xl bg-slate-900 border border-slate-800">
-              <span className="text-[10px] font-extrabold uppercase text-slate-400 block">Awaiting Evidence</span>
+              <span className="text-[10px] font-extrabold uppercase text-slate-400 block">{t('admin.ui.49')}</span>
               <span className="text-xl font-black text-purple-400">{disputeAnalytics.awaitingEvidenceCases}</span>
-              <span className="text-[9px] text-purple-400/80 block">Buyer / Seller</span>
+              <span className="text-[9px] text-purple-400/80 block">{t('admin.ui.50')}</span>
             </div>
             <div className="p-3.5 rounded-2xl bg-slate-900 border border-slate-800">
-              <span className="text-[10px] font-extrabold uppercase text-slate-400 block">Buyer Refunds</span>
+              <span className="text-[10px] font-extrabold uppercase text-slate-400 block">{t('admin.ui.51')}</span>
               <span className="text-xl font-black text-emerald-400">{disputeAnalytics.resolvedBuyerRefundCount}</span>
-              <span className="text-[9px] text-emerald-500/80 block">Escrow Refund</span>
+              <span className="text-[9px] text-emerald-500/80 block">{t('admin.ui.52')}</span>
             </div>
             <div className="p-3.5 rounded-2xl bg-slate-900 border border-slate-800">
-              <span className="text-[10px] font-extrabold uppercase text-slate-400 block">Seller Releases</span>
+              <span className="text-[10px] font-extrabold uppercase text-slate-400 block">{t('admin.ui.53')}</span>
               <span className="text-xl font-black text-blue-400">{disputeAnalytics.resolvedSellerReleaseCount}</span>
-              <span className="text-[9px] text-blue-400/80 block">Escrow Released</span>
+              <span className="text-[9px] text-blue-400/80 block">{t('admin.ui.54')}</span>
             </div>
             <div className="p-3.5 rounded-2xl bg-slate-900 border border-slate-800">
-              <span className="text-[10px] font-extrabold uppercase text-slate-400 block">Avg Resolution</span>
+              <span className="text-[10px] font-extrabold uppercase text-slate-400 block">{t('admin.ui.55')}</span>
               <span className="text-xl font-black text-white">{disputeAnalytics.avgResolutionTimeHours}h</span>
-              <span className="text-[9px] text-emerald-400 block">Within SLA</span>
+              <span className="text-[9px] text-emerald-400 block">{t('admin.ui.56')}</span>
             </div>
             <div className="p-3.5 rounded-2xl bg-slate-900 border border-slate-800">
-              <span className="text-[10px] font-extrabold uppercase text-slate-400 block">Dispute Rate</span>
+              <span className="text-[10px] font-extrabold uppercase text-slate-400 block">{t('admin.ui.28')}</span>
               <span className="text-xl font-black text-emerald-400">{disputeAnalytics.disputeRatePercent}%</span>
-              <span className="text-[9px] text-slate-500 block">Low Escalation</span>
+              <span className="text-[9px] text-slate-500 block">{t('admin.ui.29')}</span>
             </div>
           </div>
 
@@ -1056,13 +1056,13 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
                 onChange={(e) => setDisputeFilterStatus(e.target.value)}
                 className="bg-slate-950 border border-slate-800 text-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold focus:outline-none"
               >
-                <option value="ALL">All Case Statuses</option>
-                <option value="OPEN">Open</option>
-                <option value="IN_REVIEW">In Review</option>
-                <option value="AWAITING_EVIDENCE">Awaiting Evidence</option>
-                <option value="RESOLVED_BUYER_REFUND">Resolved (Buyer Refund)</option>
-                <option value="RESOLVED_SELLER_RELEASE">Resolved (Seller Release)</option>
-                <option value="DISMISSED">Dismissed</option>
+                <option value="ALL">{t('admin.ui.57')}</option>
+                <option value="OPEN">{t('admin.ui.58')}</option>
+                <option value="IN_REVIEW">{t('admin.ui.47')}</option>
+                <option value="AWAITING_EVIDENCE">{t('admin.ui.49')}</option>
+                <option value="RESOLVED_BUYER_REFUND">{t('admin.ui.59')}</option>
+                <option value="RESOLVED_SELLER_RELEASE">{t('admin.ui.60')}</option>
+                <option value="DISMISSED">{t('admin.ui.61')}</option>
               </select>
 
               <button
@@ -1086,14 +1086,14 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
               <table className="w-full text-left text-xs text-slate-300">
                 <thead className="bg-slate-950 text-slate-400 font-bold uppercase text-[10px] border-b border-slate-800">
                   <tr>
-                    <th className="p-3">Case ID / Order</th>
-                    <th className="p-3">Parties (Buyer / Seller)</th>
-                    <th className="p-3">Dispute Reason</th>
-                    <th className="p-3">Amount (Pi)</th>
-                    <th className="p-3">Priority</th>
-                    <th className="p-3">Status</th>
-                    <th className="p-3">Assigned Moderator</th>
-                    <th className="p-3 text-right">Actions</th>
+                    <th className="p-3">{t('admin.ui.62')}</th>
+                    <th className="p-3">{t('admin.ui.63')}</th>
+                    <th className="p-3">{t('admin.ui.64')}</th>
+                    <th className="p-3">{t('admin.ui.65')}</th>
+                    <th className="p-3">{t('admin.ui.66')}</th>
+                    <th className="p-3">{t('admin.ui.38')}</th>
+                    <th className="p-3">{t('admin.ui.67')}</th>
+                    <th className="p-3 text-right">{t('admin.ui.68')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800/60 font-medium">
@@ -1144,7 +1144,7 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
                         {caseItem.moderatorAssigned ? (
                           <span className="font-bold text-purple-300">{caseItem.moderatorAssigned}</span>
                         ) : (
-                          <span className="text-slate-500 italic">Unassigned</span>
+                          <span className="text-slate-500 italic">{t('admin.ui.69')}</span>
                         )}
                       </td>
 
@@ -1183,13 +1183,13 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
             <div>
               <h3 className="font-bold text-white text-sm flex items-center gap-2">
                 <Radio className="w-5 h-5 text-indigo-400" />
-                <span>API & External Integration Operational Monitor</span>
+                <span>{t('admin.ui.70')}</span>
               </h3>
               <p className="text-xs text-slate-400">Live operational status across 7 critical system integration domains.</p>
             </div>
             <div className="px-3 py-1 rounded-xl bg-emerald-950 border border-emerald-800 text-emerald-300 text-xs font-bold flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span>All Systems Verified</span>
+              <span>{t('admin.ui.71')}</span>
             </div>
           </div>
 
@@ -1215,15 +1215,15 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
 
                 <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800 text-center">
                   <div className="p-2 rounded-xl bg-slate-950">
-                    <span className="text-[9px] text-slate-500 uppercase block">Latency</span>
+                    <span className="text-[9px] text-slate-500 uppercase block">{t('admin.ui.72')}</span>
                     <span className="font-mono font-bold text-emerald-400 text-xs">{item.latencyMs} ms</span>
                   </div>
                   <div className="p-2 rounded-xl bg-slate-950">
-                    <span className="text-[9px] text-slate-500 uppercase block">Uptime</span>
+                    <span className="text-[9px] text-slate-500 uppercase block">{t('admin.ui.73')}</span>
                     <span className="font-bold text-white text-xs">{item.uptimePercentage}%</span>
                   </div>
                   <div className="p-2 rounded-xl bg-slate-950">
-                    <span className="text-[9px] text-slate-500 uppercase block">Error Rate</span>
+                    <span className="text-[9px] text-slate-500 uppercase block">{t('admin.ui.41')}</span>
                     <span className="font-bold text-slate-400 text-xs">{item.errorRatePercentage}%</span>
                   </div>
                 </div>
@@ -1239,7 +1239,7 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
           <div className="p-5 rounded-3xl bg-slate-900 border border-slate-800 space-y-4">
             <h3 className="font-bold text-white text-sm flex items-center gap-2">
               <BarChart2 className="w-4 h-4 text-purple-400" />
-              <span>24-Hour Historical API Response & Uptime Trend</span>
+              <span>{t('admin.ui.74')}</span>
             </h3>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
@@ -1273,7 +1273,7 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
             <div>
               <h3 className="font-bold text-white text-sm flex items-center gap-2">
                 <SlidersHorizontal className="w-5 h-5 text-purple-400" />
-                <span>Feature Rollout & Flag Controls Console</span>
+                <span>{t('admin.ui.75')}</span>
               </h3>
               <p className="text-xs text-slate-400">Gradual rollout percentages, beta testing groups, regional activations, and emergency safety killswitches.</p>
             </div>
@@ -1313,7 +1313,7 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
                         title="Rollback to previous state"
                       >
                         <RotateCcw className="w-3.5 h-3.5 text-amber-400" />
-                        <span>Rollback</span>
+                        <span>{t('admin.ui.76')}</span>
                       </button>
                     )}
 
@@ -1323,7 +1323,7 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
                         className="px-3.5 py-1.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-md shadow-red-600/30"
                       >
                         <AlertTriangle className="w-3.5 h-3.5 text-white" />
-                        <span>Emergency Disable</span>
+                        <span>{t('admin.ui.77')}</span>
                       </button>
                     )}
                   </div>
@@ -1334,15 +1334,15 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
                   <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
                     <div className="flex items-center gap-4">
                       <div>
-                        <span className="text-slate-500 block text-[10px]">Rollout Percentage</span>
+                        <span className="text-slate-500 block text-[10px]">{t('admin.ui.78')}</span>
                         <span className="font-black text-amber-400 text-sm">{flag.rolloutPercentage}%</span>
                       </div>
                       <div>
-                        <span className="text-slate-500 block text-[10px]">Target Regions</span>
+                        <span className="text-slate-500 block text-[10px]">{t('admin.ui.79')}</span>
                         <span className="font-bold text-slate-300">{flag.targetRegions.join(', ')}</span>
                       </div>
                       <div>
-                        <span className="text-slate-500 block text-[10px]">Beta User Groups</span>
+                        <span className="text-slate-500 block text-[10px]">{t('admin.ui.80')}</span>
                         <span className="font-bold text-purple-300">{flag.betaGroups.join(', ')}</span>
                       </div>
                     </div>
@@ -1409,7 +1409,7 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
             <div>
               <h3 className="font-bold text-white text-sm flex items-center gap-2">
                 <HardDrive className="w-5 h-5 text-indigo-400" />
-                <span>Backup & Recovery Readiness Monitor</span>
+                <span>{t('admin.ui.81')}</span>
               </h3>
               <p className="text-xs text-slate-400">Database health scores, configuration snapshot hashes, recovery simulations, and integrity checks.</p>
             </div>
@@ -1437,7 +1437,7 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
           {/* Backup Status Overview Grid */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div className="p-5 rounded-3xl bg-slate-900 border border-slate-800 space-y-2">
-              <span className="text-[10px] font-extrabold uppercase text-slate-400 block">Database Health Score</span>
+              <span className="text-[10px] font-extrabold uppercase text-slate-400 block">{t('admin.ui.82')}</span>
               <span className="text-2xl font-black text-emerald-400">{backupRecoveryStatus.databaseHealthScore}%</span>
               <span className="text-xs text-slate-400 block">Zero corrupted indices</span>
             </div>
@@ -1475,7 +1475,7 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
                     <th className="p-3">Timestamp</th>
                     <th className="p-3">Size (MB)</th>
                     <th className="p-3">Verification Hash</th>
-                    <th className="p-3">Status</th>
+                    <th className="p-3">{t('admin.ui.38')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800/60 font-medium">
@@ -1640,7 +1640,7 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
                 <option value="UNVERIFIED">Unverified</option>
                 <option value="LEVEL_1_BASIC">Level 1 Basic</option>
                 <option value="LEVEL_2_IDENTITY_VERIFIED">Level 2 Identity Verified</option>
-                <option value="LEVEL_3_ENTERPRISE_MERCHANT">Level 3 Enterprise</option>
+                <option value="LEVEL_3_ENTERPRISE_MERCHANT">{t('admin.ui.21')}</option>
               </select>
             </div>
           </div>
@@ -1662,9 +1662,9 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
                     <th className="p-3">Role / Type</th>
                     <th className="p-3">Identity Verification</th>
                     <th className="p-3">Risk Score</th>
-                    <th className="p-3">Status</th>
+                    <th className="p-3">{t('admin.ui.38')}</th>
                     <th className="p-3">Registered</th>
-                    <th className="p-3 text-right">Actions</th>
+                    <th className="p-3 text-right">{t('admin.ui.68')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800/60 font-medium">
