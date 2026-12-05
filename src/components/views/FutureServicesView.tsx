@@ -85,7 +85,7 @@ export const FutureServicesView: React.FC<FutureServicesViewProps> = ({
             <span>{t('future.title')}</span>
           </h1>
           <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-            The dedicated expansion portal for upcoming decentralized applications, autonomous services, and ecosystem protocols. Designed to integrate novel platform capabilities seamlessly without restructuring existing core modules.
+            {t('future.description')}
           </p>
         </div>
       </div>
@@ -97,10 +97,10 @@ export const FutureServicesView: React.FC<FutureServicesViewProps> = ({
             <Layers className="w-5 h-5" />
           </div>
           <h2 className="text-sm font-black text-slate-900 dark:text-slate-100">
-            Non-Disruptive Extensibility
+            {t('future.extensibility')}
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            New capability modules integrate into the unified PiNova Global Hub matrix while preserving the autonomy of Marketplace, Utilities, Travel, and Logistics.
+            {t('future.extensibilityDescription')}
           </p>
         </div>
 
@@ -109,7 +109,7 @@ export const FutureServicesView: React.FC<FutureServicesViewProps> = ({
             <ShieldCheck className="w-5 h-5" />
           </div>
           <h2 className="text-sm font-black text-slate-900 dark:text-slate-100">
-            Authoritative Pi Payment Verification
+            {t('future.paymentVerification')}
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             {t('future.paymentVerificationBefore')} <code className="text-[10px] font-mono bg-slate-100 dark:bg-slate-800 px-1 py-0.5 rounded">/v2/payments</code>{t('future.paymentVerificationAfter')}
@@ -121,10 +121,10 @@ export const FutureServicesView: React.FC<FutureServicesViewProps> = ({
             <Compass className="w-5 h-5" />
           </div>
           <h2 className="text-sm font-black text-slate-900 dark:text-slate-100">
-            Zero Mock / Zero Simulated Data
+            {t('future.noMock')}
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Future services are activated exclusively upon verified backend API configuration and smart contract deployment, guaranteeing authentic execution.
+            {t('future.noMockDescription')}
           </p>
         </div>
       </div>
@@ -136,11 +136,11 @@ export const FutureServicesView: React.FC<FutureServicesViewProps> = ({
             <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-100 flex items-center gap-2">
               <span>{t('future.matrix')}</span>
               <span className="text-xs px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-950/80 text-purple-700 dark:text-purple-300 font-bold border border-purple-200 dark:border-purple-800">
-                Ecosystem Readiness
+                {t('future.readiness')}
               </span>
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              High-level capability frameworks scheduled for phased activation in upcoming platform releases
+              {t('future.schedule')}
             </p>
           </div>
         </div>
@@ -187,10 +187,10 @@ export const FutureServicesView: React.FC<FutureServicesViewProps> = ({
       <div className="p-6 sm:p-8 rounded-2xl bg-slate-900 text-white border border-slate-800 shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
         <div className="space-y-1.5 text-center md:text-left max-w-xl">
           <h3 className="text-base sm:text-lg font-black text-white">
-            Building a New Service on Pi Network?
+            {t('future.buildQuestion')}
           </h3>
           <p className="text-xs text-slate-300 leading-relaxed">
-            Developer integration is available through the PiNova Developer SDK.
+            {t('future.developerDescription')}
           </p>
         </div>
 
@@ -219,7 +219,7 @@ export const FutureServicesView: React.FC<FutureServicesViewProps> = ({
             onClick={() => onNavigateSection('home')}
             className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold transition-all"
           >
-            Back to Global Hub
+            {t('future.backHome')}
           </button>
         </div>
       </div>
