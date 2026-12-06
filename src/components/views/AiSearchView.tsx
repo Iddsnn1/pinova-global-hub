@@ -121,6 +121,7 @@ export const AIExplainabilityFooter: React.FC<AIExplainabilityFooterProps> = ({
   onTriggerHumanReview,
   onReportIncorrect
 }) => {
+  const { t } = useTranslation();
   const [showReasoning, setShowReasoning] = useState(false);
   const [userRating, setUserRating] = useState<'liked' | 'disliked' | null>(null);
 
