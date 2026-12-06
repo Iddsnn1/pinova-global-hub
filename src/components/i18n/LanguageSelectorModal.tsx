@@ -59,7 +59,7 @@ export const LanguageSelectorModal: React.FC<LanguageSelectorModalProps> = ({ is
               <h2 className="text-lg font-bold text-white flex items-center gap-2">
                 {t('nav.selectLanguage', undefined, 'Select Language & Localization')}
                 <span className="text-xs font-semibold bg-amber-500/10 text-amber-300 border border-amber-500/20 px-2 py-0.5 rounded-full">
-                  23 Languages
+                  {languages.length} {t('i18n.languages', undefined, 'Languages')}
                 </span>
               </h2>
               <p className="text-xs text-slate-400">
@@ -85,7 +85,7 @@ export const LanguageSelectorModal: React.FC<LanguageSelectorModalProps> = ({ is
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search by language, country code, or currency (e.g., Hausa, Arabic, NGN)..."
+                placeholder={t('i18n.searchLanguage', undefined, 'Search language...')}
                 className="w-full bg-slate-950 border border-slate-800 text-sm text-slate-200 pl-9 pr-4 py-2 rounded-xl focus:outline-none focus:border-amber-500/50"
               />
             </div>

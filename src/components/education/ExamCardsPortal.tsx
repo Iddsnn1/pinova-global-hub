@@ -14,6 +14,7 @@ import {
   Printer
 } from 'lucide-react';
 import { PiConversionConfig } from '../../types';
+import { useTranslation } from '../../context/LanguageContext';
 
 interface ExamBoard {
   id: string;
@@ -61,6 +62,7 @@ export const ExamCardsPortal: React.FC<ExamCardsPortalProps> = ({
   buyerUsername = '',
   onTransactionSuccess
 }) => {
+  const { t } = useTranslation();
   const [selectedCountry, setSelectedCountry] = useState<string>('ALL');
   const [selectedBoardId, setSelectedBoardId] = useState<string>('waec');
   const [selectedPackageId, setSelectedPackageId] = useState<string>('waec-pin-1');
@@ -84,12 +86,10 @@ export const ExamCardsPortal: React.FC<ExamCardsPortalProps> = ({
       <div className="p-6 rounded-3xl bg-slate-900 border border-amber-500/30 space-y-3">
         <div className="flex items-center gap-2 text-amber-300 font-black">
           <AlertCircle className="w-5 h-5" />
-          Examination card service unavailable
+          {t('education.examCards.unavailable')}
         </div>
         <p className="text-sm text-slate-300 leading-relaxed">
-          No examination-board catalog is currently published. PiNova will not display synthetic prices,
-          generate PINs, or create simulated transactions. A verified examination-board provider and
-          server-side fulfillment integration must be connected before purchases can be enabled.
+          {t('education.examCards.noCatalog')}
         </p>
       </div>
     );
@@ -114,7 +114,7 @@ export const ExamCardsPortal: React.FC<ExamCardsPortalProps> = ({
   const handlePurchase = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsProcessing(false);
-    alert('Exam card purchases are currently unavailable: a verified examination-board provider and server-side fulfillment integration are required.');
+    alert(t('education.examCards.providerRequired'));
   };
 
   return (

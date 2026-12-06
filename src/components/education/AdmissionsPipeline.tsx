@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { AdmissionApplication, InstitutionProfile } from '../../types/education';
 import { educationService } from '../../services/educationService';
 import { educationDocumentService } from '../../services/educationDocumentService';
+import { useTranslation } from '../../context/LanguageContext';
 import {
   GraduationCap,
   Building2,
@@ -28,6 +29,7 @@ export const AdmissionsPipeline: React.FC<AdmissionsPipelineProps> = ({
   preselectedInstitution,
   onPayAcceptanceFee
 }) => {
+  const { t } = useTranslation();
   const [applications, setApplications] = useState<AdmissionApplication[]>([]);
   const [loading, setLoading] = useState(true);
   const [isApplying, setIsApplying] = useState(false);
@@ -74,7 +76,7 @@ export const AdmissionsPipeline: React.FC<AdmissionsPipelineProps> = ({
       anchor.remove();
       window.setTimeout(() => URL.revokeObjectURL(objectUrl), 30000);
     } catch (error: any) {
-      setDocumentDownloadError(error?.message || 'Academic document download failed.');
+      setDocumentDownloadError(error?.message || t('education.admissions.downloadFailed'));
     } finally {
       setDownloadingDocumentId(null);
     }
@@ -87,7 +89,7 @@ export const AdmissionsPipeline: React.FC<AdmissionsPipelineProps> = ({
       const documents = await educationDocumentService.list();
       setUploadedDocuments(documents);
     } catch (error: any) {
-      setDocumentLoadError(error?.message || 'Previously uploaded academic documents could not be loaded.');
+      setDocumentLoadError(error?.message || t('education.admissions.loadFailed'));
     } finally {
       setDocumentsLoading(false);
     }
@@ -120,7 +122,7 @@ export const AdmissionsPipeline: React.FC<AdmissionsPipelineProps> = ({
         if (cancelled) return;
         setInstitutionOptions([]);
         setProviderUnavailable(true);
-        setInstitutionError(error?.message || 'The authoritative institution directory is unavailable.');
+        setInstitutionError(error?.message || t('education.admissions.noVerifiedProvider'));
       } finally {
         if (!cancelled) setInstitutionLoading(false);
       }
@@ -150,7 +152,7 @@ export const AdmissionsPipeline: React.FC<AdmissionsPipelineProps> = ({
           setProgrammeOptions([]);
           setProgrammeId('');
           setProgrammeName('');
-          setProgrammeError(error?.message || 'The authoritative programme directory is unavailable.');
+          setProgrammeError(error?.message || t('education.admissions.programmeDirectoryUnavailable'));
         }
       } finally {
         if (!cancelled) setHierarchyLoading(false);
@@ -174,7 +176,7 @@ export const AdmissionsPipeline: React.FC<AdmissionsPipelineProps> = ({
   const handleApplySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!institutionId || !programmeId || !programmeName || !fullName || !email || !dateOfBirth) {
-      setStatusMessage('Please select an authoritative institution and programme, then complete all mandatory candidate fields.');
+      setStatusMessage(t('education.admissions.validationRequired'));
       return;
     }
 
@@ -205,15 +207,15 @@ export const AdmissionsPipeline: React.FC<AdmissionsPipelineProps> = ({
             applicationId: newApp.id
           });
           setUploadedDocuments((current) => [uploaded, ...current]);
-          documentNotice = ` Academic document uploaded and marked pending verification.`;
+          documentNotice = ` ${t('education.admissions.uploadedPending')}`;
         } catch (documentError: any) {
-          documentNotice = ` Application submitted, but document upload failed: ${documentError.message || 'unknown error'}`;
+          documentNotice = ` ${t('education.admissions.uploadFailed')} ${documentError.message || 'unknown error'}`;
         } finally {
           setDocumentUploading(false);
         }
       }
 
-      setStatusMessage(`Application ${newApp.applicationNumber} submitted successfully.${documentNotice}`);
+      setStatusMessage(`${t('education.admissions.applicationSubmitted')} ${newApp.applicationNumber}.${documentNotice}`);
       setIsApplying(false);
       setFullName('');
       setEmail('');
@@ -221,7 +223,7 @@ export const AdmissionsPipeline: React.FC<AdmissionsPipelineProps> = ({
       setDocumentFile(null);
       await loadApplications();
     } catch (err: any) {
-      setStatusMessage(err.message || 'Failed to submit admission application.');
+      setStatusMessage(err.message || t('education.admissions.submitFailed'));
     } finally {
       setSubmitting(false);
     }
@@ -232,20 +234,20 @@ export const AdmissionsPipeline: React.FC<AdmissionsPipelineProps> = ({
       const updated = await educationService.acceptOffer(appId);
       await loadApplications();
     } catch (e: any) {
-      alert(e.message || 'Failed to accept offer');
+      alert(e.message || t('education.admissions.acceptFailed'));
     }
   };
 
   const statusProgress: Record<string, { label: string; color: string }> = {
-    DRAFT: { label: 'Draft', color: 'text-slate-400 bg-slate-800' },
-    SUBMITTED: { label: 'Submitted', color: 'text-blue-400 bg-blue-950 border-blue-800' },
-    UNDER_REVIEW: { label: 'Under Review', color: 'text-amber-400 bg-amber-950 border-amber-800' },
-    ADDITIONAL_INFO_REQUIRED: { label: 'Info Required', color: 'text-orange-400 bg-orange-950 border-orange-800' },
-    ACCEPTED: { label: 'Accepted', color: 'text-emerald-400 bg-emerald-950 border-emerald-800' },
-    OFFER_ISSUED: { label: 'Offer Issued', color: 'text-emerald-300 bg-emerald-900 border-emerald-500 font-bold animate-pulse' },
-    OFFER_ACCEPTED: { label: 'Offer Accepted & Confirmed', color: 'text-emerald-400 bg-emerald-950 border-emerald-600' },
-    REGISTRATION_COMPLETED: { label: 'Enrolled', color: 'text-teal-400 bg-teal-950 border-teal-800' },
-    REJECTED: { label: 'Not Successful', color: 'text-rose-400 bg-rose-950 border-rose-800' }
+    DRAFT: { label: t('education.admissions.draft'), color: 'text-slate-400 bg-slate-800' },
+    SUBMITTED: { label: t('education.admissions.submitted'), color: 'text-blue-400 bg-blue-950 border-blue-800' },
+    UNDER_REVIEW: { label: t('education.admissions.underReview'), color: 'text-amber-400 bg-amber-950 border-amber-800' },
+    ADDITIONAL_INFO_REQUIRED: { label: t('education.admissions.infoRequired'), color: 'text-orange-400 bg-orange-950 border-orange-800' },
+    ACCEPTED: { label: t('education.admissions.accepted'), color: 'text-emerald-400 bg-emerald-950 border-emerald-800' },
+    OFFER_ISSUED: { label: t('education.admissions.offerIssued'), color: 'text-emerald-300 bg-emerald-900 border-emerald-500 font-bold animate-pulse' },
+    OFFER_ACCEPTED: { label: t('education.admissions.offerAccepted'), color: 'text-emerald-400 bg-emerald-950 border-emerald-600' },
+    REGISTRATION_COMPLETED: { label: t('education.admissions.enrolled'), color: 'text-teal-400 bg-teal-950 border-teal-800' },
+    REJECTED: { label: t('education.admissions.rejected'), color: 'text-rose-400 bg-rose-950 border-rose-800' }
   };
 
   return (
@@ -255,13 +257,13 @@ export const AdmissionsPipeline: React.FC<AdmissionsPipelineProps> = ({
         <div>
           <div className="flex items-center gap-2">
             <span className="text-xs font-bold text-amber-400 uppercase tracking-wider bg-amber-950/60 border border-amber-800/60 px-2.5 py-0.5 rounded-full">
-              Global Admissions & Enrolment Pipeline
+              {t('education.admissions.banner')}
             </span>
-            <span className="text-xs text-slate-400">Verifiable Credentials</span>
+            <span className="text-xs text-slate-400">{t('education.admissions.credentials')}</span>
           </div>
-          <h3 className="text-xl font-black text-white mt-1.5">Institution Admissions</h3>
+          <h3 className="text-xl font-black text-white mt-1.5">{t('education.admissions.title')}</h3>
           <p className="text-xs text-slate-400 mt-0.5">
-            Discover provider-listed programmes, apply when an authoritative admissions provider is connected, submit credentials, and track verified admission decisions.
+            {t('education.admissions.description')}
           </p>
         </div>
 
@@ -270,7 +272,7 @@ export const AdmissionsPipeline: React.FC<AdmissionsPipelineProps> = ({
           className="px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs transition shadow-lg shadow-amber-500/20 flex items-center gap-2"
         >
           <GraduationCap className="w-4 h-4" />
-          <span>{isApplying ? 'View My Applications' : '+ Submit New Application'}</span>
+          <span>{isApplying ? t('education.admissions.viewApplications') : t('education.admissions.submitNew')}</span>
         </button>
       </div>
 
@@ -280,18 +282,18 @@ export const AdmissionsPipeline: React.FC<AdmissionsPipelineProps> = ({
           <div className="border-b border-slate-800 pb-4">
             <h4 className="text-base font-bold text-white flex items-center gap-2">
               <GraduationCap className="w-5 h-5 text-amber-400" />
-              <span>Submit Admission Application</span>
+              <span>{t('education.admissions.submitTitle')}</span>
             </h4>
             <p className="text-xs text-slate-400 mt-1">
-              Apply to a verified institution when the authoritative admissions provider is available. Credential verification and any application fee are provider-controlled.
+              {t('education.admissions.formDescription')}
             </p>
           </div>
 
           <form onSubmit={handleApplySubmit} className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-              {/* Target Institution */}
+              {/* {t('education.admissions.targetInstitution')} */}
               <div>
-                <label className="block text-slate-300 font-semibold mb-1">Target Institution</label>
+                <label className="block text-slate-300 font-semibold mb-1">{t('education.admissions.targetInstitution')}</label>
                 <select
                   value={institutionId}
                   onChange={(e) => {
@@ -302,20 +304,20 @@ export const AdmissionsPipeline: React.FC<AdmissionsPipelineProps> = ({
                   disabled={institutionLoading || !!institutionError || institutionOptions.length === 0}
                   className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-slate-200 focus:outline-none focus:border-amber-500 disabled:opacity-60"
                 >
-                  <option value="">{institutionLoading ? 'Loading verified institutions...' : institutionError ? 'Institution directory unavailable' : institutionOptions.length ? 'Select an authoritative institution...' : 'No verified institutions listed'}</option>
+                  <option value="">{institutionLoading ? t('education.admissions.loadingInstitutions') : institutionError ? t('education.admissions.directoryUnavailable') : institutionOptions.length ? t('education.admissions.selectInstitution') : t('education.admissions.noInstitutions')}</option>
                   {institutionOptions.map((institution) => (
                     <option key={institution.id} value={institution.id}>{institution.name}</option>
                   ))}
                 </select>
                 {institutionError && <p role="alert" className="mt-1 text-[11px] text-rose-400">{institutionError}</p>}
                 {!institutionLoading && !institutionError && institutionOptions.length === 0 && (
-                  <p className="mt-1 text-[11px] text-slate-400">No verified institutions are currently listed by the connected authoritative provider.</p>
+                  <p className="mt-1 text-[11px] text-slate-400">{t('education.admissions.noInstitutionsProvider')}</p>
                 )}
               </div>
 
               {/* Programme */}
               <div>
-                <label className="block text-slate-300 font-semibold mb-1">Desired Programme</label>
+                <label className="block text-slate-300 font-semibold mb-1">{t('education.admissions.desiredProgramme')}</label>
                 <select
                   value={programmeId}
                   onChange={(e) => {
@@ -326,20 +328,20 @@ export const AdmissionsPipeline: React.FC<AdmissionsPipelineProps> = ({
                   disabled={!institutionId || hierarchyLoading || programmeOptions.length === 0}
                   className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-slate-200 focus:outline-none focus:border-amber-500 disabled:opacity-60"
                 >
-                  <option value="">{hierarchyLoading ? 'Loading verified programmes...' : programmeError ? 'Programme directory unavailable' : programmeOptions.length ? 'Select an authoritative programme...' : institutionId ? 'No verified programmes listed' : 'Select an institution first'}</option>
+                  <option value="">{hierarchyLoading ? t('education.admissions.loadingProgrammes') : programmeError ? t('education.admissions.programmeUnavailable') : programmeOptions.length ? t('education.admissions.selectProgramme') : institutionId ? t('education.admissions.noProgrammes') : t('education.admissions.selectInstitutionFirst')}</option>
                   {programmeOptions.map((programme) => (
                     <option key={programme.id} value={programme.id}>{programme.name}{programme.code ? ' — ' + programme.code : ''}</option>
                   ))}
                 </select>
                 {programmeError && <p role="alert" className="mt-1 text-[11px] text-rose-400">{programmeError}</p>}
                 {!hierarchyLoading && !programmeError && institutionId && programmeOptions.length === 0 && (
-                  <p className="mt-1 text-[11px] text-slate-400">No verified programmes are currently listed for this institution.</p>
+                  <p className="mt-1 text-[11px] text-slate-400">{t('education.admissions.noProgrammesForInstitution')}</p>
                 )}
               </div>
 
-              {/* Candidate Full Name */}
+              {/* {t('education.admissions.candidate')} Full Name */}
               <div>
-                <label className="block text-slate-300 font-semibold mb-1">Applicant Full Legal Name</label>
+                <label className="block text-slate-300 font-semibold mb-1">{t('education.admissions.applicantName')}</label>
                 <input
                   type="text"
                   value={fullName}
@@ -351,7 +353,7 @@ export const AdmissionsPipeline: React.FC<AdmissionsPipelineProps> = ({
 
               {/* Email */}
               <div>
-                <label className="block text-slate-300 font-semibold mb-1">Applicant Email Address</label>
+                <label className="block text-slate-300 font-semibold mb-1">{t('education.admissions.email')}</label>
                 <input
                   type="email"
                   value={email}
@@ -363,7 +365,7 @@ export const AdmissionsPipeline: React.FC<AdmissionsPipelineProps> = ({
 
               {/* Phone */}
               <div>
-                <label className="block text-slate-300 font-semibold mb-1">Phone Number</label>
+                <label className="block text-slate-300 font-semibold mb-1">{t('education.admissions.phone')}</label>
                 <input
                   type="text"
                   value={phone}
@@ -373,9 +375,9 @@ export const AdmissionsPipeline: React.FC<AdmissionsPipelineProps> = ({
                 />
               </div>
 
-              {/* Date of Birth */}
+              {/* {t('education.admissions.dob')} */}
               <div>
-                <label className="block text-slate-300 font-semibold mb-1">Date of Birth</label>
+                <label className="block text-slate-300 font-semibold mb-1">{t('education.admissions.dob')}</label>
                 <input
                   type="date"
                   value={dateOfBirth}
@@ -390,9 +392,9 @@ export const AdmissionsPipeline: React.FC<AdmissionsPipelineProps> = ({
               <div className="flex items-center gap-2">
                 <Upload className="w-5 h-5 text-amber-400" />
                 <div>
-                  <p className="text-slate-200 font-semibold">Academic Documents</p>
+                  <p className="text-slate-200 font-semibold">{t('education.admissions.documents')}</p>
                   <p className="text-[11px] text-slate-500">
-                    PDF, JPEG, or PNG up to 10 MB. Files are stored privately and remain pending until an authoritative verification process confirms them.
+                    {t('education.admissions.documentsHelp')}
                   </p>
                 </div>
               </div>
@@ -402,12 +404,12 @@ export const AdmissionsPipeline: React.FC<AdmissionsPipelineProps> = ({
                   onChange={(e) => setDocumentType(e.target.value as import('../../types/education').AdmissionDocument['type'])}
                   className="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-slate-200"
                 >
-                  <option value="other">Other academic document</option>
-                  <option value="birth_certificate">Birth certificate</option>
-                  <option value="passport_photo">Passport photo</option>
-                  <option value="previous_transcript">Previous transcript</option>
-                  <option value="ssce_result">SSCE result</option>
-                  <option value="recommendation_letter">Recommendation letter</option>
+                  <option value="other">{t('education.admissions.otherDocument')}</option>
+                  <option value="birth_certificate">{t('education.admissions.birthCertificate')}</option>
+                  <option value="passport_photo">{t('education.admissions.passportPhoto')}</option>
+                  <option value="previous_transcript">{t('education.admissions.transcript')}</option>
+                  <option value="ssce_result">{t('education.admissions.ssce')}</option>
+                  <option value="recommendation_letter">{t('education.admissions.recommendation')}</option>
                 </select>
                 <input
                   type="file"
@@ -418,7 +420,7 @@ export const AdmissionsPipeline: React.FC<AdmissionsPipelineProps> = ({
               </div>
               {documentFile && (
                 <p className="text-[11px] text-slate-400">
-                  Selected: {documentFile.name} ({Math.ceil(documentFile.size / 1024)} KB). It will upload only after the authoritative application is created.
+                  {t('education.admissions.selected')} {documentFile.name} ({Math.ceil(documentFile.size / 1024)} KB). {t('education.admissions.uploadAfterSubmit')}
                 </p>
               )}
               {documentDownloadError && (
@@ -429,7 +431,7 @@ export const AdmissionsPipeline: React.FC<AdmissionsPipelineProps> = ({
                   {uploadedDocuments.map((doc) => (
                     <div key={doc.id} className="flex flex-wrap items-center gap-2 text-[11px] text-slate-400">
                       <FileCheck className="w-3.5 h-3.5 text-amber-400" />
-                      <span className="flex-1">{doc.fileName} — pending verification</span>
+                      <span className="flex-1">{doc.fileName} — {t('education.admissions.pendingVerification')}</span>
                       <button
                         type="button"
                         onClick={() => handleDocumentDownload(doc)}
@@ -437,7 +439,7 @@ export const AdmissionsPipeline: React.FC<AdmissionsPipelineProps> = ({
                         className="inline-flex items-center gap-1 rounded-lg border border-slate-700 px-2.5 py-1.5 text-amber-300 hover:bg-slate-800 disabled:opacity-50"
                       >
                         <Download className="w-3 h-3" />
-                        {downloadingDocumentId === doc.id ? 'Downloading…' : 'Download'}
+                        {downloadingDocumentId === doc.id ? t('education.admissions.downloading') : t('education.admissions.download')}
                       </button>
                     </div>
                   ))}
@@ -446,7 +448,7 @@ export const AdmissionsPipeline: React.FC<AdmissionsPipelineProps> = ({
             </div>
 
             <div className="bg-slate-950 border border-slate-800 p-3 rounded-xl text-xs text-slate-400">
-              Application submission and any institution fee are provider-controlled. No fee is marked paid until an authoritative admissions/payment integration confirms it.
+              {t('education.admissions.providerNotice')}
             </div>
 
             {statusMessage && (
@@ -461,7 +463,7 @@ export const AdmissionsPipeline: React.FC<AdmissionsPipelineProps> = ({
                 onClick={() => setIsApplying(false)}
                 className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold"
               >
-                Cancel
+                {t('education.admissions.cancel')}
               </button>
               <button
                 type="submit"
@@ -469,7 +471,7 @@ export const AdmissionsPipeline: React.FC<AdmissionsPipelineProps> = ({
                 className="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black transition shadow-md shadow-amber-500/20 flex items-center gap-1.5"
               >
                 <Send className="w-3.5 h-3.5" />
-                <span>{submitting ? (documentUploading ? 'Uploading Document...' : 'Submitting Application...') : providerUnavailable ? 'Admissions Provider Unavailable' : 'Submit Application'}</span>
+                <span>{submitting ? (documentUploading ? t('education.admissions.uploading') : t('education.admissions.submitting')) : providerUnavailable ? t('education.admissions.providerUnavailable') : t('education.admissions.submit')}</span>
               </button>
             </div>
           </form>
@@ -480,20 +482,20 @@ export const AdmissionsPipeline: React.FC<AdmissionsPipelineProps> = ({
       <section className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3" aria-labelledby="uploaded-academic-documents">
         <div className="flex items-center justify-between gap-3">
           <h4 id="uploaded-academic-documents" className="text-sm font-bold text-slate-200 flex items-center gap-2">
-            <FileCheck className="w-4 h-4 text-amber-400" /> My Academic Documents
+            <FileCheck className="w-4 h-4 text-amber-400" /> {t('education.admissions.myDocuments')}
           </h4>
-          <span className="text-[11px] text-slate-500">Private storage</span>
+          <span className="text-[11px] text-slate-500">{t('education.admissions.privateStorage')}</span>
         </div>
         {documentDownloadError && <p role="alert" className="text-xs text-rose-400">{documentDownloadError}</p>}
         {documentsLoading ? (
-          <p className="text-xs text-slate-500">Loading your uploaded documents…</p>
+          <p className="text-xs text-slate-500">{t('education.admissions.loadingDocuments')}</p>
         ) : documentLoadError ? (
           <div className="space-y-2">
-            <p role="alert" className="text-xs text-rose-400">Could not load your academic documents: {documentLoadError}</p>
-            <button type="button" onClick={() => void loadDocuments()} className="rounded-lg border border-slate-700 px-3 py-2 text-xs text-amber-300 hover:bg-slate-800">Retry loading documents</button>
+            <p role="alert" className="text-xs text-rose-400">{t('education.admissions.loadFailed')} {documentLoadError}</p>
+            <button type="button" onClick={() => void loadDocuments()} className="rounded-lg border border-slate-700 px-3 py-2 text-xs text-amber-300 hover:bg-slate-800">{t('education.admissions.retryDocuments')}</button>
           </div>
         ) : uploadedDocuments.length === 0 ? (
-          <p className="text-xs text-slate-500">No uploaded academic documents found for this account.</p>
+          <p className="text-xs text-slate-500">{t('education.admissions.noDocuments')}</p>
         ) : (
           <ul className="space-y-2">
             {uploadedDocuments.map((doc) => (
@@ -508,7 +510,7 @@ export const AdmissionsPipeline: React.FC<AdmissionsPipelineProps> = ({
                   className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 px-3 py-2 text-amber-300 hover:bg-slate-800 disabled:opacity-50"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  {downloadingDocumentId === doc.id ? 'Downloading…' : 'Download'}
+                  {downloadingDocumentId === doc.id ? t('education.admissions.downloading') : t('education.admissions.download')}
                 </button>
               </li>
             ))}
@@ -520,7 +522,7 @@ export const AdmissionsPipeline: React.FC<AdmissionsPipelineProps> = ({
       <div className="space-y-4">
         <h4 className="text-sm font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
           <FileText className="w-4 h-4 text-amber-400" />
-          <span>Active Admissions Applications ({applications.length})</span>
+          <span>{t('education.admissions.applications')} ({applications.length})</span>
         </h4>
 
         {loading ? (
@@ -532,7 +534,7 @@ export const AdmissionsPipeline: React.FC<AdmissionsPipelineProps> = ({
         ) : applications.length === 0 ? (
           <div className="bg-slate-900 border border-slate-800 rounded-2xl p-10 text-center">
             <GraduationCap className="w-10 h-10 text-slate-600 mx-auto mb-2" />
-            <p className="text-xs text-slate-400">No active applications found. Click "+ Submit New Application" above.</p>
+            <p className="text-xs text-slate-400">{t('education.admissions.noApplications')}</p>
           </div>
         ) : (
           <div className="space-y-4">
@@ -565,7 +567,7 @@ export const AdmissionsPipeline: React.FC<AdmissionsPipelineProps> = ({
                     </div>
 
                     <div className="text-left sm:text-right text-xs">
-                      <span className="text-slate-400 block">Candidate</span>
+                      <span className="text-slate-400 block">{t('education.admissions.candidate')}</span>
                       <span className="font-semibold text-white">{app.applicantFullName}</span>
                       <span className="text-[11px] text-slate-400 block">{app.applicantEmail}</span>
                     </div>
@@ -574,29 +576,29 @@ export const AdmissionsPipeline: React.FC<AdmissionsPipelineProps> = ({
                   {/* Documents & Details */}
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-950 p-3 rounded-xl border border-slate-800/80 text-xs">
                     <div>
-                      <span className="text-slate-500 text-[10px] block">Submitted On</span>
+                      <span className="text-slate-500 text-[10px] block">{t('education.admissions.submittedOn')}</span>
                       <span className="text-slate-300 font-medium">
                         {new Date(app.submittedAt).toLocaleDateString()}
                       </span>
                     </div>
                     <div>
-                      <span className="text-slate-500 text-[10px] block">Application Fee</span>
+                      <span className="text-slate-500 text-[10px] block">{t('education.admissions.applicationFee')}</span>
                       {app.applicationFeePaid ? (
                         <span className="text-emerald-400 font-semibold font-mono">
                           {app.applicationFeePi != null ? app.applicationFeePi.toFixed(12) : 'Verified'} π — Paid
                         </span>
                       ) : (
-                        <span className="text-slate-400 font-medium">Provider-controlled / not verified</span>
+                        <span className="text-slate-400 font-medium">{t('education.admissions.providerControlled')}</span>
                       )}
                     </div>
                     <div>
-                      <span className="text-slate-500 text-[10px] block">Documents</span>
-                      <span className="text-slate-300 font-medium">{app.documents.length} Files Attached</span>
+                      <span className="text-slate-500 text-[10px] block">{t('education.admissions.documents')}</span>
+                      <span className="text-slate-300 font-medium">{app.documents.length} {t('education.admissions.documentsCount')}</span>
                     </div>
                     <div>
-                      <span className="text-slate-500 text-[10px] block">Decision Timeline</span>
+                      <span className="text-slate-500 text-[10px] block">{t('education.admissions.decisionTimeline')}</span>
                       <span className="text-slate-300 font-medium">
-                        {hasOffer ? 'Offer Available' : isAccepted ? 'Enrolment Final' : 'Awaiting institution decision'}
+                        {hasOffer ? t('education.admissions.offerAvailable') : isAccepted ? t('education.admissions.enrolmentFinal') : t('education.admissions.awaitingDecision')}
                       </span>
                     </div>
                   </div>
@@ -608,15 +610,15 @@ export const AdmissionsPipeline: React.FC<AdmissionsPipelineProps> = ({
                         <div>
                           <div className="flex items-center gap-1.5 text-emerald-400 font-bold text-xs">
                             <Sparkles className="w-4 h-4" />
-                            <span>Provisional Admission Offer Issued</span>
+                            <span>{t('education.admissions.provisionalOffer')}</span>
                           </div>
                           <p className="text-xs text-slate-300 mt-1">
-                            {app.institutionName} has reported an admission offer for {app.programmeName}.
+                            {app.institutionName} {t('education.admissions.offerReported')} {app.programmeName}.
                           </p>
                         </div>
 
                         <div className="text-right text-xs">
-                          <span className="text-slate-400 block">Acceptance Fee</span>
+                          <span className="text-slate-400 block">{t('education.admissions.acceptanceFee')}</span>
                           <span className="font-bold text-amber-400 font-mono">
                             ${app.offerDetails.acceptanceFeeFiat} USD
                           </span>
@@ -629,7 +631,7 @@ export const AdmissionsPipeline: React.FC<AdmissionsPipelineProps> = ({
                           className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-lg transition shadow-md shadow-emerald-600/20 flex items-center gap-1.5"
                         >
                           <CheckCircle2 className="w-4 h-4" />
-                          <span>Accept Offer & Settle Acceptance Fee</span>
+                          <span>{t('education.admissions.acceptOffer')}</span>
                         </button>
                       </div>
                     </div>
@@ -639,9 +641,9 @@ export const AdmissionsPipeline: React.FC<AdmissionsPipelineProps> = ({
                     <div className="bg-slate-950 p-3 rounded-xl border border-emerald-600/30 flex items-center justify-between text-xs text-emerald-300">
                       <span className="flex items-center gap-1.5">
                         <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                        <span>Admission Confirmed & Matriculation Registration Initiated</span>
+                        <span>{t('education.admissions.confirmed')}</span>
                       </span>
-                      <span className="font-mono text-slate-400">STATUS: VERIFIED</span>
+                      <span className="font-mono text-slate-400">{t('education.admissions.statusVerified')}</span>
                     </div>
                   )}
                 </div>

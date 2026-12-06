@@ -14,6 +14,7 @@ import {
   Compass
 } from 'lucide-react';
 import { MainSection } from '../../types/navigation';
+import { useTranslation } from '../../context/LanguageContext';
 
 interface FutureServicesViewProps {
   onNavigateSection: (section: MainSection, cat?: any) => void;
@@ -24,48 +25,49 @@ export const FutureServicesView: React.FC<FutureServicesViewProps> = ({
   onNavigateSection,
   onOpenPstpShield
 }) => {
+  const { t } = useTranslation();
   const expansionDomains = [
     {
       id: 'ai-agents',
-      title: 'Autonomous AI Agents & Intelligent Dispatch',
-      badge: 'Architecture Ready',
+      title: t('future.aiTitle'),
+      badge: t('future.architectureReady'),
       icon: <Cpu className="w-5 h-5 text-purple-400" />,
-      description: 'Autonomous micro-services for smart price discovery, automated inventory replenishment, and decentralized task execution powered by Pi Network settlement.'
+      description: t('future.aiDescription')
     },
     {
       id: 'identity-oracles',
-      title: 'Decentralized Identity & Verifiable Credentials',
-      badge: 'Standards Aligned',
+      title: t('future.identityTitle'),
+      badge: t('future.standardsAligned'),
       icon: <Lock className="w-5 h-5 text-emerald-400" />,
-      description: 'W3C-compliant decentralized identity (DID) verification for cross-platform Pioneer authentication, merchant credit scores, and verified vendor certificates.'
+      description: t('future.identityDescription')
     },
     {
       id: 'cross-border',
-      title: 'Cross-Border Escrow & Settlement Oracles',
-      badge: 'PSTP Protocol Extension',
+      title: t('future.crossBorderTitle'),
+      badge: t('future.pstpExtension'),
       icon: <Globe className="w-5 h-5 text-cyan-400" />,
-      description: 'Global multi-currency clearance oracles enabling seamless trade settlement between regional supply chains with multi-sig milestone escrow release.'
+      description: t('future.crossBorderDescription')
     },
     {
       id: 'rwa-logistics',
-      title: 'Real-World Asset (RWA) & IoT Supply Chain Oracles',
-      badge: 'Infrastructure Prepared',
+      title: t('future.rwaTitle'),
+      badge: t('future.infrastructurePrepared'),
       icon: <Workflow className="w-5 h-5 text-amber-400" />,
-      description: 'Cryptographic proof-of-delivery sensors, cold-chain telemetry tracking, and automated carrier milestone confirmations wired directly to smart contracts.'
+      description: t('future.rwaDescription')
     },
     {
       id: 'green-energy',
-      title: 'Decentralized Micro-Grid & Energy Exchange',
-      badge: 'Ecosystem Frontier',
+      title: t('future.energyTitle'),
+      badge: t('future.ecosystemFrontier'),
       icon: <Zap className="w-5 h-5 text-emerald-400" />,
-      description: 'P2P solar energy and renewable utility settlement on Pi Network, allowing communities to trade localized kilowatt-hour credits securely.'
+      description: t('future.energyDescription')
     },
     {
       id: 'modular-sdk',
-      title: 'Open Platform Ecosystem Connectors',
-      badge: 'SDK Ready',
+      title: t('future.connectorsTitle'),
+      badge: t('future.sdkReady'),
       icon: <Code className="w-5 h-5 text-indigo-400" />,
-      description: 'Standardized REST/GraphQL and Webhook connectors for community developers to deploy third-party dApps directly into the PiNova ecosystem.'
+      description: t('future.connectorsDescription')
     }
   ];
 
@@ -77,13 +79,13 @@ export const FutureServicesView: React.FC<FutureServicesViewProps> = ({
         <div className="relative z-10 max-w-3xl space-y-3">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-950/80 border border-purple-800/80 text-purple-300 text-xs font-bold">
             <Sparkles className="w-4 h-4 text-purple-400" />
-            <span>PiNova Global Hub • Core Portal 07</span>
+            <span>{t('future.badge')}</span>
           </div>
           <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-white flex items-center gap-3">
-            <span>Future Services & Platform Expansion</span>
+            <span>{t('future.title')}</span>
           </h1>
           <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-            The dedicated expansion portal for upcoming decentralized applications, autonomous services, and ecosystem protocols. Designed to integrate novel platform capabilities seamlessly without restructuring existing core modules.
+            {t('future.description')}
           </p>
         </div>
       </div>
@@ -95,10 +97,10 @@ export const FutureServicesView: React.FC<FutureServicesViewProps> = ({
             <Layers className="w-5 h-5" />
           </div>
           <h2 className="text-sm font-black text-slate-900 dark:text-slate-100">
-            Non-Disruptive Extensibility
+            {t('future.extensibility')}
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            New capability modules integrate into the unified PiNova Global Hub matrix while preserving the autonomy of Marketplace, Utilities, Travel, and Logistics.
+            {t('future.extensibilityDescription')}
           </p>
         </div>
 
@@ -107,10 +109,10 @@ export const FutureServicesView: React.FC<FutureServicesViewProps> = ({
             <ShieldCheck className="w-5 h-5" />
           </div>
           <h2 className="text-sm font-black text-slate-900 dark:text-slate-100">
-            Authoritative Pi Payment Verification
+            {t('future.paymentVerification')}
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            All future services strictly inherit the fail-closed Pi Network Platform API verification (<code className="text-[10px] font-mono bg-slate-100 dark:bg-slate-800 px-1 py-0.5 rounded">/v2/payments</code>) and PSTP Escrow protection.
+            {t('future.paymentVerificationBefore')} <code className="text-[10px] font-mono bg-slate-100 dark:bg-slate-800 px-1 py-0.5 rounded">/v2/payments</code>{t('future.paymentVerificationAfter')}
           </p>
         </div>
 
@@ -119,10 +121,10 @@ export const FutureServicesView: React.FC<FutureServicesViewProps> = ({
             <Compass className="w-5 h-5" />
           </div>
           <h2 className="text-sm font-black text-slate-900 dark:text-slate-100">
-            Zero Mock / Zero Simulated Data
+            {t('future.noMock')}
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Future services are activated exclusively upon verified backend API configuration and smart contract deployment, guaranteeing authentic execution.
+            {t('future.noMockDescription')}
           </p>
         </div>
       </div>
@@ -132,13 +134,13 @@ export const FutureServicesView: React.FC<FutureServicesViewProps> = ({
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-100 flex items-center gap-2">
-              <span>Platform Expansion Matrix</span>
+              <span>{t('future.matrix')}</span>
               <span className="text-xs px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-950/80 text-purple-700 dark:text-purple-300 font-bold border border-purple-200 dark:border-purple-800">
-                Ecosystem Readiness
+                {t('future.readiness')}
               </span>
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              High-level capability frameworks scheduled for phased activation in upcoming platform releases
+              {t('future.schedule')}
             </p>
           </div>
         </div>
@@ -172,7 +174,7 @@ export const FutureServicesView: React.FC<FutureServicesViewProps> = ({
               <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-400">
                 <span className="flex items-center gap-1 text-[11px] font-medium text-emerald-500 dark:text-emerald-400">
                   <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>Portal Enforced</span>
+                  <span>{t('future.portalEnforced')}</span>
                 </span>
                 <span className="text-[10px] font-mono text-slate-400">v2.0-SEC</span>
               </div>
@@ -185,10 +187,10 @@ export const FutureServicesView: React.FC<FutureServicesViewProps> = ({
       <div className="p-6 sm:p-8 rounded-2xl bg-slate-900 text-white border border-slate-800 shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
         <div className="space-y-1.5 text-center md:text-left max-w-xl">
           <h3 className="text-base sm:text-lg font-black text-white">
-            Building a New Service on Pi Network?
+            {t('future.buildQuestion')}
           </h3>
           <p className="text-xs text-slate-300 leading-relaxed">
-            Developer integration is available through the PiNova Developer SDK.
+            {t('future.developerDescription')}
           </p>
         </div>
 
@@ -199,7 +201,7 @@ export const FutureServicesView: React.FC<FutureServicesViewProps> = ({
             className="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold transition-all shadow-md flex items-center gap-2 active:scale-95 group"
           >
             <Code className="w-4 h-4" />
-            <span>Open Developer SDK</span>
+            <span>{t('future.openSdk')}</span>
             <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
           </button>
 
@@ -209,7 +211,7 @@ export const FutureServicesView: React.FC<FutureServicesViewProps> = ({
               className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 text-xs font-bold transition-all flex items-center gap-1.5"
             >
               <ShieldCheck className="w-4 h-4" />
-              <span>PSTP Security Specs</span>
+              <span>{t('future.pstpSpecs')}</span>
             </button>
           )}
 
@@ -217,7 +219,7 @@ export const FutureServicesView: React.FC<FutureServicesViewProps> = ({
             onClick={() => onNavigateSection('home')}
             className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold transition-all"
           >
-            Back to Global Hub
+            {t('future.backHome')}
           </button>
         </div>
       </div>

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from '../../context/LanguageContext';
 import { formatPiAmount } from '../../utils/formatters';
 import {
   Sparkles,
@@ -120,6 +121,7 @@ export const AIExplainabilityFooter: React.FC<AIExplainabilityFooterProps> = ({
   onTriggerHumanReview,
   onReportIncorrect
 }) => {
+  const { t } = useTranslation();
   const [showReasoning, setShowReasoning] = useState(false);
   const [userRating, setUserRating] = useState<'liked' | 'disliked' | null>(null);
 
@@ -159,7 +161,7 @@ export const AIExplainabilityFooter: React.FC<AIExplainabilityFooterProps> = ({
           onClick={() => setShowReasoning(!showReasoning)}
           className="text-[10px] font-bold text-purple-600 dark:text-purple-400 hover:underline flex items-center gap-1"
         >
-          <Info className="w-3 h-3" /> {showReasoning ? 'Hide Reasoning' : 'Why this recommendation?'}
+          <Info className="w-3 h-3" /> {showReasoning ? t('aiHub.hideReasoning') : t('aiHub.whyRecommendation')}
         </button>
       </div>
 
@@ -168,17 +170,17 @@ export const AIExplainabilityFooter: React.FC<AIExplainabilityFooterProps> = ({
         <div className="p-3 rounded-xl bg-slate-100/80 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2 text-[11px] text-slate-700 dark:text-slate-300">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div>
-              <span className="font-bold text-slate-900 dark:text-white block">AI Provider:</span>
+              <span className="font-bold text-slate-900 dark:text-white block">{t('aiHub.provider')}:</span>
               <span className="text-[10px] text-slate-500">{meta.providerName} ({meta.modelName})</span>
             </div>
             <div>
-              <span className="font-bold text-slate-900 dark:text-white block">Last Model Update:</span>
+              <span className="font-bold text-slate-900 dark:text-white block">{t('aiHub.lastModelUpdate')}:</span>
               <span className="text-[10px] text-slate-500">{meta.lastUpdated}</span>
             </div>
           </div>
 
           <div>
-            <span className="font-bold text-slate-900 dark:text-white block">Information Sources Used:</span>
+            <span className="font-bold text-slate-900 dark:text-white block">{t('aiHub.informationSources')}:</span>
             <div className="flex flex-wrap gap-1 mt-0.5">
               {meta.sourcesUsed.map((src, i) => (
                 <span key={i} className="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-[9px] font-semibold text-slate-600 dark:text-slate-400">
@@ -189,13 +191,13 @@ export const AIExplainabilityFooter: React.FC<AIExplainabilityFooterProps> = ({
           </div>
 
           <div>
-            <span className="font-bold text-slate-900 dark:text-white block">Recommendation Reason:</span>
+            <span className="font-bold text-slate-900 dark:text-white block">{t('aiHub.recommendationReason')}:</span>
             <p className="text-[10px] text-slate-500 leading-relaxed">{meta.recommendationReason}</p>
           </div>
 
           <div className="flex items-center justify-between text-[10px] text-slate-400 pt-1 border-t border-slate-200 dark:border-slate-800">
-            <span>Personalization: <strong>{meta.personalizationStatus}</strong></span>
-            <span className="text-amber-500 font-bold">Verified Marketplace Data vs AI Advisory Distinction Verified</span>
+            <span>{t('aiHub.personalization')}: <strong>{meta.personalizationStatus}</strong></span>
+            <span className="text-amber-500 font-bold">{t('aiHub.marketplaceAiDistinction')}</span>
           </div>
         </div>
       )}
@@ -203,7 +205,7 @@ export const AIExplainabilityFooter: React.FC<AIExplainabilityFooterProps> = ({
       {/* Escalation & Actions Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
         <div className="flex items-center gap-1.5 text-[10px]">
-          <span className="text-slate-400 font-bold">Feedback:</span>
+          <span className="text-slate-400 font-bold">{t('aiHub.feedback')}:</span>
           <button
             onClick={() => {
               setUserRating('liked');
@@ -268,6 +270,8 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
   initialTab = 'shopping_assistant',
   onTabChange
 }) => {
+  const { t } = useTranslation();
+
   const CANONICAL_SERVICES = [
     {
       canonicalId: 'ai-concierge',
@@ -1313,7 +1317,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
         className="px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-purple-600 hover:text-white text-slate-700 dark:text-slate-300 text-xs font-bold transition-all border border-slate-200 dark:border-slate-700 flex items-center gap-1.5 self-start sm:self-auto shrink-0 shadow-sm"
       >
         <ArrowUp className="w-3.5 h-3.5" />
-        <span>Back to 9 AI Services Matrix</span>
+        <span>{t('ai.backToMatrix')}</span>
       </button>
     </div>
   );
@@ -1327,13 +1331,13 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
           <div className="space-y-2">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-900/60 border border-purple-700/60 text-amber-300 text-xs font-bold">
               <Sparkles className="w-4 h-4 text-amber-300 animate-spin" style={{ animationDuration: '6s' }} />
-              <span>Module 7 — AI Commerce Intelligence & Automation Engine</span>
+              <span>{t('ai.moduleTitle')}</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white flex items-center gap-3">
-              PiNova AI Ecosystem Engine
+              {t('ai.ecosystemTitle')}
             </h1>
             <p className="text-xs sm:text-sm text-slate-300 max-w-3xl leading-relaxed">
-              Provider-agnostic AI architecture supporting Google Gemini, OpenAI, Anthropic, DeepSeek, Grok, and self-hosted models for natural language shopping, merchant SEO copywriting, automated moderation, smart pricing, and audit governance.
+              {t('ai.ecosystemDescription')}
             </p>
           </div>
 
@@ -1341,13 +1345,13 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
             <div className="flex items-center gap-2">
               <Cpu className="w-4 h-4 text-purple-400" />
               <div>
-                <span className="text-[10px] text-slate-400 font-bold uppercase block">Active Provider</span>
+                <span className="text-[10px] text-slate-400 font-bold uppercase block">{t('ai.activeProvider')}</span>
                 <span className="font-extrabold text-amber-300">{providerConfigs.find((c) => c.key === activeProvider)?.name || activeProvider}</span>
               </div>
             </div>
             <div className="h-6 w-px bg-slate-800 hidden sm:block" />
             <div className="flex items-center gap-1.5 text-emerald-400 font-bold bg-emerald-950/60 border border-emerald-800/50 px-2.5 py-1 rounded-xl text-[11px]">
-              <CheckCircle2 className="w-3.5 h-3.5" /> Pi SDK v2 Compliant
+              <CheckCircle2 className="w-3.5 h-3.5" /> {t('ai.piSdkCompliant')}
             </div>
           </div>
         </div>
@@ -1356,7 +1360,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
         <div className="pt-3 border-t border-slate-800/80 text-[11px] text-amber-300/90 leading-relaxed flex items-start gap-2">
           <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
           <span>
-            <strong>Policy & Transparency Notice:</strong> AI-generated content within PiNova Global Hub provides automated recommendations and operational assistance only. Verified catalog and platform information is displayed separately. AI recommendations should not be interpreted as official Pi Network information or as platform guarantees.
+            <strong>{t('ai.policyTitle')}</strong> {t('ai.policyBody')}
           </span>
         </div>
       </div>
@@ -1379,20 +1383,20 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
             </div>
             <div>
               <span className="text-xs sm:text-sm font-black uppercase tracking-wider text-white flex items-center gap-2">
-                AI Concierge & Intelligence Services
+                {t('ai.conciergeTitle')}
                 <span className="px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 text-[10px] font-bold border border-purple-500/30">
-                  9 Canonical Services
+                  {t('ai.canonicalServices')}
                 </span>
               </span>
               <p className="text-[11px] text-slate-400">
-                Tap any service to launch its authoritative workspace, neural model, and interactive tools.
+                {t('ai.launchDescription')}
               </p>
             </div>
           </div>
           <div className="flex items-center gap-2 self-start sm:self-auto">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] font-extrabold border border-emerald-500/30">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              All 9 Services Operational
+              {t('ai.allServicesOperational')}
             </span>
           </div>
         </div>
@@ -1520,8 +1524,8 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
       {activeTab === 'shopping_assistant' && (
         <div className="space-y-6">
           <WorkspaceHeader
-            title="AI Shopping Assistant & Natural Search Workspace"
-            subtitle="Autonomous multi-provider shopping concierge with real-time Pi catalog querying, semantic ranking, and interactive support."
+            title={t('aiHub.shoppingTitle')}
+            subtitle={t('aiHub.shoppingSubtitle')}
             icon={Bot}
             serviceNumber="Services 1 & 2"
             actionName="Shopping Concierge & Smart Search"
@@ -2693,7 +2697,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                             : 'bg-purple-600 hover:bg-purple-500 text-white disabled:opacity-40'
                         }`}
                       >
-                        {isSelected ? 'Active Provider' : 'Set Active'}
+                        {isSelected ? t('ai.activeProvider') : 'Set Active'}
                       </button>
                     </div>
                   </div>

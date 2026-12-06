@@ -1,6 +1,7 @@
 import React from 'react';
 import { Home, Package, Zap, ShoppingBag, User } from 'lucide-react';
 import { MainSection } from '../../types/navigation';
+import { useTranslation } from '../../context/LanguageContext';
 
 interface FullScreenMobileBottomNavProps {
   activeSection: MainSection;
@@ -13,12 +14,13 @@ export const FullScreenMobileBottomNav: React.FC<FullScreenMobileBottomNavProps>
   onNavigateSection,
   cartCount
 }) => {
+  const { t } = useTranslation();
   const items: { id: MainSection; label: string; icon: React.ReactNode; badge?: number }[] = [
-    { id: 'home', label: 'Home', icon: <Home className="w-5 h-5" /> },
-    { id: 'marketplace', label: 'Marketplace', icon: <Package className="w-5 h-5" /> },
-    { id: 'utilities', label: 'Utilities', icon: <Zap className="w-5 h-5" /> },
-    { id: 'cart', label: 'Cart', icon: <ShoppingBag className="w-5 h-5" />, badge: cartCount },
-    { id: 'profile', label: 'Profile', icon: <User className="w-5 h-5" /> }
+    { id: 'home', label: t('nav.home'), icon: <Home className="w-5 h-5" /> },
+    { id: 'marketplace', label: t('nav.marketplaceShort'), icon: <Package className="w-5 h-5" /> },
+    { id: 'utilities', label: t('nav.utilitiesShort'), icon: <Zap className="w-5 h-5" /> },
+    { id: 'cart', label: t('nav.cartShort'), icon: <ShoppingBag className="w-5 h-5" />, badge: cartCount },
+    { id: 'profile', label: t('nav.profile'), icon: <User className="w-5 h-5" /> }
   ];
 
   return (

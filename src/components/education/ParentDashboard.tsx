@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { GuardianChildSummary, DigitalEducationReceipt } from '../../types/education';
 import { educationService } from '../../services/educationService';
 import { DigitalReceiptModal } from './DigitalReceiptModal';
+import { useTranslation } from '../../context/LanguageContext';
 import {
   Users,
   GraduationCap,
@@ -21,6 +22,7 @@ interface ParentDashboardProps {
 }
 
 export const ParentDashboard: React.FC<ParentDashboardProps> = ({ onPayForChild }) => {
+  const { t } = useTranslation();
   const [children, setChildren] = useState<GuardianChildSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeReceipt, setActiveReceipt] = useState<DigitalEducationReceipt | null>(null);
@@ -57,11 +59,11 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({ onPayForChild 
   const totalFamilyPaid = children.reduce((sum, c) => sum + c.totalPaidFiat, 0);
 
   const tierBadgeLabels: Record<string, string> = {
-    early_childhood: 'Early Years / Nursery',
-    primary: 'Primary Basic Education',
-    secondary: 'Secondary (JSS / SSS)',
-    tertiary: 'Higher Education / University',
-    technical_vocational: 'Vocational & Tech'
+    early_childhood: t('education.parent.earlyYears'),
+    primary: t('education.parent.primary'),
+    secondary: t('education.parent.secondary'),
+    tertiary: t('education.parent.higher'),
+    technical_vocational: t('education.parent.vocational')
   };
 
   return (
@@ -72,30 +74,30 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({ onPayForChild 
           <div>
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold text-amber-400 uppercase tracking-wider bg-amber-950/60 border border-amber-800/60 px-2.5 py-0.5 rounded-full">
-                Parent & Guardian Portal
+                {t('education.parent.portal')}
               </span>
-              <span className="text-xs text-slate-400">Account: Authenticated Pioneer</span>
+              <span className="text-xs text-slate-400">{t('education.parent.account')}</span>
             </div>
-            <h3 className="text-xl font-black text-white mt-1.5">Family Education Dashboard</h3>
+            <h3 className="text-xl font-black text-white mt-1.5">{t('education.parent.dashboard')}</h3>
             <p className="text-xs text-slate-400 mt-0.5">
-              Consolidated academic and fee records for your children from Early Childhood through University.
+              {t('education.parent.description')}
             </p>
           </div>
 
           {/* Quick Metrics */}
           <div className="flex gap-3 bg-slate-950 p-3 rounded-xl border border-slate-800 text-xs">
             <div>
-              <span className="text-slate-400 block mb-0.5">Learners Enrolled</span>
-              <span className="text-base font-bold text-white">{children.length} Children</span>
+              <span className="text-slate-400 block mb-0.5">{t('education.parent.learners')}</span>
+              <span className="text-base font-bold text-white">{children.length} {t('education.parent.children')}</span>
             </div>
             <div className="h-8 w-px bg-slate-800" />
             <div>
-              <span className="text-slate-400 block mb-0.5">Total Settled</span>
+              <span className="text-slate-400 block mb-0.5">{t('education.parent.totalSettled')}</span>
               <span className="text-base font-bold text-emerald-400">${totalFamilyPaid.toFixed(2)}</span>
             </div>
             <div className="h-8 w-px bg-slate-800" />
             <div>
-              <span className="text-slate-400 block mb-0.5">Outstanding Balance</span>
+              <span className="text-slate-400 block mb-0.5">{t('education.parent.outstanding')}</span>
               <span className="text-base font-bold text-amber-400">${totalFamilyOutstanding.toFixed(2)}</span>
             </div>
           </div>
@@ -147,14 +149,14 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({ onPayForChild 
                         : 'bg-emerald-950 text-emerald-300 border border-emerald-800'
                     }`}
                   >
-                    {hasBalance ? 'Balance Due' : 'Cleared'}
+                    {hasBalance ? t('education.parent.balanceDue') : t('education.parent.cleared')}
                   </span>
                 </div>
 
                 {/* Academic & Financial Status Grid */}
                 <div className="grid grid-cols-3 gap-2 bg-slate-950 p-3 rounded-xl border border-slate-800/80 text-xs">
                   <div>
-                    <span className="text-slate-500 text-[10px] block">Session / Term</span>
+                    <span className="text-slate-500 text-[10px] block">{t('education.parent.sessionTerm')}</span>
                     <span className="text-slate-200 font-medium text-[11px] truncate block">
                       {child.academicSession}
                     </span>
@@ -162,11 +164,11 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({ onPayForChild 
                   </div>
 
                   <div>
-                    <span className="text-slate-500 text-[10px] block">Billed / Paid</span>
+                    <span className="text-slate-500 text-[10px] block">{t('education.parent.billedPaid')}</span>
                     <span className="text-slate-200 font-medium text-[11px] block">
                       ${child.totalBilledFiat} / <span className="text-emerald-400">${child.totalPaidFiat}</span>
                     </span>
-                    <span className="text-slate-500 text-[10px] block">{child.activeInvoiceCount} Active Invoice</span>
+                    <span className="text-slate-500 text-[10px] block">{child.activeInvoiceCount} {t('education.parent.activeInvoice')}</span>
                   </div>
 
                   <div>
@@ -179,7 +181,7 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({ onPayForChild 
                       ${child.outstandingBalanceFiat.toFixed(2)}
                     </span>
                     {child.nextDueDate && (
-                      <span className="text-[10px] text-slate-500 block">Due: {child.nextDueDate}</span>
+                      <span className="text-[10px] text-slate-500 block">{t('education.parent.due')} {child.nextDueDate}</span>
                     )}
                   </div>
                 </div>
@@ -192,7 +194,7 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({ onPayForChild 
                       className="py-2 px-3 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-xl transition flex items-center gap-1"
                     >
                       <Receipt className="w-3.5 h-3.5 text-emerald-400" />
-                      <span>Latest Receipt</span>
+                      <span>{t('education.parent.latestReceipt')}</span>
                     </button>
                   )}
 
@@ -201,13 +203,13 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({ onPayForChild 
                       onClick={() => onPayForChild && onPayForChild(child)}
                       className="flex-1 py-2 px-3 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold rounded-xl transition shadow-md shadow-amber-500/10 flex items-center justify-center gap-1.5"
                     >
-                      <span>Pay Fees (${child.outstandingBalanceFiat.toFixed(2)})</span>
+                      <span>{t('education.parent.payFees')} (${child.outstandingBalanceFiat.toFixed(2)})</span>
                       <ChevronRight className="w-3.5 h-3.5" />
                     </button>
                   ) : (
                     <div className="flex-1 text-center py-2 text-xs text-emerald-400 font-medium flex items-center justify-center gap-1">
                       <ShieldCheck className="w-4 h-4" />
-                      <span>All Fees Cleared for Current Term</span>
+                      <span>{t('education.parent.allFeesCleared')}</span>
                     </div>
                   )}
                 </div>
