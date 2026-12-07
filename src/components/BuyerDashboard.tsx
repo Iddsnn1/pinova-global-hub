@@ -194,7 +194,7 @@ export const BuyerDashboard: React.FC<BuyerDashboardProps> = ({
                         <div>
                           <h4 className="font-bold text-xs text-slate-900 dark:text-slate-100">{item.product.title}</h4>
                           <p className="text-[11px] text-slate-400">
-                            {t('buyer.seller')}: <span className="font-semibold text-purple-600 dark:text-purple-400">{item.product.sellerDisplayName || item.product.sellerName}</span> • Qty: {item.quantity}
+                            {t('buyer.seller')}: <span className="font-semibold text-purple-600 dark:text-purple-400">{item.product.sellerDisplayName || item.product.sellerName}</span> • {t('buyer.quantity')}: {item.quantity}
                           </p>
                         </div>
                       </div>
@@ -216,7 +216,7 @@ export const BuyerDashboard: React.FC<BuyerDashboardProps> = ({
                   {order.trackingNumber ? (
                     <div className="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300">
                       <Truck className="w-4 h-4 text-indigo-500" />
-                      <span>Carrier: <strong>{order.carrier}</strong> | Tracking: <strong className="font-mono text-indigo-600 dark:text-indigo-400">{order.trackingNumber}</strong></span>
+                      <span>{t('buyer.carrier')}: <strong>{order.carrier}</strong> | {t('buyer.tracking')}: <strong className="font-mono text-indigo-600 dark:text-indigo-400">{order.trackingNumber}</strong></span>
                     </div>
                   ) : (
                     <div className="text-xs text-slate-400 italic">{t('buyer.noTrackingRequired')}</div>
