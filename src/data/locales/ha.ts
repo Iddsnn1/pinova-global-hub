@@ -1065,5 +1065,8 @@ export const haDictionary: TranslationDictionary = {
   'security.extra.accountErasureNotice': "Wannan aiki yana fara gogewar asusu a matakai cikin kwanaki 30. Za a share bayanan bayanan martabarka tare da kiyaye bayanan mu'amaloli da doka ke buƙata.",
   'security.extra.deleteConfirmation': "DELETE",
   'security.extra.confirmErasure': "Tabbatar da Gogewa",
+  'buyer.quantity': "Adadi",
+  'buyer.carrier': "Mai jigilar kaya",
+  'buyer.tracking': "Lambar bin diddigi",
   'common.done': "An Kammala",
 };
