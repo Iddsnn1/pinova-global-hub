@@ -1087,7 +1087,7 @@ export const EnterpriseSecurityView: React.FC<EnterpriseSecurityViewProps> = () 
               <Search className="w-4 h-4 text-slate-400 shrink-0" />
               <input
                 type="text"
-                placeholder="Search action, actor, or details..."
+                placeholder={t('security.extra.searchAudit')}
                 value={auditSearchQuery}
                 onChange={(e) => setAuditSearchQuery(e.target.value)}
                 className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-purple-500"
@@ -1249,7 +1249,7 @@ export const EnterpriseSecurityView: React.FC<EnterpriseSecurityViewProps> = () 
                 
                 <input
                   type="text"
-                  placeholder="Enter 6-digit code from app..."
+                  placeholder={t('security.extra.enterMfaCode')}
                   value={mfaCodeInput}
                   onChange={(e) => setMfaCodeInput(e.target.value)}
                   className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2 text-center text-white font-mono text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
@@ -1259,7 +1259,7 @@ export const EnterpriseSecurityView: React.FC<EnterpriseSecurityViewProps> = () 
                   onClick={handleVerifyMfaCode}
                   className="w-full py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs shadow-md shadow-purple-600/30"
                 >
-                  Verify Code & Enable MFA
+                  {t('security.extra.verifyEnableMfa')}
                 </button>
               </div>
             ) : (
@@ -1312,7 +1312,7 @@ export const EnterpriseSecurityView: React.FC<EnterpriseSecurityViewProps> = () 
                 <label className="text-slate-300 font-bold block mb-1">{t('security.ui.54')}</label>
                 <input
                   type="text"
-                  placeholder="e.g. prod-008 or user_xyz"
+                  placeholder={t('security.extra.reportTargetPlaceholder')}
                   value={reportTargetId}
                   onChange={(e) => setReportTargetId(e.target.value)}
                   className="w-full bg-slate-950 border border-slate-800 text-white rounded-xl px-3 py-2"
@@ -1337,7 +1337,7 @@ export const EnterpriseSecurityView: React.FC<EnterpriseSecurityViewProps> = () 
                 <label className="text-slate-300 font-bold block mb-1">{t('security.ui.60')}</label>
                 <textarea
                   rows={3}
-                  placeholder="Describe the suspicious behavior or policy violation..."
+                  placeholder={t('security.extra.reportDetailsPlaceholder')}
                   value={reportDetails}
                   onChange={(e) => setReportDetails(e.target.value)}
                   className="w-full bg-slate-950 border border-slate-800 text-white rounded-xl px-3 py-2"
@@ -1351,13 +1351,13 @@ export const EnterpriseSecurityView: React.FC<EnterpriseSecurityViewProps> = () 
                 onClick={() => setShowNewReportModal(false)}
                 className="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs"
               >
-                Cancel
+                {t('common.cancel')}
               </button>
               <button
                 type="submit"
                 className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs"
               >
-                Submit Report
+                {t('security.extra.submitReport')}
               </button>
             </div>
           </form>
@@ -1374,14 +1374,14 @@ export const EnterpriseSecurityView: React.FC<EnterpriseSecurityViewProps> = () 
             </h3>
             
             <p className="text-xs text-slate-300 leading-relaxed">
-              This action initiates a 30-day staged account erasure. Your profile data will be purged while maintaining required legal transaction records.
+              {t('security.extra.accountErasureNotice')}
             </p>
 
             <div className="space-y-2 text-xs">
               <label className="text-slate-400 font-medium">{t('security.ui.62')}</label>
               <input
                 type="text"
-                placeholder="DELETE"
+                placeholder={t('security.extra.deleteConfirmation')}
                 value={deleteConfirmationText}
                 onChange={(e) => setDeleteConfirmationText(e.target.value)}
                 className="w-full bg-slate-950 border border-slate-800 text-white rounded-xl px-3 py-2 font-mono text-center"
@@ -1393,7 +1393,7 @@ export const EnterpriseSecurityView: React.FC<EnterpriseSecurityViewProps> = () 
                 onClick={() => setShowAccountDeleteModal(false)}
                 className="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs"
               >
-                Cancel
+                {t('common.cancel')}
               </button>
               <button
                 disabled={deleteConfirmationText !== 'DELETE'}
@@ -1406,7 +1406,7 @@ export const EnterpriseSecurityView: React.FC<EnterpriseSecurityViewProps> = () 
                   deleteConfirmationText === 'DELETE' ? 'bg-rose-600 text-white hover:bg-rose-500' : 'bg-slate-800 text-slate-600 cursor-not-allowed'
                 }`}
               >
-                Confirm Erasure
+                {t('security.extra.confirmErasure')}
               </button>
             </div>
           </div>
