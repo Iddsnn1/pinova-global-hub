@@ -1061,7 +1061,7 @@ export const haDictionary: TranslationDictionary = {
   'security.extra.reportDetailsPlaceholder': "Bayyana halin da ake zargi ko karya ƙa'ida...",
   'security.extra.submitReport': "Aika Rahoto",
   'security.extra.accountErasureNotice': "Wannan aiki yana fara gogewar asusu a matakai cikin kwanaki 30. Za a share bayanan bayanan martabarka tare da kiyaye bayanan mu'amaloli da doka ke buƙata.",
-  'security.extra.deleteConfirmation': "GOGE",
+  'security.extra.deleteConfirmation': "DELETE",
   'security.extra.confirmErasure': "Tabbatar da Gogewa",
   'common.done': "An Kammala",
 };
