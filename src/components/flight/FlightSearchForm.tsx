@@ -42,9 +42,9 @@ export const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
   const [departureDate, setDepartureDate] = useState<string>(initialCriteria?.departureDate || defaultFutureDep);
   const [returnDate, setReturnDate] = useState<string>(initialCriteria?.returnDate || defaultFutureRet);
 
-  const [adults, set{t('flight.adults')}] = useState<number>(initialCriteria?.passengers?.adults || 1);
-  const [childrenCount, set{t('flight.children')}Count] = useState<number>(initialCriteria?.passengers?.children || 0);
-  const [infantsCount, set{t('flight.infants')}Count] = useState<number>(initialCriteria?.passengers?.infants || 0);
+  const [adults, setAdults] = useState<number>(initialCriteria?.passengers?.adults || 1);
+  const [childrenCount, setChildrenCount] = useState<number>(initialCriteria?.passengers?.children || 0);
+  const [infantsCount, setInfantsCount] = useState<number>(initialCriteria?.passengers?.infants || 0);
   const [cabinClass, setCabinClass] = useState<CabinClass>(initialCriteria?.cabinClass || 'economy');
 
   // Passenger Dropdown open state
@@ -77,7 +77,7 @@ export const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const total{t('flight.passengers')} = adults + childrenCount + infantsCount;
+  const totalPassengers = adults + childrenCount + infantsCount;
 
   const handleSwapAirports = () => {
     const temp = originCode;
@@ -166,7 +166,7 @@ export const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
                   : 'bg-slate-800 text-slate-400 hover:text-white'
               }`}
             >
-              {t('flight.oneWay')}
+              One Way
             </button>
             <button
               type="button"
@@ -177,7 +177,7 @@ export const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
                   : 'bg-slate-800 text-slate-400 hover:text-white'
               }`}
             >
-              {t('flight.roundTrip')}
+              Round Trip
             </button>
           </div>
 
@@ -194,7 +194,7 @@ export const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
               <option value="first">{t('flight.first')}</option>
             </select>
 
-            {/* {t('flight.passengers')} Selector Popover Trigger */}
+            {/* Passengers Selector Popover Trigger */}
             <div className="relative" ref={passengerRef}>
               <button
                 type="button"
@@ -202,17 +202,17 @@ export const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
                 className="bg-slate-800 hover:bg-slate-700/80 border border-slate-700 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-200 flex items-center gap-1.5 transition-colors"
               >
                 <Users className="w-3.5 h-3.5 text-purple-400" />
-                <span>{total{t('flight.passengers')}} Passenger{total{t('flight.passengers')} > 1 ? 's' : ''}</span>
+                <span>{totalPassengers} {t(totalPassengers > 1 ? 'flight.passengersPlural' : 'flight.passengers')}</span>
                 <ChevronDown className="w-3 h-3 text-slate-400" />
               </button>
 
               {showPassengerPopover && (
                 <div className="absolute right-0 mt-2 w-64 bg-slate-900 border border-slate-700 rounded-2xl p-4 shadow-2xl z-30 space-y-3">
                   <div className="text-xs font-bold text-slate-300 border-b border-slate-800 pb-2">
-                    {t('flight.passengers')}
+                    {t('flight.passengersPlural')}
                   </div>
 
-                  {/* {t('flight.adults')} */}
+                  {/* Adults */}
                   <div className="flex items-center justify-between text-xs">
                     <div>
                       <div className="font-bold text-white">{t('flight.adults')}</div>
@@ -222,7 +222,7 @@ export const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
                       <button
                         type="button"
                         disabled={adults <= 1}
-                        onClick={() => set{t('flight.adults')}(Math.max(1, adults - 1))}
+                        onClick={() => setAdults(Math.max(1, adults - 1))}
                         className="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-white font-bold"
                       >
                         -
@@ -230,8 +230,8 @@ export const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
                       <span className="w-4 text-center font-bold text-white">{adults}</span>
                       <button
                         type="button"
-                        disabled={total{t('flight.passengers')} >= 9}
-                        onClick={() => set{t('flight.adults')}(adults + 1)}
+                        disabled={totalPassengers >= 9}
+                        onClick={() => setAdults(adults + 1)}
                         className="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-white font-bold"
                       >
                         +
@@ -239,7 +239,7 @@ export const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
                     </div>
                   </div>
 
-                  {/* {t('flight.children')} */}
+                  {/* Children */}
                   <div className="flex items-center justify-between text-xs">
                     <div>
                       <div className="font-bold text-white">{t('flight.children')}</div>
@@ -249,7 +249,7 @@ export const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
                       <button
                         type="button"
                         disabled={childrenCount <= 0}
-                        onClick={() => set{t('flight.children')}Count(Math.max(0, childrenCount - 1))}
+                        onClick={() => setChildrenCount(Math.max(0, childrenCount - 1))}
                         className="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-white font-bold"
                       >
                         -
@@ -257,8 +257,8 @@ export const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
                       <span className="w-4 text-center font-bold text-white">{childrenCount}</span>
                       <button
                         type="button"
-                        disabled={total{t('flight.passengers')} >= 9}
-                        onClick={() => set{t('flight.children')}Count(childrenCount + 1)}
+                        disabled={totalPassengers >= 9}
+                        onClick={() => setChildrenCount(childrenCount + 1)}
                         className="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-white font-bold"
                       >
                         +
@@ -266,7 +266,7 @@ export const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
                     </div>
                   </div>
 
-                  {/* {t('flight.infants')} */}
+                  {/* Infants */}
                   <div className="flex items-center justify-between text-xs">
                     <div>
                       <div className="font-bold text-white">{t('flight.infants')}</div>
@@ -276,7 +276,7 @@ export const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
                       <button
                         type="button"
                         disabled={infantsCount <= 0}
-                        onClick={() => set{t('flight.infants')}Count(Math.max(0, infantsCount - 1))}
+                        onClick={() => setInfantsCount(Math.max(0, infantsCount - 1))}
                         className="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-white font-bold"
                       >
                         -
@@ -284,8 +284,8 @@ export const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
                       <span className="w-4 text-center font-bold text-white">{infantsCount}</span>
                       <button
                         type="button"
-                        disabled={infantsCount >= adults || total{t('flight.passengers')} >= 9}
-                        onClick={() => set{t('flight.infants')}Count(infantsCount + 1)}
+                        disabled={infantsCount >= adults || totalPassengers >= 9}
+                        onClick={() => setInfantsCount(infantsCount + 1)}
                         className="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-white font-bold"
                       >
                         +
