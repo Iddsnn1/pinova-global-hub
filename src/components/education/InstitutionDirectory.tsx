@@ -378,7 +378,7 @@ export const InstitutionDirectory: React.FC<InstitutionDirectoryProps> = ({
                 onChange={(e) => setSelectedSubdivision(e.target.value)}
                 className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200 focus:outline-none focus:border-amber-500"
               >
-                <option value="all">All {subdivisionInfo?.subdivisionName ? `${subdivisionInfo.subdivisionName}s` : t('education.directory.allRegions')}</option>
+                <option value="all">{t('education.directory.all')} {subdivisionInfo?.subdivisionName ? `${subdivisionInfo.subdivisionName}s` : t('education.directory.allRegions')}</option>
                 {availableSubdivisions.map((sub) => (
                   <option key={sub} value={sub}>
                     {sub}
