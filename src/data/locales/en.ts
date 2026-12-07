@@ -1727,7 +1727,7 @@ export const enDictionary: TranslationDictionary = {
   'country.kenya': "Kenya",
   'country.japan': "Japan",
   'country.germany': "Germany",
-  'country.brazil': "Brazil"
+  'country.brazil': "Brazil",
   // Additional education, developer and security localization
   'education.directory.extra.institutionType': "Institution Type",
   'education.directory.extra.ownership': "Ownership",
