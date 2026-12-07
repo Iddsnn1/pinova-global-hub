@@ -169,7 +169,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
           <div className="p-4 border-t border-slate-800 bg-slate-950/80 text-[11px] text-slate-400 flex items-center justify-between">
             <span className="flex items-center gap-1.5 text-emerald-400 font-medium">
               <ShieldCheck className="w-3.5 h-3.5" />
-              PSTP Security Shield Active
+              {t('notifications.securityShieldActive')}
             </span>
             {onTrackOrder && (
               <button
