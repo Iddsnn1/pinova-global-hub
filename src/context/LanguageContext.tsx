@@ -197,6 +197,10 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         navigator.language || (navigator as any).userLanguage || ''
       ].filter(Boolean)));
 
+      let firstUncataloguedLocale: string | null = null;
+
+      // Respect the complete browser preference list before creating a dynamic locale.
+      // An unsupported first preference must not hide a later supported language.
       for (const browserLocale of browserLocales) {
         const normalized = browserLocale.replace('_', '-');
         const direct = languages.find((l) => l.code.toLowerCase() === normalized.toLowerCase() && l.enabled);
@@ -206,9 +210,13 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         const prefixMatch = languages.find((l) => l.code.toLowerCase() === prefix && l.enabled);
         if (prefixMatch) return prefixMatch;
 
-        if (prefix && /^[a-z]{2,3}$/.test(prefix)) {
-          return createBrowserLanguageMeta(normalized);
+        if (!firstUncataloguedLocale && prefix && /^[a-z]{2,3}$/.test(prefix)) {
+          firstUncataloguedLocale = normalized;
         }
+      }
+
+      if (firstUncataloguedLocale) {
+        return createBrowserLanguageMeta(firstUncataloguedLocale);
       }
     } catch (err) {
       console.warn('Language detection error:', err);
