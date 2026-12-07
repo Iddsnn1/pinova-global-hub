@@ -915,13 +915,13 @@ export const FlexibleUtilityModal: React.FC<FlexibleUtilityModalProps> = ({
                 {countrySearchQuery.trim() !== '' && (
                   <div className="p-2.5 bg-white dark:bg-slate-900 rounded-xl border border-purple-200 dark:border-purple-900/50 space-y-1.5">
                     <div className="flex items-center justify-between text-[11px] font-bold text-slate-500">
-                      <span>{t('utilities.searchResultsCount', { count: filteredGlobalCountries.length })}</span>
+                      <span>{t('utilities.countrySearchResultsCount', { count: filteredGlobalCountries.length })}</span>
                       <button
                         type="button"
                         onClick={() => setCountrySearchQuery('')}
                         className="text-purple-600 dark:text-purple-400 hover:underline text-[10px]"
                       >
-                        {t('utilities.clearSearch')}
+                        {t('utilities.clearCountrySearch')}
                       </button>
                     </div>
                     {filteredGlobalCountries.length === 0 ? (
