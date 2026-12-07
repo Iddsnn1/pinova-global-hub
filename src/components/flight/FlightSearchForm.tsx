@@ -105,7 +105,7 @@ export const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
     e.preventDefault();
     if (!originCode || !destinationCode) return;
     if (originCode === destinationCode) {
-      alert('Origin and Destination airports cannot be the same.');
+      alert(t('flight.sameAirportError'));
       return;
     }
 
