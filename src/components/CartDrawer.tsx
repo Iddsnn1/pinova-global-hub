@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { formatPiAmount } from '../utils/formatters';
 import { X, Trash2, ShoppingBag, ShieldCheck, Tag, ArrowRight, Check } from 'lucide-react';
 import { OrderItem, Coupon } from '../types';
+import { useTranslation } from '../context/LanguageContext';
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -22,6 +23,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   onProceedToCheckout,
   coupons
 }) => {
+  const { t } = useTranslation();
   const [couponCode, setCouponCode] = useState('');
   const [appliedCoupon, setAppliedCoupon] = useState<Coupon | null>(null);
   const [couponError, setCouponError] = useState('');
@@ -67,7 +69,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     return acc + price * item.quantity;
   }, 0);
 
-  const eligibleCouponSubtotal = appliedCoupon?.sellerUsername
+  const eligibleCoupon{t('cart.subtotal')} = appliedCoupon?.sellerUsername
     ? cartItems.reduce((acc, item) => {
         if (item.product.sellerId !== appliedCoupon.sellerUsername) return acc;
         const price = item.product.discountPercent
@@ -76,17 +78,17 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         return acc + price * item.quantity;
       }, 0)
     : subtotalPi;
-  const discountAmount = appliedCoupon ? (eligibleCouponSubtotal * appliedCoupon.discountPercent) / 100 : 0;
+  const discountAmount = appliedCoupon ? (eligibleCoupon{t('cart.subtotal')} * appliedCoupon.discountPercent) / 100 : 0;
   const totalPi = Math.max(0, subtotalPi - discountAmount);
 
-  const handleApplyCoupon = () => {
+  const handle{t('common.apply')}Coupon = () => {
     setCouponError('');
     const matched = availableCoupons.find((c) => c.code.toUpperCase() === couponCode.trim().toUpperCase() && c.active && Date.parse(c.expiresAt) > Date.now());
     if (!matched) {
-      setCouponError('Invalid coupon code');
+      setCouponError('{t('cart.invalidCoupon')}');
       return;
     }
-    const eligibleSubtotal = matched.sellerUsername
+    const eligible{t('cart.subtotal')} = matched.sellerUsername
       ? cartItems.reduce((acc, item) => {
           if (item.product.sellerId !== matched.sellerUsername) return acc;
           const price = item.product.discountPercent
@@ -95,8 +97,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
           return acc + price * item.quantity;
         }, 0)
       : subtotalPi;
-    if (eligibleSubtotal < matched.minSpendPi) {
-      setCouponError(`Minimum spend of ${matched.minSpendPi} π required`);
+    if (eligible{t('cart.subtotal')} < matched.minSpendPi) {
+      setCouponError(t('cart.minimumSpend', { amount: matched.minSpendPi }));
       return;
     }
     setAppliedCoupon(matched);
@@ -111,7 +113,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
           <div className="p-6 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <ShoppingBag className="w-5 h-5 text-purple-600 dark:text-purple-400" />
-              <h2 className="font-bold text-lg text-slate-900 dark:text-slate-100">Your Pi Checkout Cart</h2>
+              <h2 className="font-bold text-lg text-slate-900 dark:text-slate-100">{t('cart.title')}</h2>
               <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300">
                 {cartItems.length} items
               </span>
@@ -131,8 +133,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 <div className="w-16 h-16 rounded-full bg-purple-50 dark:bg-purple-950/60 mx-auto flex items-center justify-center text-purple-600 dark:text-purple-400">
                   <ShoppingBag className="w-8 h-8" />
                 </div>
-                <p className="font-bold text-slate-800 dark:text-slate-200">Your cart is empty</p>
-                <p className="text-xs text-slate-400">Explore products across physical goods, airtime, and digital keys!</p>
+                <p className="font-bold text-slate-800 dark:text-slate-200">{t('cart.empty')}</p>
+                <p className="text-xs text-slate-400">{t('cart.emptyDescription')}</p>
               </div>
             ) : (
               cartItems.map((item) => {
@@ -158,7 +160,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                       
                       {item.customDetails?.phoneNumber && (
                         <p className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">
-                          Phone: {item.customDetails.phoneNumber}
+                          {t('cart.phone')}: {item.customDetails.phoneNumber}
                         </p>
                       )}
 
@@ -188,7 +190,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     <button
                       onClick={() => onRemoveItem(item.product.id)}
                       className="p-1.5 text-slate-400 hover:text-red-500 transition-colors"
-                      title="Remove Item"
+                      title={t('common.remove')}
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -205,7 +207,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               {/* Shipping Country Selector */}
               <div className="space-y-1">
                 <label className="text-[11px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
-                  Destination Country:
+                  {t('cart.destinationCountry')}
                 </label>
                 <select
                   value={shippingCountry}
@@ -220,7 +222,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   <option value="Japan">Japan</option>
                   <option value="Germany">Germany</option>
                   <option value="Brazil">Brazil</option>
-                  <option value="Global Automated Digital">Global Automated Digital</option>
+                  <option value="{t('cart.globalDigital')}">Global Automated Digital</option>
                 </select>
               </div>
 
@@ -231,17 +233,17 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     <Tag className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
                     <input
                       type="text"
-                      placeholder="Promo Code (e.g. PINOVA10)"
+                      placeholder={t('cart.promoPlaceholder')}
                       value={couponCode}
                       onChange={(e) => setCouponCode(e.target.value)}
                       className="w-full pl-9 pr-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-semibold uppercase focus:ring-2 focus:ring-purple-500 outline-none"
                     />
                   </div>
                   <button
-                    onClick={handleApplyCoupon}
+                    onClick={handle{t('common.apply')}Coupon}
                     className="px-3 py-1.5 bg-slate-900 dark:bg-slate-800 text-white font-bold text-xs rounded-xl hover:bg-purple-600 transition-colors"
                   >
-                    Apply
+                    {t('common.apply')}
                   </button>
                 </div>
 
@@ -256,7 +258,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               {/* Price Calculation Breakdown */}
               <div className="space-y-2 text-xs text-slate-600 dark:text-slate-400 border-t border-slate-200 dark:border-slate-800 pt-3">
                 <div className="flex justify-between">
-                  <span>Subtotal</span>
+                  <span>{t('cart.subtotal')}</span>
                   <span className="font-bold text-slate-900 dark:text-slate-100">{formatPiAmount(subtotalPi)} π</span>
                 </div>
 
@@ -268,12 +270,12 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 )}
 
                 <div className="flex justify-between text-slate-500">
-                  <span>Buyer Protection Fee</span>
+                  <span>{t('cart.buyerProtectionFee')}</span>
                   <span className="font-bold text-emerald-500">0.00 π (FREE)</span>
                 </div>
 
                 <div className="flex justify-between text-base font-black text-slate-900 dark:text-slate-100 pt-2 border-t border-slate-200 dark:border-slate-800">
-                  <span>Total Order Amount</span>
+                  <span>{t('cart.totalOrderAmount')}</span>
                   <span className="text-amber-500 text-lg">{formatPiAmount(totalPi)} π</span>
                 </div>
               </div>
@@ -281,7 +283,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               {/* Order Protection Notice */}
               <div className="p-2.5 rounded-xl bg-purple-50 dark:bg-purple-950/60 border border-purple-200 dark:border-purple-800/60 flex items-center gap-2 text-[11px] text-purple-700 dark:text-purple-300">
                 <ShieldCheck className="w-4 h-4 flex-shrink-0 text-purple-600 dark:text-purple-400" />
-                <span>PiNova Order Protection verifies and protects your payment through the official Pi Network platform.</span>
+                <span>{t('cart.protectionNotice')}</span>
               </div>
 
               {/* Checkout Button */}
@@ -292,7 +294,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 }}
                 className="w-full py-3 rounded-2xl bg-gradient-to-r from-purple-600 via-indigo-600 to-amber-500 text-white font-extrabold text-sm shadow-xl shadow-purple-500/20 hover:opacity-95 transition-opacity flex items-center justify-center gap-2"
               >
-                <span>Proceed to Pi Payment Checkout</span>
+                <span>{t('cart.proceedToCheckout')}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>
