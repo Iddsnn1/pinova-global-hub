@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useTranslation } from '../../context/LanguageContext';
 import { 
   X, 
   Smartphone, 
@@ -133,6 +134,7 @@ export const FlexibleUtilityModal: React.FC<FlexibleUtilityModalProps> = ({
   initialState,
   isEmbedded = false
 }) => {
+  const { t } = useTranslation();
   // Navigation & Category state
   const [selectedCategory, setSelectedCategory] = useState<UtilityCategoryType>(defaultCategory);
   
@@ -394,38 +396,24 @@ export const FlexibleUtilityModal: React.FC<FlexibleUtilityModalProps> = ({
 
   // Utility specific field labels
   const getUtilityFieldLabel = (): string => {
-    if (selectedCategory === 'airtime' || selectedCategory === 'data') {
-      return 'Mobile Number';
-    }
-    if (selectedCategory === 'electricity') {
-      return 'Meter Number';
-    }
-    if (selectedCategory === 'cable') {
-      return 'Smartcard / IUC Number';
-    }
-    if (selectedCategory === 'internet') {
-      return 'Account / Phone Number';
-    }
-    if (selectedCategory === 'education' || selectedCategory === 'exam') {
-      return 'Student / Candidate Details';
-    }
-    if (selectedCategory === 'water') {
-      return 'Customer / Meter Account';
-    }
-    if (selectedCategory === 'government') {
-      return 'RRR / Invoice Reference';
-    }
-    return selectedProvider?.accountLabel || 'Account Details';
+    if (selectedCategory === 'airtime' || selectedCategory === 'data') return t('utilities.field.mobileNumber');
+    if (selectedCategory === 'electricity') return t('utilities.field.meterNumber');
+    if (selectedCategory === 'cable') return t('utilities.field.smartcardNumber');
+    if (selectedCategory === 'internet') return t('utilities.field.accountPhoneNumber');
+    if (selectedCategory === 'education' || selectedCategory === 'exam') return t('utilities.field.studentCandidateDetails');
+    if (selectedCategory === 'water') return t('utilities.field.customerMeterAccount');
+    if (selectedCategory === 'government') return t('utilities.field.invoiceReference');
+    return selectedProvider?.accountLabel || t('utilities.field.accountDetails');
   };
 
   // Provider title
   const getProviderSelectionTitle = (): string => {
-    if (selectedCategory === 'airtime' || selectedCategory === 'data') return 'Choose your network';
-    if (selectedCategory === 'electricity') return 'Choose electricity provider';
-    if (selectedCategory === 'cable') return 'Choose cable TV provider';
-    if (selectedCategory === 'education' || selectedCategory === 'exam') return 'Choose education provider or examination board';
-    if (selectedCategory === 'giftcard') return 'Choose gift card brand';
-    return 'Choose service provider';
+    if (selectedCategory === 'airtime' || selectedCategory === 'data') return t('utilities.providerTitle.network');
+    if (selectedCategory === 'electricity') return t('utilities.providerTitle.electricity');
+    if (selectedCategory === 'cable') return t('utilities.providerTitle.cableTv');
+    if (selectedCategory === 'education' || selectedCategory === 'exam') return t('utilities.providerTitle.education');
+    if (selectedCategory === 'giftcard') return t('utilities.providerTitle.giftCard');
+    return t('utilities.providerTitle.service');
   };
 
   // Account Validation Handler via Provider Abstraction Adapter
@@ -678,10 +666,10 @@ export const FlexibleUtilityModal: React.FC<FlexibleUtilityModalProps> = ({
             </div>
             <div>
               <div className="text-xs font-black text-amber-300 uppercase tracking-wider">
-                Global Services
+                {t('utilities.globalServices')}
               </div>
               <h2 className="text-base sm:text-lg font-black text-white">
-                {UTILITY_CATEGORY_META[selectedCategory]?.title || selectedCategory}
+                {t(`utilities.category.${selectedCategory}.name`, undefined, UTILITY_CATEGORY_META[selectedCategory]?.title || selectedCategory)}
               </h2>
             </div>
           </div>
@@ -899,14 +887,14 @@ export const FlexibleUtilityModal: React.FC<FlexibleUtilityModalProps> = ({
                     }`}
                   >
                     <span>🌐</span>
-                    <span>Global Services</span>
+                    <span>{t('utilities.globalServices')}</span>
                   </button>
 
                   <div className="relative flex-1">
                     <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                     <input
                       type="text"
-                      placeholder="Search all 190+ countries (e.g. Canada, Germany, Japan, Nigeria, +44)..."
+                      placeholder={t('utilities.searchCountriesPlaceholder')}
                       value={countrySearchQuery}
                       onChange={(e) => setCountrySearchQuery(e.target.value)}
                       className="w-full pl-9 pr-8 py-2 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500/30 transition-all"
@@ -927,18 +915,18 @@ export const FlexibleUtilityModal: React.FC<FlexibleUtilityModalProps> = ({
                 {countrySearchQuery.trim() !== '' && (
                   <div className="p-2.5 bg-white dark:bg-slate-900 rounded-xl border border-purple-200 dark:border-purple-900/50 space-y-1.5">
                     <div className="flex items-center justify-between text-[11px] font-bold text-slate-500">
-                      <span>Search Results ({filteredGlobalCountries.length} countries found)</span>
+                      <span>{t('utilities.countrySearchResultsCount', { count: filteredGlobalCountries.length })}</span>
                       <button
                         type="button"
                         onClick={() => setCountrySearchQuery('')}
                         className="text-purple-600 dark:text-purple-400 hover:underline text-[10px]"
                       >
-                        Clear Search
+                        {t('utilities.clearCountrySearch')}
                       </button>
                     </div>
                     {filteredGlobalCountries.length === 0 ? (
                       <div className="text-xs text-amber-500 py-2 text-center">
-                        No countries found matching "{countrySearchQuery}".
+                        {t('utilities.noCountriesFound', { query: countrySearchQuery })}.
                       </div>
                     ) : (
                       <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-36 overflow-y-auto pr-1">
@@ -1016,7 +1004,7 @@ export const FlexibleUtilityModal: React.FC<FlexibleUtilityModalProps> = ({
                     }
                     return (
                       <div className="flex items-center px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-[11px] font-semibold text-slate-500">
-                        <span>Nationwide Coverage</span>
+                        <span>{t('utilities.nationwideCoverage')}</span>
                       </div>
                     );
                   })()}
@@ -1055,7 +1043,7 @@ export const FlexibleUtilityModal: React.FC<FlexibleUtilityModalProps> = ({
                       className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-purple-600 text-white text-xs font-bold shadow-md hover:bg-purple-700 transition-colors"
                     >
                       <Globe className="w-3.5 h-3.5" />
-                      <span>Explore Global Services</span>
+                      <span>{t('utilities.exploreGlobalServices')}</span>
                     </button>
                   </div>
                 ) : (
@@ -1158,7 +1146,7 @@ export const FlexibleUtilityModal: React.FC<FlexibleUtilityModalProps> = ({
                     <label className="text-xs font-bold text-slate-900 dark:text-slate-100">
                       Enter {getUtilityFieldLabel()}
                     </label>
-                    <span className="text-[10px] text-purple-600 dark:text-purple-400 font-bold uppercase">Required</span>
+                    <span className="text-[10px] text-purple-600 dark:text-purple-400 font-bold uppercase">{t('utilities.required')}</span>
                   </div>
 
                   <div className="flex gap-2">
@@ -1182,7 +1170,7 @@ export const FlexibleUtilityModal: React.FC<FlexibleUtilityModalProps> = ({
                       {isValidatingAccount ? (
                         <RefreshCw className="w-4 h-4 animate-spin" />
                       ) : (
-                        <span>Verify</span>
+                        <span>{t('utilities.verifyAccount')}</span>
                       )}
                     </button>
                   </div>
@@ -1208,7 +1196,7 @@ export const FlexibleUtilityModal: React.FC<FlexibleUtilityModalProps> = ({
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <label className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-                      Select Package / Amount
+                      {t('utilities.selectPackageAmount')}
                     </label>
 
                     <div className="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
@@ -1259,7 +1247,7 @@ export const FlexibleUtilityModal: React.FC<FlexibleUtilityModalProps> = ({
                   {purchaseMode === 'custom' && (
                     <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
                       <div className="flex justify-between text-xs">
-                        <span className="font-bold text-slate-700 dark:text-slate-300">Enter Purchase Amount</span>
+                        <span className="font-bold text-slate-700 dark:text-slate-300">{t('utilities.enterPurchaseAmount')}</span>
                         <span className="text-slate-400 font-medium">{activeFiatCurrency || 'Local currency'} ({activeFiatSymbol})</span>
                       </div>
 
@@ -1281,7 +1269,7 @@ export const FlexibleUtilityModal: React.FC<FlexibleUtilityModalProps> = ({
                   {purchaseMode === 'package' && (((selectedCategory === 'airtime' && selectedCountryCode === 'NG') || selectedProvider.packages.length > 0)) && (
                     <div className="space-y-2.5">
                       {selectedCategory === 'airtime' && selectedCountryCode === 'NG' && (
-                        <p className="text-xs text-slate-500 dark:text-slate-400">Choose a fixed airtime amount.</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">{t('utilities.chooseFixedAirtimeAmount')}</p>
                       )}
                       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                       {(selectedCategory === 'airtime' && selectedCountryCode === 'NG'
@@ -1345,7 +1333,7 @@ export const FlexibleUtilityModal: React.FC<FlexibleUtilityModalProps> = ({
 
                 <div className="space-y-2 bg-slate-950 p-3.5 rounded-2xl border border-slate-800 text-xs">
                   <div className="flex justify-between items-center text-slate-300">
-                    <span>Service Area:</span>
+                    <span>{t('utilities.serviceArea')}:</span>
                     <span className="font-bold text-white flex items-center gap-1">
                       {selectedCountryObj.flag} {selectedCountryObj.name}
                       {selectedState ? ` · ${selectedState}` : ''}
@@ -1353,12 +1341,12 @@ export const FlexibleUtilityModal: React.FC<FlexibleUtilityModalProps> = ({
                   </div>
 
                   <div className="flex justify-between items-center text-slate-300">
-                    <span>Provider:</span>
+                    <span>{t('utilities.provider')}:</span>
                     <span className="font-bold text-purple-300">{selectedProvider?.name || 'Not Selected'}</span>
                   </div>
 
                   <div className="flex justify-between items-center text-slate-300">
-                    <span>Service:</span>
+                    <span>{t('utilities.service')}:</span>
                     <span className="font-bold text-amber-300">{selectedDesignation || 'Standard'}</span>
                   </div>
 
@@ -1369,13 +1357,13 @@ export const FlexibleUtilityModal: React.FC<FlexibleUtilityModalProps> = ({
 
                   {accountValidationResult?.name && (
                     <div className="flex justify-between items-center text-slate-300">
-                      <span>Verified Name:</span>
+                      <span>{t('utilities.verifiedName')}:</span>
                       <span className="font-bold text-emerald-400 truncate max-w-[140px]">{accountValidationResult.name}</span>
                     </div>
                   )}
 
                   <div className="flex justify-between items-center text-slate-300">
-                    <span>Package / Value:</span>
+                    <span>{t('utilities.packageValue')}:</span>
                     <span className="font-bold text-white">
                       {purchaseMode === 'package' 
                         ? (selectedPackage ? `${selectedPackage.name} (${selectedPackage.fiatPrice.toFixed(2)} ${selectedPackage.currency})` : 'Package') 
@@ -1385,13 +1373,13 @@ export const FlexibleUtilityModal: React.FC<FlexibleUtilityModalProps> = ({
 
                   {hasCurrentFxQuote && (
                     <div className="flex justify-between items-center text-slate-300">
-                      <span>USD equivalent:</span>
+                      <span>{t('utilities.usdEquivalent')}:</span>
                       <span className="font-mono font-bold text-white">${fxQuote!.amountUsd.toFixed(2)} USD</span>
                     </div>
                   )}
 
                   <div className="flex justify-between items-center text-slate-300 pt-2 border-t border-slate-800">
-                    <span>PiNova reference:</span>
+                    <span>{t('utilities.pinovaReference')}:</span>
                     <span className="font-mono font-bold text-purple-400">1 π = ${piConversionConfig.piRateUsd.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD</span>
                   </div>
                 </div>

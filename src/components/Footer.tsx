@@ -34,16 +34,16 @@ export const Footer: React.FC<FooterProps> = ({ onSelectCategory, onOpenLanguage
             </p>
             <div className="flex items-center gap-2 text-xs font-semibold text-emerald-400">
               <ShieldCheck className="w-4 h-4" />
-              <span>Platform Order Protection Standard</span>
+              <span>{t('footer.pstpStandard')}</span>
             </div>
 
             {/* Permanent Transparency & Operational Notice */}
             <div className="pt-2 text-[11px] text-slate-400 leading-relaxed border-t border-slate-900 space-y-1.5">
               <p>
-                <strong>Transparency Notice:</strong> PiNova Global Hub is built on a non-custodial architecture. Payment processing relies on the Official Pi SDK v2 and Pi Platform API. PiNova never stores or manages Pi wallet private keys, recovery phrases, passphrases, blockchain infrastructure, or official Pi Network services.
+                <strong>{t('footer.transparencyHeading')}</strong> {t('footer.transparencyBody')}
               </p>
               <p>
-                <strong>Operational Notice:</strong> Certain marketplace capabilities rely on external service providers and official Pi Platform services. Feature availability and response times may vary depending on provider availability and official Pi Platform status.
+                <strong>{t('footer.operationalHeading')}</strong> {t('footer.operationalBody')}
               </p>
             </div>
 
@@ -51,7 +51,7 @@ export const Footer: React.FC<FooterProps> = ({ onSelectCategory, onOpenLanguage
             <div className="pt-2">
               <div className="text-[11px] font-semibold text-slate-400 mb-1.5 flex items-center gap-1.5">
                 <Globe className="w-3.5 h-3.5 text-amber-400" />
-                <span>Language & Region:</span>
+                <span>{t('footer.languageRegion')}</span>
               </div>
               <div className="flex items-center gap-2">
                 <LanguageSelectorDropdown variant="footer" />
@@ -60,7 +60,7 @@ export const Footer: React.FC<FooterProps> = ({ onSelectCategory, onOpenLanguage
                     onClick={onOpenLanguageModal}
                     className="px-3 py-2 text-xs font-semibold bg-slate-900 hover:bg-slate-800 border border-slate-800 text-amber-400 rounded-lg transition-colors flex items-center gap-1.5"
                   >
-                    <span>All 23 Languages</span>
+                    <span>{t('footer.allLanguages')}</span>
                   </button>
                 )}
               </div>
@@ -69,31 +69,31 @@ export const Footer: React.FC<FooterProps> = ({ onSelectCategory, onOpenLanguage
 
           {/* Column 2: Categories */}
           <div className="space-y-3">
-            <h4 className="font-bold text-xs uppercase text-slate-200 tracking-wider">Product Categories</h4>
+            <h4 className="font-bold text-xs uppercase text-slate-200 tracking-wider">{t('footer.productCategories')}</h4>
             <ul className="space-y-2 text-xs">
               <li>
                 <button onClick={() => onSelectCategory('physical')} className="hover:text-purple-400 transition-colors text-left">
-                  Physical Products & Electronics
+                  {t('footer.physicalProducts')}
                 </button>
               </li>
               <li>
                 <button onClick={() => onSelectCategory('digital')} className="hover:text-purple-400 transition-colors text-left">
-                  Digital Downloads & Source Code
+                  {t('footer.digitalDownloads')}
                 </button>
               </li>
               <li>
                 <button onClick={() => onSelectCategory('airtime')} className="hover:text-purple-400 transition-colors text-left">
-                  Airtime & Mobile Data Bundles
+                  {t('footer.airtimeData')}
                 </button>
               </li>
               <li>
                 <button onClick={() => onSelectCategory('utility')} className="hover:text-purple-400 transition-colors text-left">
-                  Electricity & Water Utility Payments
+                  {t('footer.electricityWater')}
                 </button>
               </li>
               <li>
                 <button onClick={() => onSelectCategory('giftcard')} className="hover:text-purple-400 transition-colors text-left">
-                  Amazon & Digital Gift Cards
+                  {t('footer.giftCards')}
                 </button>
               </li>
             </ul>
@@ -101,19 +101,19 @@ export const Footer: React.FC<FooterProps> = ({ onSelectCategory, onOpenLanguage
 
           {/* Column 3: Pi Ecosystem Trust */}
           <div className="space-y-3">
-            <h4 className="font-bold text-xs uppercase text-slate-200 tracking-wider">Pi Network Integration</h4>
+            <h4 className="font-bold text-xs uppercase text-slate-200 tracking-wider">{t('footer.piIntegration')}</h4>
             <ul className="space-y-2.5 text-xs">
               <li className="flex items-center gap-1.5 text-slate-300">
                 <Lock className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                <span>Official Pi SDK v2.0 Protocol</span>
+                <span>{t('footer.piSdkProtocol')}</span>
               </li>
               <li className="flex items-center gap-1.5 text-slate-300">
                 <Globe className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
-                <span>Pi Platform Server Approvals</span>
+                <span>{t('footer.serverApprovals')}</span>
               </li>
               <li className="flex items-center gap-1.5 text-slate-300">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                <span>Verified Blockchain Txid Audit</span>
+                <span>{t('footer.blockchainAudit')}</span>
               </li>
             </ul>
           </div>
@@ -138,7 +138,7 @@ export const Footer: React.FC<FooterProps> = ({ onSelectCategory, onOpenLanguage
                   <Store className="w-3.5 h-3.5" />
                 </div>
                 <h4 className="font-bold text-xs text-white group-hover:text-purple-300 transition-colors">
-                  Merchant Seller Studio
+                  {t('footer.merchantStudio')}
                 </h4>
               </div>
               <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-purple-950/80 text-purple-300 border border-purple-800/80">
@@ -147,11 +147,11 @@ export const Footer: React.FC<FooterProps> = ({ onSelectCategory, onOpenLanguage
             </div>
             
             <p className="text-[11px] text-slate-400 group-hover:text-slate-300 leading-relaxed transition-colors">
-              Enterprise management portal for verified vendors, global inventory management, and automated escrow fulfillment.
+              {t('footer.sellerStudioDescription')}
             </p>
             
             <div className="pt-1 flex items-center gap-1.5 text-xs text-purple-400 group-hover:text-purple-300 font-bold transition-colors">
-              <span>Seller Studio & Inventory Portal</span>
+              <span>{t('footer.sellerStudioPortal')}</span>
               <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
             </div>
           </div>
@@ -160,11 +160,11 @@ export const Footer: React.FC<FooterProps> = ({ onSelectCategory, onOpenLanguage
 
         {/* Bottom Line */}
         <div className="pt-6 border-t border-slate-900 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500">
-          <p>© 2026 PiNova Global Hub. Built for the Pi Network Ecosystem.</p>
+          <p>{t('footer.copyright')}</p>
           <div className="flex items-center gap-4">
-            <a href="/privacy-policy.html" className="hover:text-purple-300 transition-colors underline-offset-4 hover:underline">Privacy Policy</a>
-            <a href="/terms-of-service.html" className="hover:text-purple-300 transition-colors underline-offset-4 hover:underline">Terms of Service</a>
-            <a href="/pi-network-api-compliance.html" className="hover:text-purple-300 transition-colors underline-offset-4 hover:underline">Pi Network API Compliance</a>
+            <a href="/privacy-policy.html" className="hover:text-purple-300 transition-colors underline-offset-4 hover:underline">{t('footer.privacy')}</a>
+            <a href="/terms-of-service.html" className="hover:text-purple-300 transition-colors underline-offset-4 hover:underline">{t('footer.terms')}</a>
+            <a href="/pi-network-api-compliance.html" className="hover:text-purple-300 transition-colors underline-offset-4 hover:underline">{t('footer.apiCompliance')}</a>
           </div>
         </div>
 

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from '../../context/LanguageContext';
 import { EducationMarketplaceItem } from '../../types/education';
 import { educationService } from '../../services/educationService';
 import {
@@ -16,6 +17,7 @@ import {
 } from 'lucide-react';
 
 export const EducationMarketplace: React.FC = () => {
+  const { t } = useTranslation();
   const [items, setItems] = useState<EducationMarketplaceItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [tierFilter, setTierFilter] = useState('all');
@@ -75,16 +77,16 @@ export const EducationMarketplace: React.FC = () => {
         <div>
           <div className="flex items-center gap-2">
             <span className="text-xs font-bold text-amber-400 uppercase tracking-wider bg-amber-950/60 border border-amber-800/60 px-2.5 py-0.5 rounded-full">
-              Education Marketplace & Learning Supplies
+              {t('education.marketplaceBadge')}
             </span>
             <span className="text-xs text-emerald-400 flex items-center gap-1">
               <Truck className="w-3.5 h-3.5" />
-              <span>Verified Student Discounts</span>
+              <span>{t('education.verifiedStudentDiscounts')}</span>
             </span>
           </div>
-          <h3 className="text-xl font-black text-white mt-1.5">Learning Materials & Exam Preparation</h3>
+          <h3 className="text-xl font-black text-white mt-1.5">{t('education.learningMaterialsTitle')}</h3>
           <p className="text-xs text-slate-400 mt-0.5">
-            Learning resources matched to education levels, grades, curricula, subjects, and local education systems.
+            {t('education.learningMaterialsDescription')}
           </p>
         </div>
 
@@ -99,20 +101,20 @@ export const EducationMarketplace: React.FC = () => {
             }}
             className="bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-slate-200 focus:outline-none focus:border-amber-500"
           >
-            <option value="all">All Education Levels</option>
-            <option value="early_childhood">Early Childhood / Nursery</option>
-            <option value="primary">Primary</option>
-            <option value="secondary">Secondary</option>
-            <option value="tertiary">Higher Education / University</option>
-            <option value="technical_vocational">Technical & Vocational</option>
-            <option value="professional_continuing">Professional & Continuing</option>
+            <option value="all">{t('education.allLevels')}</option>
+            <option value="early_childhood">{t('education.earlyChildhood')}</option>
+            <option value="primary">{t('education.primaryLevel')}</option>
+            <option value="secondary">{t('education.secondaryLevel')}</option>
+            <option value="tertiary">{t('education.higherEducation')}</option>
+            <option value="technical_vocational">{t('education.technicalVocational')}</option>
+            <option value="professional_continuing">{t('education.professionalContinuing')}</option>
           </select>
 
           <input
             value={countryCodeFilter}
             onChange={(e) => setCountryCodeFilter(e.target.value.toUpperCase().slice(0, 2))}
-            placeholder="Country (e.g. NG)"
-            aria-label="Education country code"
+            placeholder={t('education.countryPlaceholder')}
+            aria-label={t('education.countryCodeLabel')}
             maxLength={2}
             className="w-28 bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-amber-500"
           />
@@ -120,32 +122,32 @@ export const EducationMarketplace: React.FC = () => {
           <input
             value={educationLevelIdFilter}
             onChange={(e) => setEducationLevelIdFilter(e.target.value)}
-            placeholder="Education level"
-            aria-label="Education level ID"
+            placeholder={t('education.educationLevelPlaceholder')}
+            aria-label={t('education.educationLevelIdLabel')}
             className="w-36 bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-amber-500"
           />
 
           <input
             value={gradeLevelFilter}
             onChange={(e) => setGradeLevelFilter(e.target.value)}
-            placeholder="Grade / Year / Class"
-            aria-label="Grade, year, or class"
+            placeholder={t('education.gradePlaceholder')}
+            aria-label={t('education.gradeLabel')}
             className="w-40 bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-amber-500"
           />
 
           <input
             value={curriculumIdFilter}
             onChange={(e) => setCurriculumIdFilter(e.target.value)}
-            placeholder="Curriculum / System"
-            aria-label="Curriculum or education system"
+            placeholder={t('education.curriculumPlaceholder')}
+            aria-label={t('education.curriculumLabel')}
             className="w-40 bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-amber-500"
           />
 
           <input
             value={subjectFilter}
             onChange={(e) => setSubjectFilter(e.target.value)}
-            placeholder="Subject / Field"
-            aria-label="Subject or field"
+            placeholder={t('education.subjectPlaceholder')}
+            aria-label={t('education.subjectLabel')}
             className="w-36 bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-amber-500"
           />
         </div>
@@ -203,7 +205,7 @@ export const EducationMarketplace: React.FC = () => {
                     className="px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs rounded-xl transition shadow-md shadow-amber-500/10 flex items-center gap-1"
                   >
                     <ShoppingBag className="w-3.5 h-3.5" />
-                    <span>Order</span>
+                    <span>{t('education.order')}</span>
                   </button>
                 </div>
               </div>

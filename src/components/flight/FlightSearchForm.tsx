@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { FlightSearchCriteria, TripType, CabinClass, AirportOption } from '../../types/flight';
 import { GLOBAL_AIRPORTS } from '../../data/flightData';
+import { useTranslation } from '../../context/LanguageContext';
 
 interface FlightSearchFormProps {
   onSearch: (criteria: FlightSearchCriteria) => void;
@@ -29,6 +30,7 @@ export const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
   apiMessage,
   initialCriteria
 }) => {
+  const { t } = useTranslation();
   const [tripType, setTripType] = useState<TripType>(initialCriteria?.tripType || 'one_way');
   const [originCode, setOriginCode] = useState<string>(initialCriteria?.origin || 'KAN');
   const [destinationCode, setDestinationCode] = useState<string>(initialCriteria?.destination || 'JED');
@@ -103,7 +105,7 @@ export const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
     e.preventDefault();
     if (!originCode || !destinationCode) return;
     if (originCode === destinationCode) {
-      alert('Origin and Destination airports cannot be the same.');
+      alert(t('flight.sameAirportError'));
       return;
     }
 
@@ -132,20 +134,20 @@ export const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-extrabold text-xs text-white">Global Flight Services</span>
+              <span className="font-extrabold text-xs text-white">{t('flight.globalServices')}</span>
               <span className="text-[10px] font-black px-2 py-0.5 rounded-full border bg-purple-500/20 text-purple-300 border-purple-500/40">
-                GDS & CARRIER NETWORK
+                {t('flight.gdsCarrierNetwork')}
               </span>
             </div>
             <p className="text-[11px] text-slate-400 mt-0.5">
-              Direct international airline ticketing with Pi Network Escrow protection.
+              {t('flight.description')}
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-1.5 text-xs text-amber-400 font-bold self-start sm:self-auto bg-slate-900 px-3 py-1.5 rounded-xl border border-slate-800">
           <ShieldCheck className="w-4 h-4 text-purple-400" />
-          <span>PSTP Escrow Protected</span>
+          <span>{t('flight.pstpProtected')}</span>
         </div>
       </div>
 
@@ -186,10 +188,10 @@ export const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
               onChange={(e) => setCabinClass(e.target.value as CabinClass)}
               className="bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-200 focus:outline-none focus:border-purple-500"
             >
-              <option value="economy">Economy Class</option>
-              <option value="premium_economy">Premium Economy</option>
-              <option value="business">Business Class</option>
-              <option value="first">First Class</option>
+              <option value="economy">{t('flight.economy')}</option>
+              <option value="premium_economy">{t('flight.premiumEconomy')}</option>
+              <option value="business">{t('flight.business')}</option>
+              <option value="first">{t('flight.first')}</option>
             </select>
 
             {/* Passengers Selector Popover Trigger */}
@@ -200,21 +202,21 @@ export const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
                 className="bg-slate-800 hover:bg-slate-700/80 border border-slate-700 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-200 flex items-center gap-1.5 transition-colors"
               >
                 <Users className="w-3.5 h-3.5 text-purple-400" />
-                <span>{totalPassengers} Passenger{totalPassengers > 1 ? 's' : ''}</span>
+                <span>{totalPassengers} {t(totalPassengers > 1 ? 'flight.passengersPlural' : 'flight.passengers')}</span>
                 <ChevronDown className="w-3 h-3 text-slate-400" />
               </button>
 
               {showPassengerPopover && (
                 <div className="absolute right-0 mt-2 w-64 bg-slate-900 border border-slate-700 rounded-2xl p-4 shadow-2xl z-30 space-y-3">
                   <div className="text-xs font-bold text-slate-300 border-b border-slate-800 pb-2">
-                    Passengers
+                    {t('flight.passengersPlural')}
                   </div>
 
                   {/* Adults */}
                   <div className="flex items-center justify-between text-xs">
                     <div>
-                      <div className="font-bold text-white">Adults</div>
-                      <div className="text-[10px] text-slate-400">Age 12+</div>
+                      <div className="font-bold text-white">{t('flight.adults')}</div>
+                      <div className="text-[10px] text-slate-400">{t('flight.adultAge')}</div>
                     </div>
                     <div className="flex items-center gap-2">
                       <button
@@ -240,8 +242,8 @@ export const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
                   {/* Children */}
                   <div className="flex items-center justify-between text-xs">
                     <div>
-                      <div className="font-bold text-white">Children</div>
-                      <div className="text-[10px] text-slate-400">Age 2-11</div>
+                      <div className="font-bold text-white">{t('flight.children')}</div>
+                      <div className="text-[10px] text-slate-400">{t('flight.childAge')}</div>
                     </div>
                     <div className="flex items-center gap-2">
                       <button
@@ -267,8 +269,8 @@ export const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
                   {/* Infants */}
                   <div className="flex items-center justify-between text-xs">
                     <div>
-                      <div className="font-bold text-white">Infants</div>
-                      <div className="text-[10px] text-slate-400">Under 2 (on lap)</div>
+                      <div className="font-bold text-white">{t('flight.infants')}</div>
+                      <div className="text-[10px] text-slate-400">{t('flight.infantAge')}</div>
                     </div>
                     <div className="flex items-center gap-2">
                       <button
@@ -341,7 +343,7 @@ export const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
                   autoFocus
                   value={originSearch}
                   onChange={(e) => setOriginSearch(e.target.value)}
-                  placeholder="Search city, airport name, or 3-letter IATA code..."
+                  placeholder={t('flight.airportSearchPlaceholder')}
                   className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-500"
                 />
                 <div className="max-h-48 overflow-y-auto space-y-1 pr-1">
@@ -374,7 +376,7 @@ export const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
           <button
             type="button"
             onClick={handleSwapAirports}
-            title="Swap Origin and Destination"
+            title={t('flight.swapAirports')}
             className="hidden md:flex absolute left-1/2 top-9 -translate-x-1/2 z-20 w-8 h-8 rounded-full bg-purple-600 hover:bg-purple-500 text-white items-center justify-center shadow-lg transition-transform hover:rotate-180"
           >
             <ArrowRightLeft className="w-3.5 h-3.5" />
@@ -414,7 +416,7 @@ export const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
                   autoFocus
                   value={destSearch}
                   onChange={(e) => setDestSearch(e.target.value)}
-                  placeholder="Search city, airport name, or 3-letter IATA code..."
+                  placeholder={t('flight.airportSearchPlaceholder')}
                   className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-500"
                 />
                 <div className="max-h-48 overflow-y-auto space-y-1 pr-1">
@@ -487,12 +489,12 @@ export const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
           {isSearching ? (
             <>
               <RefreshCw className="w-4 h-4 animate-spin text-white" />
-              <span>Searching GDS & Airline Schedules...</span>
+              <span>{t('flight.searching')}</span>
             </>
           ) : (
             <>
               <Search className="w-4 h-4" />
-              <span>Search Flights ({originCode} ➔ {destinationCode})</span>
+              <span>{t('flight.searchFlights')} ({originCode} ➔ {destinationCode})</span>
             </>
           )}
         </button>

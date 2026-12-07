@@ -7,7 +7,7 @@ interface LanguageSelectorDropdownProps {
 }
 
 export const LanguageSelectorDropdown: React.FC<LanguageSelectorDropdownProps> = ({ variant = 'header' }) => {
-  const { currentLanguage, languages, setLanguage, isRTL, t } = useTranslation();
+  const { currentLanguage, languages, setLanguage, isRTL, t, translationStatus } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -77,7 +77,7 @@ export const LanguageSelectorDropdown: React.FC<LanguageSelectorDropdownProps> =
                 <span>{t('nav.selectLanguage', undefined, 'Select Language')}</span>
               </div>
               <span className="text-[10px] bg-amber-500/10 text-amber-300 border border-amber-500/20 px-2 py-0.5 rounded-full font-medium">
-                {enabledLanguages.length} Active
+                {t('i18n.active', { count: enabledLanguages.length }, String(enabledLanguages.length) + ' Active')}
               </span>
             </div>
 
@@ -88,7 +88,7 @@ export const LanguageSelectorDropdown: React.FC<LanguageSelectorDropdownProps> =
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search language (e.g. Hausa, Arabic, French)..."
+                placeholder={t('i18n.searchLanguage', undefined, 'Search language...')}
                 className="w-full bg-slate-950 border border-slate-800 text-xs text-slate-200 pl-8 pr-3 py-1.5 rounded-md focus:outline-none focus:border-amber-500/50"
                 autoFocus
               />
@@ -98,7 +98,7 @@ export const LanguageSelectorDropdown: React.FC<LanguageSelectorDropdownProps> =
           {/* Language Items List */}
           <div className="max-h-64 overflow-y-auto p-1.5 space-y-1 divide-y divide-slate-800/30">
             {filteredLanguages.length === 0 ? (
-              <div className="p-4 text-center text-xs text-slate-400">No language found matching "{searchQuery}"</div>
+              <div className="p-4 text-center text-xs text-slate-400">{t('i18n.noLanguageMatch', { query: searchQuery }, 'No language found matching "{query}"')}</div>
             ) : (
               filteredLanguages.map((lang) => {
                 const isSelected = currentLanguage.code === lang.code;
@@ -128,7 +128,7 @@ export const LanguageSelectorDropdown: React.FC<LanguageSelectorDropdownProps> =
                           )}
                         </div>
                         <div className="text-[10px] text-slate-400">
-                          {lang.name} • {lang.localCurrencySymbol} ({lang.localCurrencyCode})
+                          {lang.name} • {lang.localCurrencyCode ? `${lang.localCurrencySymbol} (${lang.localCurrencyCode})` : t('i18n.currencyNotConfigured', undefined, 'Currency not configured')}
                         </div>
                       </div>
                     </div>
@@ -144,9 +144,9 @@ export const LanguageSelectorDropdown: React.FC<LanguageSelectorDropdownProps> =
           <div className="p-2.5 bg-slate-950/80 border-t border-slate-800/80 text-[10px] text-slate-400 flex items-center justify-between">
             <span className="flex items-center gap-1">
               <Sparkles className="w-3 h-3 text-amber-400" />
-              Auto-saved for your account
+              {t('i18n.savedOnDevice', undefined, 'Preference saved on this device')}
             </span>
-            <span className="text-slate-400">Pi SDK v2 Compliant</span>
+            <span className="text-slate-400">{translationStatus === 'translating' ? t('i18n.translating', undefined, 'Translating interface…') : translationStatus === 'unavailable' ? t('i18n.translationUnavailable', undefined, 'English fallback · translation service unavailable') : translationStatus === 'partial' ? t('i18n.translationPartial', undefined, 'Some labels still use English fallback') : t('i18n.translationReady', undefined, 'Automatic translation ready')}</span>
           </div>
         </div>
       )}

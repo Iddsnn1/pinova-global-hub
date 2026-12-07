@@ -55,6 +55,8 @@ import { vendorDocumentStorageEnabled, putVendorDocument, getVendorDocument } fr
 import { verifyVendorDocumentIntegrity } from './src/server/services/VendorDocumentIntegrity';
 import { saveEducationAdmissionDocument, listEducationAdmissionDocuments, getEducationAdmissionDocument, educationDocumentStorageEnabled, EDUCATION_DOCUMENT_MAX_BYTES, EDUCATION_DOCUMENT_TYPES } from './src/server/services/EducationDocumentStorage';
 import { quoteFiatToPiReference, signPiNovaFxQuote, verifyPiNovaFxQuoteToken, FxConfigurationError, FxProviderError } from './src/server/services/PiNovaFxService';
+import { parseTranslationResponse, sanitizeTranslationBatch } from './src/server/services/TranslationService';
+import { enDictionary } from './src/data/locales/en';
 
 dotenv.config();
 
@@ -129,6 +131,7 @@ const receiptVerifyRateLimiter = createRateLimiter({ windowMs: 60000, maxRequest
 const studentVerifyRateLimiter = createRateLimiter({ windowMs: 60000, maxRequests: 30, message: 'Student verification rate limit exceeded.' });
 const disputeRateLimiter = createRateLimiter({ windowMs: 60000, maxRequests: 30, message: 'Dispute rate limit exceeded.' });
 const securityEventsRateLimiter = createRateLimiter({ windowMs: 60000, maxRequests: 20, message: 'Security events reporting rate limit exceeded.' });
+const translationRateLimiter = createRateLimiter({ windowMs: 60000, maxRequests: 10, message: 'Automatic translation is busy. Please retry shortly.' });
 
 // Vercel Serverless Request URL Restoration Middleware
 app.use((req, res, next) => {
@@ -439,6 +442,61 @@ function getGeminiClient(): GoogleGenAI | null {
     }
   });
 }
+
+// Server-side automatic UI translation. Only static interface labels are accepted;
+// account data, product descriptions, payment payloads, and other user content are never sent.
+app.post('/api/i18n/translate', translationRateLimiter, async (req, res) => {
+  const languageCode = typeof req.body?.languageCode === 'string' ? req.body.languageCode.trim() : '';
+  const entries = sanitizeTranslationBatch(req.body?.entries, enDictionary);
+
+  if (!/^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/.test(languageCode) || !entries) {
+    return res.status(400).json({ success: false, error: 'INVALID_TRANSLATION_REQUEST' });
+  }
+
+  const ai = getGeminiClient();
+  if (!ai) {
+    return res.status(503).json({ success: false, error: 'TRANSLATION_PROVIDER_UNAVAILABLE' });
+  }
+
+  try {
+    const languageName = new Intl.DisplayNames(['en'], { type: 'language' }).of(languageCode) || languageCode;
+    const promptText = [
+      'You are a professional localization translator for a global commerce and digital-services application.',
+      `Translate every value into ${languageName} (language tag: ${languageCode}).`,
+      'Return ONLY one valid JSON object with exactly the same keys and translated string values. Do not add markdown or explanations.',
+      'Preserve all placeholders exactly, including {name}, {amount}, {count}, and any other brace-delimited tokens.',
+      'Preserve product names, PiNova, Pi Network, Pi, π, PSTP, API, URLs, identifiers, numbers, percentages, and currency codes exactly.',
+      'Do not change prices, amounts, rates, legal meaning, payment meaning, security meaning, or user instructions. Keep established technical terms when no safe equivalent exists.',
+      'Keep the tone concise and suitable for interface labels, buttons, alerts, and navigation.',
+      'Source strings:',
+      JSON.stringify(entries)
+    ].join('\n');
+
+    const response = await ai.models.generateContent({
+      model: 'gemini-3.5-flash-lite',
+      contents: promptText,
+      config: {
+        responseMimeType: 'application/json',
+        temperature: 0.1
+      }
+    });
+
+    const translations = parseTranslationResponse(response.text || '{}', Object.keys(entries), entries);
+    if (Object.keys(translations).length === 0) {
+      return res.status(502).json({ success: false, error: 'TRANSLATION_RESPONSE_EMPTY' });
+    }
+
+    return res.json({
+      success: true,
+      languageCode,
+      translations,
+      translatedCount: Object.keys(translations).length
+    });
+  } catch (error: any) {
+    console.error('[i18n] Automatic translation failed:', error?.message || error);
+    return res.status(502).json({ success: false, error: 'TRANSLATION_FAILED' });
+  }
+});
 
 // Server-side FX quote endpoint. It returns a display/reference quote only;
 // checkout must still use the canonical server-side invoice amount.

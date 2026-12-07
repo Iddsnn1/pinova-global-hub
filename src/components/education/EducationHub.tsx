@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from '../../context/LanguageContext';
 import { InstitutionDirectory } from './InstitutionDirectory';
 import { GlobalEducationCoverageBanner } from './GlobalEducationCoverageBanner';
 import { SchoolFeesEngine } from './SchoolFeesEngine';
@@ -57,6 +58,7 @@ export const EducationHub: React.FC<EducationHubProps> = ({
   buyerUsername,
   onTransactionSuccess
 }) => {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<EducationTab>(initialTab);
   const [preselectedInstitution, setPreselectedInstitution] = useState<InstitutionProfile | null>(null);
   const [preselectedInvoiceId, setPreselectedInvoiceId] = useState<string | undefined>(undefined);
@@ -83,15 +85,15 @@ export const EducationHub: React.FC<EducationHubProps> = ({
   };
 
   const navTabs = [
-    { id: 'directory' as EducationTab, label: 'Global Education Directory', icon: Building2, tag: 'Global' },
-    { id: 'fees' as EducationTab, label: 'School Fees & Tuition Engine', icon: CreditCard, tag: 'Pi Pay' },
-    { id: 'exam_cards' as EducationTab, label: 'Exam Cards & PINs', icon: FileCheck, tag: 'Instant PIN' },
-    { id: 'admissions' as EducationTab, label: 'Admissions & Enrolment', icon: GraduationCap, tag: 'Pipeline' },
-    { id: 'verifier' as EducationTab, label: 'Verify Receipt', icon: ShieldCheck, tag: 'Public' },
-    { id: 'scholarships' as EducationTab, label: 'Scholarships & Aid', icon: Award, tag: 'Financial Aid' },
-    { id: 'marketplace' as EducationTab, label: 'Education Marketplace', icon: ShoppingBag, tag: 'Supplies' },
-    { id: 'children' as EducationTab, label: 'My Children', icon: Users, tag: 'Family' },
-    { id: 'admin' as EducationTab, label: 'Institution Portal', icon: FileCheck2, tag: 'Bursar' }
+    { id: 'directory' as EducationTab, label: t('education.directory'), icon: Building2, tag: t('education.global') },
+    { id: 'fees' as EducationTab, label: t('education.fees'), icon: CreditCard, tag: t('education.piPay') },
+    { id: 'exam_cards' as EducationTab, label: t('education.examCards'), icon: FileCheck, tag: t('education.instantPin') },
+    { id: 'admissions' as EducationTab, label: t('education.admissions'), icon: GraduationCap, tag: t('education.pipeline') },
+    { id: 'verifier' as EducationTab, label: t('education.verifyReceipt'), icon: ShieldCheck, tag: t('education.public') },
+    { id: 'scholarships' as EducationTab, label: t('education.scholarships'), icon: Award, tag: t('education.financialAid') },
+    { id: 'marketplace' as EducationTab, label: t('education.marketplace'), icon: ShoppingBag, tag: t('education.supplies') },
+    { id: 'children' as EducationTab, label: t('education.myChildren'), icon: Users, tag: t('education.family') },
+    { id: 'admin' as EducationTab, label: t('education.institutionPortal'), icon: FileCheck2, tag: t('education.bursar') }
   ];
 
   return (
@@ -106,11 +108,11 @@ export const EducationHub: React.FC<EducationHubProps> = ({
             <div className="flex items-center gap-2">
               <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-bold uppercase tracking-wider">
                 <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                PiNova Global Education Ecosystem
+                {t('education.ecosystem')}
               </span>
               <span className="hidden sm:inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-950/80 border border-emerald-500/30 text-emerald-300 text-xs font-semibold">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                Zero-Trust Verifiable Infrastructure
+                {t('education.zeroTrust')}
               </span>
             </div>
 
@@ -119,40 +121,40 @@ export const EducationHub: React.FC<EducationHubProps> = ({
                 onClick={onBackToUtilities}
                 className="text-xs text-slate-400 hover:text-white px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 transition"
               >
-                ← Return to Utilities Hub
+                {t('education.backToUtilities')}
               </button>
             )}
           </div>
 
           <div className="max-w-3xl space-y-2">
             <h2 className="text-2xl md:text-3xl font-black text-white tracking-tight">
-              A Global Infrastructure for Learners, Parents & Institutions
+              {t('education.heroTitle')}
             </h2>
             <p className="text-sm text-slate-300 leading-relaxed">
-              Connect directly with verified schools, colleges, and universities across 6 education tiers. Pay tuition and academic charges with Pi Network, track multi-child family records, apply for admissions, and issue tamper-proof receipts.
+              {t('education.heroDescription')}
             </p>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-slate-800/80 text-xs">
             <div className="bg-slate-950/60 p-3 rounded-xl border border-slate-800">
-              <span className="text-slate-400 block text-[11px]">Supported Tiers</span>
-              <span className="text-white font-bold text-sm">6 Complete Levels</span>
-              <span className="text-[10px] text-amber-400 block mt-0.5">Creche to PhD & CPD</span>
+              <span className="text-slate-400 block text-[11px]">{t('education.supportedTiers')}</span>
+              <span className="text-white font-bold text-sm">{t('education.completeLevels')}</span>
+              <span className="text-[10px] text-amber-400 block mt-0.5">{t('education.crecheToCpd')}</span>
             </div>
             <div className="bg-slate-950/60 p-3 rounded-xl border border-slate-800">
-              <span className="text-slate-400 block text-[11px]">Receipt Validation</span>
-              <span className="text-emerald-400 font-bold text-sm">SHA-256 Verified</span>
-              <span className="text-[10px] text-slate-400 block mt-0.5">Zero-leak public audit</span>
+              <span className="text-slate-400 block text-[11px]">{t('education.receiptValidation')}</span>
+              <span className="text-emerald-400 font-bold text-sm">{t('education.sha256Verified')}</span>
+              <span className="text-[10px] text-slate-400 block mt-0.5">{t('education.zeroLeakAudit')}</span>
             </div>
             <div className="bg-slate-950/60 p-3 rounded-xl border border-slate-800">
-              <span className="text-slate-400 block text-[11px]">Coverage Scope</span>
-              <span className="text-white font-bold text-sm">🌍 Global (190+ Nations)</span>
-              <span className="text-[10px] text-amber-400 block mt-0.5">🇳🇬 Nigeria: Deployment Hub</span>
+              <span className="text-slate-400 block text-[11px]">{t('education.coverageScope')}</span>
+              <span className="text-white font-bold text-sm">{t('education.global190')}</span>
+              <span className="text-[10px] text-amber-400 block mt-0.5">{t('education.nigeriaHub')}</span>
             </div>
             <div className="bg-slate-950/60 p-3 rounded-xl border border-slate-800">
-              <span className="text-slate-400 block text-[11px]">Payment Methods</span>
-              <span className="text-amber-400 font-bold text-sm">Pi Network & Escrow</span>
-              <span className="text-[10px] text-emerald-400 block mt-0.5">Instant ledger settlement</span>
+              <span className="text-slate-400 block text-[11px]">{t('education.paymentMethods')}</span>
+              <span className="text-amber-400 font-bold text-sm">{t('education.piEscrow')}</span>
+              <span className="text-[10px] text-emerald-400 block mt-0.5">{t('education.instantSettlement')}</span>
             </div>
           </div>
         </div>

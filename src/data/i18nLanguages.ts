@@ -29,7 +29,7 @@ export const INITIAL_SUPPORTED_LANGUAGES: LanguageMeta[] = [
     exchangeRateToUsd: 1500.0,
     dateFormat: 'D MMM YYYY',
     timeFormat: '24h',
-    completionPercentage: 100
+    completionPercentage: 61
   },
   {
     code: 'ar',
@@ -44,7 +44,7 @@ export const INITIAL_SUPPORTED_LANGUAGES: LanguageMeta[] = [
     exchangeRateToUsd: 3.75,
     dateFormat: 'YYYY/MM/DD',
     timeFormat: '12h',
-    completionPercentage: 100,
+    completionPercentage: 4,
     isRtl: true
   },
   {
@@ -60,7 +60,7 @@ export const INITIAL_SUPPORTED_LANGUAGES: LanguageMeta[] = [
     exchangeRateToUsd: 0.92,
     dateFormat: 'DD/MM/YYYY',
     timeFormat: '24h',
-    completionPercentage: 100
+    completionPercentage: 2
   },
   {
     code: 'es',
@@ -75,7 +75,7 @@ export const INITIAL_SUPPORTED_LANGUAGES: LanguageMeta[] = [
     exchangeRateToUsd: 0.92,
     dateFormat: 'DD/MM/YYYY',
     timeFormat: '24h',
-    completionPercentage: 100
+    completionPercentage: 2
   },
   {
     code: 'pt',
@@ -90,7 +90,7 @@ export const INITIAL_SUPPORTED_LANGUAGES: LanguageMeta[] = [
     exchangeRateToUsd: 5.40,
     dateFormat: 'DD/MM/YYYY',
     timeFormat: '24h',
-    completionPercentage: 100
+    completionPercentage: 0
   },
   {
     code: 'de',
@@ -105,7 +105,7 @@ export const INITIAL_SUPPORTED_LANGUAGES: LanguageMeta[] = [
     exchangeRateToUsd: 0.92,
     dateFormat: 'DD.MM.YYYY',
     timeFormat: '24h',
-    completionPercentage: 100
+    completionPercentage: 0
   },
   {
     code: 'it',
@@ -120,7 +120,7 @@ export const INITIAL_SUPPORTED_LANGUAGES: LanguageMeta[] = [
     exchangeRateToUsd: 0.92,
     dateFormat: 'DD/MM/YYYY',
     timeFormat: '24h',
-    completionPercentage: 100
+    completionPercentage: 0
   },
   {
     code: 'tr',
@@ -135,7 +135,7 @@ export const INITIAL_SUPPORTED_LANGUAGES: LanguageMeta[] = [
     exchangeRateToUsd: 33.50,
     dateFormat: 'DD.MM.YYYY',
     timeFormat: '24h',
-    completionPercentage: 100
+    completionPercentage: 0
   },
   {
     code: 'ru',
@@ -150,7 +150,7 @@ export const INITIAL_SUPPORTED_LANGUAGES: LanguageMeta[] = [
     exchangeRateToUsd: 89.0,
     dateFormat: 'DD.MM.YYYY',
     timeFormat: '24h',
-    completionPercentage: 100
+    completionPercentage: 0
   },
   {
     code: 'zh-CN',
@@ -165,7 +165,7 @@ export const INITIAL_SUPPORTED_LANGUAGES: LanguageMeta[] = [
     exchangeRateToUsd: 7.25,
     dateFormat: 'YYYY-MM-DD',
     timeFormat: '24h',
-    completionPercentage: 100
+    completionPercentage: 2
   },
   {
     code: 'zh-TW',
@@ -180,7 +180,7 @@ export const INITIAL_SUPPORTED_LANGUAGES: LanguageMeta[] = [
     exchangeRateToUsd: 32.40,
     dateFormat: 'YYYY/MM/DD',
     timeFormat: '12h',
-    completionPercentage: 100
+    completionPercentage: 2
   },
   {
     code: 'ja',
@@ -195,7 +195,7 @@ export const INITIAL_SUPPORTED_LANGUAGES: LanguageMeta[] = [
     exchangeRateToUsd: 155.0,
     dateFormat: 'YYYY/MM/DD',
     timeFormat: '24h',
-    completionPercentage: 100
+    completionPercentage: 0
   },
   {
     code: 'ko',
@@ -210,7 +210,7 @@ export const INITIAL_SUPPORTED_LANGUAGES: LanguageMeta[] = [
     exchangeRateToUsd: 1380.0,
     dateFormat: 'YYYY. MM. DD.',
     timeFormat: '12h',
-    completionPercentage: 100
+    completionPercentage: 0
   },
   {
     code: 'hi',
@@ -225,7 +225,7 @@ export const INITIAL_SUPPORTED_LANGUAGES: LanguageMeta[] = [
     exchangeRateToUsd: 83.5,
     dateFormat: 'DD/MM/YYYY',
     timeFormat: '12h',
-    completionPercentage: 100
+    completionPercentage: 0
   },
   {
     code: 'ur',
@@ -240,7 +240,7 @@ export const INITIAL_SUPPORTED_LANGUAGES: LanguageMeta[] = [
     exchangeRateToUsd: 278.0,
     dateFormat: 'DD/MM/YYYY',
     timeFormat: '12h',
-    completionPercentage: 100,
+    completionPercentage: 0,
     isRtl: true
   },
   {
@@ -256,7 +256,7 @@ export const INITIAL_SUPPORTED_LANGUAGES: LanguageMeta[] = [
     exchangeRateToUsd: 117.5,
     dateFormat: 'DD/MM/YYYY',
     timeFormat: '12h',
-    completionPercentage: 100
+    completionPercentage: 0
   },
   {
     code: 'id',
@@ -271,7 +271,7 @@ export const INITIAL_SUPPORTED_LANGUAGES: LanguageMeta[] = [
     exchangeRateToUsd: 16200.0,
     dateFormat: 'DD/MM/YYYY',
     timeFormat: '24h',
-    completionPercentage: 100
+    completionPercentage: 0
   },
   {
     code: 'ms',
@@ -286,7 +286,7 @@ export const INITIAL_SUPPORTED_LANGUAGES: LanguageMeta[] = [
     exchangeRateToUsd: 4.70,
     dateFormat: 'DD/MM/YYYY',
     timeFormat: '12h',
-    completionPercentage: 100
+    completionPercentage: 0
   },
   {
     code: 'sw',
@@ -301,7 +301,7 @@ export const INITIAL_SUPPORTED_LANGUAGES: LanguageMeta[] = [
     exchangeRateToUsd: 130.0,
     dateFormat: 'DD/MM/YYYY',
     timeFormat: '24h',
-    completionPercentage: 100
+    completionPercentage: 0
   },
   {
     code: 'yo',
@@ -316,7 +316,7 @@ export const INITIAL_SUPPORTED_LANGUAGES: LanguageMeta[] = [
     exchangeRateToUsd: 1500.0,
     dateFormat: 'D MMM YYYY',
     timeFormat: '24h',
-    completionPercentage: 100
+    completionPercentage: 0
   },
   {
     code: 'ig',
@@ -331,7 +331,7 @@ export const INITIAL_SUPPORTED_LANGUAGES: LanguageMeta[] = [
     exchangeRateToUsd: 1500.0,
     dateFormat: 'D MMM YYYY',
     timeFormat: '24h',
-    completionPercentage: 100
+    completionPercentage: 0
   },
   {
     code: 'am',
@@ -346,6 +346,6 @@ export const INITIAL_SUPPORTED_LANGUAGES: LanguageMeta[] = [
     exchangeRateToUsd: 57.5,
     dateFormat: 'DD/MM/YYYY',
     timeFormat: '12h',
-    completionPercentage: 100
+    completionPercentage: 0
   }
 ];

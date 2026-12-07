@@ -3,6 +3,7 @@ import { User, ShieldCheck, MapPin, Wallet, Key, Lock, ArrowRight, CheckCircle2,
 import { PiUser, UserRole } from '../../types';
 import { MainSection } from '../../types/navigation';
 import { ConnectPiButton, AuthStatus } from '../auth/ConnectPiButton';
+import { useTranslation } from '../../context/LanguageContext';
 
 interface ProfileViewProps {
   user: PiUser;
@@ -29,6 +30,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   authStatus,
   authError
 }) => {
+  const { t } = useTranslation();
   const [address, setAddress] = useState({
     street: '102 Innovation Drive',
     city: 'London',
@@ -62,11 +64,11 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               {user.authenticated && (
                 <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                  <span>Verified Pioneer</span>
+                  <span>{t('profile.verifiedPioneer')}</span>
                 </span>
               )}
             </div>
-            <p className="text-xs text-slate-200 mt-0.5">Pi Network Testnet Pioneer ID: {user.uid || 'Pioneer-Verified'}</p>
+            <p className="text-xs text-slate-200 mt-0.5">{t('profile.pioneerId')}: {user.uid || 'Pioneer-Verified'}</p>
           </div>
         </div>
 
@@ -75,7 +77,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           className="px-4 py-2.5 rounded-xl bg-purple-950 border border-purple-800 text-amber-300 font-extrabold text-xs flex items-center gap-2 shadow-lg hover:bg-purple-900 transition-colors"
         >
           <ShieldCheck className="w-4 h-4 text-emerald-400" />
-          <span>PSTP Reputation Score: 98/100</span>
+          <span>{t('profile.pstpReputationScore')}: 98/100</span>
         </button>
       </div>
 
@@ -86,7 +88,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
           <h2 className="font-extrabold text-sm text-slate-900 dark:text-slate-100 flex items-center gap-2">
             <User className="w-4 h-4 text-purple-500" />
-            <span>Active Navigation Role</span>
+            <span>{t('profile.activeRole')}</span>
           </h2>
 
           <div className="grid grid-cols-3 gap-2">
@@ -105,7 +107,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             ))}
           </div>
           <p className="text-[11px] text-slate-500">
-            Switching role adjusts accessible controls in the Order Management Center and dashboard tools.
+            {t('profile.roleSwitchDescription')}
           </p>
         </div>
 
@@ -114,10 +116,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-xs font-bold text-slate-400">
               <Wallet className="w-4 h-4 text-amber-400" />
-              <span>Pi Wallet Balance</span>
+              <span>{t('profile.walletBalance')}</span>
             </div>
             <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold">
-              Testnet / Mainnet Sync
+              {t('profile.networkWalletStatus')}
             </span>
           </div>
 
@@ -126,7 +128,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               250.00 π
             </div>
             <p className="text-[11px] text-slate-400 mt-1">
-              Protected by official Pi SDK v2 payment & transaction verification protocol.
+              {t('profile.walletProtectionDescription')}
             </p>
           </div>
         </div>
@@ -137,7 +139,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
       <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
         <h2 className="font-extrabold text-sm text-slate-900 dark:text-slate-100 flex items-center gap-2">
           <Settings className="w-4 h-4 text-amber-500" />
-          <span>Account Tools & Features</span>
+          <span>{t('profile.accountTools')}</span>
         </h2>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -152,10 +154,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               </div>
               <div>
                 <h3 className="text-xs font-bold text-white flex items-center gap-1">
-                  <span>Developer Platform & APIs</span>
-                  <span className="text-[9px] px-1.5 py-0.2 rounded bg-indigo-950 text-indigo-300 font-extrabold border border-indigo-800">Module 11</span>
+                  <span>{t('profile.developerPlatform')}</span>
+                  <span className="text-[9px] px-1.5 py-0.2 rounded bg-indigo-950 text-indigo-300 font-extrabold border border-indigo-800">{t('profile.moduleNumber', { number: 11 })}</span>
                 </h3>
-                <p className="text-[11px] text-indigo-200/90">API Gateway, Integrations, Webhooks, Plugins & Sandbox</p>
+                <p className="text-[11px] text-indigo-200/90">{t('profile.developerDescription')}</p>
               </div>
             </div>
             <ChevronRight className="w-4 h-4 text-amber-400" />
@@ -171,10 +173,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               </div>
               <div>
                 <h3 className="text-xs font-bold text-white flex items-center gap-1">
-                  <span>Enterprise Security & Trust</span>
-                  <span className="text-[9px] px-1.5 py-0.2 rounded bg-emerald-950 text-emerald-400 font-extrabold border border-emerald-800">Module 10</span>
+                  <span>{t('profile.enterpriseSecurity')}</span>
+                  <span className="text-[9px] px-1.5 py-0.2 rounded bg-emerald-950 text-emerald-400 font-extrabold border border-emerald-800">{t('profile.moduleNumber', { number: 10 })}</span>
                 </h3>
-                <p className="text-[11px] text-purple-200/90">MFA, Sessions, AI Fraud Engine, Privacy & Audit</p>
+                <p className="text-[11px] text-purple-200/90">{t('profile.securityDescription')}</p>
               </div>
             </div>
             <ChevronRight className="w-4 h-4 text-amber-400" />
@@ -189,8 +191,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 <Users className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-xs font-bold text-white">Social & Community Hub</h3>
-                <p className="text-[11px] text-indigo-300">Live Chat, Store Feeds, Live Streams & Q&A</p>
+                <h3 className="text-xs font-bold text-white">{t('profile.communityHub')}</h3>
+                <p className="text-[11px] text-indigo-300">{t('profile.communityDescription')}</p>
               </div>
             </div>
             <ChevronRight className="w-4 h-4 text-indigo-400" />
@@ -205,8 +207,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 <BarChart3 className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-xs font-bold text-white">Finance & Analytics Engine</h3>
-                <p className="text-[11px] text-amber-300">GMS Ledger, Merchant Center & BI Forecasts</p>
+                <h3 className="text-xs font-bold text-white">{t('profile.financeAnalytics')}</h3>
+                <p className="text-[11px] text-amber-300">{t('profile.financeDescription')}</p>
               </div>
             </div>
             <ChevronRight className="w-4 h-4 text-amber-400" />
@@ -223,10 +225,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 </div>
                 <div>
                   <h3 className="text-xs font-bold text-white flex items-center gap-1.5">
-                    <span>Become a Verified Vendor</span>
-                    <span className="text-[9px] px-1.5 py-0.2 rounded bg-amber-500 text-slate-950 font-black">APPLY</span>
+                    <span>{t('profile.becomeVendor')}</span>
+                    <span className="text-[9px] px-1.5 py-0.2 rounded bg-amber-500 text-slate-950 font-black">{t('profile.apply')}</span>
                   </h3>
-                  <p className="text-[11px] text-amber-200/90">Store onboarding, merchant credentials & Seller Studio</p>
+                  <p className="text-[11px] text-amber-200/90">{t('profile.vendorDescription')}</p>
                 </div>
               </div>
               <ChevronRight className="w-4 h-4 text-amber-400" />
@@ -245,8 +247,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 <Briefcase className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-xs font-bold text-white">Merchant & Business Ecosystem</h3>
-                <p className="text-[11px] text-purple-300">Multi-Store, Inventory, Staff RBAC & CRM</p>
+                <h3 className="text-xs font-bold text-white">{t('profile.merchantEcosystem')}</h3>
+                <p className="text-[11px] text-purple-300">{t('profile.merchantDescription')}</p>
               </div>
             </div>
             <ChevronRight className="w-4 h-4 text-purple-400" />
@@ -261,8 +263,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 <Package className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-xs font-bold text-slate-900 dark:text-slate-100">Orders & Fulfillment Hub</h3>
-                <p className="text-[11px] text-slate-500">Track shipments, keys & returns</p>
+                <h3 className="text-xs font-bold text-slate-900 dark:text-slate-100">{t('profile.ordersHub')}</h3>
+                <p className="text-[11px] text-slate-500">{t('profile.ordersDescription')}</p>
               </div>
             </div>
             <ChevronRight className="w-4 h-4 text-slate-400" />
@@ -277,8 +279,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 <Sparkles className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-xs font-bold text-slate-900 dark:text-slate-100">AI Concierge Assistant</h3>
-                <p className="text-[11px] text-slate-500">Smart shopping & recommendations</p>
+                <h3 className="text-xs font-bold text-slate-900 dark:text-slate-100">{t('profile.aiConcierge')}</h3>
+                <p className="text-[11px] text-slate-500">{t('profile.aiDescription')}</p>
               </div>
             </div>
             <ChevronRight className="w-4 h-4 text-slate-400" />
@@ -293,8 +295,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 <Briefcase className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-xs font-bold text-slate-900 dark:text-slate-100">Services & Consultations</h3>
-                <p className="text-[11px] text-slate-500">Book freelance tech & advisors</p>
+                <h3 className="text-xs font-bold text-slate-900 dark:text-slate-100">{t('profile.servicesConsultations')}</h3>
+                <p className="text-[11px] text-slate-500">{t('profile.servicesDescription')}</p>
               </div>
             </div>
             <ChevronRight className="w-4 h-4 text-slate-400" />
@@ -309,8 +311,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 <ShieldCheck className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-xs font-bold text-slate-900 dark:text-slate-100">PSTP Security Center</h3>
-                <p className="text-[11px] text-slate-500">Arbitration & dispute logs</p>
+                <h3 className="text-xs font-bold text-slate-900 dark:text-slate-100">{t('profile.pstpCenter')}</h3>
+                <p className="text-[11px] text-slate-500">{t('profile.pstpDescription')}</p>
               </div>
             </div>
             <ChevronRight className="w-4 h-4 text-slate-400" />
@@ -325,8 +327,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 <ShieldCheck className="w-5 h-5 text-amber-400" />
               </div>
               <div>
-                <h3 className="text-xs font-bold text-slate-900 dark:text-slate-100">Platform Administration Console</h3>
-                <p className="text-[11px] text-slate-500">User directory, RBAC & system governance</p>
+                <h3 className="text-xs font-bold text-slate-900 dark:text-slate-100">{t('profile.adminConsole')}</h3>
+                <p className="text-[11px] text-slate-500">{t('profile.adminDescription')}</p>
               </div>
             </div>
             <ChevronRight className="w-4 h-4 text-amber-400" />
@@ -339,12 +341,12 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
       <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
         <h2 className="font-extrabold text-sm text-slate-900 dark:text-slate-100 flex items-center gap-2">
           <MapPin className="w-4 h-4 text-emerald-500" />
-          <span>Default Shipping Address</span>
+          <span>{t('profile.defaultAddress')}</span>
         </h2>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           <div>
-            <label className="text-[11px] font-bold text-slate-500 block mb-1">Street Address</label>
+            <label className="text-[11px] font-bold text-slate-500 block mb-1">{t('profile.streetAddress')}</label>
             <input
               type="text"
               value={address.street}
@@ -353,7 +355,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             />
           </div>
           <div>
-            <label className="text-[11px] font-bold text-slate-500 block mb-1">City</label>
+            <label className="text-[11px] font-bold text-slate-500 block mb-1">{t('profile.city')}</label>
             <input
               type="text"
               value={address.city}
@@ -362,7 +364,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             />
           </div>
           <div>
-            <label className="text-[11px] font-bold text-slate-500 block mb-1">Country</label>
+            <label className="text-[11px] font-bold text-slate-500 block mb-1">{t('profile.country')}</label>
             <input
               type="text"
               value={address.country}
@@ -371,7 +373,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             />
           </div>
           <div>
-            <label className="text-[11px] font-bold text-slate-500 block mb-1">Postal Code</label>
+            <label className="text-[11px] font-bold text-slate-500 block mb-1">{t('profile.postalCode')}</label>
             <input
               type="text"
               value={address.postalCode}
@@ -384,7 +386,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         <div className="flex justify-between items-center pt-2">
           {isSaved && (
             <span className="text-xs text-emerald-500 font-bold flex items-center gap-1">
-              <CheckCircle2 className="w-4 h-4" /> Address saved!
+              <CheckCircle2 className="w-4 h-4" /> {t('profile.addressSaved')}
             </span>
           )}
           <button
@@ -394,7 +396,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             }}
             className="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs rounded-xl ml-auto"
           >
-            Save Address
+            {t('profile.saveAddress')}
           </button>
         </div>
       </div>
