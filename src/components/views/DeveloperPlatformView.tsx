@@ -1199,7 +1199,7 @@ response = client.payments.verify(
                     <th className="p-3.5">{t('developer.ui.63')}</th>
                     <th className="p-3.5">{t('developer.ui.8')}</th>
                     <th className="p-3.5">{t('developer.ui.12')}</th>
-                    <th className="p-3.5">Action</th>
+                    <th className="p-3.5">{t('developer.extra.action')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800 text-slate-200">
@@ -1230,7 +1230,7 @@ response = client.payments.verify(
                             onClick={() => handleRevokeKey(key.id)}
                             className="px-2 py-1 rounded bg-rose-950 hover:bg-rose-900 text-rose-300 text-[10px] font-bold border border-rose-800"
                           >
-                            Revoke
+                            {t('developer.extra.revoke')}
                           </button>
                         )}
                       </td>
@@ -1248,7 +1248,7 @@ response = client.payments.verify(
               <div className="flex items-center gap-2">
                 <input
                   type="text"
-                  placeholder="Search logs..."
+                  placeholder={t('developer.extra.searchLogs')}
                   value={auditSearch}
                   onChange={e => setAuditSearch(e.target.value)}
                   className="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-purple-500"
@@ -1262,7 +1262,7 @@ response = client.payments.verify(
                   <tr>
                     <th className="p-3.5">{t('developer.ui.22')}</th>
                     <th className="p-3.5">{t('developer.ui.65')}</th>
-                    <th className="p-3.5">Action</th>
+                    <th className="p-3.5">{t('developer.extra.action')}</th>
                     <th className="p-3.5">{t('developer.ui.66')}</th>
                     <th className="p-3.5">{t('developer.ui.67')}</th>
                   </tr>
