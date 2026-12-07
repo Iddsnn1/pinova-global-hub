@@ -396,38 +396,24 @@ export const FlexibleUtilityModal: React.FC<FlexibleUtilityModalProps> = ({
 
   // Utility specific field labels
   const getUtilityFieldLabel = (): string => {
-    if (selectedCategory === 'airtime' || selectedCategory === 'data') {
-      return 'Mobile Number';
-    }
-    if (selectedCategory === 'electricity') {
-      return 'Meter Number';
-    }
-    if (selectedCategory === 'cable') {
-      return 'Smartcard / IUC Number';
-    }
-    if (selectedCategory === 'internet') {
-      return 'Account / Phone Number';
-    }
-    if (selectedCategory === 'education' || selectedCategory === 'exam') {
-      return 'Student / Candidate Details';
-    }
-    if (selectedCategory === 'water') {
-      return 'Customer / Meter Account';
-    }
-    if (selectedCategory === 'government') {
-      return 'RRR / Invoice Reference';
-    }
-    return selectedProvider?.accountLabel || 'Account Details';
+    if (selectedCategory === 'airtime' || selectedCategory === 'data') return t('utilities.field.mobileNumber');
+    if (selectedCategory === 'electricity') return t('utilities.field.meterNumber');
+    if (selectedCategory === 'cable') return t('utilities.field.smartcardNumber');
+    if (selectedCategory === 'internet') return t('utilities.field.accountPhoneNumber');
+    if (selectedCategory === 'education' || selectedCategory === 'exam') return t('utilities.field.studentCandidateDetails');
+    if (selectedCategory === 'water') return t('utilities.field.customerMeterAccount');
+    if (selectedCategory === 'government') return t('utilities.field.invoiceReference');
+    return selectedProvider?.accountLabel || t('utilities.field.accountDetails');
   };
 
   // Provider title
   const getProviderSelectionTitle = (): string => {
-    if (selectedCategory === 'airtime' || selectedCategory === 'data') return 'Choose your network';
-    if (selectedCategory === 'electricity') return 'Choose electricity provider';
-    if (selectedCategory === 'cable') return 'Choose cable TV provider';
-    if (selectedCategory === 'education' || selectedCategory === 'exam') return 'Choose education provider or examination board';
-    if (selectedCategory === 'giftcard') return 'Choose gift card brand';
-    return 'Choose service provider';
+    if (selectedCategory === 'airtime' || selectedCategory === 'data') return t('utilities.providerTitle.network');
+    if (selectedCategory === 'electricity') return t('utilities.providerTitle.electricity');
+    if (selectedCategory === 'cable') return t('utilities.providerTitle.cableTv');
+    if (selectedCategory === 'education' || selectedCategory === 'exam') return t('utilities.providerTitle.education');
+    if (selectedCategory === 'giftcard') return t('utilities.providerTitle.giftCard');
+    return t('utilities.providerTitle.service');
   };
 
   // Account Validation Handler via Provider Abstraction Adapter
