@@ -1807,5 +1807,11 @@ export const enDictionary: TranslationDictionary = {
   'utilities.providerTitle.education': "Choose education provider or examination board",
   'utilities.providerTitle.giftCard': "Choose gift card brand",
   'utilities.providerTitle.service': "Choose service provider",
+  'utilities.searchCountriesPlaceholder': "Search all 190+ countries (e.g. Canada, Germany, Japan, Nigeria, +44)...",
+  'utilities.searchResultsCount': "Search Results ({count} countries found)",
+  'utilities.clearSearch': "Clear Search",
+  'utilities.noCountriesFound': "No countries found matching \"{query}\"",
+  'utilities.verifyAccount': "Verify",
+  'utilities.selectPackageAmount': "Select Package / Amount",
   'utilities.chooseFixedAirtimeAmount': "Choose a fixed airtime amount.",
 };
