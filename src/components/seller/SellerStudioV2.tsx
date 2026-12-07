@@ -32,6 +32,7 @@ import {
 } from 'lucide-react';
 import { PiUser as User, Product, Order, Vendor } from '../../types';
 import { vendorAuthenticatedFetch } from '../../lib/vendorAuthBridge';
+import { useTranslation } from '../../context/LanguageContext';
 
 // Import Tabs
 import { OverviewTab } from './tabs/OverviewTab';
@@ -108,6 +109,7 @@ export const SellerStudioV2: React.FC<SellerStudioV2Props> = ({
   onOpenStorefrontPage,
   onNavigateHome
 }) => {
+  const { t } = useTranslation();
   // Read initial tab from URL query params if present, default to 'overview'
   const getInitialTab = (): SellerStudioTabId => {
     if (typeof window !== 'undefined') {
@@ -336,7 +338,7 @@ export const SellerStudioV2: React.FC<SellerStudioV2Props> = ({
       return (
         <span className="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5 border border-emerald-500/20">
           <CheckCircle2 className="w-3.5 h-3.5" />
-          <span>Verified Merchant</span>
+          <span>{t('seller.verifiedMerchant')}</span>
         </span>
       );
     }
@@ -344,7 +346,7 @@ export const SellerStudioV2: React.FC<SellerStudioV2Props> = ({
       return (
         <span className="px-3 py-1 rounded-full text-xs font-bold bg-blue-500/15 text-blue-700 dark:text-blue-400 flex items-center gap-1.5 border border-blue-500/20">
           <Clock className="w-3.5 h-3.5" />
-          <span>Pending Review</span>
+          <span>{t('seller.pendingReview')}</span>
         </span>
       );
     }
@@ -352,7 +354,7 @@ export const SellerStudioV2: React.FC<SellerStudioV2Props> = ({
       return (
         <span className="px-3 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-700 dark:text-amber-400 flex items-center gap-1.5 border border-amber-500/20">
           <AlertTriangle className="w-3.5 h-3.5" />
-          <span>Action Required</span>
+          <span>{t('seller.actionRequired')}</span>
         </span>
       );
     }
@@ -360,7 +362,7 @@ export const SellerStudioV2: React.FC<SellerStudioV2Props> = ({
       return (
         <span className="px-3 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-700 dark:text-amber-400 flex items-center gap-1.5 border border-amber-500/20">
           <AlertTriangle className="w-3.5 h-3.5" />
-          <span>Status temporarily unavailable</span>
+          <span>{t('seller.statusUnavailable')}</span>
         </span>
       );
     }
@@ -368,13 +370,13 @@ export const SellerStudioV2: React.FC<SellerStudioV2Props> = ({
       return (
         <span className="px-3 py-1 rounded-full text-xs font-bold bg-rose-500/15 text-rose-700 dark:text-rose-400 flex items-center gap-1.5 border border-rose-500/20">
           <XCircle className="w-3.5 h-3.5" />
-          <span>Declined</span>
+          <span>{t('seller.declined')}</span>
         </span>
       );
     }
     return (
       <span className="px-3 py-1 rounded-full text-xs font-bold bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 flex items-center gap-1.5">
-        Unregistered
+        {t('seller.unregistered')}
       </span>
     );
   };
@@ -418,7 +420,7 @@ export const SellerStudioV2: React.FC<SellerStudioV2Props> = ({
       {statusDiagnostic && (
         <div role="status" className="mx-auto mt-3 max-w-7xl px-3 sm:px-6 lg:px-8">
           <div className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
-            <strong>Merchant status diagnostic:</strong> {statusDiagnostic}
+            <strong>{t('seller.statusDiagnostic')}:</strong> {statusDiagnostic}
           </div>
         </div>
       )}
@@ -443,7 +445,7 @@ export const SellerStudioV2: React.FC<SellerStudioV2Props> = ({
               </div>
               <div className="min-w-0">
                 <h1 className="text-xs sm:text-base font-bold text-neutral-900 dark:text-neutral-100 leading-tight flex items-center gap-1 sm:gap-2 truncate">
-                  <span>Seller Studio</span>
+                  <span>{t('seller.studio')}</span>
                   <span className="hidden md:inline text-[11px] font-medium text-neutral-400">
                     • {vendorProfile.storeName || 'Merchant Center'}
                   </span>
@@ -468,7 +470,7 @@ export const SellerStudioV2: React.FC<SellerStudioV2Props> = ({
                 className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300 text-xs font-semibold transition-colors min-h-[40px]"
               >
                 <ExternalLink className="w-3.5 h-3.5 text-purple-600" />
-                <span>Storefront</span>
+                <span>{t('seller.storefront')}</span>
               </button>
             )}
 
@@ -479,8 +481,8 @@ export const SellerStudioV2: React.FC<SellerStudioV2Props> = ({
                 className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold flex items-center gap-1 transition-colors shadow-xs min-h-[40px]"
               >
                 <Plus className="w-3.5 h-3.5" />
-                <span className="hidden xs:inline">Complete Onboarding</span>
-                <span className="xs:hidden">Verify</span>
+                <span className="hidden xs:inline">{t('seller.completeOnboarding')}</span>
+                <span className="xs:hidden">{t('seller.verify')}</span>
               </button>
             )}
             {serverStatus.status === 'STATUS_UNAVAILABLE' && (
@@ -491,8 +493,8 @@ export const SellerStudioV2: React.FC<SellerStudioV2Props> = ({
                 className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold flex items-center gap-1 transition-colors shadow-xs min-h-[40px]"
               >
                 <ShieldCheck className="w-3.5 h-3.5" />
-                <span className="hidden xs:inline">Open Verification Center</span>
-                <span className="xs:hidden">Verification</span>
+                <span className="hidden xs:inline">{t('seller.openVerificationCenter')}</span>
+                <span className="xs:hidden">{t('seller.verification')}</span>
               </button>
             )}
 
@@ -518,7 +520,7 @@ export const SellerStudioV2: React.FC<SellerStudioV2Props> = ({
               </div>
               <div className="min-w-0">
                 <span className="text-[10px] text-neutral-400 uppercase tracking-wider font-bold block leading-tight">
-                  Active Module
+                  {t('seller.activeModule')}
                 </span>
                 <span className="text-xs font-bold text-neutral-900 dark:text-neutral-100 truncate block">
                   {currentTabItem.label}
@@ -534,7 +536,7 @@ export const SellerStudioV2: React.FC<SellerStudioV2Props> = ({
               aria-expanded={isMobileModuleSheetOpen}
             >
               <Layers className="w-3.5 h-3.5 text-purple-600" />
-              <span>All Modules (16)</span>
+              <span>{t('seller.allModules', { count: 16 })}</span>
               <ChevronDown className={`w-3.5 h-3.5 transition-transform ${isMobileModuleSheetOpen ? 'rotate-180 text-purple-600' : ''}`} />
             </button>
           </div>
@@ -680,7 +682,7 @@ export const SellerStudioV2: React.FC<SellerStudioV2Props> = ({
                   className="w-full py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-700 text-xs font-semibold text-neutral-700 dark:text-neutral-300 flex items-center justify-center gap-1.5 hover:bg-neutral-100 dark:hover:bg-neutral-800 min-h-[44px]"
                 >
                   <ExternalLink className="w-4 h-4 text-purple-600" />
-                  <span>View Public Storefront</span>
+                  <span>{t('seller.viewPublicStorefront')}</span>
                 </button>
               )}
               <button
@@ -691,7 +693,7 @@ export const SellerStudioV2: React.FC<SellerStudioV2Props> = ({
                 className="w-full py-2.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-xs font-semibold text-neutral-700 dark:text-neutral-300 flex items-center justify-center gap-1.5 hover:bg-neutral-200 dark:hover:bg-neutral-700 min-h-[44px]"
               >
                 <ArrowLeft className="w-4 h-4" />
-                <span>Return to Marketplace</span>
+                <span>{t('seller.returnToMarketplace')}</span>
               </button>
             </div>
           </div>
@@ -705,7 +707,7 @@ export const SellerStudioV2: React.FC<SellerStudioV2Props> = ({
           <aside className="hidden lg:block w-64 shrink-0 space-y-6">
             <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-2xl p-3 shadow-xs sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto">
               <div className="px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-neutral-400">
-                Seller Operations
+                {t('seller.operations')}
               </div>
 
               {categories.map(cat => {
