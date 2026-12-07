@@ -1665,4 +1665,7 @@ export const enDictionary: TranslationDictionary = {
   'common.verified': "Verified",
   'common.apply': "Apply",
   'common.remove': "Remove",
+  // Additional cart and notification labels
+  'cart.freeFee': "0.00 π (FREE)",
+  'notifications.securityShieldActive': "PSTP Security Shield Active",
 };
