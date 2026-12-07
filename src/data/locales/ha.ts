@@ -1123,4 +1123,8 @@ export const haDictionary: TranslationDictionary = {
   'utilities.category.admissions_portal.name': "Tsarin Neman Shiga Makaranta",
   'utilities.category.scholarships_aid.name': "Tallafin Karatu da Tallafin Ɗalibai",
   'utilities.category.education_marketplace.name': "Kasuwar Kayayyakin Ilimi",
+  // Global utility modal labels
+  'utilities.globalServices': "Ayyukan Duniya",
+  'utilities.exploreGlobalServices': "Bincika Ayyukan Duniya",
+  'utilities.chooseFixedAirtimeAmount': "Zaɓi adadin kuɗin katin waya da aka kayyade.",
 };
