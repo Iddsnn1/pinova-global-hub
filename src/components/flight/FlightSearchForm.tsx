@@ -343,7 +343,7 @@ export const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
                   autoFocus
                   value={originSearch}
                   onChange={(e) => setOriginSearch(e.target.value)}
-                  placeholder="Search city, airport name, or 3-letter IATA code..."
+                  placeholder={t('flight.airportSearchPlaceholder')}
                   className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-500"
                 />
                 <div className="max-h-48 overflow-y-auto space-y-1 pr-1">
@@ -376,7 +376,7 @@ export const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
           <button
             type="button"
             onClick={handleSwapAirports}
-            title="Swap Origin and Destination"
+            title={t('flight.swapAirports')}
             className="hidden md:flex absolute left-1/2 top-9 -translate-x-1/2 z-20 w-8 h-8 rounded-full bg-purple-600 hover:bg-purple-500 text-white items-center justify-center shadow-lg transition-transform hover:rotate-180"
           >
             <ArrowRightLeft className="w-3.5 h-3.5" />
@@ -416,7 +416,7 @@ export const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
                   autoFocus
                   value={destSearch}
                   onChange={(e) => setDestSearch(e.target.value)}
-                  placeholder="Search city, airport name, or 3-letter IATA code..."
+                  placeholder={t('flight.airportSearchPlaceholder')}
                   className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-500"
                 />
                 <div className="max-h-48 overflow-y-auto space-y-1 pr-1">
