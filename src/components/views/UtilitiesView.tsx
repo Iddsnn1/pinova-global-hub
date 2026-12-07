@@ -845,15 +845,15 @@ export const UtilitiesView: React.FC<UtilitiesViewProps> = ({
               <div className="p-6 bg-purple-50 dark:bg-purple-950/40 rounded-3xl border border-purple-200 dark:border-purple-800 space-y-4 text-xs">
                 <div className="flex items-center gap-2 text-purple-900 dark:text-purple-200 font-extrabold text-sm">
                   <CheckCircle2 className="w-5 h-5 text-purple-600" />
-                  <span>Transaction Fulfilled Successfully</span>
+                  <span>{t('utilities.receipt.success')}</span>
                 </div>
 
                 <div className="space-y-2 text-slate-700 dark:text-slate-300 border-t border-b border-purple-200/60 dark:border-purple-800/60 py-3">
-                  <div><span className="font-bold">Transaction Reference:</span> <span className="font-mono">{purchaseReceipt.txId}</span></div>
-                  <div><span className="font-bold">Provider:</span> {purchaseReceipt.provider}</div>
-                  <div><span className="font-bold">Account / Ref:</span> {purchaseReceipt.account}</div>
-                  <div><span className="font-bold">Settled Pi Amount:</span> <span className="text-purple-600 dark:text-purple-400 font-black">{purchaseReceipt.amountPi.toFixed(4)} π</span></div>
-                  <div><span className="font-bold">Digital Token / PIN:</span> <span className="font-mono bg-white dark:bg-slate-900 px-2 py-0.5 rounded font-bold">{purchaseReceipt.token}</span></div>
+                  <div><span className="font-bold">{t('utilities.receipt.reference')}</span> <span className="font-mono">{purchaseReceipt.txId}</span></div>
+                  <div><span className="font-bold">{t('utilities.receipt.provider')}</span> {purchaseReceipt.provider}</div>
+                  <div><span className="font-bold">{t('utilities.receipt.account')}</span> {purchaseReceipt.account}</div>
+                  <div><span className="font-bold">{t('utilities.receipt.amount')}</span> <span className="text-purple-600 dark:text-purple-400 font-black">{purchaseReceipt.amountPi.toFixed(4)} π</span></div>
+                  <div><span className="font-bold">{t('utilities.receipt.token')}</span> <span className="font-mono bg-white dark:bg-slate-900 px-2 py-0.5 rounded font-bold">{purchaseReceipt.token}</span></div>
                 </div>
 
                 <div className="flex gap-2">
