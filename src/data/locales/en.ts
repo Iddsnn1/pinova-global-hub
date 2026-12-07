@@ -1642,7 +1642,7 @@ export const enDictionary: TranslationDictionary = {
   'cart.destinationCountry': "Destination Country:",
   'cart.itemCount': "{{count}} items",
   'cart.couponApplied': "Coupon {{code}} applied ({{discount}}% OFF)",
-  'cart.discount': "Discount ({{code}})"
+  'cart.discount': "Discount ({{code}})",
   'cart.promoPlaceholder': "Promo Code (e.g. PINOVA10)",
   'cart.invalidCoupon': "Invalid coupon code",
   'cart.minimumSpend': "Minimum spend of {{amount}} π required",
@@ -1693,7 +1693,7 @@ export const enDictionary: TranslationDictionary = {
   'flight.searching': "Searching GDS & Airline Schedules...",
   'flight.searchFlights': "Search Flights",
   'flight.airportSearchPlaceholder': "Search city, airport name, or 3-letter IATA code...",
-  'flight.swapAirports': "Swap Origin and Destination"
+  'flight.swapAirports': "Swap Origin and Destination",
   'flight.sameAirportError': "Origin and destination airports cannot be the same.",
   'utilities.receipt.success': "Transaction Fulfilled Successfully",
   'utilities.receipt.reference': "Transaction Reference:",
