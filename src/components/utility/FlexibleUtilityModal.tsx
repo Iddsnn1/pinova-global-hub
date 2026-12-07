@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useTranslation } from '../../context/LanguageContext';
 import { 
   X, 
   Smartphone, 
@@ -133,6 +134,7 @@ export const FlexibleUtilityModal: React.FC<FlexibleUtilityModalProps> = ({
   initialState,
   isEmbedded = false
 }) => {
+  const { t } = useTranslation();
   // Navigation & Category state
   const [selectedCategory, setSelectedCategory] = useState<UtilityCategoryType>(defaultCategory);
   
@@ -678,10 +680,10 @@ export const FlexibleUtilityModal: React.FC<FlexibleUtilityModalProps> = ({
             </div>
             <div>
               <div className="text-xs font-black text-amber-300 uppercase tracking-wider">
-                Global Services
+                {t('utilities.globalServices')}
               </div>
               <h2 className="text-base sm:text-lg font-black text-white">
-                {UTILITY_CATEGORY_META[selectedCategory]?.title || selectedCategory}
+                {t(`utilities.category.${selectedCategory}.name`, undefined, UTILITY_CATEGORY_META[selectedCategory]?.title || selectedCategory)}
               </h2>
             </div>
           </div>
@@ -899,7 +901,7 @@ export const FlexibleUtilityModal: React.FC<FlexibleUtilityModalProps> = ({
                     }`}
                   >
                     <span>🌐</span>
-                    <span>Global Services</span>
+                    <span>{t('utilities.globalServices')}</span>
                   </button>
 
                   <div className="relative flex-1">
@@ -1055,7 +1057,7 @@ export const FlexibleUtilityModal: React.FC<FlexibleUtilityModalProps> = ({
                       className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-purple-600 text-white text-xs font-bold shadow-md hover:bg-purple-700 transition-colors"
                     >
                       <Globe className="w-3.5 h-3.5" />
-                      <span>Explore Global Services</span>
+                      <span>{t('utilities.exploreGlobalServices')}</span>
                     </button>
                   </div>
                 ) : (
@@ -1281,7 +1283,7 @@ export const FlexibleUtilityModal: React.FC<FlexibleUtilityModalProps> = ({
                   {purchaseMode === 'package' && (((selectedCategory === 'airtime' && selectedCountryCode === 'NG') || selectedProvider.packages.length > 0)) && (
                     <div className="space-y-2.5">
                       {selectedCategory === 'airtime' && selectedCountryCode === 'NG' && (
-                        <p className="text-xs text-slate-500 dark:text-slate-400">Choose a fixed airtime amount.</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">{t('utilities.chooseFixedAirtimeAmount')}</p>
                       )}
                       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                       {(selectedCategory === 'airtime' && selectedCountryCode === 'NG'
