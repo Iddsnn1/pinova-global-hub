@@ -1640,9 +1640,7 @@ export const enDictionary: TranslationDictionary = {
   'aiHub.shoppingSubtitle': "Autonomous multi-provider shopping concierge with real-time Pi catalog querying, semantic ranking, and interactive support.",
   // Cart drawer and notification center localization
   'cart.destinationCountry': "Destination Country:",
-  'cart.itemCount': "{{count}} items",
   'cart.couponApplied': "Coupon {{code}} applied ({{discount}}% OFF)",
-  'cart.discount': "Discount ({{code}})",
   'cart.promoPlaceholder': "Promo Code (e.g. PINOVA10)",
   'cart.invalidCoupon': "Invalid coupon code",
   'cart.minimumSpend': "Minimum spend of {{amount}} π required",
