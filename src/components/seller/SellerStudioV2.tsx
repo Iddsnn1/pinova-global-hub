@@ -433,8 +433,8 @@ export const SellerStudioV2: React.FC<SellerStudioV2Props> = ({
               id="seller-back-home-btn"
               onClick={onNavigateHome}
               className="p-2 sm:p-2.5 rounded-xl border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-300 transition-colors shrink-0 min-h-[44px] min-w-[44px] flex items-center justify-center"
-              title="Return to Marketplace"
-              aria-label="Return to Marketplace"
+              title={t('seller.returnToMarketplace')}
+              aria-label={t('seller.returnToMarketplace')}
             >
               <ArrowLeft className="w-4 h-4" />
             </button>
@@ -503,7 +503,7 @@ export const SellerStudioV2: React.FC<SellerStudioV2Props> = ({
               id="seller-mobile-menu-toggle-btn"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               className="lg:hidden p-2 rounded-xl border border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 min-h-[44px] min-w-[44px] flex items-center justify-center"
-              aria-label="Toggle Seller Studio navigation"
+              aria-label={t('seller.toggleNavigation')}
             >
               {isMobileMenuOpen ? <X className="w-5 h-5 text-purple-600" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -615,7 +615,7 @@ export const SellerStudioV2: React.FC<SellerStudioV2Props> = ({
                 <button
                   onClick={() => setIsMobileMenuOpen(false)}
                   className="p-2 rounded-xl text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800 min-h-[44px] min-w-[44px] flex items-center justify-center"
-                  aria-label="Close menu"
+                  aria-label={t('common.closeMenu')}
                 >
                   <X className="w-5 h-5" />
                 </button>
