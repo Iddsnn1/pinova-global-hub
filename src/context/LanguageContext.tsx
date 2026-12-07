@@ -322,6 +322,9 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       let translatedCount = 0;
       try {
         for (let offset = 0; offset < pendingEntries.length; offset += 90) {
+          // Stay below the server's 10-requests-per-minute limiter when a full
+          // language dictionary requires more than ten batches.
+          if (offset > 0) await waitBeforeRetry(6100);
           const batch = Object.fromEntries(pendingEntries.slice(offset, offset + 90));
           const payload = await requestTranslationBatch(batch);
           const rawTranslations = payload?.translations;
