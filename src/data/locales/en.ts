@@ -1640,6 +1640,9 @@ export const enDictionary: TranslationDictionary = {
   'aiHub.shoppingSubtitle': "Autonomous multi-provider shopping concierge with real-time Pi catalog querying, semantic ranking, and interactive support.",
   // Cart drawer and notification center localization
   'cart.destinationCountry': "Destination Country:",
+  'cart.itemCount': "{{count}} items",
+  'cart.couponApplied': "Coupon {{code}} applied ({{discount}}% OFF)",
+  'cart.discount': "Discount ({{code}})"
   'cart.promoPlaceholder': "Promo Code (e.g. PINOVA10)",
   'cart.invalidCoupon': "Invalid coupon code",
   'cart.minimumSpend': "Minimum spend of {{amount}} π required",
@@ -1689,6 +1692,8 @@ export const enDictionary: TranslationDictionary = {
   'flight.infantAge': "Under 2 (on lap)",
   'flight.searching': "Searching GDS & Airline Schedules...",
   'flight.searchFlights': "Search Flights",
+  'flight.airportSearchPlaceholder': "Search city, airport name, or 3-letter IATA code...",
+  'flight.swapAirports': "Swap Origin and Destination"
   'utilities.receipt.success': "Transaction Fulfilled Successfully",
   'utilities.receipt.reference': "Transaction Reference:",
   'utilities.receipt.provider': "Provider:",
@@ -1714,4 +1719,14 @@ export const enDictionary: TranslationDictionary = {
   'seller.returnToMarketplace': "Return to Marketplace",
   'seller.activeModule': "Active Module",
   'seller.operations': "Seller Operations",
+  'seller.toggleNavigation': "Toggle Seller Studio navigation",
+  'common.closeMenu': "Close menu",
+  'country.unitedStates': "United States",
+  'country.unitedKingdom': "United Kingdom",
+  'country.nigeria': "Nigeria",
+  'country.india': "India",
+  'country.kenya': "Kenya",
+  'country.japan': "Japan",
+  'country.germany': "Germany",
+  'country.brazil': "Brazil"
 };
