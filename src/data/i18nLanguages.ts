@@ -14,7 +14,7 @@ export const INITIAL_SUPPORTED_LANGUAGES: LanguageMeta[] = [
     exchangeRateToUsd: 1.0,
     dateFormat: 'MMM D, YYYY',
     timeFormat: '12h',
-    completionPercentage: 100
+    completionPercentage: 610
   },
   {
     code: 'ha',
