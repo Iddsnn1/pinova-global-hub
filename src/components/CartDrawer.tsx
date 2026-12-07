@@ -243,7 +243,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     onClick={handleApplyCoupon}
                     className="px-3 py-1.5 bg-slate-900 dark:bg-slate-800 text-white font-bold text-xs rounded-xl hover:bg-purple-600 transition-colors"
                   >
-                    Apply
+                    {t('common.apply')}
                   </button>
                 </div>
 
@@ -271,7 +271,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
                 <div className="flex justify-between text-slate-500">
                   <span>{t('cart.buyerProtectionFee')}</span>
-                  <span className="font-bold text-emerald-500">0.00 π (FREE)</span>
+                  <span className="font-bold text-emerald-500">{t('cart.freeFee')}</span>
                 </div>
 
                 <div className="flex justify-between text-base font-black text-slate-900 dark:text-slate-100 pt-2 border-t border-slate-200 dark:border-slate-800">
