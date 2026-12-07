@@ -613,7 +613,7 @@ export const UtilitiesView: React.FC<UtilitiesViewProps> = ({
                             <div>
                               <div className="flex items-center gap-2">
                                 <h3 className="font-extrabold text-base text-slate-900 dark:text-slate-100 group-hover:text-pink-600 dark:group-hover:text-pink-400 transition-colors">
-                                  Education & Examination Portals
+                                  {t('utilities.family.education_exams.name')}
                                 </h3>
                                 <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-pink-600 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all opacity-0 group-hover:opacity-100" />
                               </div>
@@ -690,7 +690,7 @@ export const UtilitiesView: React.FC<UtilitiesViewProps> = ({
                           </p>
                         </div>
                         <span className="text-[11px] font-black px-2.5 py-1 rounded-full bg-white dark:bg-slate-800 text-purple-700 dark:text-purple-300 border border-slate-200 dark:border-slate-700 self-start sm:self-auto shrink-0">
-                          {`${family.services.length} ${family.services.length === 1 ? 'Service' : 'Services'}`}
+                          {t('utilities.servicesCount', { count: family.services.length })}
                         </span>
                       </div>
 
@@ -714,7 +714,7 @@ export const UtilitiesView: React.FC<UtilitiesViewProps> = ({
 
                               <div className="space-y-1">
                                 <h4 className="font-extrabold text-sm text-slate-900 dark:text-slate-100 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors flex items-center justify-between">
-                                  <span>{cat.name}</span>
+                                  <span>{t(`utilities.category.${cat.id}.name`) || cat.name}</span>
                                   <ArrowUpRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-purple-600 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all opacity-0 group-hover:opacity-100" />
                                 </h4>
                                 <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">
