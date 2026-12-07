@@ -69,7 +69,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     return acc + price * item.quantity;
   }, 0);
 
-  const eligibleCoupon{t('cart.subtotal')} = appliedCoupon?.sellerUsername
+  const eligibleCouponSubtotal = appliedCoupon?.sellerUsername
     ? cartItems.reduce((acc, item) => {
         if (item.product.sellerId !== appliedCoupon.sellerUsername) return acc;
         const price = item.product.discountPercent
@@ -78,17 +78,17 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         return acc + price * item.quantity;
       }, 0)
     : subtotalPi;
-  const discountAmount = appliedCoupon ? (eligibleCoupon{t('cart.subtotal')} * appliedCoupon.discountPercent) / 100 : 0;
+  const discountAmount = appliedCoupon ? (eligibleCouponSubtotal * appliedCoupon.discountPercent) / 100 : 0;
   const totalPi = Math.max(0, subtotalPi - discountAmount);
 
-  const handle{t('common.apply')}Coupon = () => {
+  const handleApplyCoupon = () => {
     setCouponError('');
     const matched = availableCoupons.find((c) => c.code.toUpperCase() === couponCode.trim().toUpperCase() && c.active && Date.parse(c.expiresAt) > Date.now());
     if (!matched) {
-      setCouponError('{t('cart.invalidCoupon')}');
+      setCouponError(t('cart.invalidCoupon'));
       return;
     }
-    const eligible{t('cart.subtotal')} = matched.sellerUsername
+    const eligibleSubtotal = matched.sellerUsername
       ? cartItems.reduce((acc, item) => {
           if (item.product.sellerId !== matched.sellerUsername) return acc;
           const price = item.product.discountPercent
@@ -97,7 +97,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
           return acc + price * item.quantity;
         }, 0)
       : subtotalPi;
-    if (eligible{t('cart.subtotal')} < matched.minSpendPi) {
+    if (eligibleSubtotal < matched.minSpendPi) {
       setCouponError(t('cart.minimumSpend', { amount: matched.minSpendPi }));
       return;
     }
@@ -222,7 +222,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   <option value="Japan">Japan</option>
                   <option value="Germany">Germany</option>
                   <option value="Brazil">Brazil</option>
-                  <option value="{t('cart.globalDigital')}">Global Automated Digital</option>
+                  <option value="Global Automated Digital">{t('cart.globalDigital')}</option>
                 </select>
               </div>
 
@@ -240,10 +240,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     />
                   </div>
                   <button
-                    onClick={handle{t('common.apply')}Coupon}
+                    onClick={handleApplyCoupon}
                     className="px-3 py-1.5 bg-slate-900 dark:bg-slate-800 text-white font-bold text-xs rounded-xl hover:bg-purple-600 transition-colors"
                   >
-                    {t('common.apply')}
+                    Apply
                   </button>
                 </div>
 
