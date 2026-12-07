@@ -1790,4 +1790,8 @@ export const enDictionary: TranslationDictionary = {
   'security.extra.deleteConfirmation': "DELETE",
   'security.extra.confirmErasure': "Confirm Erasure",
   'common.done': "Done",
+  // Global utility modal labels
+  'utilities.globalServices': "Global Services",
+  'utilities.exploreGlobalServices': "Explore Global Services",
+  'utilities.chooseFixedAirtimeAmount': "Choose a fixed airtime amount.",
 };
