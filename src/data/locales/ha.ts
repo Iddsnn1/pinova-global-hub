@@ -1140,5 +1140,11 @@ export const haDictionary: TranslationDictionary = {
   'utilities.providerTitle.education': "Zaɓi mai ba da sabis na ilimi ko hukumar jarabawa",
   'utilities.providerTitle.giftCard': "Zaɓi nau'in katin kyauta",
   'utilities.providerTitle.service': "Zaɓi mai ba da sabis",
+  'utilities.searchCountriesPlaceholder': "Nemo a cikin ƙasashe sama da 190 (misali Kanada, Jamus, Japan, Najeriya, +44)...",
+  'utilities.searchResultsCount': "Sakamakon Bincike (an samu ƙasashe {count})",
+  'utilities.clearSearch': "Share Bincike",
+  'utilities.noCountriesFound': "Ba a sami ƙasar da ta dace da \"{query}\" ba",
+  'utilities.verifyAccount': "Tabbatar",
+  'utilities.selectPackageAmount': "Zaɓi Kunshin / Adadi",
   'utilities.chooseFixedAirtimeAmount': "Zaɓi adadin kuɗin katin waya da aka kayyade.",
 };
