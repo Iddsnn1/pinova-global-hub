@@ -831,10 +831,10 @@ export const UtilitiesView: React.FC<UtilitiesViewProps> = ({
                 </div>
                 <div>
                   <h1 className="text-xl font-black text-slate-900 dark:text-slate-100">
-                    {activeDef?.name}
+                    {activeDef ? t(`utilities.category.${activeDef.id}.name`, undefined, activeDef.name) : ''}
                   </h1>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    {getCleanDescription(activeDef?.id || '', activeDef?.description || '')}
+                    {activeDef ? t(`utilities.category.${activeDef.id}.description`, undefined, getCleanDescription(activeDef.id, activeDef.description)) : ''}
                   </p>
                 </div>
               </div>
