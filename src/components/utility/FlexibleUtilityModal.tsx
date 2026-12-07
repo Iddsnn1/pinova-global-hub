@@ -894,7 +894,7 @@ export const FlexibleUtilityModal: React.FC<FlexibleUtilityModalProps> = ({
                     <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                     <input
                       type="text"
-                      placeholder="Search all 190+ countries (e.g. Canada, Germany, Japan, Nigeria, +44)..."
+                      placeholder={t('utilities.searchCountriesPlaceholder')}
                       value={countrySearchQuery}
                       onChange={(e) => setCountrySearchQuery(e.target.value)}
                       className="w-full pl-9 pr-8 py-2 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500/30 transition-all"
@@ -915,18 +915,18 @@ export const FlexibleUtilityModal: React.FC<FlexibleUtilityModalProps> = ({
                 {countrySearchQuery.trim() !== '' && (
                   <div className="p-2.5 bg-white dark:bg-slate-900 rounded-xl border border-purple-200 dark:border-purple-900/50 space-y-1.5">
                     <div className="flex items-center justify-between text-[11px] font-bold text-slate-500">
-                      <span>Search Results ({filteredGlobalCountries.length} countries found)</span>
+                      <span>{t('utilities.searchResultsCount', { count: filteredGlobalCountries.length })}</span>
                       <button
                         type="button"
                         onClick={() => setCountrySearchQuery('')}
                         className="text-purple-600 dark:text-purple-400 hover:underline text-[10px]"
                       >
-                        Clear Search
+                        {t('utilities.clearSearch')}
                       </button>
                     </div>
                     {filteredGlobalCountries.length === 0 ? (
                       <div className="text-xs text-amber-500 py-2 text-center">
-                        No countries found matching "{countrySearchQuery}".
+                        {t('utilities.noCountriesFound', { query: countrySearchQuery })}.
                       </div>
                     ) : (
                       <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-36 overflow-y-auto pr-1">
@@ -1170,7 +1170,7 @@ export const FlexibleUtilityModal: React.FC<FlexibleUtilityModalProps> = ({
                       {isValidatingAccount ? (
                         <RefreshCw className="w-4 h-4 animate-spin" />
                       ) : (
-                        <span>Verify</span>
+                        <span>{t('utilities.verifyAccount')}</span>
                       )}
                     </button>
                   </div>
@@ -1196,7 +1196,7 @@ export const FlexibleUtilityModal: React.FC<FlexibleUtilityModalProps> = ({
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <label className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-                      Select Package / Amount
+                      {t('utilities.selectPackageAmount')}
                     </label>
 
                     <div className="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
