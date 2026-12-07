@@ -1004,7 +1004,7 @@ export const FlexibleUtilityModal: React.FC<FlexibleUtilityModalProps> = ({
                     }
                     return (
                       <div className="flex items-center px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-[11px] font-semibold text-slate-500">
-                        <span>Nationwide Coverage</span>
+                        <span>{t('utilities.nationwideCoverage')}</span>
                       </div>
                     );
                   })()}
@@ -1146,7 +1146,7 @@ export const FlexibleUtilityModal: React.FC<FlexibleUtilityModalProps> = ({
                     <label className="text-xs font-bold text-slate-900 dark:text-slate-100">
                       Enter {getUtilityFieldLabel()}
                     </label>
-                    <span className="text-[10px] text-purple-600 dark:text-purple-400 font-bold uppercase">Required</span>
+                    <span className="text-[10px] text-purple-600 dark:text-purple-400 font-bold uppercase">{t('utilities.required')}</span>
                   </div>
 
                   <div className="flex gap-2">
@@ -1247,7 +1247,7 @@ export const FlexibleUtilityModal: React.FC<FlexibleUtilityModalProps> = ({
                   {purchaseMode === 'custom' && (
                     <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
                       <div className="flex justify-between text-xs">
-                        <span className="font-bold text-slate-700 dark:text-slate-300">Enter Purchase Amount</span>
+                        <span className="font-bold text-slate-700 dark:text-slate-300">{t('utilities.enterPurchaseAmount')}</span>
                         <span className="text-slate-400 font-medium">{activeFiatCurrency || 'Local currency'} ({activeFiatSymbol})</span>
                       </div>
 
@@ -1333,7 +1333,7 @@ export const FlexibleUtilityModal: React.FC<FlexibleUtilityModalProps> = ({
 
                 <div className="space-y-2 bg-slate-950 p-3.5 rounded-2xl border border-slate-800 text-xs">
                   <div className="flex justify-between items-center text-slate-300">
-                    <span>Service Area:</span>
+                    <span>{t('utilities.serviceArea')}:</span>
                     <span className="font-bold text-white flex items-center gap-1">
                       {selectedCountryObj.flag} {selectedCountryObj.name}
                       {selectedState ? ` · ${selectedState}` : ''}
@@ -1341,12 +1341,12 @@ export const FlexibleUtilityModal: React.FC<FlexibleUtilityModalProps> = ({
                   </div>
 
                   <div className="flex justify-between items-center text-slate-300">
-                    <span>Provider:</span>
+                    <span>{t('utilities.provider')}:</span>
                     <span className="font-bold text-purple-300">{selectedProvider?.name || 'Not Selected'}</span>
                   </div>
 
                   <div className="flex justify-between items-center text-slate-300">
-                    <span>Service:</span>
+                    <span>{t('utilities.service')}:</span>
                     <span className="font-bold text-amber-300">{selectedDesignation || 'Standard'}</span>
                   </div>
 
@@ -1357,13 +1357,13 @@ export const FlexibleUtilityModal: React.FC<FlexibleUtilityModalProps> = ({
 
                   {accountValidationResult?.name && (
                     <div className="flex justify-between items-center text-slate-300">
-                      <span>Verified Name:</span>
+                      <span>{t('utilities.verifiedName')}:</span>
                       <span className="font-bold text-emerald-400 truncate max-w-[140px]">{accountValidationResult.name}</span>
                     </div>
                   )}
 
                   <div className="flex justify-between items-center text-slate-300">
-                    <span>Package / Value:</span>
+                    <span>{t('utilities.packageValue')}:</span>
                     <span className="font-bold text-white">
                       {purchaseMode === 'package' 
                         ? (selectedPackage ? `${selectedPackage.name} (${selectedPackage.fiatPrice.toFixed(2)} ${selectedPackage.currency})` : 'Package') 
@@ -1373,13 +1373,13 @@ export const FlexibleUtilityModal: React.FC<FlexibleUtilityModalProps> = ({
 
                   {hasCurrentFxQuote && (
                     <div className="flex justify-between items-center text-slate-300">
-                      <span>USD equivalent:</span>
+                      <span>{t('utilities.usdEquivalent')}:</span>
                       <span className="font-mono font-bold text-white">${fxQuote!.amountUsd.toFixed(2)} USD</span>
                     </div>
                   )}
 
                   <div className="flex justify-between items-center text-slate-300 pt-2 border-t border-slate-800">
-                    <span>PiNova reference:</span>
+                    <span>{t('utilities.pinovaReference')}:</span>
                     <span className="font-mono font-bold text-purple-400">1 π = ${piConversionConfig.piRateUsd.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD</span>
                   </div>
                 </div>
