@@ -115,7 +115,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               <ShoppingBag className="w-5 h-5 text-purple-600 dark:text-purple-400" />
               <h2 className="font-bold text-lg text-slate-900 dark:text-slate-100">{t('cart.title')}</h2>
               <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300">
-                {cartItems.length} items
+                {t('cart.itemCount', { count: cartItems.length })}
               </span>
             </div>
             <button
@@ -214,14 +214,14 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   onChange={(e) => setShippingCountry(e.target.value)}
                   className="w-full px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-900 dark:text-slate-100"
                 >
-                  <option value="United States">United States</option>
-                  <option value="United Kingdom">United Kingdom</option>
-                  <option value="Nigeria">Nigeria</option>
-                  <option value="India">India</option>
-                  <option value="Kenya">Kenya</option>
-                  <option value="Japan">Japan</option>
-                  <option value="Germany">Germany</option>
-                  <option value="Brazil">Brazil</option>
+                  <option value="United States">{t('country.unitedStates')}</option>
+                  <option value="United Kingdom">{t('country.unitedKingdom')}</option>
+                  <option value="Nigeria">{t('country.nigeria')}</option>
+                  <option value="India">{t('country.india')}</option>
+                  <option value="Kenya">{t('country.kenya')}</option>
+                  <option value="Japan">{t('country.japan')}</option>
+                  <option value="Germany">{t('country.germany')}</option>
+                  <option value="Brazil">{t('country.brazil')}</option>
                   <option value="Global Automated Digital">{t('cart.globalDigital')}</option>
                 </select>
               </div>
@@ -250,7 +250,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 {couponError && <p className="text-[11px] text-red-500 font-semibold">{couponError}</p>}
                 {appliedCoupon && (
                   <p className="text-[11px] text-emerald-500 font-bold flex items-center gap-1">
-                    <Check className="w-3.5 h-3.5" /> Coupon "{appliedCoupon.code}" Applied ({appliedCoupon.discountPercent}% OFF)
+                    <Check className="w-3.5 h-3.5" /> {t('cart.couponApplied', { code: appliedCoupon.code, discount: appliedCoupon.discountPercent })}
                   </p>
                 )}
               </div>
@@ -264,7 +264,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
                 {discountAmount > 0 && (
                   <div className="flex justify-between text-emerald-500 font-semibold">
-                    <span>Discount ({appliedCoupon?.code})</span>
+                    <span>{t('cart.discount', { code: appliedCoupon?.code || '' })}</span>
                     <span>-{formatPiAmount(discountAmount)} π</span>
                   </div>
                 )}
