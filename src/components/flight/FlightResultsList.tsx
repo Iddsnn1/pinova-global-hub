@@ -111,11 +111,11 @@ const FlightOfferCard: React.FC<{
               </span>
               {offer.bookingMode === 'LIVE_DUFFEL' && offer.isLive === true ? (
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400">
-                  LIVE DUFFEL GDS
+                  {t('flightBooking.liveDuffelGds')}
                 </span>
               ) : (
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300">
-                  VERIFIED CARRIER
+                  {t('flightBooking.verifiedTransportGateway')}
                 </span>
               )}
               {offer.aircraft && (
@@ -371,7 +371,7 @@ export const FlightResultsList: React.FC<FlightResultsListProps> = ({
           {t('flightResults.availableItineraries')} ({offers.length})
         </div>
         <div className="text-[11px] text-amber-300 font-bold">
-          Exchange Rate: 1 π = ${piRateUsd.toLocaleString(undefined, { minimumFractionDigits: 2 })} USD
+          {t('flightResults.exchangeRate')}: 1 π = ${piRateUsd.toLocaleString(undefined, { minimumFractionDigits: 2 })} USD
         </div>
       </div>
 
