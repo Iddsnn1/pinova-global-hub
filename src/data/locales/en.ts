@@ -2006,4 +2006,5 @@ export const enDictionary: TranslationDictionary = {
   'flightResults.exchangeRate': "Exchange Rate",
   'flightResults.connectingProvider': "Connecting to Flight Provider API...",
   'flightResults.searchFailed': "Failed to search flight routes.",
+  'flightBooking.partnerAirline': "Partner Airline",
 };
