@@ -1259,4 +1259,11 @@ export const haDictionary: TranslationDictionary = {
   'flightBooking.bookingRecord': "Rijistar ajiyar jirgin PiNova",
   'flightBooking.bookingReference': "Lambar ajiyar tikiti / PNR",
   'flightBooking.returnFlightServices': "Koma ayyukan jirgin sama",
+  'transport.stationCityPlaceholder': "Tasha ko birni (misali ABV, LOS, NYP, LON)",
+  'transport.terminalCityPlaceholder': "Tashar mota ko birni (misali LOS, ABV, NYC, LON)",
+  'transport.firstNamePlaceholder': "Misali Ibrahim",
+  'transport.lastNamePlaceholder': "Misali Bello",
+  'transport.phonePlaceholder': "+234 800 000 0000",
+  'transport.emailPlaceholder': "passenger@pinova.hub",
+  'transport.identityPlaceholder': "Misali A09827361 ko NIN-1029384756",
 };
