@@ -161,7 +161,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
     useState<BookingFlowState>('details');
 
   const [paymentStatusText, setPaymentStatusText] = useState(
-    'Authorizing Pi Escrow Payment...'
+    t('flightBooking.authorizingPayment')
   );
 
   const [errorMessage, setErrorMessage] =
@@ -520,7 +520,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
         setErrorMessage(
           getErrorMessage(
             err,
-            'This flight offer is no longer available. Please search again to get the latest availability.'
+            t('flightBooking.offerUnavailable')
           )
         );
 
@@ -646,7 +646,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
         setErrorMessage(
           getErrorMessage(
             authErr,
-            'Pi Browser did not complete wallet authentication. Please retry Pi Authentication.'
+            t('flightBooking.authFailed')
           )
         );
         return;
@@ -899,12 +899,12 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
           airline:
             bookResponse?.booking?.flightSummary?.airline ||
             offer.airline ||
-            'Partner Carrier',
+            t('flightBooking.partnerCarrier'),
 
           flightNumber:
             bookResponse?.booking?.flightSummary?.flightNumber ||
             offer.flightNumber ||
-            'Scheduled Flight',
+            t('flightBooking.scheduledFlight'),
 
           originCode:
             bookResponse?.booking?.flightSummary?.originCode ||
@@ -991,8 +991,8 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
         notice:
           bookResponse?.message ||
           (isSuccessfulBooking
-            ? 'Your flight booking has been confirmed successfully.'
-            : 'Your Pi payment was received, but the carrier did not complete ticket allocation. Your payment record is protected for refund or retry.')
+            ? t('flightBooking.bookingConfirmedNotice')
+            : t('flightBooking.bookingEscrowIssueNotice'))
       };
 
       console.log('[FLIGHT FLOW] BOOKING_STATE_UPDATED', {
@@ -1049,7 +1049,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
        */
       const message = getErrorMessage(
         err,
-        'Payment execution failed.'
+        t('flightBooking.paymentExecutionFailed')
       );
 
       const lower =
@@ -1930,7 +1930,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
                 const safeFlightNumber =
                   confirmedBooking?.flightSummary?.flightNumber ||
                   offer?.flightNumber ||
-                  'Scheduled Flight';
+                  t('flightBooking.scheduledFlight');
 
                 const safeOrigin =
                   confirmedBooking?.flightSummary?.originCode ||
@@ -1994,7 +1994,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
 
                         <div>
                           <h4 className="text-lg font-black text-white">
-                            Payment Secured — Booking Requires Resolution
+                            {t('flightBooking.bookingRequiresResolution')}
                           </h4>
 
                           <p className="text-xs text-slate-400 mt-1">
