@@ -1704,6 +1704,8 @@ export const enDictionary: TranslationDictionary = {
   'flight.airportSearchPlaceholder': "Search city, airport name, or 3-letter IATA code...",
   'flight.swapAirports': "Swap Origin and Destination",
   'flight.sameAirportError': "Origin and destination airports cannot be the same.",
+  'flight.passengerIdPassport': "Passenger ID / Passport",
+  'flight.enterPassengerIdPassport': "Enter Passenger Passport or ID Number",
   'utilities.receipt.success': "Transaction Fulfilled Successfully",
   'utilities.receipt.reference': "Transaction Reference:",
   'utilities.receipt.provider': "Provider:",
