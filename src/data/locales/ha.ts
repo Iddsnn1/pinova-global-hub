@@ -1337,4 +1337,10 @@ export const haDictionary: TranslationDictionary = {
   'transport.availableFor': "a kan hanyar",
   'transport.selectStartingPoint': "Zaɓi tashar tashi ko birni don fara binciken hanyoyin sufuri.",
   'transport.enterTargetDestination': "Yanzu shigar da wurin da za ku je domin nemo hanyoyi da jadawali da aka tabbatar.",
+
+  // Additional flight interface labels
+  'flightResults.comparingRoutes': "Ana kwatanta ingantattun hanyoyi da samuwar kujerun kamfanonin jirgi a ainihin lokaci na",
+  'flightResults.selectFareConditions': "Zaɓi sharuɗɗan tikitin da kake so",
+  'flightResults.popularRoutesTip': "Shawara: Gwada shahararrun hanyoyi kamar Kano (KAN) zuwa Jidda (JED), ko Legas (LOS) zuwa Landan (LHR).",
+  'flightBooking.errorDobFormat': "Da fatan shigar da ranar haihuwar fasinja a tsarin YYYY-MM-DD.",
 };
