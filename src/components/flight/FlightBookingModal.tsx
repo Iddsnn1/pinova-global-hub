@@ -1917,7 +1917,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
                 const safeAirline =
                   confirmedBooking?.flightSummary?.airline ||
                   offer?.airline ||
-                  'Partner Airline';
+                  t('flightBooking.partnerAirline');
 
                 const safePnr =
                   confirmedBooking?.pnr ||
