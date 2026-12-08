@@ -1342,5 +1342,12 @@ export const haDictionary: TranslationDictionary = {
   'flightResults.comparingRoutes': "Ana kwatanta ingantattun hanyoyi da samuwar kujerun kamfanonin jirgi a ainihin lokaci na",
   'flightResults.selectFareConditions': "Zaɓi sharuɗɗan tikitin da kake so",
   'flightResults.popularRoutesTip': "Shawara: Gwada shahararrun hanyoyi kamar Kano (KAN) zuwa Jidda (JED), ko Legas (LOS) zuwa Landan (LHR).",
+  'flightBooking.dateGender': "Ranar haihuwa / Jinsi",
+  'flightBooking.doNotClose': "Kada a rufe Pi Browser ko a sake danna maɓallin biyan kuɗi yayin da wannan aiki ke gudana.",
+  'flightBooking.authenticating': "Ana tantancewa da Pi Network",
+  'flightBooking.processingPayment': "Ana aiwatar da biyan kuɗin Pi",
+  'flightBooking.securingBooking': "Ana tabbatar da ajiyar tikitin jirgi",
+  'flightBooking.receiptPaymentProtected': "Biyan kuɗinku yana cikin kariya yayin da ake warware matsalar ajiyar tikiti.",
+  'flightBooking.receiptConfirmationCopy': "An aika kwafin tabbatarwa zuwa {email}. Ku gabatar da lambar ajiyarku da ingantacciyar shaidar tafiya lokacin shiga jirgi.",
   'flightBooking.errorDobFormat': "Da fatan shigar da ranar haihuwar fasinja a tsarin YYYY-MM-DD.",
 };
