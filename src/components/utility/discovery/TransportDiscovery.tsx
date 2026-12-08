@@ -858,7 +858,7 @@ export const TransportDiscovery: React.FC<TransportDiscoveryProps> = ({
                             <ArrowRight className="w-3 h-3 text-slate-400" />
                             <span className="font-bold text-slate-900 dark:text-white">{item.destinationCity || item.destinationCode}</span>
                             <span className="text-slate-400">•</span>
-                            <span className="text-purple-600 dark:text-purple-400 capitalize">{cabinClass} Class</span>
+                            <span className="text-purple-600 dark:text-purple-400 capitalize">{cabinClass === 'economy' ? t('transport.standardEconomy') : cabinClass === 'business' ? t('transport.executiveVip') : t('transport.sleeperRoyalCabin')}</span>
                             <span className="text-slate-400">•</span>
                             <span className="text-slate-500 dark:text-slate-400 flex items-center gap-1">
                               <Clock className="w-3 h-3 text-slate-400" />
