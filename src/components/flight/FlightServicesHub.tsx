@@ -57,7 +57,7 @@ export const FlightServicesHub: React.FC<FlightServicesHubProps> = ({
     provider: 'duffel',
     mode: 'verified-carrier',
     baseUrl: 'https://api.duffel.com',
-    message: 'Connecting to Flight Provider API...'
+    message: t('flightResults.connectingProvider')
   });
 
   // Search State
@@ -111,7 +111,7 @@ export const FlightServicesHub: React.FC<FlightServicesHubProps> = ({
       }));
     } catch (err: any) {
       setIsError(true);
-      setErrorMessage(err?.message || 'Failed to search flight routes.');
+      setErrorMessage(err?.message || t('flightResults.searchFailed'));
       // Generate fallback offers
       const fallbacks = generateVerifiedCarrierOffers(
         criteria.origin,
