@@ -287,7 +287,7 @@ export const TransportDiscovery: React.FC<TransportDiscoveryProps> = ({
       case 'rail': return t('transport.train');
       case 'bus': return t('transport.interCityBus');
       case 'bus_line': return t('transport.interCityBusLine');
-      default: return 'Transport';
+      default: return t('transport.title');
     }
   };
 
