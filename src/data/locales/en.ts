@@ -1981,4 +1981,10 @@ export const enDictionary: TranslationDictionary = {
   'transport.availableFor': "for",
   'transport.selectStartingPoint': "Select your starting station or city to begin route discovery.",
   'transport.enterTargetDestination': "Now enter your target destination to find verified direct routes and schedules.",
+
+  // Additional flight interface labels
+  'flightResults.comparingRoutes': "Comparing verified routes and real-time carrier availability for",
+  'flightResults.selectFareConditions': "Select desired ticket conditions",
+  'flightResults.popularRoutesTip': "Tip: Try popular routes like Kano (KAN) ➔ Jeddah (JED) or Lagos (LOS) ➔ London (LHR).",
+  'flightBooking.errorDobFormat': "Please enter the passenger's date of birth in YYYY-MM-DD format.",
 };
