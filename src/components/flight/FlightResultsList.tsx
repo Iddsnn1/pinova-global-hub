@@ -367,7 +367,7 @@ export const FlightResultsList: React.FC<FlightResultsListProps> = ({
       {/* Header bar */}
       <div className="flex items-center justify-between px-1">
         <div className="text-xs font-extrabold text-slate-300">
-          Available Flight Itineraries ({offers.length})
+          {t('flightResults.availableItineraries')} ({offers.length})
         </div>
         <div className="text-[11px] text-amber-300 font-bold">
           Exchange Rate: 1 π = ${piRateUsd.toLocaleString(undefined, { minimumFractionDigits: 2 })} USD
