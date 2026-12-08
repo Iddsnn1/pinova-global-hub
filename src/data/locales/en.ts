@@ -1889,4 +1889,5 @@ export const enDictionary: TranslationDictionary = {
   'transport.totalFare': "Total Fare",
   'transport.piPaymentRequired': "Pi Payment Required",
   'transport.proceedPayment': "Proceed to Review & Pay with Pi",
+  'transport.bus': "Bus",
 };
