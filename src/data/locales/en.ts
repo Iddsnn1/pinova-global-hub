@@ -2003,4 +2003,7 @@ export const enDictionary: TranslationDictionary = {
   'flightBooking.liveDuffelGds': "Duffel Live GDS",
   'flightBooking.verifiedTransportGateway': "Verified Transport Carrier Gateway",
   'flightBooking.errorDobFormat': "Please enter the passenger's date of birth in YYYY-MM-DD format.",
+  'flightResults.exchangeRate': "Exchange Rate",
+  'flightResults.connectingProvider': "Connecting to Flight Provider API...",
+  'flightResults.searchFailed': "Failed to search flight routes.",
 };
