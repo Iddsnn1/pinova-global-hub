@@ -317,7 +317,7 @@ export const TransportDiscovery: React.FC<TransportDiscoveryProps> = ({
         {/* Transport Mode Selection */}
         <div className="space-y-3">
           <div className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-300">
-            Transport Mode
+            {t('transport.mode')}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -749,7 +749,7 @@ export const TransportDiscovery: React.FC<TransportDiscoveryProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Trip Type</label>
+            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">{t('transport.tripType')}</label>
             <select
               value={tripType}
               onChange={(e) => setTripType(e.target.value as any)}
@@ -770,15 +770,15 @@ export const TransportDiscovery: React.FC<TransportDiscoveryProps> = ({
               onChange={(e) => setAdults(parseInt(e.target.value) || 1)}
               className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-purple-500"
             >
-              <option value={1}>1 Passenger (Adult)</option>
-              <option value={2}>2 Passengers</option>
-              <option value={3}>3 Passengers</option>
-              <option value={4}>4 Passengers</option>
+              <option value={1}>{t('transport.oneAdult')}</option>
+              <option value={2}>{t('transport.twoPassengers')}</option>
+              <option value={3}>{t('transport.threePassengers')}</option>
+              <option value={4}>{t('transport.fourPassengers')}</option>
             </select>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Class / Seat Type</label>
+            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">{t('transport.classSeatType')}</label>
             <select
               value={cabinClass}
               onChange={(e) => setCabinClass(e.target.value as any)}
