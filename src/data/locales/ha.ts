@@ -1359,4 +1359,7 @@ export const haDictionary: TranslationDictionary = {
   'flightBooking.liveDuffelGds': "Tsarin Duffel GDS kai tsaye",
   'flightBooking.verifiedTransportGateway': "Ƙofar kamfanin sufuri da aka tabbatar",
   'flightBooking.errorDobFormat': "Da fatan shigar da ranar haihuwar fasinja a tsarin YYYY-MM-DD.",
+  'flightResults.exchangeRate': "Canjin kuɗi",
+  'flightResults.connectingProvider': "Ana haɗawa da API na mai ba da sabis na jiragen sama...",
+  'flightResults.searchFailed': "An kasa bincika hanyoyin jiragen sama.",
 };
