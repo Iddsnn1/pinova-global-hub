@@ -62,6 +62,7 @@ interface FlightReceiptErrorBoundaryProps {
   children: React.ReactNode;
   confirmedBooking: FlightBookingRecord | null;
   onClose: () => void;
+  translate: (key: string) => string;
 }
 
 interface FlightReceiptErrorBoundaryState {
@@ -92,34 +93,34 @@ class FlightReceiptErrorBoundary extends Component<
 
   override render() {
     if (this.state.hasError) {
-      const { confirmedBooking, onClose } = this.props;
+      const { confirmedBooking, onClose, translate } = this.props;
       return (
         <div id="flight-receipt-fallback-view" className="p-6 text-center space-y-4">
           <div className="w-14 h-14 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-400 flex items-center justify-center mx-auto">
             <ShieldCheck className="w-7 h-7" />
           </div>
           <div>
-            <h4 className="text-lg font-black text-white">Flight Booking Result</h4>
+            <h4 className="text-lg font-black text-white">{translate('flightBooking.result')}</h4>
             <p className="text-xs text-slate-300 max-w-md mx-auto mt-1">
-              We received your Pi payment. We are processing the flight booking result.
+              {translate('flightBooking.paymentReceivedProcessing')}
             </p>
           </div>
           <div className="bg-slate-950 border border-slate-800 rounded-2xl p-4 max-w-sm mx-auto text-left text-xs space-y-2">
             <div>
-              <span className="text-slate-500">Booking Reference:</span>{' '}
+              <span className="text-slate-500">{translate('flightBooking.bookingReference')}:</span>{' '}
               <span className="font-mono text-amber-300 font-bold">
                 {confirmedBooking?.bookingReference || 'SECURED-IN-ESCROW'}
               </span>
             </div>
             <div>
-              <span className="text-slate-500">Payment ID:</span>{' '}
+              <span className="text-slate-500">{translate('flightBooking.paymentId')}:</span>{' '}
               <span className="font-mono text-slate-300">
                 {confirmedBooking?.payment?.piPaymentId || 'Recorded on Pi Ledger'}
               </span>
             </div>
             <div>
-              <span className="text-slate-500">Status:</span>{' '}
-              <span className="text-emerald-400 font-bold">Payment Verified / Escrow Active</span>
+              <span className="text-slate-500">{translate('flightBooking.status')}:</span>{' '}
+              <span className="text-emerald-400 font-bold">{translate('flightBooking.paymentVerifiedEscrowActive')}</span>
             </div>
           </div>
           <div className="pt-2">
@@ -129,7 +130,7 @@ class FlightReceiptErrorBoundary extends Component<
               onClick={onClose}
               className="px-6 py-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-extrabold text-xs rounded-xl shadow-md"
             >
-              Return to Flight Services
+              {translate('flightBooking.returnFlightServices')}
             </button>
           </div>
         </div>
@@ -1374,7 +1375,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
                     id="flight-passenger-given-name"
                     type="text"
                     required
-                    placeholder="e.g. Ibrahim"
+                    placeholder={t('flightBooking.firstNamePlaceholder')}
                     value={givenName}
                     onChange={(e) =>
                       setGivenName(
@@ -1394,7 +1395,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
                     id="flight-passenger-family-name"
                     type="text"
                     required
-                    placeholder="e.g. Bello"
+                    placeholder={t('flightBooking.lastNamePlaceholder')}
                     value={familyName}
                     onChange={(e) =>
                       setFamilyName(
@@ -1484,7 +1485,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
                   <input
                     id="flight-passenger-passport"
                     type="text"
-                    placeholder="A12345678"
+                    placeholder={t('flightBooking.passportPlaceholder')}
                     value={passportNumber}
                     onChange={(e) =>
                       setPassportNumber(
@@ -1532,7 +1533,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
                       id="flight-passenger-email"
                       type="email"
                       required
-                      placeholder="pioneer@example.com"
+                      placeholder={t('flightBooking.emailPlaceholder')}
                       value={email}
                       onChange={(e) =>
                         setEmail(
@@ -1552,7 +1553,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
                       id="flight-passenger-phone"
                       type="tel"
                       required
-                      placeholder="+234 801 234 5678"
+                      placeholder={t('flightBooking.phonePlaceholder')}
                       value={phone}
                       onChange={(e) =>
                         setPhone(
@@ -1905,7 +1906,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
               CONFIRMED / ESCROW RESULT
           ==================================================== */}
           {(flowState === 'confirmed' || flowState === 'booking_failed_escrow' || flowState === 'booking_reconciliation_required') && (
-            <FlightReceiptErrorBoundary confirmedBooking={confirmedBooking} onClose={onClose}>
+            <FlightReceiptErrorBoundary confirmedBooking={confirmedBooking} onClose={onClose} translate={t}>
               {(() => {
                 console.log('[FLIGHT FLOW] RECEIPT_RENDER_ATTEMPT', {
                   bookingId: confirmedBooking?.bookingId,
