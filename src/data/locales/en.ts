@@ -1858,4 +1858,9 @@ export const enDictionary: TranslationDictionary = {
   'flightResults.unavailable': "Flight Search Unavailable",
   'flightResults.noFlights': "No Flights Found on Selected Route",
   'flightResults.availableItineraries': "Available Flight Itineraries",
+  'transport.passengers': "Passengers",
+  'transport.oneAdult': "1 Passenger (Adult)",
+  'transport.twoPassengers': "2 Passengers",
+  'transport.threePassengers': "3 Passengers",
+  'transport.fourPassengers': "4 Passengers",
 };
