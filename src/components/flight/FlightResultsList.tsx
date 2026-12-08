@@ -205,10 +205,10 @@ const FlightOfferCard: React.FC<{
           <div className="flex items-center justify-between text-xs">
             <span className="font-bold text-slate-300 flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5 text-purple-400" />
-              <span>Available Fare Tiers ({offer.fareOptions.length})</span>
+              <span>{t('flightResults.availableFareTiers')} ({offer.fareOptions.length})</span>
             </span>
             <span className="text-[10px] text-slate-400">
-              Select desired ticket conditions
+              {t('flightResults.selectFareConditions')}
             </span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -291,7 +291,7 @@ export const FlightResultsList: React.FC<FlightResultsListProps> = ({
           <div>
             <h4 className="font-black text-base text-white">{t('flightResults.searchingNetwork')}</h4>
             <p className="text-xs text-slate-400 mt-1">
-              Comparing verified routes and real-time carrier availability for {searchCriteria?.origin} ➔ {searchCriteria?.destination}
+              {t('flightResults.comparingRoutes')} {searchCriteria?.origin} ➔ {searchCriteria?.destination}
             </p>
           </div>
           <div className="flex justify-center items-center gap-2 text-xs font-bold text-amber-400">
@@ -356,7 +356,7 @@ export const FlightResultsList: React.FC<FlightResultsListProps> = ({
           </p>
         </div>
         <div className="text-xs text-purple-400 font-bold">
-          Tip: Try popular routes like Kano (KAN) ➔ Jeddah (JED) or Lagos (LOS) ➔ London (LHR).
+          {t('flightResults.popularRoutesTip')}
         </div>
       </div>
     );
