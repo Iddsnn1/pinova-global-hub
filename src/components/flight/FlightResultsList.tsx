@@ -34,6 +34,7 @@ const FlightOfferCard: React.FC<{
   piRateUsd: number;
   onSelectOffer: (offer: FlightOffer) => void;
 }> = ({ offer, piRateUsd, onSelectOffer }) => {
+  const { t } = useTranslation();
   const initialOption = offer.fareOptions && offer.fareOptions.length > 0
     ? offer.fareOptions[0]
     : null;
