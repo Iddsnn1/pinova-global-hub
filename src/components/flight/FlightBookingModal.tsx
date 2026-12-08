@@ -109,13 +109,13 @@ class FlightReceiptErrorBoundary extends Component<
             <div>
               <span className="text-slate-500">{translate('flightBooking.bookingReference')}:</span>{' '}
               <span className="font-mono text-amber-300 font-bold">
-                {confirmedBooking?.bookingReference || t('flightBooking.securedInEscrow')}
+                {confirmedBooking?.bookingReference || translate('flightBooking.securedInEscrow')}
               </span>
             </div>
             <div>
               <span className="text-slate-500">{translate('flightBooking.paymentId')}:</span>{' '}
               <span className="font-mono text-slate-300">
-                {confirmedBooking?.payment?.piPaymentId || t('flightBooking.recordedOnPiLedger')}
+                {confirmedBooking?.payment?.piPaymentId || translate('flightBooking.recordedOnPiLedger')}
               </span>
             </div>
             <div>
