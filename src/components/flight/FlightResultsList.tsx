@@ -128,7 +128,7 @@ const FlightOfferCard: React.FC<{
               <span className="capitalize">{activeFareBrandName || offer.cabinClass.replace('_', ' ')}</span>
               <span>•</span>
               <span className={activeSeats <= 3 ? 'text-rose-400 font-bold' : 'text-slate-400'}>
-                {activeSeats} seat{activeSeats > 1 ? 's' : ''} left
+                {activeSeats} {t('flightResults.seatsLeft')}
               </span>
             </div>
           </div>
@@ -180,7 +180,7 @@ const FlightOfferCard: React.FC<{
             {offer.stops === 0 ? (
               <span className="text-emerald-400">{t('flightResults.nonstopDirect')}</span>
             ) : (
-              <span className="text-amber-400">{offer.stops} Stop ({offer.stopAirports?.join(', ') || 'Connection'})</span>
+              <span className="text-amber-400">{offer.stops} {t('flightResults.stopLabel')} ({offer.stopAirports?.join(', ') || t('flightResults.connection')})</span>
             )}
           </div>
         </div>
@@ -228,7 +228,7 @@ const FlightOfferCard: React.FC<{
                 >
                   <div className="flex items-center justify-between">
                     <span className={`text-xs font-black ${isSelected ? 'text-white' : 'text-slate-300'}`}>
-                      {opt.fareBrandName || 'Standard Fare'}
+                      {opt.fareBrandName || t('flightResults.standardFare')}
                     </span>
                     {isSelected && <CheckCircle2 className="w-3.5 h-3.5 text-purple-400" />}
                   </div>
@@ -236,7 +236,7 @@ const FlightOfferCard: React.FC<{
                     ${opt.fareAmountFiat.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                   </div>
                   <div className="text-[10px] text-slate-400">
-                    {optPi} π • {opt.baggage?.checkedBaggage || 'Standard Baggage'}
+                    {optPi} π • {opt.baggage?.checkedBaggage || t('flightResults.standardBaggage')}
                   </div>
                 </button>
               );
@@ -253,7 +253,7 @@ const FlightOfferCard: React.FC<{
             <span>{activeBaggage.checkedBaggage}</span>
           </div>
           <div className="text-[11px] text-slate-400">
-            {activeFareConditions || 'Standard Carrier Policy'}
+            {activeFareConditions || t('flightResults.standardCarrierPolicy')}
           </div>
         </div>
 
@@ -328,7 +328,7 @@ export const FlightResultsList: React.FC<FlightResultsListProps> = ({
         <div>
           <h4 className="font-black text-base text-white">{t('flightResults.unavailable')}</h4>
           <p className="text-xs text-slate-400 mt-1 max-w-md mx-auto">
-            {errorMessage || 'Unable to retrieve flight options at this time. Please retry or adjust your departure date.'}
+            {errorMessage || t('flightResults.retrieveError')}
           </p>
         </div>
         <button
@@ -352,7 +352,7 @@ export const FlightResultsList: React.FC<FlightResultsListProps> = ({
         <div>
           <h4 className="font-black text-base text-white">{t('flightResults.noFlights')}</h4>
           <p className="text-xs text-slate-400 mt-1 max-w-md mx-auto">
-            We could not find matching scheduled flights between {searchCriteria?.origin || 'origin'} and {searchCriteria?.destination || 'destination'} on the selected date.
+            {t('flightResults.noFlightsDescription')} {searchCriteria?.origin || t('flightResults.origin')} ➔ {searchCriteria?.destination || t('flightResults.destination')}.
           </p>
         </div>
         <div className="text-xs text-purple-400 font-bold">
