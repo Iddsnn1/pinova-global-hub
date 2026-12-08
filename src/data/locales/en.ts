@@ -1986,5 +1986,12 @@ export const enDictionary: TranslationDictionary = {
   'flightResults.comparingRoutes': "Comparing verified routes and real-time carrier availability for",
   'flightResults.selectFareConditions': "Select desired ticket conditions",
   'flightResults.popularRoutesTip': "Tip: Try popular routes like Kano (KAN) ➔ Jeddah (JED) or Lagos (LOS) ➔ London (LHR).",
+  'flightBooking.dateGender': "Date of Birth / Gender",
+  'flightBooking.doNotClose': "Please do not close Pi Browser or press the payment button again while this operation is in progress.",
+  'flightBooking.authenticating': "Authenticating with Pi Network",
+  'flightBooking.processingPayment': "Processing Pi Payment",
+  'flightBooking.securingBooking': "Securing Flight Booking",
+  'flightBooking.receiptPaymentProtected': "Your payment remains protected while the booking issue is resolved.",
+  'flightBooking.receiptConfirmationCopy': "A confirmation copy has been sent to {email}. Present your booking reference and valid travel identification at check-in.",
   'flightBooking.errorDobFormat': "Please enter the passenger's date of birth in YYYY-MM-DD format.",
 };
