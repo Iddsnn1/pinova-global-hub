@@ -283,10 +283,10 @@ export const TransportDiscovery: React.FC<TransportDiscoveryProps> = ({
   // Get user-friendly mode label
   const getModeLabel = (mode: TransportModeType): string => {
     switch (mode) {
-      case 'air': return 'Flights';
-      case 'rail': return 'Train';
-      case 'bus': return 'Inter-City Bus';
-      case 'bus_line': return 'Inter-City Bus Line';
+      case 'air': return t('transport.flights');
+      case 'rail': return t('transport.train');
+      case 'bus': return t('transport.interCityBus');
+      case 'bus_line': return t('transport.interCityBusLine');
       default: return 'Transport';
     }
   };
@@ -556,7 +556,7 @@ export const TransportDiscovery: React.FC<TransportDiscoveryProps> = ({
             onClick={() => handleSelectMode('air')}
             className="px-2.5 py-1 rounded-lg text-xs font-bold transition-colors text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
           >
-            Flights
+            {t('transport.flights')}
           </button>
           <button
             type="button"
@@ -567,7 +567,7 @@ export const TransportDiscovery: React.FC<TransportDiscoveryProps> = ({
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
-            Train
+            {t('transport.train')}
           </button>
           <button
             type="button"
@@ -578,7 +578,7 @@ export const TransportDiscovery: React.FC<TransportDiscoveryProps> = ({
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
-            Bus
+            {t('transport.bus')}
           </button>
           <button
             type="button"
@@ -589,7 +589,7 @@ export const TransportDiscovery: React.FC<TransportDiscoveryProps> = ({
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
-            Bus Line
+            {t('transport.busLine')}
           </button>
         </div>
       </div>
