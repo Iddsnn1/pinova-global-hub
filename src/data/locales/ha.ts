@@ -1225,4 +1225,5 @@ export const haDictionary: TranslationDictionary = {
   'transport.totalFare': "Jimillar kuɗin tafiya",
   'transport.piPaymentRequired': "Ana buƙatar biyan kuɗin Pi",
   'transport.proceedPayment': "Ci gaba zuwa dubawa da biyan kuɗi da Pi",
+  'transport.bus': "Mota",
 };
