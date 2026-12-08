@@ -1748,4 +1748,11 @@ export const haDictionary: TranslationDictionary = {
   'services.category.home_cleaning.description': "Neman ƙungiyoyin tsaftace gida da aka tantance, taimakon mai gyara, aikin famfo da kula da na’urorin sanyaya iska.",
   'services.category.events_photography.name': "Ayyukan taruka da kafafen yaɗa labarai",
   'services.category.events_photography.description': "Neman ƙwararrun masu ɗaukar hoto da bidiyo, kayan sautin DJ da masu tsara taruka.",
+
+  // Security, escrow and wallet navigation
+  'nav.escrowOrderHistory': 'Tarihin Escrow da Oda',
+  'nav.profileSecurity': 'Saitunan Bayanan Martaba da Tsaro',
+  'nav.pstpShieldEscrow': 'Garkuwar PSTP da Escrow',
+  'nav.securityTrust': 'Tsaro da Aminci',
+  'nav.walletBalancePstp': 'Ma'aunin Kuɗin Pi Wallet da Garkuwar PSTP',
 };
