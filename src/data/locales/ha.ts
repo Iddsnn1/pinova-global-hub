@@ -1363,4 +1363,5 @@ export const haDictionary: TranslationDictionary = {
   'flightResults.connectingProvider': "Ana haɗawa da API na mai ba da sabis na jiragen sama...",
   'flightResults.searchFailed': "An kasa bincika hanyoyin jiragen sama.",
   'flightBooking.partnerAirline': "Kamfanin jirgin sama abokin hulɗa",
+  'flight.passengers': "Fasinjoji",
 };
