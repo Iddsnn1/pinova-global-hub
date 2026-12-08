@@ -109,13 +109,13 @@ class FlightReceiptErrorBoundary extends Component<
             <div>
               <span className="text-slate-500">{translate('flightBooking.bookingReference')}:</span>{' '}
               <span className="font-mono text-amber-300 font-bold">
-                {confirmedBooking?.bookingReference || 'SECURED-IN-ESCROW'}
+                {confirmedBooking?.bookingReference || t('flightBooking.securedInEscrow')}
               </span>
             </div>
             <div>
               <span className="text-slate-500">{translate('flightBooking.paymentId')}:</span>{' '}
               <span className="font-mono text-slate-300">
-                {confirmedBooking?.payment?.piPaymentId || 'Recorded on Pi Ledger'}
+                {confirmedBooking?.payment?.piPaymentId || t('flightBooking.recordedOnPiLedger')}
               </span>
             </div>
             <div>
@@ -353,15 +353,15 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
    */
   const validatePassengerDetails = (): string | null => {
     if (!givenName || !givenName.trim() || !familyName || !familyName.trim()) {
-      return 'Please enter passenger first and last name.';
+      return t('flightBooking.errorName');
     }
 
     if (!title || !title.trim()) {
-      return 'Please select a passenger title (Mr, Mrs, Ms).';
+      return t('flightBooking.errorTitle');
     }
 
     if (!gender || (gender !== 'male' && gender !== 'female')) {
-      return 'Please select passenger gender (Male or Female) required for carrier ticket issuance.';
+      return t('flightBooking.errorGender');
     }
 
     const trimmedDob = typeof dateOfBirth === 'string' ? dateOfBirth.trim() : '';
@@ -390,22 +390,22 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     if (dobDate.getTime() >= today.getTime()) {
-      return 'Passenger date of birth must be a valid date in the past.';
+      return t('flightBooking.errorDobPast');
     }
 
     if (year < 1900) {
-      return 'Please enter a valid passenger date of birth (after 1900).';
+      return t('flightBooking.errorDobValid');
     }
 
     if (!email || !email.trim() || !email.includes('@') || !phone || !phone.trim()) {
-      return 'Please provide a valid email and phone number for e-ticket delivery.';
+      return t('flightBooking.errorContact');
     }
 
     if (
       !Number.isFinite(currentFareFiat) ||
       currentFareFiat <= 0
     ) {
-      return 'Flight fare must be a valid positive amount.';
+      return t('flightBooking.errorFare');
     }
 
     return null;
@@ -463,7 +463,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
     if (isLiveDuffelOffer) {
       setFlowState('revalidating');
       setPaymentStatusText(
-        'Revalidating live Duffel airfare...'
+        t('flightBooking.revalidatingFare')
       );
 
       try {
@@ -481,7 +481,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
         if (!reval?.valid) {
           setErrorMessage(
             reval?.message ||
-              'This flight offer is no longer available. Please search again to get the latest availability.'
+              t('flightBooking.offerUnavailable')
           );
 
           setFlowState('details');
@@ -548,7 +548,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
     setErrorMessage(null);
     setFlowState('authenticating');
     setPaymentStatusText(
-      'Connecting to Pi Browser Wallet…'
+      t('flightBooking.connectingWallet')
     );
 
     try {
@@ -573,7 +573,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
        */
       setFlowState('payment');
       setPaymentStatusText(
-        'Pi Wallet authenticated. Ready to proceed with payment.'
+        t('flightBooking.walletReady')
       );
     } catch (err: any) {
       console.error(
@@ -586,7 +586,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
       setErrorMessage(
         getErrorMessage(
           err,
-          'Pi Browser did not complete wallet authentication. Please retry Pi Authentication.'
+          t('flightBooking.authFailed')
         )
       );
     }
@@ -613,7 +613,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
     ) {
       setFlowState('payment_failed');
       setErrorMessage(
-        'Validation Error: Flight fare must be a valid positive number greater than 0.'
+        t('flightBooking.errorFare')
       );
       return;
     }
@@ -624,7 +624,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
     ) {
       setFlowState('payment_failed');
       setErrorMessage(
-        'Payment amount could not be calculated safely. Please restart checkout.'
+        t('flightBooking.errorAmount')
       );
       return;
     }
@@ -655,7 +655,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
 
     setFlowState('creating_payment');
     setPaymentStatusText(
-      'Waiting for Pi Wallet authorization…'
+      t('flightBooking.waitingWallet')
     );
 
     const passengerDetails =
@@ -775,7 +775,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
 
         setErrorMessage(
           paymentResult?.message ||
-            'Pi payment could not be completed.'
+            t('flightBooking.paymentFailed')
         );
 
         return;
@@ -812,7 +812,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
        */
       setFlowState('booking');
       setPaymentStatusText(
-        'Securing ticket with carrier...'
+        t('flightBooking.securingTicket')
       );
 
       console.log(
