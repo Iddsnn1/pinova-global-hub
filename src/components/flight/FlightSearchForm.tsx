@@ -328,7 +328,7 @@ export const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
                     <span className="text-xs text-slate-400 font-normal">({originCode})</span>
                   </div>
                   <div className="text-[11px] text-slate-400 truncate max-w-[200px]">
-                    {originAirport?.name || 'Global Departure Hub'}
+                    {originAirport?.name || t('flight.globalDepartureHub')}
                   </div>
                 </div>
               </div>
