@@ -534,7 +534,7 @@ export const TransportDiscovery: React.FC<TransportDiscoveryProps> = ({
             type="button"
             onClick={() => setSelectedMode(null)}
             className="p-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors"
-            title="Return to Transport Modes"
+            title={t('transport.returnModes')}
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
@@ -615,7 +615,7 @@ export const TransportDiscovery: React.FC<TransportDiscoveryProps> = ({
                   setOriginInput(e.target.value.toUpperCase());
                   setShowOriginSuggestions(true);
                 }}
-                placeholder={selectedMode === 'rail' ? 'Station or City (e.g. ABV, LOS, NYP, LON)' : 'Terminal or City (e.g. LOS, ABV, NYC, LON)'}
+                placeholder={selectedMode === 'rail' ? t('transport.stationCityPlaceholder') : t('transport.terminalCityPlaceholder')}
                 className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:ring-2 focus:ring-purple-500 uppercase"
                 required
               />
@@ -689,7 +689,7 @@ export const TransportDiscovery: React.FC<TransportDiscoveryProps> = ({
                   setDestinationInput(e.target.value.toUpperCase());
                   setShowDestSuggestions(true);
                 }}
-                placeholder={selectedMode === 'rail' ? 'Station or City (e.g. KAD, IBA, WAS, PAR)' : 'Terminal or City (e.g. ABV, BNI, KAN, BOS)'}
+                placeholder={selectedMode === 'rail' ? t('transport.stationCityPlaceholder') : t('transport.terminalCityPlaceholder')}
                 className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:ring-2 focus:ring-purple-500 uppercase"
                 required
               />
@@ -1013,7 +1013,7 @@ export const TransportDiscovery: React.FC<TransportDiscoveryProps> = ({
                     required
                     value={givenName}
                     onChange={(e) => setGivenName(e.target.value)}
-                    placeholder="e.g. Ibrahim"
+                    placeholder={t('transport.firstNamePlaceholder')}
                     className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-400"
                   />
                 </div>
@@ -1024,7 +1024,7 @@ export const TransportDiscovery: React.FC<TransportDiscoveryProps> = ({
                     required
                     value={familyName}
                     onChange={(e) => setFamilyName(e.target.value)}
-                    placeholder="e.g. Bello"
+                    placeholder={t('transport.lastNamePlaceholder')}
                     className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-400"
                   />
                 </div>
@@ -1038,7 +1038,7 @@ export const TransportDiscovery: React.FC<TransportDiscoveryProps> = ({
                     required
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    placeholder="+234 800 000 0000"
+                    placeholder={t('transport.phonePlaceholder')}
                     className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-400"
                   />
                 </div>
@@ -1049,7 +1049,7 @@ export const TransportDiscovery: React.FC<TransportDiscoveryProps> = ({
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="passenger@pinova.hub"
+                    placeholder={t('transport.emailPlaceholder')}
                     className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-400"
                   />
                 </div>
@@ -1063,7 +1063,7 @@ export const TransportDiscovery: React.FC<TransportDiscoveryProps> = ({
                   type="text"
                   value={passportNumber}
                   onChange={(e) => setPassportNumber(e.target.value.toUpperCase())}
-                  placeholder="e.g. A09827361 or NIN-1029384756"
+                  placeholder={t('transport.identityPlaceholder')}
                   className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-400"
                 />
               </div>
