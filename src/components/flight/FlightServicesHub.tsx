@@ -16,6 +16,7 @@ import { FlightSearchForm } from './FlightSearchForm';
 import { FlightResultsList } from './FlightResultsList';
 import { FlightBookingModal } from './FlightBookingModal';
 import { generateVerifiedCarrierOffers } from '../../data/flightData';
+import { useTranslation } from '../../context/LanguageContext';
 
 interface FlightServicesHubProps {
   piConversionConfig: PiConversionConfig;
@@ -47,6 +48,7 @@ export const FlightServicesHub: React.FC<FlightServicesHubProps> = ({
   initialDestination = 'JED',
   initialDepartureDate
 }) => {
+  const { t } = useTranslation();
   const defaultDepartureDate = initialDepartureDate || new Date(Date.now() + 14 * 86400000).toISOString().split('T')[0];
 
   // Backend config status
@@ -138,8 +140,8 @@ export const FlightServicesHub: React.FC<FlightServicesHubProps> = ({
         enabled: true,
         supportsCustomAmount: true,
         supportsFixedPackages: false,
-        accountLabel: 'Passenger ID / Passport',
-        accountPlaceholder: 'Enter Passenger Passport or ID Number',
+        accountLabel: t('flight.passengerIdPassport'),
+        accountPlaceholder: t('flight.enterPassengerIdPassport'),
         packages: [],
         designations: [
           `${offer.originCode} ➔ ${offer.destinationCode} (${offer.flightNumber}) - ${offer.cabinClass}`
