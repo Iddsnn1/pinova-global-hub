@@ -1092,7 +1092,6 @@ export const haDictionary: TranslationDictionary = {
   'flight.globalArrivalHub': "Babbar cibiyar isowa",
   'flight.oneWay': "Tafiya ta hanya ɗaya",
   'flight.roundTrip': "Tafiya zuwa da dawowa",
-  'common.done': "An gama",
   'utilities.family.travel_events.name': "Tafiya da Taron Kai Tsaye",
   'utilities.family.travel_events.description': "Yi ajiyar tikitin sufuri, bas na tsakanin jihohi, kuɗin hawa da ingantattun tikitin taruka na VIP.",
   'utilities.family.digital_gaming.name': "Katin Dijital da Wasannin Kwakwalwa",
