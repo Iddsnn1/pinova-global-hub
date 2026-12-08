@@ -803,11 +803,11 @@ export const TransportDiscovery: React.FC<TransportDiscoveryProps> = ({
                 <h4 className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider flex items-center gap-2">
                   <span>{t('transport.availableRoutes')}</span>
                   <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px] font-extrabold">
-                    {routeResolutionResult.results.length} verified
+                    {routeResolutionResult.results.length} {t('transport.verified')}
                   </span>
                 </h4>
                 <span className="text-xs text-slate-500 dark:text-slate-400">
-                  Route: <strong className="text-slate-900 dark:text-white">{originInput}</strong> ➔ <strong className="text-slate-900 dark:text-white">{destinationInput}</strong>
+                  {t('transport.route')}: <strong className="text-slate-900 dark:text-white">{originInput}</strong> ➔ <strong className="text-slate-900 dark:text-white">{destinationInput}</strong>
                 </span>
               </div>
 
@@ -844,7 +844,7 @@ export const TransportDiscovery: React.FC<TransportDiscoveryProps> = ({
                               {item.providerName}
                             </h5>
                             <span className="text-[10px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded-md font-bold border border-emerald-500/20">
-                              {item.badge || 'VERIFIED OPERATOR'}
+                              {item.badge || t('transport.verifiedOperator')}
                             </span>
                             {item.corridorName && (
                               <span className="text-[10px] bg-purple-500/10 text-purple-600 dark:text-purple-300 px-2 py-0.5 rounded-md font-bold border border-purple-500/20 flex items-center gap-1">
@@ -862,7 +862,7 @@ export const TransportDiscovery: React.FC<TransportDiscoveryProps> = ({
                             <span className="text-slate-400">•</span>
                             <span className="text-slate-500 dark:text-slate-400 flex items-center gap-1">
                               <Clock className="w-3 h-3 text-slate-400" />
-                              {item.duration || 'Direct Express'}
+                              {item.duration || t('transport.directExpress')}
                             </span>
                             {item.distanceKm && (
                               <>
@@ -873,7 +873,7 @@ export const TransportDiscovery: React.FC<TransportDiscoveryProps> = ({
                           </div>
                           {item.stops && item.stops.length > 0 && (
                             <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                              Stops: <span className="text-slate-700 dark:text-slate-300 font-medium">{item.stops.join(' ➔ ')}</span>
+                              {t('transport.stops')}: <span className="text-slate-700 dark:text-slate-300 font-medium">{item.stops.join(' ➔ ')}</span>
                             </div>
                           )}
                         </div>
@@ -917,10 +917,10 @@ export const TransportDiscovery: React.FC<TransportDiscoveryProps> = ({
               </div>
               <div className="space-y-1">
                 <h4 className="text-sm text-slate-900 dark:text-white font-extrabold">
-                  No services found for this route
+                  {t('transport.noServicesFound')}
                 </h4>
                 <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-                  No verified {getModeLabel(selectedMode)} services are currently available for <strong className="text-slate-900 dark:text-white">{originInput}</strong> ➔ <strong className="text-slate-900 dark:text-white">{destinationInput}</strong>.
+                  {t('transport.noVerifiedServices')} {getModeLabel(selectedMode)} {t('transport.availableFor')} <strong className="text-slate-900 dark:text-white">{originInput}</strong> ➔ <strong className="text-slate-900 dark:text-white">{destinationInput}</strong>.
                 </p>
               </div>
 
@@ -965,8 +965,8 @@ export const TransportDiscovery: React.FC<TransportDiscoveryProps> = ({
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
             {!originInput.trim() 
-              ? `Select your starting station or city to begin ${getModeLabel(selectedMode)} route discovery.`
-              : `Now enter your target destination to resolve verified direct routes and schedules.`}
+              ? `${t('transport.selectStartingPoint')} ${getModeLabel(selectedMode)}.`
+              : t('transport.enterTargetDestination')}
           </p>
         </div>
       )}
