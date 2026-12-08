@@ -401,7 +401,7 @@ export const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
                     <span className="text-xs text-slate-400 font-normal">({destinationCode})</span>
                   </div>
                   <div className="text-[11px] text-slate-400 truncate max-w-[200px]">
-                    {destAirport?.name || 'Global Destination Hub'}
+                    {destAirport?.name || t('flight.globalArrivalHub')}
                   </div>
                 </div>
               </div>
