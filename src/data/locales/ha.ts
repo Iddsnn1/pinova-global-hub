@@ -1194,4 +1194,9 @@ export const haDictionary: TranslationDictionary = {
   'flightResults.unavailable': "Ba a samu damar binciken jirage ba",
   'flightResults.noFlights': "Ba a sami jirgi a wannan hanya ba",
   'flightResults.availableItineraries': "Jadawalin jiragen da ake da su",
+  'transport.passengers': "Fasinjoji",
+  'transport.oneAdult': "Fasinja 1 (Babba)",
+  'transport.twoPassengers': "Fasinjoji 2",
+  'transport.threePassengers': "Fasinjoji 3",
+  'transport.fourPassengers': "Fasinjoji 4",
 };
