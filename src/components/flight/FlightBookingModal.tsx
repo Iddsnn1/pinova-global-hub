@@ -366,7 +366,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
 
     const trimmedDob = typeof dateOfBirth === 'string' ? dateOfBirth.trim() : '';
     if (!trimmedDob || !/^\d{4}-\d{2}-\d{2}$/.test(trimmedDob)) {
-      return "Please enter the passenger's date of birth in YYYY-MM-DD format.";
+      return t('flightBooking.errorDobFormat');
     }
 
     const [yStr, mStr, dStr] = trimmedDob.split('-');
