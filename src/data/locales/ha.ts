@@ -1754,5 +1754,5 @@ export const haDictionary: TranslationDictionary = {
   'nav.profileSecurity': 'Saitunan Bayanan Martaba da Tsaro',
   'nav.pstpShieldEscrow': 'Garkuwar PSTP da Escrow',
   'nav.securityTrust': 'Tsaro da Aminci',
-  'nav.walletBalancePstp': 'Ma'aunin Kuɗin Pi Wallet da Garkuwar PSTP',
+  'nav.walletBalancePstp': "Ma'aunin Kuɗin Pi Wallet da Garkuwar PSTP",
 };
