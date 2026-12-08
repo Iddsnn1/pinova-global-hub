@@ -1112,6 +1112,8 @@ export const haDictionary: TranslationDictionary = {
   'flight.searching': "Ana bincika GDS da jadawalin kamfanonin jiragen sama...",
   'flight.searchFlights': "Nemi Jiragen Sama",
   'flight.sameAirportError': "Filin jirgin sama na tashi da na zuwa ba za su zama iri ɗaya ba.",
+  'flight.passengerIdPassport': "Lambar Shaidar Fasinja / Fasfo",
+  'flight.enterPassengerIdPassport': "Shigar da lambar fasfo ko shaidar fasinja",
   'utilities.family.travel_events.name': "Tafiya da Taron Kai Tsaye",
   'utilities.family.travel_events.description': "Yi ajiyar tikitin sufuri, bas na tsakanin jihohi, kuɗin hawa da ingantattun tikitin taruka na VIP.",
   'utilities.family.digital_gaming.name': "Katin Dijital da Wasannin Kwakwalwa",
