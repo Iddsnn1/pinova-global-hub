@@ -1,4 +1,5 @@
 import React, { Component, useEffect, useRef, useState } from 'react';
+import { useTranslation } from '../../context/LanguageContext';
 import {
   X,
   Plane,
@@ -146,6 +147,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
   onClose,
   onBookingSuccess
 }) => {
+  const { t } = useTranslation();
   /*
    * ============================================================
    * FLOW STATE
@@ -1128,10 +1130,10 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
 
               <h3 className="text-base sm:text-lg font-black text-white">
                 {isSuccessfulBooking
-                  ? 'Flight Booking Confirmed'
+                  ? t('flightBooking.confirmed')
                   : isEscrowFailure
                     ? 'Payment Secured — Booking Issue'
-                    : 'Passenger & Flight Checkout'}
+                    : t('flightBooking.checkout')}
               </h3>
             </div>
           </div>
@@ -1320,7 +1322,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
               <div className="text-xs font-extrabold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
                 <User className="w-4 h-4 text-purple-400" />
                 <span>
-                  PASSENGER DETAILS (Required for Airline GDS Manifest & E-Ticket)
+                  {t('flightBooking.passengerDetailsRequired')}
                 </span>
               </div>
 
@@ -1328,7 +1330,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
 
                 <div>
                   <label className="block text-[11px] font-bold text-slate-400 mb-1">
-                    Title *
+                    {t('flightBooking.title')} *
                   </label>
 
                   <select
@@ -1365,7 +1367,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
 
                 <div>
                   <label className="block text-[11px] font-bold text-slate-400 mb-1">
-                    Given / First Name *
+                    {t('flightBooking.givenName')} *
                   </label>
 
                   <input
@@ -1385,7 +1387,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
 
                 <div className="sm:col-span-2">
                   <label className="block text-[11px] font-bold text-slate-400 mb-1">
-                    Family / Last Name *
+                    {t('flightBooking.familyName')} *
                   </label>
 
                   <input
@@ -1408,7 +1410,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
 
                 <div>
                   <label className="block text-[11px] font-bold text-slate-400 mb-1">
-                    Date of Birth *
+                    {t('flightBooking.dateOfBirth')} *
                   </label>
 
                   <input
@@ -1428,7 +1430,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
 
                 <div>
                   <label className="block text-[11px] font-bold text-slate-400 mb-1">
-                    Gender *
+                    {t('flightBooking.gender')} *
                   </label>
 
                   <select
@@ -1443,18 +1445,18 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
                     className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-purple-500"
                   >
                     <option value="male">
-                      Male
+                      {t('flightBooking.male')}
                     </option>
 
                     <option value="female">
-                      Female
+                      {t('flightBooking.female')}
                     </option>
                   </select>
                 </div>
 
                 <div>
                   <label className="block text-[11px] font-bold text-slate-400 mb-1">
-                    Nationality
+                    {t('flightBooking.nationality')}
                   </label>
 
                   <input
@@ -1476,7 +1478,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
 
                 <div>
                   <label className="block text-[11px] font-bold text-slate-400 mb-1">
-                    Passport / Travel ID Number
+                    {t('flightBooking.passportNumber')}
                   </label>
 
                   <input
@@ -1495,7 +1497,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
 
                 <div>
                   <label className="block text-[11px] font-bold text-slate-400 mb-1">
-                    Passport Expiry Date
+                    {t('flightBooking.passportExpiry')}
                   </label>
 
                   <input
@@ -1516,14 +1518,14 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
               <div className="border-t border-slate-800 pt-3 space-y-3">
 
                 <div className="text-xs font-extrabold text-slate-300 uppercase tracking-wider">
-                  Contact Information
+                  {t('flightBooking.contactInformation')}
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
 
                   <div>
                     <label className="block text-[11px] font-bold text-slate-400 mb-1">
-                      Email Address *
+                      {t('flightBooking.email')} *
                     </label>
 
                     <input
@@ -1543,7 +1545,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
 
                   <div>
                     <label className="block text-[11px] font-bold text-slate-400 mb-1">
-                      Mobile Phone *
+                      {t('flightBooking.mobilePhone')} *
                     </label>
 
                     <input
@@ -1627,7 +1629,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
               <div className="text-xs font-extrabold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
                 <CreditCard className="w-4 h-4 text-purple-400" />
                 <span>
-                  Fare Summary & Pi Network Payment
+                  {t('flightBooking.fareSummary')}
                 </span>
               </div>
 
