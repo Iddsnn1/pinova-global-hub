@@ -1923,4 +1923,11 @@ export const enDictionary: TranslationDictionary = {
   'flightBooking.bookingRecord': "PiNova Flight Booking Record",
   'flightBooking.bookingReference': "Booking Ref / PNR",
   'flightBooking.returnFlightServices': "Return to Flight Services",
+  'transport.stationCityPlaceholder': "Station or City (e.g. ABV, LOS, NYP, LON)",
+  'transport.terminalCityPlaceholder': "Terminal or City (e.g. LOS, ABV, NYC, LON)",
+  'transport.firstNamePlaceholder': "e.g. Ibrahim",
+  'transport.lastNamePlaceholder': "e.g. Bello",
+  'transport.phonePlaceholder': "+234 800 000 0000",
+  'transport.emailPlaceholder': "passenger@pinova.hub",
+  'transport.identityPlaceholder': "e.g. A09827361 or NIN-1029384756",
 };
