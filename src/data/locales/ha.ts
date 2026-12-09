@@ -2365,4 +2365,12 @@ export const haDictionary: TranslationDictionary = {
   'ai.extra.tokens': "alamomin rubutu",
   'ai.extra.modelVersionLifecycle': "Gudanar da Nau'ikan Samfurin AI da Tsawon Rayuwarsu",
   'ai.extra.modelVersionDescription': "Bibiyi nau'ikan samfurai, kwatanta ma'aunin aiki, tsara sabuntawa, da mayar da tsohon tsari nan take tare da rajistar bincike da ba a goge tarihinta.",
+  'ai.extra.tabSmartSearch': "Bincike Mai Wayo da Tallafin AI",
+  'ai.extra.tabMerchantStudio': "Dakin 'Yan Kasuwa da Tallatawa na AI",
+  'ai.extra.tabInventory': "Basirar Gudanar da Kaya ta AI",
+  'ai.extra.tabFraudTranslation': "Gano Zamba da Fassara",
+  'ai.extra.tabModelGovernance': "Gudanar da Samfurin AI",
+  'ai.extra.tabPrivacyGovernance': "Gudanar da Sirri na AI",
+  'ai.extra.tabProviderHealth': "Jerin Masu Samar da AI da Lafiyarsu",
+  'ai.extra.tabAnalytics': "Nazarin AI da Ma'aunin Amfani",
 };
