@@ -656,7 +656,7 @@ export const FinanceAnalyticsView: React.FC<FinanceAnalyticsViewProps> = ({
             <div className="flex items-center gap-2 w-full sm:w-auto">
               <input
                 type="text"
-                placeholder="New Layout Profile Name..."
+                placeholder={t('finance.extra.layoutProfilePlaceholder')}
                 value={newProfileName}
                 onChange={(e) => setNewProfileName(e.target.value)}
                 className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 w-full sm:w-64"
@@ -1529,7 +1529,7 @@ export const FinanceAnalyticsView: React.FC<FinanceAnalyticsViewProps> = ({
                 <input
                   type="text"
                   required
-                  placeholder="e.g., Weekly Electronics GMS Audit"
+                  placeholder={t('finance.extra.reportTitlePlaceholder')}
                   value={newReportTitle}
                   onChange={(e) => setNewReportTitle(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-purple-500"
@@ -1539,7 +1539,7 @@ export const FinanceAnalyticsView: React.FC<FinanceAnalyticsViewProps> = ({
               <div>
                 <label className="font-bold text-slate-300 block mb-1">{t('finance.ui.30')}</label>
                 <textarea
-                  placeholder="Brief description of this saved report context..."
+                  placeholder={t('finance.extra.reportDescriptionPlaceholder')}
                   value={newReportDesc}
                   onChange={(e) => setNewReportDesc(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 h-20"
@@ -1547,9 +1547,9 @@ export const FinanceAnalyticsView: React.FC<FinanceAnalyticsViewProps> = ({
               </div>
 
               <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 text-[11px] text-slate-400 space-y-1">
-                <div>Perspective: <span className="text-white font-bold">{perspective}</span></div>
-                <div>Time Window: <span className="text-white font-bold">{timePeriod}</span></div>
-                <div>Category: <span className="text-white font-bold">{selectedCategoryFilter}</span></div>
+                <div>{t('finance.extra.perspective')}: <span className="text-white font-bold">{perspective}</span></div>
+                <div>{t('finance.extra.timeWindow')}: <span className="text-white font-bold">{timePeriod}</span></div>
+                <div>{t('finance.extra.category')}: <span className="text-white font-bold">{selectedCategoryFilter}</span></div>
               </div>
             </div>
 
@@ -1649,7 +1649,7 @@ export const FinanceAnalyticsView: React.FC<FinanceAnalyticsViewProps> = ({
               <div className="flex items-center gap-2">
                 <input
                   type="text"
-                  placeholder="Search audit logs..."
+                  placeholder={t('finance.extra.auditSearchPlaceholder')}
                   value={auditSearchQuery}
                   onChange={(e) => setAuditSearchQuery(e.target.value)}
                   className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-white"
