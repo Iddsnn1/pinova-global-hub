@@ -2197,4 +2197,15 @@ export const haDictionary: TranslationDictionary = {
   'events.attendeeFullName': "Cikakken Sunan Mai Halarta",
   'events.attendeeNamePlaceholder': "Misali Alex Pioneer",
   'events.attendeeEmail': "Imel na Mai Halarta",
+  // Electricity and Education discovery labels
+  'electricity.servicePlanHeading': "Tsarin Sabis / Hanyar Biyan Kuɗi",
+  'electricity.tokenRechargeAmount': "Adadin Siyan Token",
+  'electricity.plan.prepaidTitle': "Token na Biya-Kafin-Amfani",
+  'electricity.plan.prepaidSubtitle': "Daidaitaccen Token na Mita na STS",
+  'electricity.plan.postpaidTitle': "Lissafin Kuɗin Bayan Amfani",
+  'electricity.plan.postpaidSubtitle': "Biyan Lissafin Kuɗin Wata",
+  'electricity.plan.commercialTitle': "Kasuwanci / Babban Buƙatar Wuta",
+  'electricity.plan.commercialSubtitle': "Matsakaicin Buƙata da Wutar Lantarki",
+  'education.discovery.stepTwo': "Mataki na 2: Bayanan Tantancewar Ɗalibi da Biyan Kuɗi",
+  'education.discovery.readyForSettlement': "A Shirye Don Biyan Kuɗi",
 };
