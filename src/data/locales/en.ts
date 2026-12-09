@@ -2024,4 +2024,5 @@ export const enDictionary: TranslationDictionary = {
   'location.regionNamePlaceholder': "e.g. {{region}} name",
   'location.cityDistrict': "City / District",
   'location.cityDistrictPlaceholder': "e.g. City or Municipal District name",
+  'location.stateRegion': 'State / Region',
 };
