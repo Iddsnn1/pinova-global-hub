@@ -863,7 +863,7 @@ export const AiPrivacyGovernanceTab: React.FC<AiPrivacyGovernanceTabProps> = ({
 
               <div>
                 <label className="font-bold text-slate-700 dark:text-slate-300 block mb-1">
-                  Type <strong className="text-rose-500">DELETE</strong> to confirm:
+                  {t('ai.privacy.typeDelete')} <strong className="text-rose-500">DELETE</strong> {t('ai.privacy.toConfirm')}
                 </label>
                 <input
                   type="text"
