@@ -2208,4 +2208,14 @@ export const haDictionary: TranslationDictionary = {
   'electricity.plan.commercialSubtitle': "Matsakaicin Buƙata da Wutar Lantarki",
   'education.discovery.stepTwo': "Mataki na 2: Bayanan Tantancewar Ɗalibi da Biyan Kuɗi",
   'education.discovery.readyForSettlement': "A Shirye Don Biyan Kuɗi",
+  // Additional Developer and Finance UI labels
+  'developer.extra.cachedConfiguration': "An inganta shi ta hanyar tsarin saituna da aka adana a ƙwaƙwalwar na'ura.",
+  'developer.extra.apiKeyPlaceholder': "Misali, Makullin Ƙofar Haɗin Sabis na Jigilar Kaya",
+  'finance.extra.layoutProfilePlaceholder': "Sunan Sabon Tsarin Tsara...",
+  'finance.extra.reportTitlePlaceholder': "Misali, Binciken Jimillar Tallace-tallacen Kayan Lantarki na Mako",
+  'finance.extra.reportDescriptionPlaceholder': "Takaitaccen bayanin wannan rahoton da aka adana...",
+  'finance.extra.perspective': "Ra'ayi",
+  'finance.extra.timeWindow': "Lokacin Bincike",
+  'finance.extra.category': "Rukuni",
+  'finance.extra.auditSearchPlaceholder': "Nemo bayanan tarihin ayyuka...",
 };
