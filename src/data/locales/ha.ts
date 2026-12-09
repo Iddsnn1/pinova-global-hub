@@ -1987,4 +1987,5 @@ export const haDictionary: TranslationDictionary = {
   'location.regionNamePlaceholder': "misali sunan {{region}}",
   'location.cityDistrict': "Birni / Gunduma",
   'location.cityDistrictPlaceholder': "misali sunan birni ko gundumar gari",
+  'location.stateRegion': 'Jiha / Yanki',
 };
