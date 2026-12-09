@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { MapPin, Globe, Building, Search, X, RotateCcw } from 'lucide-react';
 import { getSubdivisionInfo } from '../../../data/countrySubdivisions';
 import { ALL_GLOBAL_COUNTRIES } from '../../../data/countriesData';
+import { useTranslation } from '../../../context/LanguageContext';
 
 export interface LocationSelectorProps {
   countryCode: string;
@@ -38,6 +39,7 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
   stateLabel,
   disabled = false
 }) => {
+  const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState('');
   const activeCode = (countryCode || 'GLOBAL').toUpperCase();
 
@@ -46,15 +48,22 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
   }, [activeCode]);
 
   const resolvedStates = availableStates !== undefined ? availableStates : (subInfo.subdivisions || []);
-  const computedStateLabel = stateLabel || (subInfo.subdivisionName ? `${subInfo.subdivisionName}` : 'State / Region');
+  const computedStateLabel = stateLabel || (subInfo.subdivisionName ? `${subInfo.subdivisionName}` : t('location.stateRegion'));
 
   const selectedCountryObj = useMemo(() => {
-    return availableCountries.find((c) => c.code.toUpperCase() === activeCode) || {
+    const selected = availableCountries.find((c) => c.code.toUpperCase() === activeCode);
+    if (selected) {
+      return {
+        ...selected,
+        name: activeCode === 'GLOBAL' ? t('location.globalServices') : selected.name
+      };
+    }
+    return {
       code: activeCode,
-      name: activeCode === 'GLOBAL' ? 'Global Services' : activeCode,
+      name: activeCode === 'GLOBAL' ? t('location.globalServices') : activeCode,
       flag: '🌐'
     };
-  }, [availableCountries, activeCode]);
+  }, [availableCountries, activeCode, t]);
 
   const filteredCountries = useMemo(() => {
     if (!searchQuery.trim()) return availableCountries;
@@ -88,10 +97,10 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
         <div className="space-y-0.5">
           <label className="text-xs font-black uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
             <Globe className="w-3.5 h-3.5 text-purple-400" />
-            <span>Service availability</span>
+            <span>{t('location.serviceAvailability')}</span>
           </label>
           <p className="text-[11px] text-slate-400">
-            Select service location to load valid local utility gateways and verified providers.
+            {t('location.serviceAvailabilityDescription')}
           </p>
         </div>
 
@@ -104,7 +113,7 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
               className="text-[11px] font-extrabold px-2.5 py-1 rounded-xl bg-slate-800 text-amber-300 hover:bg-slate-700 border border-slate-700 transition-colors flex items-center gap-1"
             >
               <RotateCcw className="w-3 h-3" />
-              <span>Reset to Global</span>
+              <span>{t('location.resetGlobal')}</span>
             </button>
           )}
           <span className="text-xs font-extrabold px-3 py-1.5 rounded-xl bg-purple-950/80 border border-purple-800 text-purple-200 flex items-center gap-1.5 shadow-sm">
@@ -116,7 +125,7 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
               </span>
             ) : (
               <span className="text-slate-400 border-l border-purple-700 pl-1.5">
-                · All Regions
+                · {t('location.allRegions')}
               </span>
             )}
           </span>
@@ -136,14 +145,14 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
           }`}
         >
           <span>🌐</span>
-          <span>Global Services</span>
+          <span>{t('location.globalServices')}</span>
         </button>
 
         <div className="relative flex-1">
           <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
-            placeholder="Search all 190+ countries (e.g. Canada, Germany, Japan, Nigeria, Kenya)..."
+            placeholder={t("location.searchCountries")}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             disabled={disabled}
@@ -165,18 +174,18 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
       {searchQuery.trim() !== '' && (
         <div className="p-2.5 bg-slate-900 rounded-xl border border-purple-900/60 space-y-1.5">
           <div className="flex items-center justify-between text-[11px] font-bold text-slate-400">
-            <span>Search Results ({filteredCountries.length} countries found)</span>
+            <span>{t('location.searchResults', { count: filteredCountries.length })}</span>
             <button
               type="button"
               onClick={() => setSearchQuery('')}
               className="text-purple-400 hover:underline text-[10px]"
             >
-              Clear Search
+              {t('location.clearSearch')}
             </button>
           </div>
           {filteredCountries.length === 0 ? (
             <div className="text-xs text-amber-400 py-2 text-center">
-              No countries found matching "{searchQuery}".
+              {t('location.noCountriesFound', { query: searchQuery })}
             </div>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-36 overflow-y-auto pr-1">
@@ -210,7 +219,7 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
         <div>
           <label className="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1 flex items-center gap-1">
             <Globe className="w-3 h-3 text-purple-400" />
-            <span>Country</span>
+            <span>{t('location.country')}</span>
           </label>
           <select
             value={activeCode}
@@ -220,7 +229,7 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
           >
             {availableCountries.map((c) => (
               <option key={`country-${c.code}`} value={c.code}>
-                {c.flag ? `${c.flag} ` : ''}{c.name} {c.code !== 'GLOBAL' ? `(${c.code})` : ''}
+                {c.flag ? `${c.flag} ` : ''}{c.code === 'GLOBAL' ? t('location.globalServices') : c.name} {c.code !== 'GLOBAL' ? `(${c.code})` : ''}
               </option>
             ))}
           </select>
@@ -235,7 +244,7 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
             </label>
             {activeCode === 'GLOBAL' ? (
               <div className="flex items-center px-3 py-2 rounded-xl bg-slate-800/80 border border-slate-700 text-[11px] font-semibold text-slate-400">
-                <span>All Regions / Global Services</span>
+                <span>{t('location.allRegionsGlobalServices')}</span>
               </div>
             ) : resolvedStates.length > 0 ? (
               <select
@@ -247,7 +256,7 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
                 disabled={disabled}
                 className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-100 focus:outline-none focus:border-purple-500 disabled:opacity-50"
               >
-                <option value="">All {subInfo.subdivisionName ? `${subInfo.subdivisionName}s` : 'Regions'} / Nationwide</option>
+                <option value="">{subInfo.subdivisionName ? t('location.allRegionsNationwide', { region: `${subInfo.subdivisionName}s` }) : t('location.regionsNationwide')}</option>
                 {resolvedStates.map((st) => (
                   <option key={st} value={st}>
                     {st}
@@ -259,7 +268,7 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
                 type="text"
                 value={state}
                 onChange={(e) => onStateChange(e.target.value)}
-                placeholder={`e.g. ${computedStateLabel} name`}
+                placeholder={t("location.regionNamePlaceholder", { region: computedStateLabel })}
                 disabled={disabled}
                 className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-purple-500 disabled:opacity-50"
               />
@@ -273,13 +282,13 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
         <div>
           <label className="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1 flex items-center gap-1">
             <Building className="w-3 h-3 text-emerald-400" />
-            <span>City / District</span>
+            <span>{t('location.cityDistrict')}</span>
           </label>
           <input
             type="text"
             value={cityOrLga}
             onChange={(e) => onCityOrLgaChange(e.target.value)}
-            placeholder="e.g. City or Municipal District name"
+            placeholder={t("location.cityDistrictPlaceholder")}
             disabled={disabled}
             className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-purple-500 disabled:opacity-50"
           />

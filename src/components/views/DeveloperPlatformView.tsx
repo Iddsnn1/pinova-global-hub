@@ -1138,19 +1138,19 @@ response = client.payments.verify(
             <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
               <span className="text-xs font-bold text-slate-400 block uppercase">{t('developer.ui.54')}</span>
               <div className="text-3xl font-black text-emerald-400">99.98%</div>
-              <p className="text-[11px] text-slate-400">Exceeds target 99.90% SLA commitment across 6 endpoints.</p>
+              <p className="text-[11px] text-slate-400">{t('developer.slaCommitmentDescription')}</p>
             </div>
 
             <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
               <span className="text-xs font-bold text-slate-400 block uppercase">{t('developer.ui.55')}</span>
               <div className="text-3xl font-black text-purple-300">42 ms</div>
-              <p className="text-[11px] text-slate-400">Optimized via in-memory cached configuration layers.</p>
+              <p className="text-[11px] text-slate-400">{t('developer.extra.cachedConfiguration')}</p>
             </div>
 
             <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
               <span className="text-xs font-bold text-slate-400 block uppercase">{t('developer.ui.56')}</span>
               <div className="text-3xl font-black text-amber-400">98.4%</div>
-              <p className="text-[11px] text-slate-400">Zero catastrophic outage incidents recorded in 30 days.</p>
+              <p className="text-[11px] text-slate-400">{t('developer.noMajorOutages')}</p>
             </div>
           </div>
         </div>
@@ -1304,7 +1304,7 @@ response = client.payments.verify(
                 <input
                   type="text"
                   required
-                  placeholder="e.g., Shipping Service Gateway Key"
+                  placeholder={t('developer.extra.apiKeyPlaceholder')}
                   value={newKeyName}
                   onChange={e => setNewKeyName(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-purple-500"

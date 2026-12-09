@@ -32,6 +32,7 @@ import { searchInstitutions } from '../../../lib/utility/serviceDiscovery';
 import { LocationSelector } from './LocationSelector';
 import { DigitalReceiptModal } from '../DigitalReceiptModal';
 import { formatPiAmount, calculateAuthoritativePiAmount } from '../../../utils/formatters';
+import { useTranslation } from '../../../context/LanguageContext';
 
 interface EducationDiscoveryProps {
   providers: UtilityServiceProvider[];
@@ -62,6 +63,7 @@ export const EducationDiscovery: React.FC<EducationDiscoveryProps> = ({
   onSelectInstitutionService,
   onTransactionSuccess
 }) => {
+  const { t } = useTranslation();
   // Location and Filter State
   const [selectedState, setSelectedState] = useState<string>(initialState);
   const [selectedInstitutionType, setSelectedInstitutionType] = useState<
@@ -186,7 +188,7 @@ export const EducationDiscovery: React.FC<EducationDiscoveryProps> = ({
   // Validate student account / matric number
   const handleValidateStudent = () => {
     if (!accountNumber.trim()) {
-      setErrorMessage('Please enter a valid student matriculation or candidate registration number.');
+      setErrorMessage(t('education.discovery.validStudentNumber'));
       return;
     }
     setIsValidatingAccount(true);
@@ -215,13 +217,13 @@ export const EducationDiscovery: React.FC<EducationDiscoveryProps> = ({
             </div>
             <div>
               <h3 className="text-base font-bold text-white flex items-center gap-2">
-                Education & Tuition Clearance Hub
+                {t('education.discovery.title')}
                 <span className="text-[10px] font-semibold bg-pink-500/20 text-pink-300 border border-pink-500/30 px-2 py-0.5 rounded-full">
-                  Directory / Provider Integration Required
+                  {t('education.discovery.providerRequired')}
                 </span>
               </h3>
               <p className="text-xs text-slate-300 mt-0.5">
-                Location-aware discovery for universities, polytechnics, exam boards, and fee settlements.
+                {t('education.discovery.description')}
               </p>
             </div>
           </div>
@@ -247,20 +249,20 @@ export const EducationDiscovery: React.FC<EducationDiscoveryProps> = ({
         <div className="space-y-2 pt-2 border-t border-slate-800">
           <div className="flex items-center justify-between">
             <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider">
-              Institution Type
+              {t('education.discovery.institutionType')}
             </label>
             <span className="text-[11px] text-slate-400">
-              {eduResult.institutions.length} matching
+              {eduResult.institutions.length} {t('education.discovery.matching')}
             </span>
           </div>
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
             {[
-              { id: 'all', label: 'All Types' },
-              { id: 'university', label: 'Universities' },
-              { id: 'polytechnic', label: 'Polytechnics' },
-              { id: 'college', label: 'Colleges' },
-              { id: 'exam_board', label: 'Exam Boards' },
-              { id: 'e_learning', label: 'E-Learning' }
+              { id: 'all', label: t('education.discovery.allTypes') },
+              { id: 'university', label: t('education.discovery.universities') },
+              { id: 'polytechnic', label: t('education.discovery.polytechnics') },
+              { id: 'college', label: t('education.discovery.colleges') },
+              { id: 'exam_board', label: t('education.discovery.examBoards') },
+              { id: 'e_learning', label: t('education.discovery.eLearning') }
             ].map((t) => (
               <button
                 key={t.id}
@@ -287,7 +289,7 @@ export const EducationDiscovery: React.FC<EducationDiscoveryProps> = ({
         <div className="space-y-2 pt-2 border-t border-slate-800">
           <div className="flex items-center justify-between">
             <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider">
-              Search Institution Name or Code
+              {t('education.discovery.searchLabel')}
             </label>
             {searchQuery && (
               <button
@@ -295,7 +297,7 @@ export const EducationDiscovery: React.FC<EducationDiscoveryProps> = ({
                 onClick={() => setSearchQuery('')}
                 className="text-[11px] text-pink-400 hover:text-pink-300 flex items-center gap-1 font-medium"
               >
-                <X className="w-3 h-3" /> Clear search
+                <X className="w-3 h-3" /> {t('education.discovery.clearSearch')}
               </button>
             )}
           </div>
@@ -306,7 +308,7 @@ export const EducationDiscovery: React.FC<EducationDiscoveryProps> = ({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search institution, e.g. Bayero, BUK, KUST, Kano Poly, Legon, AUS, WAEC..."
+              placeholder={t('education.discovery.searchPlaceholder')}
               className="w-full bg-slate-800 border border-slate-700 rounded-xl pl-10 pr-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:ring-2 focus:ring-pink-500/50"
             />
           </div>
@@ -317,8 +319,8 @@ export const EducationDiscovery: React.FC<EducationDiscoveryProps> = ({
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
-            <span>Step 1: Select Institution & Clearance Fee</span>
-            <span className="text-slate-500 font-normal">({eduResult.institutions.length} available)</span>
+            <span>{t('education.discovery.stepOne')}</span>
+            <span className="text-slate-500 font-normal">({eduResult.institutions.length} {t('education.discovery.available')})</span>
           </h4>
         </div>
 
@@ -384,7 +386,7 @@ export const EducationDiscovery: React.FC<EducationDiscoveryProps> = ({
                   {/* Available Institution Services — Real Interactive Buttons */}
                   <div>
                     <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">
-                      Select Education Clearance Fee:
+                      {t('education.discovery.selectClearanceFee')}
                     </label>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {clearanceOptions.map((serviceName) => {
@@ -444,14 +446,14 @@ export const EducationDiscovery: React.FC<EducationDiscoveryProps> = ({
             <div>
               <h4 className="text-xs font-bold text-pink-400 uppercase tracking-wider flex items-center gap-2">
                 <FileCheck className="w-4 h-4" />
-                Step 2: Student Clearance & Payment Details
+                {t('education.discovery.stepTwo')}
               </h4>
               <p className="text-xs text-slate-300 mt-0.5">
                 {selectedInstitution.name} &bull; <span className="text-pink-300 font-semibold">{selectedEducationService}</span>
               </p>
             </div>
             <span className="text-[10px] bg-pink-500/20 text-pink-300 border border-pink-500/30 px-2 py-0.5 rounded-full font-semibold">
-              Ready for Settlement
+              {t('education.discovery.readyForSettlement')}
             </span>
           </div>
 
@@ -470,7 +472,7 @@ export const EducationDiscovery: React.FC<EducationDiscoveryProps> = ({
                     setAccountNumber(e.target.value);
                     setIsAccountVerified(false);
                   }}
-                  placeholder={selectedInstitution.accountPlaceholder || 'e.g. U19/CS/1042 or 2025-AUS-8841'}
+                  placeholder={selectedInstitution.accountPlaceholder || t('education.discovery.accountNumberPlaceholder')}
                   className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white placeholder-slate-500 focus:ring-2 focus:ring-pink-500/50"
                 />
               </div>
@@ -478,14 +480,14 @@ export const EducationDiscovery: React.FC<EducationDiscoveryProps> = ({
 
             <div className="space-y-1.5">
               <label className="block text-xs font-semibold text-slate-300">
-                Student Full Name (Optional)
+                {t('education.discovery.studentFullNameOptional')}
               </label>
               <input
                 id="edu-student-name-input"
                 type="text"
                 value={studentFullName}
                 onChange={(e) => setStudentFullName(e.target.value)}
-                placeholder="e.g. Amina Mohammed"
+                placeholder={t('education.discovery.studentNamePlaceholder')}
                 className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white placeholder-slate-500 focus:ring-2 focus:ring-pink-500/50"
               />
             </div>
@@ -494,7 +496,7 @@ export const EducationDiscovery: React.FC<EducationDiscoveryProps> = ({
           {/* Amount / Package Selection */}
           <div className="space-y-2 pt-1 border-t border-slate-800">
             <label className="block text-xs font-semibold text-slate-300">
-              Clearance Fee Amount
+              {t('education.discovery.clearanceFeeAmount')}
             </label>
 
             {selectedInstitution.packages && selectedInstitution.packages.length > 0 ? (
@@ -545,7 +547,7 @@ export const EducationDiscovery: React.FC<EducationDiscoveryProps> = ({
                       setCustomFiatAmount(val);
                       setSelectedPackage(null);
                     }}
-                    placeholder="Enter USD amount"
+                    placeholder={t('education.discovery.usdAmount')}
                     className="w-full bg-slate-800 border border-slate-700 rounded-xl pl-7 pr-3 py-2.5 text-xs text-white font-mono placeholder-slate-500 focus:ring-2 focus:ring-pink-500/50"
                   />
                 </div>
@@ -575,25 +577,25 @@ export const EducationDiscovery: React.FC<EducationDiscoveryProps> = ({
           {/* Order Review Summary */}
           <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-3.5 space-y-2 text-xs">
             <div className="flex items-center justify-between text-slate-400">
-              <span>Institution</span>
+              <span>{t('education.discovery.institution')}</span>
               <span className="font-semibold text-slate-200">{selectedInstitution.name}</span>
             </div>
             <div className="flex items-center justify-between text-slate-400">
-              <span>Clearance Service</span>
+              <span>{t('education.discovery.clearanceService')}</span>
               <span className="font-semibold text-pink-300">{selectedEducationService}</span>
             </div>
             {accountNumber && (
               <div className="flex items-center justify-between text-slate-400">
-                <span>Student ID</span>
+                <span>{t('education.discovery.studentId')}</span>
                 <span className="font-mono font-semibold text-slate-200">{accountNumber}</span>
               </div>
             )}
             <div className="flex items-center justify-between text-slate-400">
-              <span>Fiat Value</span>
+              <span>{t('education.discovery.fiatValue')}</span>
               <span className="font-mono font-bold text-slate-200">${effectiveFiatAmount.toFixed(2)} USD</span>
             </div>
             <div className="border-t border-slate-800 pt-2 flex items-center justify-between">
-              <span className="font-bold text-slate-200">Total Pi Network Due</span>
+              <span className="font-bold text-slate-200">{t('education.discovery.totalPiDue')}</span>
               <span className="font-mono font-bold text-sm text-pink-400 flex items-center gap-1">
                 <Coins className="w-4 h-4" />
                 {formatPiAmount(effectivePiAmount)} π
@@ -620,12 +622,12 @@ export const EducationDiscovery: React.FC<EducationDiscoveryProps> = ({
             {isProcessingPayment ? (
               <>
                 <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                <span>Processing Escrow Clearance...</span>
+                <span>{t('education.discovery.processing')}</span>
               </>
             ) : (
               <>
                 <ShieldCheck className="w-4 h-4" />
-                <span>Settle Clearance &bull; Pay {formatPiAmount(effectivePiAmount)} π</span>
+                <span>{t('education.discovery.settle')} &bull; {t('education.discovery.pay')} {formatPiAmount(effectivePiAmount)} π</span>
               </>
             )}
           </button>

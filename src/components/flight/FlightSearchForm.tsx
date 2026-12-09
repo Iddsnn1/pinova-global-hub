@@ -166,7 +166,7 @@ export const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
                   : 'bg-slate-800 text-slate-400 hover:text-white'
               }`}
             >
-              One Way
+              {t('flight.oneWay')}
             </button>
             <button
               type="button"
@@ -177,7 +177,7 @@ export const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
                   : 'bg-slate-800 text-slate-400 hover:text-white'
               }`}
             >
-              Round Trip
+              {t('flight.roundTrip')}
             </button>
           </div>
 
@@ -298,7 +298,7 @@ export const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
                     onClick={() => setShowPassengerPopover(false)}
                     className="w-full py-2 bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs rounded-xl transition-colors mt-2"
                   >
-                    Done
+                    {t('common.done')}
                   </button>
                 </div>
               )}
@@ -312,7 +312,7 @@ export const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
           {/* Origin Input */}
           <div className="relative" ref={originRef}>
             <label className="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
-              From (Origin Airport or City)
+              {t('flight.from')}
             </label>
             <div
               onClick={() => setShowOriginDropdown(true)}
@@ -328,7 +328,7 @@ export const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
                     <span className="text-xs text-slate-400 font-normal">({originCode})</span>
                   </div>
                   <div className="text-[11px] text-slate-400 truncate max-w-[200px]">
-                    {originAirport?.name || 'Global Departure Hub'}
+                    {originAirport?.name || t('flight.globalDepartureHub')}
                   </div>
                 </div>
               </div>
@@ -385,7 +385,7 @@ export const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
           {/* Destination Input */}
           <div className="relative" ref={destRef}>
             <label className="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
-              To (Destination Airport or City)
+              {t('flight.to')}
             </label>
             <div
               onClick={() => setShowDestDropdown(true)}
@@ -401,7 +401,7 @@ export const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
                     <span className="text-xs text-slate-400 font-normal">({destinationCode})</span>
                   </div>
                   <div className="text-[11px] text-slate-400 truncate max-w-[200px]">
-                    {destAirport?.name || 'Global Destination Hub'}
+                    {destAirport?.name || t('flight.globalArrivalHub')}
                   </div>
                 </div>
               </div>
@@ -452,7 +452,7 @@ export const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
           <div>
             <label className="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1 flex items-center gap-1.5">
               <Calendar className="w-3.5 h-3.5 text-purple-400" />
-              Departure Date
+              {t('flight.departureDate')}
             </label>
             <input
               type="date"
@@ -467,7 +467,7 @@ export const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
             <div>
               <label className="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1 flex items-center gap-1.5">
                 <Calendar className="w-3.5 h-3.5 text-amber-400" />
-                Return Date
+                {t('flight.returnDate')}
               </label>
               <input
                 type="date"

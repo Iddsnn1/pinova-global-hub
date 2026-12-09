@@ -1,4 +1,5 @@
 import React, { Component, useEffect, useRef, useState } from 'react';
+import { useTranslation } from '../../context/LanguageContext';
 import {
   X,
   Plane,
@@ -61,6 +62,7 @@ interface FlightReceiptErrorBoundaryProps {
   children: React.ReactNode;
   confirmedBooking: FlightBookingRecord | null;
   onClose: () => void;
+  translate: (key: string) => string;
 }
 
 interface FlightReceiptErrorBoundaryState {
@@ -91,34 +93,34 @@ class FlightReceiptErrorBoundary extends Component<
 
   override render() {
     if (this.state.hasError) {
-      const { confirmedBooking, onClose } = this.props;
+      const { confirmedBooking, onClose, translate } = this.props;
       return (
         <div id="flight-receipt-fallback-view" className="p-6 text-center space-y-4">
           <div className="w-14 h-14 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-400 flex items-center justify-center mx-auto">
             <ShieldCheck className="w-7 h-7" />
           </div>
           <div>
-            <h4 className="text-lg font-black text-white">Flight Booking Result</h4>
+            <h4 className="text-lg font-black text-white">{translate('flightBooking.result')}</h4>
             <p className="text-xs text-slate-300 max-w-md mx-auto mt-1">
-              We received your Pi payment. We are processing the flight booking result.
+              {translate('flightBooking.paymentReceivedProcessing')}
             </p>
           </div>
           <div className="bg-slate-950 border border-slate-800 rounded-2xl p-4 max-w-sm mx-auto text-left text-xs space-y-2">
             <div>
-              <span className="text-slate-500">Booking Reference:</span>{' '}
+              <span className="text-slate-500">{translate('flightBooking.bookingReference')}:</span>{' '}
               <span className="font-mono text-amber-300 font-bold">
-                {confirmedBooking?.bookingReference || 'SECURED-IN-ESCROW'}
+                {confirmedBooking?.bookingReference || translate('flightBooking.securedInEscrow')}
               </span>
             </div>
             <div>
-              <span className="text-slate-500">Payment ID:</span>{' '}
+              <span className="text-slate-500">{translate('flightBooking.paymentId')}:</span>{' '}
               <span className="font-mono text-slate-300">
-                {confirmedBooking?.payment?.piPaymentId || 'Recorded on Pi Ledger'}
+                {confirmedBooking?.payment?.piPaymentId || translate('flightBooking.recordedOnPiLedger')}
               </span>
             </div>
             <div>
-              <span className="text-slate-500">Status:</span>{' '}
-              <span className="text-emerald-400 font-bold">Payment Verified / Escrow Active</span>
+              <span className="text-slate-500">{translate('flightBooking.status')}:</span>{' '}
+              <span className="text-emerald-400 font-bold">{translate('flightBooking.paymentVerifiedEscrowActive')}</span>
             </div>
           </div>
           <div className="pt-2">
@@ -128,7 +130,7 @@ class FlightReceiptErrorBoundary extends Component<
               onClick={onClose}
               className="px-6 py-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-extrabold text-xs rounded-xl shadow-md"
             >
-              Return to Flight Services
+              {translate('flightBooking.returnFlightServices')}
             </button>
           </div>
         </div>
@@ -146,6 +148,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
   onClose,
   onBookingSuccess
 }) => {
+  const { t } = useTranslation();
   /*
    * ============================================================
    * FLOW STATE
@@ -158,7 +161,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
     useState<BookingFlowState>('details');
 
   const [paymentStatusText, setPaymentStatusText] = useState(
-    'Authorizing Pi Escrow Payment...'
+    t('flightBooking.authorizingPayment')
   );
 
   const [errorMessage, setErrorMessage] =
@@ -350,20 +353,20 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
    */
   const validatePassengerDetails = (): string | null => {
     if (!givenName || !givenName.trim() || !familyName || !familyName.trim()) {
-      return 'Please enter passenger first and last name.';
+      return t('flightBooking.errorName');
     }
 
     if (!title || !title.trim()) {
-      return 'Please select a passenger title (Mr, Mrs, Ms).';
+      return t('flightBooking.errorTitle');
     }
 
     if (!gender || (gender !== 'male' && gender !== 'female')) {
-      return 'Please select passenger gender (Male or Female) required for carrier ticket issuance.';
+      return t('flightBooking.errorGender');
     }
 
     const trimmedDob = typeof dateOfBirth === 'string' ? dateOfBirth.trim() : '';
     if (!trimmedDob || !/^\d{4}-\d{2}-\d{2}$/.test(trimmedDob)) {
-      return "Please enter the passenger's date of birth in YYYY-MM-DD format.";
+      return t('flightBooking.errorDobFormat');
     }
 
     const [yStr, mStr, dStr] = trimmedDob.split('-');
@@ -372,7 +375,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
     const day = parseInt(dStr, 10);
 
     if (isNaN(year) || isNaN(month) || isNaN(day) || month < 1 || month > 12 || day < 1 || day > 31) {
-      return "Please enter the passenger's date of birth in YYYY-MM-DD format.";
+      return t('flightBooking.errorDobFormat');
     }
 
     const dobDate = new Date(year, month - 1, day);
@@ -381,28 +384,28 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
       dobDate.getMonth() !== month - 1 ||
       dobDate.getDate() !== day
     ) {
-      return "Please enter the passenger's date of birth in YYYY-MM-DD format.";
+      return t('flightBooking.errorDobFormat');
     }
 
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     if (dobDate.getTime() >= today.getTime()) {
-      return 'Passenger date of birth must be a valid date in the past.';
+      return t('flightBooking.errorDobPast');
     }
 
     if (year < 1900) {
-      return 'Please enter a valid passenger date of birth (after 1900).';
+      return t('flightBooking.errorDobValid');
     }
 
     if (!email || !email.trim() || !email.includes('@') || !phone || !phone.trim()) {
-      return 'Please provide a valid email and phone number for e-ticket delivery.';
+      return t('flightBooking.errorContact');
     }
 
     if (
       !Number.isFinite(currentFareFiat) ||
       currentFareFiat <= 0
     ) {
-      return 'Flight fare must be a valid positive amount.';
+      return t('flightBooking.errorFare');
     }
 
     return null;
@@ -460,7 +463,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
     if (isLiveDuffelOffer) {
       setFlowState('revalidating');
       setPaymentStatusText(
-        'Revalidating live Duffel airfare...'
+        t('flightBooking.revalidatingFare')
       );
 
       try {
@@ -478,7 +481,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
         if (!reval?.valid) {
           setErrorMessage(
             reval?.message ||
-              'This flight offer is no longer available. Please search again to get the latest availability.'
+              t('flightBooking.offerUnavailable')
           );
 
           setFlowState('details');
@@ -517,7 +520,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
         setErrorMessage(
           getErrorMessage(
             err,
-            'This flight offer is no longer available. Please search again to get the latest availability.'
+            t('flightBooking.offerUnavailable')
           )
         );
 
@@ -545,7 +548,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
     setErrorMessage(null);
     setFlowState('authenticating');
     setPaymentStatusText(
-      'Connecting to Pi Browser Wallet…'
+      t('flightBooking.connectingWallet')
     );
 
     try {
@@ -570,7 +573,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
        */
       setFlowState('payment');
       setPaymentStatusText(
-        'Pi Wallet authenticated. Ready to proceed with payment.'
+        t('flightBooking.walletReady')
       );
     } catch (err: any) {
       console.error(
@@ -583,7 +586,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
       setErrorMessage(
         getErrorMessage(
           err,
-          'Pi Browser did not complete wallet authentication. Please retry Pi Authentication.'
+          t('flightBooking.authFailed')
         )
       );
     }
@@ -610,7 +613,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
     ) {
       setFlowState('payment_failed');
       setErrorMessage(
-        'Validation Error: Flight fare must be a valid positive number greater than 0.'
+        t('flightBooking.errorFare')
       );
       return;
     }
@@ -621,7 +624,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
     ) {
       setFlowState('payment_failed');
       setErrorMessage(
-        'Payment amount could not be calculated safely. Please restart checkout.'
+        t('flightBooking.errorAmount')
       );
       return;
     }
@@ -643,7 +646,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
         setErrorMessage(
           getErrorMessage(
             authErr,
-            'Pi Browser did not complete wallet authentication. Please retry Pi Authentication.'
+            t('flightBooking.authFailed')
           )
         );
         return;
@@ -652,7 +655,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
 
     setFlowState('creating_payment');
     setPaymentStatusText(
-      'Waiting for Pi Wallet authorization…'
+      t('flightBooking.waitingWallet')
     );
 
     const passengerDetails =
@@ -772,7 +775,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
 
         setErrorMessage(
           paymentResult?.message ||
-            'Pi payment could not be completed.'
+            t('flightBooking.paymentFailed')
         );
 
         return;
@@ -809,7 +812,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
        */
       setFlowState('booking');
       setPaymentStatusText(
-        'Securing ticket with carrier...'
+        t('flightBooking.securingTicket')
       );
 
       console.log(
@@ -896,12 +899,12 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
           airline:
             bookResponse?.booking?.flightSummary?.airline ||
             offer.airline ||
-            'Partner Carrier',
+            t('flightBooking.partnerCarrier'),
 
           flightNumber:
             bookResponse?.booking?.flightSummary?.flightNumber ||
             offer.flightNumber ||
-            'Scheduled Flight',
+            t('flightBooking.scheduledFlight'),
 
           originCode:
             bookResponse?.booking?.flightSummary?.originCode ||
@@ -988,8 +991,8 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
         notice:
           bookResponse?.message ||
           (isSuccessfulBooking
-            ? 'Your flight booking has been confirmed successfully.'
-            : 'Your Pi payment was received, but the carrier did not complete ticket allocation. Your payment record is protected for refund or retry.')
+            ? t('flightBooking.bookingConfirmedNotice')
+            : t('flightBooking.bookingEscrowIssueNotice'))
       };
 
       console.log('[FLIGHT FLOW] BOOKING_STATE_UPDATED', {
@@ -1046,7 +1049,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
        */
       const message = getErrorMessage(
         err,
-        'Payment execution failed.'
+        t('flightBooking.paymentExecutionFailed')
       );
 
       const lower =
@@ -1128,10 +1131,10 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
 
               <h3 className="text-base sm:text-lg font-black text-white">
                 {isSuccessfulBooking
-                  ? 'Flight Booking Confirmed'
+                  ? t('flightBooking.confirmed')
                   : isEscrowFailure
-                    ? 'Payment Secured — Booking Issue'
-                    : 'Passenger & Flight Checkout'}
+                    ? t('flightBooking.paymentSecuredIssue')
+                    : t('flightBooking.checkout')}
               </h3>
             </div>
           </div>
@@ -1218,8 +1221,8 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
 
                 <div className="text-[10px] text-slate-400">
                   {offer.stops === 0
-                    ? 'Non-stop'
-                    : `${offer.stops} Stop`}
+                    ? t('flightResults.nonstopDirect')
+                    : `${offer.stops} ${t('flightResults.stopLabel')}`}
                 </div>
               </div>
 
@@ -1320,7 +1323,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
               <div className="text-xs font-extrabold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
                 <User className="w-4 h-4 text-purple-400" />
                 <span>
-                  PASSENGER DETAILS (Required for Airline GDS Manifest & E-Ticket)
+                  {t('flightBooking.passengerDetailsRequired')}
                 </span>
               </div>
 
@@ -1328,7 +1331,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
 
                 <div>
                   <label className="block text-[11px] font-bold text-slate-400 mb-1">
-                    Title *
+                    {t('flightBooking.title')} *
                   </label>
 
                   <select
@@ -1365,14 +1368,14 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
 
                 <div>
                   <label className="block text-[11px] font-bold text-slate-400 mb-1">
-                    Given / First Name *
+                    {t('flightBooking.givenName')} *
                   </label>
 
                   <input
                     id="flight-passenger-given-name"
                     type="text"
                     required
-                    placeholder="e.g. Ibrahim"
+                    placeholder={t('flightBooking.firstNamePlaceholder')}
                     value={givenName}
                     onChange={(e) =>
                       setGivenName(
@@ -1385,14 +1388,14 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
 
                 <div className="sm:col-span-2">
                   <label className="block text-[11px] font-bold text-slate-400 mb-1">
-                    Family / Last Name *
+                    {t('flightBooking.familyName')} *
                   </label>
 
                   <input
                     id="flight-passenger-family-name"
                     type="text"
                     required
-                    placeholder="e.g. Bello"
+                    placeholder={t('flightBooking.lastNamePlaceholder')}
                     value={familyName}
                     onChange={(e) =>
                       setFamilyName(
@@ -1408,7 +1411,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
 
                 <div>
                   <label className="block text-[11px] font-bold text-slate-400 mb-1">
-                    Date of Birth *
+                    {t('flightBooking.dateOfBirth')} *
                   </label>
 
                   <input
@@ -1428,7 +1431,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
 
                 <div>
                   <label className="block text-[11px] font-bold text-slate-400 mb-1">
-                    Gender *
+                    {t('flightBooking.gender')} *
                   </label>
 
                   <select
@@ -1443,18 +1446,18 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
                     className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-purple-500"
                   >
                     <option value="male">
-                      Male
+                      {t('flightBooking.male')}
                     </option>
 
                     <option value="female">
-                      Female
+                      {t('flightBooking.female')}
                     </option>
                   </select>
                 </div>
 
                 <div>
                   <label className="block text-[11px] font-bold text-slate-400 mb-1">
-                    Nationality
+                    {t('flightBooking.nationality')}
                   </label>
 
                   <input
@@ -1476,13 +1479,13 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
 
                 <div>
                   <label className="block text-[11px] font-bold text-slate-400 mb-1">
-                    Passport / Travel ID Number
+                    {t('flightBooking.passportNumber')}
                   </label>
 
                   <input
                     id="flight-passenger-passport"
                     type="text"
-                    placeholder="A12345678"
+                    placeholder={t('flightBooking.passportPlaceholder')}
                     value={passportNumber}
                     onChange={(e) =>
                       setPassportNumber(
@@ -1495,7 +1498,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
 
                 <div>
                   <label className="block text-[11px] font-bold text-slate-400 mb-1">
-                    Passport Expiry Date
+                    {t('flightBooking.passportExpiry')}
                   </label>
 
                   <input
@@ -1516,21 +1519,21 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
               <div className="border-t border-slate-800 pt-3 space-y-3">
 
                 <div className="text-xs font-extrabold text-slate-300 uppercase tracking-wider">
-                  Contact Information
+                  {t('flightBooking.contactInformation')}
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
 
                   <div>
                     <label className="block text-[11px] font-bold text-slate-400 mb-1">
-                      Email Address *
+                      {t('flightBooking.email')} *
                     </label>
 
                     <input
                       id="flight-passenger-email"
                       type="email"
                       required
-                      placeholder="pioneer@example.com"
+                      placeholder={t('flightBooking.emailPlaceholder')}
                       value={email}
                       onChange={(e) =>
                         setEmail(
@@ -1543,14 +1546,14 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
 
                   <div>
                     <label className="block text-[11px] font-bold text-slate-400 mb-1">
-                      Mobile Phone *
+                      {t('flightBooking.mobilePhone')} *
                     </label>
 
                     <input
                       id="flight-passenger-phone"
                       type="tel"
                       required
-                      placeholder="+234 801 234 5678"
+                      placeholder={t('flightBooking.phonePlaceholder')}
                       value={phone}
                       onChange={(e) =>
                         setPhone(
@@ -1627,7 +1630,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
               <div className="text-xs font-extrabold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
                 <CreditCard className="w-4 h-4 text-purple-400" />
                 <span>
-                  Fare Summary & Pi Network Payment
+                  {t('flightBooking.fareSummary')}
                 </span>
               </div>
 
@@ -1679,17 +1682,17 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
 
                 <div className="flex justify-between text-slate-400">
                   <span>
-                    Date of Birth / Gender
+                    {t('flightBooking.dateGender')}
                   </span>
 
                   <span className="font-mono text-white">
-                    {dateOfBirth} ({gender === 'male' ? 'Male' : 'Female'})
+                    {dateOfBirth} ({gender === 'male' ? t('flightBooking.male') : t('flightBooking.female')})
                   </span>
                 </div>
 
                 <div className="border-t border-slate-800 pt-2 flex justify-between items-center">
                   <span className="font-extrabold text-white">
-                    Total Amount
+                    {t('flightBooking.totalAmount')}
                   </span>
 
                   <span className="font-black text-sm text-white font-mono">
@@ -1798,11 +1801,11 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
               <h4 className="text-base font-black text-white">
                 {flowState ===
                 'authenticating'
-                  ? 'Authenticating with Pi Network'
+                  ? t('flightBooking.authenticating')
                   : flowState ===
                       'creating_payment'
-                    ? 'Processing Pi Payment'
-                    : 'Securing Flight Booking'}
+                    ? t('flightBooking.processingPayment')
+                    : t('flightBooking.securingBooking')}
               </h4>
 
               <p className="text-xs text-slate-400 mt-2">
@@ -1810,7 +1813,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
               </p>
 
               <div className="mt-5 max-w-sm mx-auto bg-slate-950 border border-slate-800 rounded-xl p-3 text-[10px] text-slate-500">
-                Please do not close the Pi Browser or press the payment button again while this operation is in progress.
+                {t('flightBooking.doNotClose')}
               </div>
 
             </div>
@@ -1903,7 +1906,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
               CONFIRMED / ESCROW RESULT
           ==================================================== */}
           {(flowState === 'confirmed' || flowState === 'booking_failed_escrow' || flowState === 'booking_reconciliation_required') && (
-            <FlightReceiptErrorBoundary confirmedBooking={confirmedBooking} onClose={onClose}>
+            <FlightReceiptErrorBoundary confirmedBooking={confirmedBooking} onClose={onClose} translate={t}>
               {(() => {
                 console.log('[FLIGHT FLOW] RECEIPT_RENDER_ATTEMPT', {
                   bookingId: confirmedBooking?.bookingId,
@@ -1914,7 +1917,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
                 const safeAirline =
                   confirmedBooking?.flightSummary?.airline ||
                   offer?.airline ||
-                  'Partner Airline';
+                  t('flightBooking.partnerAirline');
 
                 const safePnr =
                   confirmedBooking?.pnr ||
@@ -1927,7 +1930,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
                 const safeFlightNumber =
                   confirmedBooking?.flightSummary?.flightNumber ||
                   offer?.flightNumber ||
-                  'Scheduled Flight';
+                  t('flightBooking.scheduledFlight');
 
                 const safeOrigin =
                   confirmedBooking?.flightSummary?.originCode ||
@@ -1948,7 +1951,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
                 const safeTxid =
                   confirmedBooking?.payment?.piTxid ||
                   confirmedBooking?.payment?.piPaymentId ||
-                  'Verified on Pi Ledger';
+                  t('flightBooking.recordedOnPiLedger');
 
                 const safePiAmount =
                   typeof confirmedBooking?.payment?.piAmount === 'number'
@@ -1991,7 +1994,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
 
                         <div>
                           <h4 className="text-lg font-black text-white">
-                            Payment Secured — Booking Requires Resolution
+                            {t('flightBooking.bookingRequiresResolution')}
                           </h4>
 
                           <p className="text-xs text-slate-400 mt-1">
@@ -2116,8 +2119,8 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
                       <div className="text-[11px] text-slate-400 italic">
                         {isEscrowFailure
                           ? confirmedBooking?.notice ||
-                            'Your payment remains protected while the booking issue is resolved.'
-                          : `A confirmation copy has been sent to ${safeEmail}. Present your booking reference and valid travel identification at check-in.`}
+                            t('flightBooking.receiptPaymentProtected')
+                          : t('flightBooking.receiptConfirmationCopy', { email: safeEmail })}
                       </div>
                     </div>
 

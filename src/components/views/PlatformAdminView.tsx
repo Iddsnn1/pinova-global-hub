@@ -1077,7 +1077,7 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
 
           <div className="p-3 rounded-xl bg-purple-950/30 border border-purple-800/40 text-xs text-purple-200/90 flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-            <span>Dispute management records administrative decisions and triggers Escrow release or refund rules in accordance with Official Pi payment lifecycle, without custody of user Pi or wallet private keys.</span>
+            <span>{t('admin.ha.disputeGovernanceNote')}</span>
           </div>
 
           {/* Disputes Table */}
@@ -1185,7 +1185,7 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
                 <Radio className="w-5 h-5 text-indigo-400" />
                 <span>{t('admin.ui.70')}</span>
               </h3>
-              <p className="text-xs text-slate-400">Live operational status across 7 critical system integration domains.</p>
+              <p className="text-xs text-slate-400">{t('admin.ha.liveIntegrationStatus')}</p>
             </div>
             <div className="px-3 py-1 rounded-xl bg-emerald-950 border border-emerald-800 text-emerald-300 text-xs font-bold flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
@@ -1275,13 +1275,13 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
                 <SlidersHorizontal className="w-5 h-5 text-purple-400" />
                 <span>{t('admin.ui.75')}</span>
               </h3>
-              <p className="text-xs text-slate-400">Gradual rollout percentages, beta testing groups, regional activations, and emergency safety killswitches.</p>
+              <p className="text-xs text-slate-400">{t('admin.ha.featureRolloutDescription')}</p>
             </div>
           </div>
 
           <div className="p-3 rounded-xl bg-purple-950/30 border border-purple-800/40 text-xs text-purple-200/90 flex items-center gap-2">
             <Lock className="w-4 h-4 text-amber-400 shrink-0" />
-            <span>Feature flags manage application features and interface options; they never alter Official Pi authentication or payment integrity.</span>
+            <span>{t('admin.ha.featureFlagSafetyNote')}</span>
           </div>
 
           {/* Feature Flags Cards List */}
@@ -1310,7 +1310,7 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
                       <button
                         onClick={() => handleRollbackFlag(flag.key)}
                         className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition-all flex items-center gap-1 border border-slate-700"
-                        title="Rollback to previous state"
+                        title={t('admin.extra.rollbackPrevious')}
                       >
                         <RotateCcw className="w-3.5 h-3.5 text-amber-400" />
                         <span>{t('admin.ui.76')}</span>
@@ -1411,7 +1411,7 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
                 <HardDrive className="w-5 h-5 text-indigo-400" />
                 <span>{t('admin.ui.81')}</span>
               </h3>
-              <p className="text-xs text-slate-400">Database health scores, configuration snapshot hashes, recovery simulations, and integrity checks.</p>
+              <p className="text-xs text-slate-400">{t('admin.ha.backupRecoveryDescription')}</p>
             </div>
             <div className="flex items-center gap-2">
               <button
@@ -1431,7 +1431,7 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
 
           <div className="p-3 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-300 flex items-center gap-2">
             <Lock className="w-4 h-4 text-emerald-400 shrink-0" />
-            <span>Administrative visibility only. Infrastructure secrets, wallet private keys, and API credentials are zero-exposed.</span>
+            <span>{t('admin.ha.adminVisibilityNote')}</span>
           </div>
 
           {/* Backup Status Overview Grid */}
@@ -1439,24 +1439,24 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
             <div className="p-5 rounded-3xl bg-slate-900 border border-slate-800 space-y-2">
               <span className="text-[10px] font-extrabold uppercase text-slate-400 block">{t('admin.ui.82')}</span>
               <span className="text-2xl font-black text-emerald-400">{backupRecoveryStatus.databaseHealthScore}%</span>
-              <span className="text-xs text-slate-400 block">Zero corrupted indices</span>
+              <span className="text-xs text-slate-400 block">{t('admin.ha.zeroCorruptedIndices')}</span>
             </div>
 
             <div className="p-5 rounded-3xl bg-slate-900 border border-slate-800 space-y-2">
-              <span className="text-[10px] font-extrabold uppercase text-slate-400 block">Recovery Readiness</span>
+              <span className="text-[10px] font-extrabold uppercase text-slate-400 block">{t('admin.ha.recoveryReadiness')}</span>
               <span className="text-2xl font-black text-indigo-400">{backupRecoveryStatus.recoveryReadinessPercent}%</span>
-              <span className="text-xs text-slate-400 block">Tested & Verified</span>
+              <span className="text-xs text-slate-400 block">{t('admin.ha.testedVerified')}</span>
             </div>
 
             <div className="p-5 rounded-3xl bg-slate-900 border border-slate-800 space-y-2">
-              <span className="text-[10px] font-extrabold uppercase text-slate-400 block">Snapshot Size</span>
+              <span className="text-[10px] font-extrabold uppercase text-slate-400 block">{t('admin.ha.snapshotSize')}</span>
               <span className="text-2xl font-black text-white">{backupRecoveryStatus.sizeMb} MB</span>
               <span className="text-xs text-slate-400 block">{backupRecoveryStatus.backupType}</span>
             </div>
 
             <div className="p-5 rounded-3xl bg-slate-900 border border-slate-800 space-y-2">
-              <span className="text-[10px] font-extrabold uppercase text-slate-400 block">Integrity Check</span>
-              <span className="text-2xl font-black text-emerald-400">PASSED</span>
+              <span className="text-[10px] font-extrabold uppercase text-slate-400 block">{t('admin.ha.integrityCheck')}</span>
+              <span className="text-2xl font-black text-emerald-400">{t('admin.ha.passed')}</span>
               <span className="text-[10px] text-slate-500 block truncate" title={backupRecoveryStatus.configSnapshotHash}>
                 Hash: {backupRecoveryStatus.configSnapshotHash.slice(0, 16)}...
               </span>
@@ -1465,16 +1465,16 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
 
           {/* Historical Snapshots Table */}
           <div className="p-5 rounded-3xl bg-slate-900 border border-slate-800 space-y-4">
-            <h4 className="font-bold text-white text-sm">Historical Snapshot Ledger</h4>
+            <h4 className="font-bold text-white text-sm">{t('admin.ha.historicalSnapshotLedger')}</h4>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs text-slate-300">
                 <thead className="bg-slate-950 text-slate-400 font-bold uppercase text-[10px] border-b border-slate-800">
                   <tr>
-                    <th className="p-3">Snapshot ID</th>
-                    <th className="p-3">Type</th>
-                    <th className="p-3">Timestamp</th>
-                    <th className="p-3">Size (MB)</th>
-                    <th className="p-3">Verification Hash</th>
+                    <th className="p-3">{t('admin.ha.snapshotId')}</th>
+                    <th className="p-3">{t('admin.extra.type')}</th>
+                    <th className="p-3">{t('admin.extra.timestamp')}</th>
+                    <th className="p-3">{t('admin.extra.sizeMb')}</th>
+                    <th className="p-3">{t('admin.ha.verificationHash')}</th>
                     <th className="p-3">{t('admin.ui.38')}</th>
                   </tr>
                 </thead>
@@ -1507,16 +1507,16 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
             <div>
               <h3 className="font-bold text-white text-sm flex items-center gap-2">
                 <Flame className="w-5 h-5 text-red-400" />
-                <span>Centralized Incident Tracking Console</span>
+                <span>{t('admin.ha.incidentConsole')}</span>
               </h3>
-              <p className="text-xs text-slate-400">Track service outages, performance degradation, API timeouts, and authentication incidents with severity classification.</p>
+              <p className="text-xs text-slate-400">{t('admin.ha.incidentDescription')}</p>
             </div>
             <button
               onClick={() => setIsCreateIncidentModalOpen(true)}
               className="px-3.5 py-1.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold transition-all shadow-md flex items-center gap-1.5"
             >
               <Plus className="w-4 h-4 text-white" />
-              <span>Report Incident</span>
+              <span>{t('admin.ha.reportIncident')}</span>
             </button>
           </div>
 
@@ -1563,7 +1563,7 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
 
                 {/* Timeline History */}
                 <div className="space-y-2 pt-1">
-                  <span className="text-[10px] font-bold uppercase text-slate-400 block">Incident Timeline Updates</span>
+                  <span className="text-[10px] font-bold uppercase text-slate-400 block">{t('admin.extra.incidentTimeline')}</span>
                   <div className="space-y-2">
                     {inc.timeline.map((update) => (
                       <div key={update.id} className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80 text-xs flex items-start justify-between gap-3">
@@ -1597,7 +1597,7 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
               <Search className="w-4 h-4 text-purple-400" />
               <input
                 type="text"
-                placeholder="Search by username, email, Pi wallet address, or store name..."
+                placeholder={t('admin.ha.userSearchPlaceholder')}
                 value={userQuery}
                 onChange={(e) => setUserQuery(e.target.value)}
                 className="w-full bg-slate-950 border border-slate-800 text-white rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-purple-500"
@@ -1610,13 +1610,13 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
                 onChange={(e) => setUserTypeFilter(e.target.value)}
                 className="bg-slate-950 border border-slate-800 text-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold focus:outline-none"
               >
-                <option value="ALL">All Account Types</option>
-                <option value="Buyer">Buyer</option>
-                <option value="Seller">Seller</option>
-                <option value="Business">Business</option>
-                <option value="Merchant">Merchant</option>
-                <option value="Administrator">Administrator</option>
-                <option value="Staff">Staff</option>
+                <option value="ALL">{t('admin.ha.allAccountTypes')}</option>
+                <option value="Buyer">{t('admin.extra.buyerRole')}</option>
+                <option value="Seller">{t('admin.extra.sellerRole')}</option>
+                <option value="Business">{t('admin.extra.businessRole')}</option>
+                <option value="Merchant">{t('admin.extra.merchantRole')}</option>
+                <option value="Administrator">{t('admin.extra.administratorRole')}</option>
+                <option value="Staff">{t('admin.extra.staffRole')}</option>
               </select>
 
               <select
@@ -1624,11 +1624,11 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
                 onChange={(e) => setUserStatusFilter(e.target.value)}
                 className="bg-slate-950 border border-slate-800 text-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold focus:outline-none"
               >
-                <option value="ALL">All Statuses</option>
-                <option value="ACTIVE">Active</option>
-                <option value="PENDING_VERIFICATION">Pending Verification</option>
-                <option value="UNDER_REVIEW">Under Review</option>
-                <option value="SUSPENDED">Suspended</option>
+                <option value="ALL">{t('admin.ha.allStatuses')}</option>
+                <option value="ACTIVE">{t('admin.ha.active')}</option>
+                <option value="PENDING_VERIFICATION">{t('admin.ha.pendingVerification')}</option>
+                <option value="UNDER_REVIEW">{t('admin.ha.underReview')}</option>
+                <option value="SUSPENDED">{t('admin.ha.suspended')}</option>
               </select>
 
               <select
@@ -1636,10 +1636,10 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
                 onChange={(e) => setUserKycFilter(e.target.value)}
                 className="bg-slate-950 border border-slate-800 text-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold focus:outline-none"
               >
-                <option value="ALL">All Identity Verification Levels</option>
-                <option value="UNVERIFIED">Unverified</option>
-                <option value="LEVEL_1_BASIC">Level 1 Basic</option>
-                <option value="LEVEL_2_IDENTITY_VERIFIED">Level 2 Identity Verified</option>
+                <option value="ALL">{t('admin.ha.allIdentityLevels')}</option>
+                <option value="UNVERIFIED">{t('admin.ha.unverified')}</option>
+                <option value="LEVEL_1_BASIC">{t('admin.ha.level1Basic')}</option>
+                <option value="LEVEL_2_IDENTITY_VERIFIED">{t('admin.ha.level2Verified')}</option>
                 <option value="LEVEL_3_ENTERPRISE_MERCHANT">{t('admin.ui.21')}</option>
               </select>
             </div>
@@ -1650,7 +1650,7 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
             <div className="flex items-center justify-between">
               <h3 className="font-bold text-white text-sm flex items-center gap-2">
                 <Users className="w-4 h-4 text-purple-400" />
-                <span>Identity Accounts Directory ({filteredUsers.length})</span>
+                <span>{t('admin.extra.identityAccountsDirectory')} ({filteredUsers.length})</span>
               </h3>
             </div>
 
@@ -1658,12 +1658,12 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
               <table className="w-full text-left text-xs text-slate-300">
                 <thead className="bg-slate-950 text-slate-400 font-bold uppercase text-[10px] border-b border-slate-800">
                   <tr>
-                    <th className="p-3">User / Merchant</th>
-                    <th className="p-3">Role / Type</th>
-                    <th className="p-3">Identity Verification</th>
-                    <th className="p-3">Risk Score</th>
+                    <th className="p-3">{t('admin.extra.userMerchant')}</th>
+                    <th className="p-3">{t('admin.extra.roleType')}</th>
+                    <th className="p-3">{t('admin.extra.identityVerification')}</th>
+                    <th className="p-3">{t('admin.extra.riskScore')}</th>
                     <th className="p-3">{t('admin.ui.38')}</th>
-                    <th className="p-3">Registered</th>
+                    <th className="p-3">{t('admin.extra.registered')}</th>
                     <th className="p-3 text-right">{t('admin.ui.68')}</th>
                   </tr>
                 </thead>
@@ -1747,7 +1747,7 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
                               setNewRoleSelection(u.role);
                             }}
                             className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors"
-                            title="Assign Role"
+                            title={t('admin.extra.assignRole')}
                           >
                             <Edit3 className="w-3.5 h-3.5 text-purple-400" />
                           </button>
@@ -1781,7 +1781,7 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
             <div>
               <h2 className="text-lg font-bold text-white flex items-center gap-2">
                 <Key className="w-5 h-5 text-amber-400" />
-                <span>Enterprise RBAC Permissions Matrix</span>
+                <span>{t('admin.ha.enterpriseRbacMatrix')}</span>
               </h2>
               <p className="text-xs text-slate-400 mt-0.5">
                 Configure granular access rights across 11 built-in platform roles or define custom permission groups.
@@ -1793,7 +1793,7 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
               className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 text-white text-xs font-bold flex items-center gap-1.5 shadow-md hover:opacity-95"
             >
               <Plus className="w-4 h-4 text-amber-300" />
-              <span>Create Custom Role</span>
+              <span>{t('admin.ha.createCustomRole')}</span>
             </button>
           </div>
 
@@ -1904,15 +1904,15 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
             <div className="p-5 rounded-3xl bg-slate-900 border border-slate-800 space-y-4">
               <h3 className="font-bold text-white text-sm flex items-center gap-2">
                 <Sliders className="w-4 h-4 text-purple-400" />
-                <span>Global Platform Feature Controls</span>
+                <span>{t('admin.ha.globalFeatureControls')}</span>
               </h3>
 
               <div className="space-y-3 text-xs">
                 
                 <div className="p-3.5 rounded-2xl bg-slate-950 border border-slate-800/80 flex items-center justify-between gap-3">
                   <div>
-                    <span className="font-bold text-white block">Marketplace Order Protection Policy</span>
-                    <span className="text-[10px] text-slate-400 block">Enforce marketplace order verification and buyer protection policies across all catalog products.</span>
+                    <span className="font-bold text-white block">{t('admin.ha.marketplaceOrderProtection')}</span>
+                    <span className="text-[10px] text-slate-400 block">{t('admin.ha.orderProtectionDescription')}</span>
                   </div>
                   <button
                     onClick={() => handleToggleSetting('orderProtectionPolicyEnabled')}
@@ -1928,8 +1928,8 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
 
                 <div className="p-3.5 rounded-2xl bg-slate-950 border border-slate-800/80 flex items-center justify-between gap-3">
                   <div>
-                    <span className="font-bold text-white block">Platform Maintenance Mode</span>
-                    <span className="text-[10px] text-slate-400 block">Temporarily pause buyer order checkout while maintaining read access.</span>
+                    <span className="font-bold text-white block">{t('admin.ha.maintenanceMode')}</span>
+                    <span className="text-[10px] text-slate-400 block">{t('admin.ha.maintenanceDescription')}</span>
                   </div>
                   <button
                     onClick={() => handleToggleSetting('maintenanceMode')}
@@ -1945,8 +1945,8 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
 
                 <div className="p-3.5 rounded-2xl bg-slate-950 border border-slate-800/80 flex items-center justify-between gap-3">
                   <div>
-                    <span className="font-bold text-white block">Auto-Approve Level 1 Identity Verification</span>
-                    <span className="text-[10px] text-slate-400 block">Automatically verify basic buyer profile information via Pi SDK v2 authentication.</span>
+                    <span className="font-bold text-white block">{t('admin.ha.autoApproveLevel1')}</span>
+                    <span className="text-[10px] text-slate-400 block">{t('admin.ha.autoApproveDescription')}</span>
                   </div>
                   <button
                     onClick={() => handleToggleSetting('autoApproveLevel1Kyc')}
@@ -1962,10 +1962,10 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
 
                 <div className="p-3.5 rounded-2xl bg-slate-950 border border-slate-800/80 space-y-2">
                   <div className="flex justify-between font-bold text-white">
-                    <span>Pi SDK API Request Management</span>
+                    <span>{t('admin.ha.piSdkRequestManagement')}</span>
                     <span className="text-amber-400">{globalSettings.piSdkRateLimitPerMin} req/min</span>
                   </div>
-                  <p className="text-[10px] text-slate-400">Application-level API request controls for Pi Platform API endpoints to regulate request behavior and maintain optimized application performance.</p>
+                  <p className="text-[10px] text-slate-400">{t('admin.ha.apiRequestDescription')}</p>
                 </div>
 
               </div>
@@ -2014,7 +2014,7 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
           <div className="p-5 rounded-3xl bg-slate-900 border border-slate-800 space-y-4">
             <h3 className="font-bold text-white text-sm flex items-center gap-2">
               <Layers className="w-4 h-4 text-amber-400" />
-              <span>Marketplace Product Categories Governance</span>
+              <span>{t('admin.extra.marketplaceCategoryGovernance')}</span>
             </h3>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -2050,7 +2050,7 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
           <div className="flex items-center justify-between">
             <h3 className="font-bold text-white text-sm flex items-center gap-2">
               <FileText className="w-4 h-4 text-purple-400" />
-              <span>Platform Append-only Governance Audit Log</span>
+              <span>{t('admin.extra.governanceAuditLog')}</span>
             </h3>
             <span className="text-xs font-bold text-amber-400">
               {auditLogsList.length} Total System Actions Logged
@@ -2061,13 +2061,13 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
             <table className="w-full text-left text-xs text-slate-300">
               <thead className="bg-slate-950 text-slate-400 font-bold uppercase text-[10px] border-b border-slate-800">
                 <tr>
-                  <th className="p-3">Timestamp</th>
-                  <th className="p-3">Admin Username</th>
-                  <th className="p-3">Role</th>
-                  <th className="p-3">Target</th>
-                  <th className="p-3">Action</th>
-                  <th className="p-3">Details</th>
-                  <th className="p-3">Privacy-Protected Client ID</th>
+                  <th className="p-3">{t('admin.extra.timestamp')}</th>
+                  <th className="p-3">{t('admin.extra.adminUsername')}</th>
+                  <th className="p-3">{t('admin.extra.role')}</th>
+                  <th className="p-3">{t('admin.extra.target')}</th>
+                  <th className="p-3">{t('admin.extra.action')}</th>
+                  <th className="p-3">{t('admin.extra.details')}</th>
+                  <th className="p-3">{t('admin.extra.privacyProtectedClientId')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800/60 font-medium font-mono text-[11px]">
@@ -2166,7 +2166,7 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
             <h3 className="font-bold text-white text-sm">Review {reviewingDoc.doc.documentType.replace(/_/g, ' ')}</h3>
             
             <textarea
-              placeholder="Enter review notes or verification audit details..."
+              placeholder={t('admin.extra.reviewNotesPlaceholder')}
               value={kycReviewNote}
               onChange={(e) => setKycReviewNote(e.target.value)}
               className="w-full h-24 bg-slate-950 border border-slate-800 text-xs text-white p-3 rounded-xl focus:outline-none"
@@ -2237,10 +2237,10 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
         <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
           <div className="bg-slate-900 border border-slate-800 rounded-3xl max-w-md w-full p-6 space-y-4">
             <h3 className="font-bold text-white text-sm text-red-400">Suspend Account: {selectedUserForSuspend.username}</h3>
-            <p className="text-xs text-slate-400">Specify the official compliance reason for account suspension. This action will be logged in the append-only audit trail.</p>
+            <p className="text-xs text-slate-400">{t('admin.extra.suspensionReasonDescription')}</p>
 
             <textarea
-              placeholder="e.g. Counterfeit product listings flagged by content moderation."
+              placeholder={t('admin.extra.suspensionReasonPlaceholder')}
               value={suspensionReasonInput}
               onChange={(e) => setSuspensionReasonInput(e.target.value)}
               className="w-full h-24 bg-slate-950 border border-slate-800 text-xs text-white p-3 rounded-xl focus:outline-none"
@@ -2269,18 +2269,18 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
       {isCustomRoleModalOpen && (
         <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
           <div className="bg-slate-900 border border-slate-800 rounded-3xl max-w-lg w-full p-6 space-y-4">
-            <h3 className="font-bold text-white text-sm">Create Custom RBAC Role</h3>
+            <h3 className="font-bold text-white text-sm">{t('admin.extra.createCustomRole')}</h3>
             
             <input
               type="text"
-              placeholder="Role Name (e.g. Regional Regional Operations Officer)"
+              placeholder={t('admin.extra.roleNamePlaceholder')}
               value={customRoleName}
               onChange={(e) => setCustomRoleName(e.target.value)}
               className="w-full bg-slate-950 border border-slate-800 text-xs text-white p-3 rounded-xl"
             />
 
             <textarea
-              placeholder="Description of permissions scope..."
+              placeholder={t('admin.extra.permissionsScopePlaceholder')}
               value={customRoleDesc}
               onChange={(e) => setCustomRoleDesc(e.target.value)}
               className="w-full h-16 bg-slate-950 border border-slate-800 text-xs text-white p-3 rounded-xl"
@@ -2311,12 +2311,12 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
           <div className="bg-slate-900 border border-slate-800 rounded-3xl max-w-md w-full p-6 space-y-4">
             <div className="flex items-center gap-2">
               <Scale className="w-5 h-5 text-amber-400" />
-              <h3 className="font-bold text-white text-sm">Assign Dispute Case Moderator</h3>
+              <h3 className="font-bold text-white text-sm">{t('admin.extra.assignDisputeModerator')}</h3>
             </div>
-            <p className="text-xs text-slate-400">Case ID: <span className="text-white font-bold">{selectedDisputeForAssign.id}</span></p>
+            <p className="text-xs text-slate-400">{t('admin.extra.caseId')} <span className="text-white font-bold">{selectedDisputeForAssign.id}</span></p>
 
             <div className="space-y-1">
-              <label className="text-[11px] font-bold text-slate-300">Select Staff Moderator</label>
+              <label className="text-[11px] font-bold text-slate-300">{t('admin.extra.selectStaffModerator')}</label>
               <select
                 value={assignModeratorInput}
                 onChange={(e) => setAssignModeratorInput(e.target.value)}
@@ -2353,42 +2353,42 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
           <div className="bg-slate-900 border border-slate-800 rounded-3xl max-w-lg w-full p-6 space-y-4">
             <div className="flex items-center gap-2">
               <ShieldCheck className="w-5 h-5 text-emerald-400" />
-              <h3 className="font-bold text-white text-sm">Record Dispute Administrative Decision</h3>
+              <h3 className="font-bold text-white text-sm">{t('admin.extra.recordDisputeDecision')}</h3>
             </div>
 
             <div className="p-3 rounded-2xl bg-slate-950 border border-slate-800 space-y-1 text-xs">
               <div className="flex justify-between">
-                <span className="text-slate-400">Case ID:</span>
+                <span className="text-slate-400">{t('admin.extra.caseId')}</span>
                 <span className="font-bold text-white">{selectedDisputeForDecision.id}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">Escrow Value:</span>
+                <span className="text-slate-400">{t('admin.extra.escrowValue')}</span>
                 <span className="font-bold text-amber-400">{selectedDisputeForDecision.amountPi} π</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">Claimant:</span>
+                <span className="text-slate-400">{t('admin.extra.claimant')}</span>
                 <span className="font-bold text-purple-300">{selectedDisputeForDecision.buyerUsername}</span>
               </div>
             </div>
 
             <div className="space-y-1">
-              <label className="text-[11px] font-bold text-slate-300">Decision Resolution Outcome</label>
+              <label className="text-[11px] font-bold text-slate-300">{t('admin.extra.decisionOutcome')}</label>
               <select
                 value={disputeDecisionStatus}
                 onChange={(e) => setDisputeDecisionStatus(e.target.value)}
                 className="w-full bg-slate-950 border border-slate-800 text-white rounded-xl p-3 text-xs font-bold"
               >
-                <option value="RESOLVED_BUYER_REFUND">Resolve & Trigger Buyer Escrow Refund</option>
-                <option value="RESOLVED_SELLER_RELEASE">Resolve & Release Escrow Funds to Seller</option>
-                <option value="AWAITING_EVIDENCE">Request Additional Dispute Evidence</option>
-                <option value="DISMISSED">Dismiss Dispute Claim</option>
+                <option value="RESOLVED_BUYER_REFUND">{t('admin.extra.resolveBuyerRefund')}</option>
+                <option value="RESOLVED_SELLER_RELEASE">{t('admin.extra.resolveSellerRelease')}</option>
+                <option value="AWAITING_EVIDENCE">{t('admin.extra.requestDisputeEvidence')}</option>
+                <option value="DISMISSED">{t('admin.extra.dismissDispute')}</option>
               </select>
             </div>
 
             <div className="space-y-1">
-              <label className="text-[11px] font-bold text-slate-300">Administrative Decision Audit Notes</label>
+              <label className="text-[11px] font-bold text-slate-300">{t('admin.extra.administrativeAuditNotes')}</label>
               <textarea
-                placeholder="Detail evidence reviewed, merchant communication, and official compliance reasoning..."
+                placeholder={t('admin.extra.disputeNotesPlaceholder')}
                 value={disputeDecisionNotesInput}
                 onChange={(e) => setDisputeDecisionNotesInput(e.target.value)}
                 className="w-full h-24 bg-slate-950 border border-slate-800 text-xs text-white p-3 rounded-xl focus:outline-none"
@@ -2420,12 +2420,12 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
           <div className="bg-slate-900 border border-red-800/60 rounded-3xl max-w-md w-full p-6 space-y-4">
             <div className="flex items-center gap-2 text-red-400">
               <AlertTriangle className="w-5 h-5" />
-              <h3 className="font-bold text-white text-sm">Emergency Feature Killswitch Activation</h3>
+              <h3 className="font-bold text-white text-sm">{t('admin.extra.emergencyKillswitch')}</h3>
             </div>
-            <p className="text-xs text-slate-300">Target Feature Flag: <span className="font-mono font-bold text-purple-300">{selectedFlagForKillswitch.key}</span></p>
+            <p className="text-xs text-slate-300">{t('admin.extra.targetFeatureFlag')} <span className="font-mono font-bold text-purple-300">{selectedFlagForKillswitch.key}</span></p>
 
             <textarea
-              placeholder="Provide reason for immediate killswitch invocation (e.g. Degraded third-party provider latency detected)..."
+              placeholder={t('admin.extra.killswitchReasonPlaceholder')}
               value={killswitchReasonInput}
               onChange={(e) => setKillswitchReasonInput(e.target.value)}
               className="w-full h-24 bg-slate-950 border border-slate-800 text-xs text-white p-3 rounded-xl focus:outline-none"
@@ -2456,12 +2456,12 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
           <div className="bg-slate-900 border border-slate-800 rounded-3xl max-w-lg w-full p-6 space-y-4">
             <div className="flex items-center gap-2">
               <Flame className="w-5 h-5 text-red-400" />
-              <h3 className="font-bold text-white text-sm">Create Operational Incident Ticket</h3>
+              <h3 className="font-bold text-white text-sm">{t('admin.extra.createIncidentTicket')}</h3>
             </div>
 
             <input
               type="text"
-              placeholder="Incident Title (e.g. Utility Provider Gateway Timeout)"
+              placeholder={t('admin.extra.incidentTitlePlaceholder')}
               value={newIncidentTitle}
               onChange={(e) => setNewIncidentTitle(e.target.value)}
               className="w-full bg-slate-950 border border-slate-800 text-xs text-white p-3 rounded-xl"
@@ -2469,38 +2469,38 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-[10px] font-bold text-slate-400 block mb-1">Affected Component</label>
+                <label className="text-[10px] font-bold text-slate-400 block mb-1">{t('admin.extra.affectedComponent')}</label>
                 <select
                   value={newIncidentComponent}
                   onChange={(e) => setNewIncidentComponent(e.target.value as any)}
                   className="w-full bg-slate-950 border border-slate-800 text-white rounded-xl p-2.5 text-xs font-bold"
                 >
-                  <option value="PI_PLATFORM_API">Official Pi Platform API</option>
-                  <option value="UTILITY_PROVIDER_GATEWAY">Utility Provider Gateway</option>
-                  <option value="AI_SERVICE">AI Service Infrastructure</option>
-                  <option value="NOTIFICATION_DISPATCHER">Notification Dispatcher</option>
-                  <option value="ESCROW_MONITOR">Escrow State Monitor</option>
-                  <option value="AUTH_SERVICE">Pi Auth Service</option>
+                  <option value="PI_PLATFORM_API">{t('admin.extra.piPlatformApi')}</option>
+                  <option value="UTILITY_PROVIDER_GATEWAY">{t('admin.extra.utilityProviderGateway')}</option>
+                  <option value="AI_SERVICE">{t('admin.extra.aiServiceInfrastructure')}</option>
+                  <option value="NOTIFICATION_DISPATCHER">{t('admin.extra.notificationDispatcher')}</option>
+                  <option value="ESCROW_MONITOR">{t('admin.extra.escrowStateMonitor')}</option>
+                  <option value="AUTH_SERVICE">{t('admin.extra.piAuthService')}</option>
                 </select>
               </div>
 
               <div>
-                <label className="text-[10px] font-bold text-slate-400 block mb-1">Severity Rating</label>
+                <label className="text-[10px] font-bold text-slate-400 block mb-1">{t('admin.extra.severityRating')}</label>
                 <select
                   value={newIncidentSeverity}
                   onChange={(e) => setNewIncidentSeverity(e.target.value as any)}
                   className="w-full bg-slate-950 border border-slate-800 text-white rounded-xl p-2.5 text-xs font-bold"
                 >
-                  <option value="SEV_1_CRITICAL">SEV-1 Critical</option>
-                  <option value="SEV_2_HIGH">SEV-2 High</option>
-                  <option value="SEV_3_MEDIUM">SEV-3 Medium</option>
-                  <option value="SEV_4_LOW">SEV-4 Low</option>
+                  <option value="SEV_1_CRITICAL">{t('admin.extra.sev1Critical')}</option>
+                  <option value="SEV_2_HIGH">{t('admin.extra.sev2High')}</option>
+                  <option value="SEV_3_MEDIUM">{t('admin.extra.sev3Medium')}</option>
+                  <option value="SEV_4_LOW">{t('admin.extra.sev4Low')}</option>
                 </select>
               </div>
             </div>
 
             <textarea
-              placeholder="Detailed impact summary and initial triage observations..."
+              placeholder={t('admin.extra.incidentSummaryPlaceholder')}
               value={newIncidentSummary}
               onChange={(e) => setNewIncidentSummary(e.target.value)}
               className="w-full h-24 bg-slate-950 border border-slate-800 text-xs text-white p-3 rounded-xl focus:outline-none"
@@ -2532,21 +2532,21 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
             <h3 className="font-bold text-white text-sm">Update Timeline for {selectedIncidentForUpdate.code}</h3>
 
             <div className="space-y-1">
-              <label className="text-[10px] font-bold text-slate-400 block">Incident Status</label>
+              <label className="text-[10px] font-bold text-slate-400 block">{t('admin.extra.incidentStatus')}</label>
               <select
                 value={incidentUpdateStatus}
                 onChange={(e) => setIncidentUpdateStatus(e.target.value as any)}
                 className="w-full bg-slate-950 border border-slate-800 text-white rounded-xl p-3 text-xs font-bold"
               >
-                <option value="INVESTIGATING">Investigating</option>
-                <option value="IDENTIFIED">Identified</option>
-                <option value="MONITORING">Monitoring</option>
-                <option value="RESOLVED">Resolved</option>
+                <option value="INVESTIGATING">{t('admin.extra.investigating')}</option>
+                <option value="IDENTIFIED">{t('admin.extra.identified')}</option>
+                <option value="MONITORING">{t('admin.extra.monitoring')}</option>
+                <option value="RESOLVED">{t('admin.extra.resolved')}</option>
               </select>
             </div>
 
             <textarea
-              placeholder="Detail investigation findings, patch deployments, or resolution confirmation..."
+              placeholder={t('admin.extra.incidentUpdatePlaceholder')}
               value={incidentUpdateText}
               onChange={(e) => setIncidentUpdateText(e.target.value)}
               className="w-full h-24 bg-slate-950 border border-slate-800 text-xs text-white p-3 rounded-xl focus:outline-none"

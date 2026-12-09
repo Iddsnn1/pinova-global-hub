@@ -772,9 +772,9 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
   // SUB-TAB 3: INVENTORY INTELLIGENCE STATE
   // ----------------------------------------------------
   const [inventoryItems] = useState([
-    { id: 'inv-1', title: 'Pioneer Phone 15 Pro', stock: 4, velocityPerDay: 3.2, leadTimeDays: 7, suggestedReorder: 25, alertType: 'Low Stock Prediction' },
-    { id: 'inv-2', title: 'Wireless ANC Earbuds', stock: 180, velocityPerDay: 0.5, leadTimeDays: 14, suggestedReorder: 0, alertType: 'Overstock Alert' },
-    { id: 'inv-3', title: 'Crypto Hardware Wallet v2', stock: 12, velocityPerDay: 2.1, leadTimeDays: 5, suggestedReorder: 30, alertType: 'Reorder Recommended' },
+    { id: 'inv-1', title: 'Pioneer Phone 15 Pro', stock: 4, velocityPerDay: 3.2, leadTimeDays: 7, suggestedReorder: 25, alertType: t('ai.extra.lowStockPrediction') },
+    { id: 'inv-2', title: 'Wireless ANC Earbuds', stock: 180, velocityPerDay: 0.5, leadTimeDays: 14, suggestedReorder: 0, alertType: t('ai.extra.overstockAlert') },
+    { id: 'inv-3', title: 'Crypto Hardware Wallet v2', stock: 12, velocityPerDay: 2.1, leadTimeDays: 5, suggestedReorder: 30, alertType: t('ai.extra.reorderRecommended') },
     { id: 'inv-4', title: 'Solar Power Bank 20000mAh', stock: 45, velocityPerDay: 1.8, leadTimeDays: 10, suggestedReorder: 0, alertType: 'Optimal Inventory' }
   ]);
 
@@ -1442,7 +1442,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
 
                   <div className="flex items-center gap-1 shrink-0">
                     <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
-                    <span className="text-[9px] font-bold text-emerald-400 hidden xs:inline">Active</span>
+                    <span className="text-[9px] font-bold text-emerald-400 hidden xs:inline">{t('ai.extra.active')}</span>
                   </div>
                 </div>
 
@@ -1454,7 +1454,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                   <span className={`flex items-center gap-0.5 font-bold shrink-0 transition-transform group-hover:translate-x-0.5 ${
                     isSelected ? 'text-amber-400' : 'text-purple-400 group-hover:text-amber-300'
                   }`}>
-                    <span>{isLaunching ? 'Opening...' : isSelected ? 'Active Now' : 'Launch'}</span>
+                    <span>{isLaunching ? t('ai.extra.opening') : isSelected ? t('ai.extra.activeNow') : t('ai.extra.launch')}</span>
                     <ChevronRight className="w-3 h-3" />
                   </span>
                 </div>
@@ -1468,14 +1468,14 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-2">
         <div className="flex items-center gap-2 overflow-x-auto pb-1">
           {[
-            { id: 'shopping_assistant', label: 'AI Smart Search & Support', icon: ShoppingBag },
-            { id: 'merchant_assistant', label: 'AI Merchant & Marketing Studio', icon: Store },
-            { id: 'inventory_intelligence', label: 'AI Inventory Intelligence', icon: Package },
-            { id: 'smart_automation', label: 'Fraud Detection & Translation', icon: ShieldCheck },
-            { id: 'model_governance', label: 'AI Model Governance', icon: FileText },
-            { id: 'privacy_governance', label: 'AI Privacy Governance', icon: Lock },
-            { id: 'architecture_governance', label: 'Provider Registry & Health', icon: Sliders },
-            { id: 'audit_monitoring', label: 'AI Analytics & Usage Metrics', icon: Activity }
+            { id: 'shopping_assistant', label: t('ai.extra.tabSmartSearch'), icon: ShoppingBag },
+            { id: 'merchant_assistant', label: t('ai.extra.tabMerchantStudio'), icon: Store },
+            { id: 'inventory_intelligence', label: t('ai.extra.tabInventory'), icon: Package },
+            { id: 'smart_automation', label: t('ai.extra.tabFraudTranslation'), icon: ShieldCheck },
+            { id: 'model_governance', label: t('ai.extra.tabModelGovernance'), icon: FileText },
+            { id: 'privacy_governance', label: t('ai.extra.tabPrivacyGovernance'), icon: Lock },
+            { id: 'architecture_governance', label: t('ai.extra.tabProviderHealth'), icon: Sliders },
+            { id: 'audit_monitoring', label: t('ai.extra.tabAnalytics'), icon: Activity }
           ].map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -1500,7 +1500,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
         {/* Global Personalization Control Toggle */}
         <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs shrink-0 self-start sm:self-auto">
           <Sparkles className={`w-3.5 h-3.5 ${personalizationEnabled ? 'text-amber-400' : 'text-slate-400'}`} />
-          <span className="font-bold text-slate-700 dark:text-slate-300 text-[11px]">AI Personalization:</span>
+          <span className="font-bold text-slate-700 dark:text-slate-300 text-[11px]">{t('ai.extra.personalization')}:</span>
           <button
             onClick={() => {
               setPersonalizationEnabled(!personalizationEnabled);
@@ -1553,10 +1553,10 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
 
                 {/* Optional Budget Input */}
                 <div className="flex items-center gap-2 bg-slate-50 dark:bg-slate-800/60 p-1.5 rounded-xl border border-slate-200 dark:border-slate-700">
-                  <span className="text-[11px] font-bold text-slate-500 pl-2">Budget Limit:</span>
+                  <span className="text-[11px] font-bold text-slate-500 pl-2">{t('ai.extra.budgetLimit')}:</span>
                   <input
                     type="number"
-                    placeholder="Max Pi (e.g. 50)"
+                    placeholder={t('ai.extra.maxPiPlaceholder')}
                     value={budgetLimit}
                     onChange={(e) => setBudgetLimit(e.target.value ? Number(e.target.value) : '')}
                     className="w-28 px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white font-bold"
@@ -1597,17 +1597,17 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                     type="button"
                     onClick={() => onOpenUniversalSearch(query || '')}
                     className="px-3 py-1 bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-black rounded-xl shadow flex items-center gap-1.5 shrink-0 transition-transform active:scale-95"
-                    title="Open platform-wide Universal Search"
+                    title={t('ai.extra.openUniversalSearch')}
                   >
                     <Search className="w-3 h-3" />
-                    <span>Open Universal Search</span>
+                    <span>{t('ai.extra.openUniversalSearch')}</span>
                   </button>
                 )}
               </div>
 
               {/* Sample Quick Prompt Chips */}
               <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span className="text-slate-400 font-bold">Suggested Prompts:</span>
+                <span className="text-slate-400 font-bold">{t('ai.extra.suggestedPrompts')}:</span>
                 {samplePrompts.map((sp, idx) => (
                   <button
                     key={idx}
@@ -1662,7 +1662,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                       {msg.buyingAdvice && (
                         <div className="p-2.5 rounded-xl bg-purple-500/10 border border-purple-500/20 text-purple-700 dark:text-purple-300 font-semibold text-[11px] flex items-start gap-1.5">
                           <Info className="w-3.5 h-3.5 text-purple-500 shrink-0 mt-0.5" />
-                          <span><strong>Buying Advice:</strong> {msg.buyingAdvice}</span>
+                          <span><strong>{t('ai.extra.buyingAdvice')}:</strong> {msg.buyingAdvice}</span>
                         </div>
                       )}
 
@@ -1683,7 +1683,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                               onClick={() => onNavigateSection('marketplace', msg.matchedCategory?.id)}
                               className="px-3 py-1.5 bg-pink-600 hover:bg-pink-500 text-white font-bold text-[11px] rounded-xl shrink-0 flex items-center gap-1"
                             >
-                              <span>Browse</span>
+                              <span>{t('ai.extra.browse')}</span>
                               <ChevronRight className="w-3.5 h-3.5" />
                             </button>
                           )}
@@ -1797,7 +1797,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                                     onClick={() => onNavigateSection('utilities', u.id)}
                                     className="px-3 py-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[10px] rounded-lg shrink-0 flex items-center gap-1"
                                   >
-                                    <span>Pay / Settle</span>
+                                    <span>{t('ai.extra.paySettle')}</span>
                                     <ChevronRight className="w-3 h-3" />
                                   </button>
                                 )}
@@ -1867,7 +1867,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                 {isSearching && (
                   <div className="flex items-center gap-2 text-xs text-purple-400 font-bold animate-pulse p-3">
                     <Bot className="w-5 h-5 text-purple-500" />
-                    <span>AI Commerce Engine querying global marketplace catalog...</span>
+                    <span>{t('ai.extra.searchingCatalog')}</span>
                   </div>
                 )}
               </div>
@@ -1882,14 +1882,14 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                       value={query}
                       onChange={(e) => setQuery(e.target.value)}
                       onKeyDown={(e) => e.key === 'Enter' && handleExecuteAiSearch(query)}
-                      placeholder={isVoiceListening ? 'Listening... Speak now...' : 'Ask for any product, gadget, gift ideas, or budget guidance...'}
+                      placeholder={isVoiceListening ? t('ai.extra.listeningSpeakNow') : t('ai.extra.searchPrompt')}
                       className={`w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500 font-medium ${
                         isVoiceListening ? 'border-amber-400 ring-2 ring-amber-400/50 animate-pulse' : 'border-slate-200 dark:border-slate-700'
                       }`}
                     />
                     {isVoiceListening && (
                       <span className="absolute right-3 top-3.5 text-[10px] font-bold text-amber-500 flex items-center gap-1 animate-pulse">
-                        <Zap className="w-3 h-3" /> Voice Active
+                        <Zap className="w-3 h-3" /> {t('ai.extra.voiceActive')}
                       </span>
                     )}
                   </div>
@@ -1904,7 +1904,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                         setIsVoiceListening(false);
                       }, 2500);
                     }}
-                    title="Voice Search"
+                    title={t('ai.extra.voiceSearch')}
                     className={`p-3 rounded-2xl border transition-all ${
                       isVoiceListening
                         ? 'bg-amber-500 text-slate-950 border-amber-400 animate-bounce'
@@ -1918,13 +1918,13 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                   <button
                     type="button"
                     onClick={() => {
-                      setNoticeMessage('Visual Search Engine: Analyzing uploaded image vector features...');
+                      setNoticeMessage(t('ai.extra.visualSearchAnalyzing'));
                       setTimeout(() => {
                         handleExecuteAiSearch('smartphones');
                         setNoticeMessage(null);
                       }, 1500);
                     }}
-                    title="Visual Search"
+                    title={t('ai.extra.visualSearch')}
                     className="p-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 transition-all"
                   >
                     <Search className="w-4 h-4" />
@@ -1936,7 +1936,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                     className="px-5 py-3 rounded-2xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs disabled:opacity-50 transition-colors flex items-center gap-1.5 shadow-md shadow-purple-600/20 shrink-0"
                   >
                     <Send className="w-4 h-4" />
-                    <span className="hidden sm:inline">Execute</span>
+                    <span className="hidden sm:inline">{t('ai.extra.execute')}</span>
                   </button>
                 </div>
 
@@ -1944,7 +1944,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                 <div className="flex flex-wrap items-center justify-between text-[11px] gap-2 pt-1 border-t border-slate-100 dark:border-slate-800">
                   <div className="flex items-center gap-1.5 text-slate-400">
                     <Clock className="w-3.5 h-3.5" />
-                    <span className="font-bold">Recent Searches:</span>
+                    <span className="font-bold">{t('ai.extra.recentSearches')}:</span>
                     {searchHistory.map((sh, idx) => (
                       <button
                         key={idx}
@@ -2020,7 +2020,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                   <div className="flex gap-1.5">
                     <input
                       type="text"
-                      placeholder="Ask about returns, order status..."
+                      placeholder={t('ai.extra.supportPlaceholder')}
                       value={supportQuery}
                       onChange={(e) => setSupportQuery(e.target.value)}
                       className="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white"
@@ -2060,8 +2060,8 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
       {activeTab === 'merchant_assistant' && (
         <div id="ai-merchant-studio-workspace" className="space-y-6 scroll-mt-24">
           <WorkspaceHeader
-            title="AI Merchant Studio & Copywriting Suite"
-            subtitle="Autonomous neural copywriting, SEO meta-generation, localized translations, and market positioning hooks for verified Pi merchants."
+            title={t('ai.extra.merchantStudioTitle')}
+            subtitle={t('ai.extra.merchantStudioSubtitle')}
             icon={Store}
             serviceNumber="Service 3"
             actionName="Merchant Copy & Marketing"
@@ -2073,19 +2073,19 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
             <div className="lg:col-span-6 p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="font-black text-sm text-slate-900 dark:text-white flex items-center gap-2">
-                  <Store className="w-5 h-5 text-purple-600" /> AI Product Copywriter & SEO Generator
+                  <Store className="w-5 h-5 text-purple-600" /> {t('ai.extra.productCopywriter')}
                 </h3>
                 <span className="px-2 py-0.5 rounded-md bg-purple-600 text-white text-[10px] font-black uppercase">
                   Service 3
                 </span>
               </div>
               <p className="text-xs text-slate-500">
-                Generate compelling product descriptions, SEO tags, category suggestions, and marketing hooks in seconds.
+                {t('ai.extra.productCopyDescription')}
               </p>
 
               <form onSubmit={handleGenerateMerchantCopy} className="space-y-4 text-xs">
                 <div className="space-y-1.5">
-                  <label className="font-bold text-slate-700 dark:text-slate-300">Product Title / Name:</label>
+                  <label className="font-bold text-slate-700 dark:text-slate-300">{t('ai.extra.productTitle')}:</label>
                   <input
                     id="merchant-title-input"
                     type="text"
@@ -2097,23 +2097,23 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="font-bold text-slate-700 dark:text-slate-300">Product Category:</label>
+                  <label className="font-bold text-slate-700 dark:text-slate-300">{t('ai.extra.productCategory')}:</label>
                   <select
                     value={merchantCategoryInput}
                     onChange={(e) => setMerchantCategoryInput(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-medium"
                   >
-                    <option value="smartphones">Smartphones & Mobile</option>
-                    <option value="computers">Computers & Accessories</option>
-                    <option value="fashion">Fashion & Apparel</option>
-                    <option value="electronics">Electronics & Gadgets</option>
-                    <option value="home_living">Home & Living</option>
-                    <option value="groceries">Groceries & Food</option>
+                    <option value="smartphones">{t('ai.extra.categorySmartphones')}</option>
+                    <option value="computers">{t('ai.extra.categoryComputers')}</option>
+                    <option value="fashion">{t('ai.extra.categoryFashion')}</option>
+                    <option value="electronics">{t('ai.extra.categoryElectronics')}</option>
+                    <option value="home_living">{t('ai.extra.categoryHomeLiving')}</option>
+                    <option value="groceries">{t('ai.extra.categoryGroceries')}</option>
                   </select>
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="font-bold text-slate-700 dark:text-slate-300">Key Features (comma separated):</label>
+                  <label className="font-bold text-slate-700 dark:text-slate-300">{t('ai.extra.keyFeatures')}:</label>
                   <textarea
                     rows={3}
                     value={merchantFeaturesInput}
@@ -2128,7 +2128,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                   className="w-full py-3 bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-2 shadow-md shadow-purple-600/20"
                 >
                   <Sparkles className="w-4 h-4 text-amber-300" />
-                  {isGeneratingMerchantCopy ? 'AI Writing Listing...' : 'Generate AI Copy & SEO Pack'}
+                  {isGeneratingMerchantCopy ? t('ai.extra.aiWritingListing') : t('ai.extra.generateCopySeo')}
                 </button>
               </form>
             </div>
@@ -2136,25 +2136,25 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
             {/* Generated Output Card */}
             <div className="lg:col-span-6 p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl space-y-4">
               <h3 className="font-black text-sm text-slate-900 dark:text-white flex items-center gap-2">
-                <FileText className="w-5 h-5 text-amber-500" /> AI Generated Result & Insights
+                <FileText className="w-5 h-5 text-amber-500" /> {t('ai.extra.generatedResult')}
               </h3>
 
               {!merchantCopyResult ? (
                 <div className="py-16 text-center text-slate-400 text-xs space-y-2">
                   <Sparkles className="w-8 h-8 text-slate-300 dark:text-slate-700 mx-auto" />
-                  <p>Fill out the product parameters and click "Generate AI Copy" to preview listing copy.</p>
+                  <p>{t('ai.extra.fillProductParameters')}</p>
                 </div>
               ) : (
                 <div className="space-y-4 text-xs">
                   <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-1.5">
-                    <span className="font-extrabold text-slate-900 dark:text-white uppercase text-[10px] tracking-wider text-purple-600">Generated Description:</span>
+                    <span className="font-extrabold text-slate-900 dark:text-white uppercase text-[10px] tracking-wider text-purple-600">{t('ai.extra.generatedDescription')}:</span>
                     <p className="text-slate-800 dark:text-slate-200 leading-relaxed font-medium text-xs">
                       {merchantCopyResult.generatedDescription}
                     </p>
                   </div>
 
                   <div className="space-y-1">
-                    <span className="font-bold text-slate-700 dark:text-slate-300 text-[11px]">Suggested Title Options:</span>
+                    <span className="font-bold text-slate-700 dark:text-slate-300 text-[11px]">{t('ai.extra.suggestedTitleOptions')}:</span>
                     {merchantCopyResult.suggestedTitles.map((t, idx) => (
                       <div key={idx} className="p-2 rounded-xl bg-purple-500/10 text-purple-700 dark:text-purple-300 font-bold text-[11px] border border-purple-500/20">
                         • {t}
@@ -2163,7 +2163,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                   </div>
 
                   <div className="space-y-1">
-                    <span className="font-bold text-slate-700 dark:text-slate-300 text-[11px]">Suggested Tags & Keywords:</span>
+                    <span className="font-bold text-slate-700 dark:text-slate-300 text-[11px]">{t('ai.extra.suggestedTagsKeywords')}:</span>
                     <div className="flex flex-wrap gap-1.5 pt-1">
                       {merchantCopyResult.suggestedTags.map((tag, idx) => (
                         <span key={idx} className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px] font-bold border border-slate-200 dark:border-slate-700">
@@ -2174,8 +2174,8 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                   </div>
 
                   <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-300 text-[11px] font-semibold space-y-1">
-                    <span><strong>Marketing Hook:</strong> {merchantCopyResult.marketingHook}</span>
-                    <span className="block text-[10px] opacity-80">Inventory Advisory: {merchantCopyResult.inventoryAdvice}</span>
+                    <span><strong>{t('ai.extra.marketingHook')}:</strong> {merchantCopyResult.marketingHook}</span>
+                    <span className="block text-[10px] opacity-80">{t('ai.extra.inventoryAdvisory')}: {merchantCopyResult.inventoryAdvice}</span>
                   </div>
 
                   <AIExplainabilityFooter
@@ -2203,8 +2203,8 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
       {activeTab === 'inventory_intelligence' && (
         <div id="ai-inventory-workspace" className="space-y-6 scroll-mt-24">
           <WorkspaceHeader
-            title="AI Inventory Intelligence & Demand Forecasting Suite"
-            subtitle="Predictive restock modeling, inventory velocity forecasting, SKU safety stock calculations, and warehouse telemetry."
+            title={t('ai.extra.inventorySuiteTitle')}
+            subtitle={t('ai.extra.inventorySuiteSubtitle')}
             icon={Package}
             serviceNumber="Service 4"
             actionName="Inventory Intelligence"
@@ -2218,16 +2218,16 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                     Service 4
                   </span>
                   <h3 className="font-black text-sm text-slate-900 dark:text-white flex items-center gap-2">
-                    <Package className="w-5 h-5 text-purple-600" /> Stock Velocity & Predictive Reorder Engine
+                    <Package className="w-5 h-5 text-purple-600" /> {t('ai.extra.stockVelocityEngine')}
                   </h3>
                 </div>
                 <p className="text-xs text-slate-500 mt-1">
-                  Predictive low stock alerts, overstock warnings, velocity tracking, and warehouse reorder advice.
+                  {t('ai.extra.stockVelocityDescription')}
                 </p>
               </div>
 
               <div className="text-xs font-bold text-amber-500 bg-amber-500/10 px-3 py-1.5 rounded-xl border border-amber-500/20">
-                Automated Stock Alerts Active
+                {t('ai.extra.stockAlertsActive')}
               </div>
             </div>
 
@@ -2235,7 +2235,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
             <div className="p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed flex items-start gap-2">
               <Info className="w-4 h-4 text-purple-500 shrink-0 mt-0.5" />
               <span>
-                <strong>Inventory Governance Disclaimer:</strong> AI demand forecasts and warehouse reorder calculations provide operational guidance only. Final purchasing, restocking, and inventory decisions rest entirely with store administrators and merchants.
+                <strong>{t('ai.extra.inventoryGovernanceDisclaimerTitle')}:</strong> {t('ai.extra.inventoryGovernanceDisclaimer')}
               </span>
             </div>
 
@@ -2254,19 +2254,19 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                         ? 'bg-purple-500/10 text-purple-500 border-purple-500/30'
                         : 'bg-emerald-500/10 text-emerald-500 border-emerald-500/30'
                     }`}>
-                      {item.alertType}
+                      {item.alertType === 'Low Stock Prediction' ? t('ai.extra.lowStockPrediction') : item.alertType === 'Overstock Alert' ? t('ai.extra.overstockAlert') : item.alertType === 'Reorder Recommended' ? t('ai.extra.reorderRecommended') : item.alertType}
                     </span>
                   </div>
 
                   <div className="grid grid-cols-3 gap-2 text-[11px] font-medium text-slate-500">
-                    <div>Current Stock: <span className="font-bold text-slate-900 dark:text-white block">{item.stock} units</span></div>
-                    <div>Sales Velocity: <span className="font-bold text-slate-900 dark:text-white block">{item.velocityPerDay}/day</span></div>
-                    <div>Lead Time: <span className="font-bold text-slate-900 dark:text-white block">{item.leadTimeDays} days</span></div>
+                    <div>{t('ai.extra.currentStock')}: <span className="font-bold text-slate-900 dark:text-white block">{item.stock} units</span></div>
+                    <div>{t('ai.extra.salesVelocity')}: <span className="font-bold text-slate-900 dark:text-white block">{item.velocityPerDay}/day</span></div>
+                    <div>{t('ai.extra.leadTime')}: <span className="font-bold text-slate-900 dark:text-white block">{item.leadTimeDays} days</span></div>
                   </div>
 
                   {item.suggestedReorder > 0 && (
                     <div className="p-2.5 rounded-xl bg-purple-500/10 border border-purple-500/20 text-purple-700 dark:text-purple-300 text-[11px] font-semibold flex items-center justify-between">
-                      <span>AI Reorder Advisory: Restock {item.suggestedReorder} units</span>
+                      <span>{t('ai.extra.reorderAdvisory')}: {t('ai.extra.restock')} {item.suggestedReorder} {t('ai.extra.units')}</span>
                       <button
                         onClick={() => {
                           setNoticeMessage(`Reorder advisory submitted for approval: +${item.suggestedReorder} units of ${item.title}`);
@@ -2274,7 +2274,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                         }}
                         className="px-2 py-1 bg-purple-600 hover:bg-purple-500 text-white text-[10px] font-bold rounded-lg"
                       >
-                        Approve Reorder
+                        {t('ai.extra.approveReorder')}
                       </button>
                     </div>
                   )}
@@ -2304,8 +2304,8 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
       {activeTab === 'smart_automation' && (
         <div id="ai-fraud-translation-workspace" className="space-y-6 scroll-mt-24">
           <WorkspaceHeader
-            title="AI Fraud Detection, Policy Moderation & Translation Suite"
-            subtitle="Automated phishing scanning, policy moderation, heuristic risk scoring, and multilingual neural translation."
+            title={t('ai.extra.fraudTranslationTitle')}
+            subtitle={t('ai.extra.fraudTranslationSubtitle')}
             icon={ShieldCheck}
             serviceNumber="Service 5"
             actionName="Fraud & Translation"
@@ -2317,14 +2317,14 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
             <div className="lg:col-span-6 p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="font-black text-sm text-slate-900 dark:text-white flex items-center gap-2">
-                  <ShieldCheck className="w-5 h-5 text-purple-600" /> Automated Policy Moderation Engine
+                  <ShieldCheck className="w-5 h-5 text-purple-600" /> {t('ai.extra.policyModerationEngine')}
                 </h3>
                 <span className="px-2 py-0.5 rounded-md bg-purple-600 text-white text-[10px] font-black uppercase">
                   Service 5
                 </span>
               </div>
               <p className="text-xs text-slate-500">
-                Scans user comments, product listings, and messages for phishing, seed phrase scams, or inappropriate language.
+                {t('ai.extra.policyModerationDescription')}
               </p>
 
               <div className="space-y-3 text-xs">
@@ -2333,7 +2333,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                   rows={3}
                   value={moderationTextInput}
                   onChange={(e) => setModerationTextInput(e.target.value)}
-                  placeholder="Paste text to moderate..."
+                  placeholder={t('ai.extra.moderationPlaceholder')}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-medium focus:ring-2 focus:ring-purple-500 focus:outline-none"
                 />
 
@@ -2343,7 +2343,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                   className="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs rounded-xl flex items-center gap-2 shadow-md shadow-purple-600/20"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${isModerating ? 'animate-spin' : ''}`} />
-                  {isModerating ? 'Scanning Policy...' : 'Run Moderation Scan'}
+                  {isModerating ? t('ai.extra.scanningPolicy') : t('ai.extra.runModerationScan')}
                 </button>
               </div>
 
@@ -2354,13 +2354,13 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                     : 'bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-300'
                 }`}>
                   <div className="flex items-center justify-between font-bold">
-                    <span>Status: {moderationResult.isApproved ? 'APPROVED — Policy Compliant' : 'REJECTED — Policy Breach Flagged'}</span>
+                    <span>Status: {moderationResult.isApproved ? t('ai.extra.approvedPolicyCompliant') : t('ai.extra.rejectedPolicyBreach')}</span>
                     <span>Risk Score: {moderationResult.riskScore}/100</span>
                   </div>
                   <p className="text-[11px] leading-relaxed">{moderationResult.reasoning}</p>
                   {moderationResult.suggestedCorrection && (
                     <div className="text-[10px] font-semibold text-amber-500 pt-1">
-                      Action Required: {moderationResult.suggestedCorrection}
+                      {t('ai.extra.actionRequired')}: {moderationResult.suggestedCorrection}
                     </div>
                   )}
                   <AIExplainabilityFooter
@@ -2382,23 +2382,23 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
             {/* Smart Pricing & Fraud Risk Scoring */}
             <div className="lg:col-span-6 p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl space-y-4">
               <h3 className="font-black text-sm text-slate-900 dark:text-white flex items-center gap-2">
-                <TrendingUp className="w-5 h-5 text-indigo-500" /> Dynamic Smart Pricing & Fraud Risk Detection
+                <TrendingUp className="w-5 h-5 text-indigo-500" /> {t('ai.extra.smartPricingFraudDetection')}
               </h3>
               <p className="text-xs text-slate-500">
-                AI algorithm evaluating anomalous price drops, high volume spikes, and new seller risk parameters.
+                {t('ai.extra.smartPricingDescription')}
               </p>
 
               <div className="grid grid-cols-2 gap-3 text-xs">
                 <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-1">
-                  <span className="text-[10px] text-slate-400 font-bold uppercase">Item Price</span>
+                  <span className="text-[10px] text-slate-400 font-bold uppercase">{t('ai.extra.itemPrice')}</span>
                   <div className="font-black text-amber-500 text-base">{fraudRiskItem.pricePi} π</div>
-                  <span className="text-[10px] text-slate-400">Typical: {fraudRiskItem.typicalPricePi} π</span>
+                  <span className="text-[10px] text-slate-400">{t('ai.extra.typicalPrice')}: {fraudRiskItem.typicalPricePi} π</span>
                 </div>
 
                 <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-1">
-                  <span className="text-[10px] text-slate-400 font-bold uppercase">Seller Account Age</span>
-                  <div className="font-black text-slate-900 dark:text-white text-base">{fraudRiskItem.sellerAgeDays} Days</div>
-                  <span className="text-[10px] text-slate-400">24h Sales: {fraudRiskItem.salesVolume24h}</span>
+                  <span className="text-[10px] text-slate-400 font-bold uppercase">{t('ai.extra.sellerAccountAge')}</span>
+                  <div className="font-black text-slate-900 dark:text-white text-base">{fraudRiskItem.sellerAgeDays} {t('ai.extra.days')}</div>
+                  <span className="text-[10px] text-slate-400">{t('ai.extra.sales24h')}: {fraudRiskItem.salesVolume24h}</span>
                 </div>
               </div>
 
@@ -2406,7 +2406,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                 onClick={handleAnalyzeFraudRisk}
                 className="w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-2"
               >
-                <Activity className="w-4 h-4" /> Run AI Risk Score Audit
+                <Activity className="w-4 h-4" /> {t('ai.extra.runRiskScoreAudit')}
               </button>
 
               {fraudAnalysis && (
@@ -2438,15 +2438,15 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
           {/* AI Multilingual Translation */}
           <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl space-y-4">
             <h3 className="font-black text-sm text-slate-900 dark:text-white flex items-center gap-2">
-              <Globe className="w-5 h-5 text-purple-600" /> AI Multilingual Translation Engine
+              <Globe className="w-5 h-5 text-purple-600" /> {t('ai.extra.multilingualTranslationEngine')}
             </h3>
             <p className="text-xs text-slate-500">
-              Translates product details, chat messages, reviews, and storefront descriptions into PiNova supported languages (Arabic, Chinese, French, Hausa, Spanish).
+              {t('ai.extra.multilingualTranslationDescription')}
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-12 gap-4 text-xs">
               <div className="md:col-span-8 space-y-2">
-                <label className="font-bold text-slate-700 dark:text-slate-300 block">Source Content (English):</label>
+                <label className="font-bold text-slate-700 dark:text-slate-300 block">{t('ai.extra.sourceContentEnglish')}:</label>
                 <textarea
                   rows={2}
                   value={translationText}
@@ -2456,7 +2456,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
               </div>
 
               <div className="md:col-span-4 space-y-2">
-                <label className="font-bold text-slate-700 dark:text-slate-300 block">Target Language:</label>
+                <label className="font-bold text-slate-700 dark:text-slate-300 block">{t('ai.extra.targetLanguage')}:</label>
                 <select
                   value={targetLang}
                   onChange={(e) => setTargetLang(e.target.value as any)}
@@ -2465,7 +2465,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                   <option value="fr">French (Français)</option>
                   <option value="ar">Arabic (العربية)</option>
                   <option value="zh">Chinese (中文)</option>
-                  <option value="ha">Hausa (Hausa)</option>
+                  <option value="ha">{t('ai.extra.hausaLanguage')}</option>
                   <option value="es">Spanish (Español)</option>
                 </select>
 
@@ -2506,8 +2506,8 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
       {activeTab === 'model_governance' && (
         <div id="ai-model-governance-workspace" className="space-y-6 scroll-mt-24">
           <WorkspaceHeader
-            title="AI Model Governance & Risk Management Dashboard"
-            subtitle="Autonomous model version tracking, approval workflows, staged rollout monitors, and compliance verification."
+            title={t('ai.extra.modelGovernanceTitle')}
+            subtitle={t('ai.extra.modelGovernanceSubtitle')}
             icon={ShieldCheck}
             serviceNumber="Service 6"
             actionName="Model Governance"
@@ -2535,8 +2535,8 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
       {activeTab === 'privacy_governance' && (
         <div id="ai-privacy-governance-workspace" className="space-y-6 scroll-mt-24">
           <WorkspaceHeader
-            title="AI Privacy Governance & Compliance Management"
-            subtitle="Consent tracking, automated PII redaction, cryptographic retention boundaries, and Pi ecosystem privacy compliance."
+            title={t('ai.extra.privacyGovernanceTitle')}
+            subtitle={t('ai.extra.privacyGovernanceSubtitle')}
             icon={Lock}
             serviceNumber="Service 7"
             actionName="Privacy Governance"
@@ -2564,8 +2564,8 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
       {activeTab === 'architecture_governance' && (
         <div id="ai-provider-registry-workspace" className="space-y-6 scroll-mt-24">
           <WorkspaceHeader
-            title="AI Provider Registry, Adapters & Health Dashboard"
-            subtitle="Multi-provider runtime switcher, live SLA metrics, dynamic prompt template library, and automatic failover engine."
+            title={t('ai.extra.providerRegistryTitle')}
+            subtitle={t('ai.extra.providerRegistrySubtitle')}
             icon={Cpu}
             serviceNumber="Service 8"
             actionName="Provider Registry"
@@ -2576,10 +2576,10 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h3 className="font-black text-sm text-slate-900 dark:text-white flex items-center gap-2">
-                  <Activity className="w-5 h-5 text-emerald-500" /> AI Provider Health & Real-Time Availability Dashboard
+                  <Activity className="w-5 h-5 text-emerald-500" /> {t('ai.extra.providerHealthDashboard')}
                 </h3>
                 <p className="text-xs text-slate-500">
-                  Monitors active model status, uptime availability, error rates, and failover preparedness.
+                  {t('ai.extra.providerHealthDescription')}
                 </p>
               </div>
 
@@ -2592,7 +2592,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                 }`}
               >
                 <AlertCircle className="w-4 h-4" />
-                {simulatedOutageActive ? 'Restore Primary Provider' : 'AI Provider Failover Test'}
+                {simulatedOutageActive ? t('ai.extra.restorePrimaryProvider') : t('ai.extra.providerFailoverTest')}
               </button>
             </div>
 
@@ -2622,10 +2622,10 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                   </div>
 
                   <div className="space-y-1 text-[11px] text-slate-500">
-                    <div>Model: <span className="font-mono text-slate-800 dark:text-slate-200">{hp.modelName}</span></div>
-                    <div>API Availability: <strong className="text-emerald-500">{hp.availabilityPct}%</strong></div>
-                    <div>Avg Latency: <strong className="text-slate-800 dark:text-slate-200">{hp.avgLatencyMs} ms</strong></div>
-                    <div>Success Rate: <strong>{hp.successRatePct}%</strong> (Errors: {hp.errorRatePct}%)</div>
+                    <div>{t('ai.extra.model')}: <span className="font-mono text-slate-800 dark:text-slate-200">{hp.modelName}</span></div>
+                    <div>{t('ai.extra.apiAvailability')}: <strong className="text-emerald-500">{hp.availabilityPct}%</strong></div>
+                    <div>{t('ai.extra.averageLatency')}: <strong className="text-slate-800 dark:text-slate-200">{hp.avgLatencyMs} ms</strong></div>
+                    <div>{t('ai.extra.successRate')}: <strong>{hp.successRatePct}%</strong> (Errors: {hp.errorRatePct}%)</div>
                   </div>
 
                   <div className="p-2 rounded-xl bg-slate-100 dark:bg-slate-900 text-[10px] text-slate-500 truncate">
@@ -2641,10 +2641,10 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h3 className="font-black text-sm text-slate-900 dark:text-white flex items-center gap-2">
-                  <Sliders className="w-5 h-5 text-purple-600" /> AI Provider Registry & Provider Adapters
+                  <Sliders className="w-5 h-5 text-purple-600" /> {t('ai.extra.providerRegistryAdapters')}
                 </h3>
                 <p className="text-xs text-slate-500">
-                  Switch active AI providers dynamically without altering marketplace code logic.
+                  {t('ai.extra.providerSwitchDescription')}
                 </p>
               </div>
 
@@ -2670,13 +2670,13 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                         <Cpu className="w-4 h-4 text-purple-500" /> {cfg.name}
                       </h4>
                       <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${cfg.enabled ? 'bg-emerald-500/10 text-emerald-500' : 'bg-slate-500/10 text-slate-400'}`}>
-                        {cfg.enabled ? 'Enabled' : 'Disabled'}
+                        {cfg.enabled ? t('ai.extra.enabled') : t('ai.extra.disabled')}
                       </span>
                     </div>
 
                     <div className="text-[11px] space-y-1 text-slate-500 font-medium">
                       <div>Model: <span className="font-mono text-slate-900 dark:text-slate-200">{cfg.model}</span></div>
-                      <div>Max Tokens: {cfg.maxTokens} • Rate Limit: {cfg.rateLimitPerMin}/min</div>
+                      <div>{t('ai.extra.maxTokens')}: {cfg.maxTokens} • {t('ai.extra.rateLimit')}: {cfg.rateLimitPerMin}/min</div>
                       {cfg.endpoint && <div className="truncate text-[10px] text-purple-400">Endpoint: {cfg.endpoint}</div>}
                     </div>
 
@@ -2685,7 +2685,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                         onClick={() => handleToggleProviderEnabled(cfg.key)}
                         className="text-[10px] font-bold text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
                       >
-                        {cfg.enabled ? 'Disable' : 'Enable'}
+                        {cfg.enabled ? t('ai.extra.disable') : t('ai.extra.enable')}
                       </button>
 
                       <button
@@ -2697,7 +2697,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                             : 'bg-purple-600 hover:bg-purple-500 text-white disabled:opacity-40'
                         }`}
                       >
-                        {isSelected ? t('ai.activeProvider') : 'Set Active'}
+                        {isSelected ? t('ai.activeProvider') : t('ai.extra.setActive')}
                       </button>
                     </div>
                   </div>
@@ -2708,7 +2708,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
             {/* Configurable Prompt Library */}
             <div className="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-4">
               <h4 className="font-bold text-xs text-slate-900 dark:text-white flex items-center gap-2">
-                <BookOpen className="w-4 h-4 text-purple-600" /> Configurable AI Prompt Library
+                <BookOpen className="w-4 h-4 text-purple-600" /> {t('ai.extra.promptLibrary')}
               </h4>
 
               <div className="space-y-3">
@@ -2716,10 +2716,10 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                   <div key={pt.id} className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-2 text-xs">
                     <div className="flex items-center justify-between">
                       <span className="font-bold text-slate-900 dark:text-white">{pt.title} ({pt.category})</span>
-                      <span className="text-[10px] text-purple-500 font-mono">Params: {pt.parameters.join(', ')}</span>
+                      <span className="text-[10px] text-purple-500 font-mono">{t('ai.extra.parameters')}: {pt.parameters.join(', ')}</span>
                     </div>
                     <div className="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 font-mono text-[11px] text-slate-700 dark:text-slate-300">
-                      System: {pt.systemPrompt}
+                      {t('ai.extra.system')}: {pt.systemPrompt}
                     </div>
                   </div>
                 ))}
@@ -2729,24 +2729,24 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
             {/* Role-Based AI Permission Manager */}
             <div className="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-4">
               <h4 className="font-bold text-xs text-slate-900 dark:text-white flex items-center gap-2">
-                <Lock className="w-4 h-4 text-amber-500" /> Role-Based AI Permission & Quotas
+                <Lock className="w-4 h-4 text-amber-500" /> {t('ai.extra.rolePermissionsQuotas')}
               </h4>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
                 {permissionRules.map((perm) => (
                   <div key={perm.role} className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="font-bold capitalize text-slate-900 dark:text-white">{perm.role} Role</span>
+                      <span className="font-bold capitalize text-slate-900 dark:text-white">{perm.role} {t('ai.extra.role')}</span>
                       <span className="text-[10px] text-emerald-500 font-bold">Active</span>
                     </div>
-                    <div className="text-[11px] text-slate-500">Quota: {perm.monthlyTokenQuota.toLocaleString()} tokens/mo</div>
+                    <div className="text-[11px] text-slate-500">{t('ai.extra.quota')}: {perm.monthlyTokenQuota.toLocaleString()} {t('ai.extra.tokensPerMonth')}</div>
                     <div className="w-full bg-slate-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
                       <div
                         className="bg-purple-600 h-full rounded-full"
                         style={{ width: `${(perm.tokensUsedThisMonth / perm.monthlyTokenQuota) * 100}%` }}
                       />
                     </div>
-                    <div className="text-[10px] text-slate-400">Used: {perm.tokensUsedThisMonth.toLocaleString()} tokens</div>
+                    <div className="text-[10px] text-slate-400">{t('ai.extra.used')}: {perm.tokensUsedThisMonth.toLocaleString()} {t('ai.extra.tokens')}</div>
                   </div>
                 ))}
               </div>
@@ -2758,10 +2758,10 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h3 className="font-black text-sm text-slate-900 dark:text-white flex items-center gap-2">
-                  <History className="w-5 h-5 text-indigo-500" /> AI Model Version Governance & Lifecycle Management
+                  <History className="w-5 h-5 text-indigo-500" /> {t('ai.extra.modelVersionLifecycle')}
                 </h3>
                 <p className="text-xs text-slate-500">
-                  Track model versions, compare performance metrics, schedule upgrades, and execute instant rollbacks with append-only audit logs.
+                  {t('ai.extra.modelVersionDescription')}
                 </p>
               </div>
 
@@ -2805,7 +2805,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
 
                   <div className="grid grid-cols-3 gap-2 text-[11px]">
                     <div className="p-2 rounded-xl bg-slate-100 dark:bg-slate-900 text-center">
-                      <span className="text-[9px] text-slate-400 block uppercase font-bold">Quality Score</span>
+                      <span className="text-[9px] text-slate-400 block uppercase font-bold">{t('ai.extra.qualityScore')}</span>
                       <span className="font-bold text-emerald-500">{mv.qualityScorePct}%</span>
                     </div>
                     <div className="p-2 rounded-xl bg-slate-100 dark:bg-slate-900 text-center">
@@ -2813,7 +2813,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                       <span className="font-bold text-slate-800 dark:text-slate-200">{mv.avgLatencyMs} ms</span>
                     </div>
                     <div className="p-2 rounded-xl bg-slate-100 dark:bg-slate-900 text-center">
-                      <span className="text-[9px] text-slate-400 block uppercase font-bold">Compute Units</span>
+                      <span className="text-[9px] text-slate-400 block uppercase font-bold">{t('ai.extra.computeUnits')}</span>
                       <span className="font-bold text-indigo-400">{mv.resourceUsageUnits}</span>
                     </div>
                   </div>
@@ -2865,7 +2865,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                   onClick={handleDeleteConversationHistory}
                   className="px-3 py-1.5 bg-rose-600/10 text-rose-500 border border-rose-500/20 hover:bg-rose-600 hover:text-white font-bold text-xs rounded-xl flex items-center gap-1.5"
                 >
-                  <Trash2 className="w-3.5 h-3.5" /> Purge Chat History
+                  <Trash2 className="w-3.5 h-3.5" /> {t('ai.extra.purgeChatHistory')}
                 </button>
               </div>
             </div>
@@ -2874,7 +2874,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
               <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-2">
                 <div className="flex items-center justify-between font-bold">
-                  <span>Data Processing Consent</span>
+                  <span>{t('ai.extra.dataProcessingConsent')}</span>
                   <input
                     type="checkbox"
                     checked={privacySettings.dataProcessingConsent}
@@ -2882,12 +2882,12 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                     className="w-4 h-4 accent-emerald-500 rounded"
                   />
                 </div>
-                <p className="text-[11px] text-slate-500">Permits AI model analysis of natural language shopping queries.</p>
+                <p className="text-[11px] text-slate-500">{t('ai.extra.dataProcessingDescription')}</p>
               </div>
 
               <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-2">
                 <div className="flex items-center justify-between font-bold">
-                  <span>Personalization Consent</span>
+                  <span>{t('ai.extra.personalizationConsent')}</span>
                   <input
                     type="checkbox"
                     checked={privacySettings.personalizationConsent}
@@ -2895,19 +2895,19 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                     className="w-4 h-4 accent-emerald-500 rounded"
                   />
                 </div>
-                <p className="text-[11px] text-slate-500">Tailors product suggestions according to browser preference tags.</p>
+                <p className="text-[11px] text-slate-500">{t('ai.extra.personalizationDescription')}</p>
               </div>
 
               <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-2">
                 <div className="flex items-center justify-between font-bold">
-                  <span>PII Redaction</span>
+                  <span>{t('ai.extra.piiRedaction')}</span>
                   <span className="text-[10px] text-emerald-500 font-extrabold uppercase">AES-256</span>
                 </div>
-                <p className="text-[11px] text-slate-500">Auto-sanitizes emails, card numbers, and secret seed phrases.</p>
+                <p className="text-[11px] text-slate-500">{t('ai.extra.piiRedactionDescription')}</p>
               </div>
 
               <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-2">
-                <span className="font-bold block">Retention Policy</span>
+                <span className="font-bold block">{t('ai.extra.retentionPolicy')}</span>
                 <select
                   value={privacySettings.retentionDays}
                   onChange={(e) => setPrivacySettings({ ...privacySettings, retentionDays: Number(e.target.value) as any })}
@@ -2925,7 +2925,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
             {/* Interactive PII & Sensitive Data Sanitizer Tester */}
             <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 space-y-3">
               <h4 className="font-bold text-xs text-slate-900 dark:text-white flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-emerald-500" /> Interactive Sensitive Data & PII Redaction Tester
+                <ShieldCheck className="w-4 h-4 text-emerald-500" /> {t('ai.extra.piiRedactionTester')}
               </h4>
               <div className="grid grid-cols-1 md:grid-cols-12 gap-3 text-xs">
                 <div className="md:col-span-8 space-y-1">
@@ -2934,7 +2934,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                     value={piiInputText}
                     onChange={(e) => setPiiInputText(e.target.value)}
                     className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-mono text-[11px]"
-                    placeholder="Enter text with email or passphrases..."
+                    placeholder={t('ai.extra.piiInputPlaceholder')}
                   />
                 </div>
                 <div className="md:col-span-4">
@@ -2942,7 +2942,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                     onClick={handleTestPiiRedaction}
                     className="w-full py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-2"
                   >
-                    <Eye className="w-4 h-4" /> Run PII Sanitizer Test
+                    <Eye className="w-4 h-4" /> {t('ai.extra.runPiiTest')}
                   </button>
                 </div>
               </div>
@@ -3005,7 +3005,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
       {activeTab === 'audit_monitoring' && (
         <div id="ai-usage-analytics-workspace" className="space-y-6 scroll-mt-24">
           <WorkspaceHeader
-            title="AI Usage Metrics, Analytics & Audit Trail"
+            title={t('ai.extra.usageAnalyticsTitle')}
             subtitle="Transparent token consumption metrics, query latency benchmarks, and append-only governance audit trails."
             icon={Activity}
             serviceNumber="Service 9"
@@ -3032,34 +3032,34 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                 onClick={handleExportAuditLogs}
                 className="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs rounded-xl flex items-center gap-2 shadow-md shadow-purple-600/20"
               >
-                <Copy className="w-4 h-4" /> Export Audit Logs (JSON)
+                <Copy className="w-4 h-4" /> {t('ai.extra.exportAuditLogs')}
               </button>
             </div>
 
             {/* Metrics Overview Cards */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
               <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-1">
-                <span className="text-[10px] text-slate-400 font-bold uppercase">Total Tokens Processed</span>
+                <span className="text-[10px] text-slate-400 font-bold uppercase">{t('ai.extra.totalTokensProcessed')}</span>
                 <div className="text-2xl font-black text-purple-600 dark:text-purple-400">443,400</div>
                 <span className="text-[9px] text-slate-400">August 2026</span>
               </div>
 
               <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-1">
-                <span className="text-[10px] text-slate-400 font-bold uppercase">Average Latency</span>
+                <span className="text-[10px] text-slate-400 font-bold uppercase">{t('ai.extra.averageLatency')}</span>
                 <div className="text-2xl font-black text-emerald-600 dark:text-emerald-400">124 ms</div>
-                <span className="text-[9px] text-emerald-500 font-bold">Ultra Fast Response</span>
+                <span className="text-[9px] text-emerald-500 font-bold">{t('ai.extra.ultraFastResponse')}</span>
               </div>
 
               <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-1">
-                <span className="text-[10px] text-slate-400 font-bold uppercase">Policy Compliance</span>
+                <span className="text-[10px] text-slate-400 font-bold uppercase">{t('ai.extra.policyCompliance')}</span>
                 <div className="text-2xl font-black text-indigo-600 dark:text-indigo-400">99.8%</div>
-                <span className="text-[9px] text-slate-400">Zero unmoderated breaches</span>
+                <span className="text-[9px] text-slate-400">{t('ai.extra.zeroUnmoderatedBreaches')}</span>
               </div>
 
               <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-1">
-                <span className="text-[10px] text-slate-400 font-bold uppercase">AI Compute Resource Usage</span>
+                <span className="text-[10px] text-slate-400 font-bold uppercase">{t('ai.extra.computeResourceUsage')}</span>
                 <div className="text-2xl font-black text-amber-500">2,880 Units</div>
-                <span className="text-[9px] text-slate-400">Neutral processing metrics</span>
+                <span className="text-[9px] text-slate-400">{t('ai.extra.neutralProcessingMetrics')}</span>
               </div>
             </div>
 
@@ -3068,11 +3068,11 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-400 uppercase font-bold text-[10px]">
-                    <th className="py-2.5 px-3">Timestamp</th>
-                    <th className="py-2.5 px-3">Actor / Role</th>
-                    <th className="py-2.5 px-3">AI Provider</th>
-                    <th className="py-2.5 px-3">Operation / Action</th>
-                    <th className="py-2.5 px-3">Prompt Snippet</th>
+                    <th className="py-2.5 px-3">{t('ai.extra.timestamp')}</th>
+                    <th className="py-2.5 px-3">{t('ai.extra.actorRole')}</th>
+                    <th className="py-2.5 px-3">{t('ai.extra.aiProvider')}</th>
+                    <th className="py-2.5 px-3">{t('ai.extra.operationAction')}</th>
+                    <th className="py-2.5 px-3">{t('ai.extra.promptSnippet')}</th>
                     <th className="py-2.5 px-3 text-right">Status</th>
                   </tr>
                 </thead>
