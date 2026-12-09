@@ -24,6 +24,7 @@ import { LocationSelector } from './LocationSelector';
 import { createPiPayment } from '../../../lib/piSdk';
 import { DigitalReceiptModal } from '../DigitalReceiptModal';
 import { formatPiAmount, calculateAuthoritativePiAmount } from '../../../utils/formatters';
+import { useTranslation } from '../../../context/LanguageContext';
 
 interface GovernmentDiscoveryProps {
   providers: UtilityServiceProvider[];
@@ -54,6 +55,7 @@ export const GovernmentDiscovery: React.FC<GovernmentDiscoveryProps> = ({
   onSelectGovernmentAgency,
   onTransactionSuccess
 }) => {
+  const { t } = useTranslation();
   const [selectedState, setSelectedState] = useState<string>(initialState);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [jurisdictionLevel, setJurisdictionLevel] = useState<'all' | 'national' | 'state' | 'municipal'>('all');
@@ -148,21 +150,21 @@ export const GovernmentDiscovery: React.FC<GovernmentDiscoveryProps> = ({
 
   const handleProcessPayment = async () => {
     if (!selectedAgency || !selectedCivicService) {
-      setErrorMessage('Please select a government agency and civic service.');
+      setErrorMessage(t('government.error.selectAgency'));
       return;
     }
     if (!referenceNumber.trim()) {
-      setErrorMessage(`Please provide your ${selectedAgency.accountLabel || 'Reference ID / RRR'}.`);
+      setErrorMessage(t('government.error.referenceRequired', { label: selectedAgency.accountLabel || t('government.referenceLabel') }));
       return;
     }
     if (effectiveFiatAmount <= 0) {
-      setErrorMessage('Please specify a valid clearance amount.');
+      setErrorMessage(t('government.error.amountInvalid'));
       return;
     }
 
     const piAmountNum = effectivePiAmount;
     if (userBalancePi < piAmountNum) {
-      setErrorMessage(`Insufficient Pi balance. Required: ${formatPiAmount(effectivePiAmount)} π, Available: ${formatPiAmount(userBalancePi)} π`);
+      setErrorMessage(t('government.error.insufficientBalance', { required: formatPiAmount(effectivePiAmount), available: formatPiAmount(userBalancePi) }));
       return;
     }
 
@@ -406,8 +408,8 @@ export const GovernmentDiscovery: React.FC<GovernmentDiscoveryProps> = ({
         ) : (
           <div className="bg-slate-900/60 border border-slate-800 rounded-xl p-6 text-center space-y-1">
             <FileText className="w-8 h-8 text-slate-500 mx-auto" />
-            <p className="text-sm font-semibold text-slate-300">No agencies match your search</p>
-            <p className="text-xs text-slate-400">Try searching for broader terms like "Tax", "Passport", "TSA", or "Permit".</p>
+            <p className="text-sm font-semibold text-slate-300">{t('government.noAgencies')}</p>
+            <p className="text-xs text-slate-400">{t('government.noAgenciesHint')}</p>
           </div>
         )}
       </div>
@@ -422,7 +424,7 @@ export const GovernmentDiscovery: React.FC<GovernmentDiscoveryProps> = ({
             <div>
               <h4 className="text-xs font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-2">
                 <FileCheck className="w-4 h-4" />
-                Step 2: Civic Clearance & Settlement Details
+                {t('government.stepTwo')}
               </h4>
               <p className="text-xs text-slate-300 mt-0.5">
                 {selectedAgency.name} &bull; <span className="text-emerald-300 font-semibold">{selectedCivicService}</span>
@@ -518,7 +520,7 @@ export const GovernmentDiscovery: React.FC<GovernmentDiscoveryProps> = ({
                       setCustomFiatAmount(val);
                       setSelectedPackage(null);
                     }}
-                    placeholder="Enter USD amount"
+                    placeholder={t('government.usdAmount')}
                     className="w-full bg-slate-800 border border-slate-700 rounded-xl pl-7 pr-3 py-2.5 text-xs text-white font-mono placeholder-slate-500 focus:ring-2 focus:ring-emerald-500/50"
                   />
                 </div>
@@ -548,25 +550,25 @@ export const GovernmentDiscovery: React.FC<GovernmentDiscoveryProps> = ({
           {/* Order Review Summary */}
           <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-3.5 space-y-2 text-xs">
             <div className="flex items-center justify-between text-slate-400">
-              <span>Agency</span>
+              <span>{t('government.agency')}</span>
               <span className="font-semibold text-slate-200">{selectedAgency.name}</span>
             </div>
             <div className="flex items-center justify-between text-slate-400">
-              <span>Civic Service</span>
+              <span>{t('government.civicService')}</span>
               <span className="font-semibold text-emerald-300">{selectedCivicService}</span>
             </div>
             {referenceNumber && (
               <div className="flex items-center justify-between text-slate-400">
-                <span>Reference / Tax ID</span>
+                <span>{t('government.referenceTaxId')}</span>
                 <span className="font-mono font-semibold text-slate-200">{referenceNumber}</span>
               </div>
             )}
             <div className="flex items-center justify-between text-slate-400">
-              <span>Fiat Value</span>
+              <span>{t('government.fiatValue')}</span>
               <span className="font-mono font-bold text-slate-200">${effectiveFiatAmount.toFixed(2)} USD</span>
             </div>
             <div className="border-t border-slate-800 pt-2 flex items-center justify-between">
-              <span className="font-bold text-slate-200">Total Pi Network Due</span>
+              <span className="font-bold text-slate-200">{t('government.totalPiDue')}</span>
               <span className="font-mono font-bold text-sm text-emerald-400 flex items-center gap-1">
                 <Coins className="w-4 h-4" />
                 {formatPiAmount(effectivePiAmount)} π
@@ -593,12 +595,12 @@ export const GovernmentDiscovery: React.FC<GovernmentDiscoveryProps> = ({
             {isProcessingPayment ? (
               <>
                 <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                <span>Processing TSA Civic Clearance...</span>
+                <span>{t('government.processing')}</span>
               </>
             ) : (
               <>
                 <ShieldCheck className="w-4 h-4" />
-                <span>Settle Civic Fee &bull; Pay {formatPiAmount(effectivePiAmount)} π</span>
+                <span>{t('government.settleFee')} &bull; Pay {formatPiAmount(effectivePiAmount)} π</span>
               </>
             )}
           </button>
