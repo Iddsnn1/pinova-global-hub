@@ -20,7 +20,12 @@ export async function saveDurableProduct(product:Product):Promise<Product>{if(!n
 export async function saveDurableProductIfUnchanged(product:Product,expectedUpdatedAt:string):Promise<Product|null>{
   if(!neonDatabaseEnabled())throw new Error('DURABLE_PRODUCT_STORAGE_UNAVAILABLE');
   if(!expectedUpdatedAt?.trim())return null;
+  const expectedMs=Date.parse(expectedUpdatedAt);
+  if(!Number.isFinite(expectedMs))return null;
   const p=normalize(product);
+  // Ensure the compare-and-swap write always advances updated_at, even when
+  // two updates happen within the same millisecond.
+  p.updatedAt=new Date(Math.max(Date.now(),expectedMs+1)).toISOString();
   const sql=getNeonSql();
   const pricePiDb=piDecimalForStorage(p.pricePi);
   const data=JSON.stringify(storageSnapshot(p));
