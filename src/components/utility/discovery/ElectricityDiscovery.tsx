@@ -309,10 +309,10 @@ export const ElectricityDiscovery: React.FC<ElectricityDiscoveryProps> = ({
         <div className="flex items-center justify-between">
           <label className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
             <Building className="w-3.5 h-3.5 text-amber-400" />
-            Electricity Distribution & Service Areas
+            {t('electricity.distributionAreas')}
           </label>
           <span className="text-[11px] text-slate-400">
-            {electricityResolution.availableProviders.length} provider(s) identified
+            {electricityResolution.availableProviders.length} {t('electricity.providersIdentified')}
           </span>
         </div>
 
@@ -330,7 +330,7 @@ export const ElectricityDiscovery: React.FC<ElectricityDiscoveryProps> = ({
         {electricityResolution.availableServiceAreas.length > 0 && (
           <div className="space-y-2">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-              Select Specific Service Area / District:
+              {t('electricity.selectServiceArea')}
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {electricityResolution.availableServiceAreas.map((area) => {
@@ -427,13 +427,13 @@ export const ElectricityDiscovery: React.FC<ElectricityDiscoveryProps> = ({
         <div className="space-y-3">
           <label className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
             <Layers className="w-3.5 h-3.5 text-purple-400" />
-            Service Plan / Payment Mode
+            {t('electricity.servicePlanHeading')}
           </label>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             {[
-              { id: 'prepaid', title: 'Prepaid Token', subtitle: 'Standard STS Meter Token', icon: Zap },
-              { id: 'postpaid', title: 'Postpaid Bill', subtitle: 'Monthly Bill Settlement', icon: CheckCircle2 },
-              { id: 'commercial', title: 'Commercial / MD', subtitle: 'Maximum Demand & Power', icon: Building }
+              { id: 'prepaid', title: t('electricity.plan.prepaidTitle'), subtitle: t('electricity.plan.prepaidSubtitle'), icon: Zap },
+              { id: 'postpaid', title: t('electricity.plan.postpaidTitle'), subtitle: t('electricity.plan.postpaidSubtitle'), icon: CheckCircle2 },
+              { id: 'commercial', title: t('electricity.plan.commercialTitle'), subtitle: t('electricity.plan.commercialSubtitle'), icon: Building }
             ].map((plan) => {
               const isSelected = (plan.id === 'prepaid' && selectedServicePlan.includes('Prepaid')) ||
                                 (plan.id === 'postpaid' && selectedServicePlan.includes('Postpaid')) ||
@@ -478,7 +478,7 @@ export const ElectricityDiscovery: React.FC<ElectricityDiscoveryProps> = ({
           <div className="flex items-center justify-between">
             <label className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
               <CreditCard className="w-3.5 h-3.5 text-purple-400" />
-              Meter / Customer Identifier
+              {t('electricity.meterCustomerIdentifier')}
             </label>
             <span className="text-[10px] text-slate-400">{t('electricity.verificationSteps')}</span>
           </div>
@@ -661,7 +661,7 @@ export const ElectricityDiscovery: React.FC<ElectricityDiscoveryProps> = ({
           <div className="flex items-center justify-between">
             <label className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
               <Coins className="w-3.5 h-3.5 text-amber-400" />
-              Token Recharge Amount
+              {t('electricity.tokenRechargeAmount')}
             </label>
             <span className="text-[11px] text-slate-400">
               1 Pi = ${activeRate.toLocaleString()} USD
