@@ -449,7 +449,7 @@ export const AiPrivacyGovernanceTab: React.FC<AiPrivacyGovernanceTabProps> = ({
         <div className="space-y-2 pt-2 border-t border-white/10">
           <div className="flex justify-between text-[11px] font-bold text-slate-300">
             <span>{t('ai.privacy.storedDataDistribution')}</span>
-            <span>100% User Owned</span>
+            <span>{t('ai.privacy.userOwned100')}</span>
           </div>
 
           <div className="w-full bg-slate-800 h-3 rounded-full overflow-hidden flex">
@@ -609,13 +609,13 @@ export const AiPrivacyGovernanceTab: React.FC<AiPrivacyGovernanceTabProps> = ({
               }}
               className="w-full px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-semibold"
             >
-              <option value={7}>7 Days Storage</option>
-              <option value={14}>14 Days Storage</option>
-              <option value={30}>30 Days Storage</option>
-              <option value={60}>60 Days Storage</option>
-              <option value={90}>90 Days Storage</option>
-              <option value={180}>180 Days Storage</option>
-              <option value={365}>365 Days Storage</option>
+              <option value={7}>{t('ai.privacy.daysStorage', { days: 7 })}</option>
+              <option value={14}>{t('ai.privacy.daysStorage', { days: 14 })}</option>
+              <option value={30}>{t('ai.privacy.daysStorage', { days: 30 })}</option>
+              <option value={60}>{t('ai.privacy.daysStorage', { days: 60 })}</option>
+              <option value={90}>{t('ai.privacy.daysStorage', { days: 90 })}</option>
+              <option value={180}>{t('ai.privacy.daysStorage', { days: 180 })}</option>
+              <option value={365}>{t('ai.privacy.daysStorage', { days: 365 })}</option>
             </select>
           </div>
 
