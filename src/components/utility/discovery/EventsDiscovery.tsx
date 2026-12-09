@@ -73,8 +73,8 @@ export const EventsDiscovery: React.FC<EventsDiscoveryProps> = ({
   const [selectedEventForBooking, setSelectedEventForBooking] = useState<GlobalEventItem | null>(null);
   const [selectedTier, setSelectedTier] = useState<EventTicketTier | null>(null);
   const [ticketQuantity, setTicketQuantity] = useState(1);
-  const [attendeeName, set{t('events.attendee')}Name] = useState('');
-  const [attendeeEmail, set{t('events.attendee')}Email] = useState('');
+  const [attendeeName, setAttendeeName] = useState('');
+  const [attendeeEmail, setAttendeeEmail] = useState('');
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
   const [bookingErrorMessage, setBookingErrorMessage] = useState<string | null>(null);
   const [bookingSuccessTicket, setBookingSuccessTicket] = useState<PurchasedEventTicket | null>(null);
@@ -178,8 +178,8 @@ export const EventsDiscovery: React.FC<EventsDiscoveryProps> = ({
     setSelectedEventForBooking(event);
     setSelectedTier(event.ticketTiers[0] || null);
     setTicketQuantity(1);
-    set{t('events.attendee')}Name(buyerUsername || '');
-    set{t('events.attendee')}Email(`${buyerUsername.toLowerCase().replace(/\s+/g, '')}@pinetwork.com`);
+    setAttendeeName(buyerUsername || '');
+    setAttendeeEmail(`${buyerUsername.toLowerCase().replace(/\s+/g, '')}@pinetwork.com`);
     setBookingErrorMessage(null);
     setBookingSuccessTicket(null);
   };
@@ -188,11 +188,11 @@ export const EventsDiscovery: React.FC<EventsDiscoveryProps> = ({
   const handleProcessTicketPayment = async () => {
     if (!selectedEventForBooking || !selectedTier) return;
     if (!attendeeName.trim()) {
-      setBookingErrorMessage('{t('events.error.attendeeName')}');
+      setBookingErrorMessage(t('events.error.attendeeName'));
       return;
     }
     if (!attendeeEmail.trim() || !attendeeEmail.includes('@')) {
-      setBookingErrorMessage('{t('events.error.attendeeEmail')}');
+      setBookingErrorMessage(t('events.error.attendeeEmail'));
       return;
     }
 
@@ -502,7 +502,7 @@ export const EventsDiscovery: React.FC<EventsDiscoveryProps> = ({
                 <span>{t('events.upcomingEvents', { count: filteredEvents.length })}</span>
               </h3>
               <span className="text-xs text-slate-500 font-bold">
-                {t('events.directPiSettlement')}
+                Direct Pi Settlement
               </span>
             </div>
 
@@ -647,7 +647,7 @@ export const EventsDiscovery: React.FC<EventsDiscoveryProps> = ({
                 onClick={() => setActiveTab('browse')}
                 className="px-4 py-2 rounded-xl bg-purple-600 text-white font-bold text-xs hover:bg-purple-500 shadow-sm"
               >
-                {t('events.browseUpcoming')}
+                Browse Upcoming Events
               </button>
             </div>
           ) : (
@@ -786,7 +786,7 @@ export const EventsDiscovery: React.FC<EventsDiscoveryProps> = ({
                       }}
                       className="px-5 py-2.5 bg-purple-600 hover:bg-purple-500 text-white font-extrabold rounded-xl text-xs"
                     >
-                      {t('events.viewMyTickets')}
+                      View in My Tickets
                     </button>
                     <button
                       type="button"
@@ -867,7 +867,7 @@ export const EventsDiscovery: React.FC<EventsDiscoveryProps> = ({
                     </div>
                   </div>
 
-                  {/* Quantity and {t('events.attendee')} Details */}
+                  {/* Quantity and Attendee Details */}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
                       <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
@@ -886,12 +886,12 @@ export const EventsDiscovery: React.FC<EventsDiscoveryProps> = ({
 
                     <div>
                       <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                        {t('events.attendee')} Full Name
+                        Attendee Full Name
                       </label>
                       <input
                         type="text"
                         value={attendeeName}
-                        onChange={(e) => set{t('events.attendee')}Name(e.target.value)}
+                        onChange={(e) => setAttendeeName(e.target.value)}
                         placeholder="e.g. Alex Pioneer"
                         className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-purple-500"
                       />
@@ -899,12 +899,12 @@ export const EventsDiscovery: React.FC<EventsDiscoveryProps> = ({
 
                     <div>
                       <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                        {t('events.attendee')} Email
+                        Attendee Email
                       </label>
                       <input
                         type="email"
                         value={attendeeEmail}
-                        onChange={(e) => set{t('events.attendee')}Email(e.target.value)}
+                        onChange={(e) => setAttendeeEmail(e.target.value)}
                         placeholder="attendee@pi.network"
                         className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-purple-500"
                       />
