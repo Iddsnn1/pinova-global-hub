@@ -446,14 +446,14 @@ export const EducationDiscovery: React.FC<EducationDiscoveryProps> = ({
             <div>
               <h4 className="text-xs font-bold text-pink-400 uppercase tracking-wider flex items-center gap-2">
                 <FileCheck className="w-4 h-4" />
-                Step 2: Student Clearance & Payment Details
+                {t('education.discovery.stepTwo')}
               </h4>
               <p className="text-xs text-slate-300 mt-0.5">
                 {selectedInstitution.name} &bull; <span className="text-pink-300 font-semibold">{selectedEducationService}</span>
               </p>
             </div>
             <span className="text-[10px] bg-pink-500/20 text-pink-300 border border-pink-500/30 px-2 py-0.5 rounded-full font-semibold">
-              Ready for Settlement
+              {t('education.discovery.readyForSettlement')}
             </span>
           </div>
 
