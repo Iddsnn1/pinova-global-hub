@@ -1,4 +1,5 @@
 import { pendingProductModeration, reviewedProductModeration } from '../src/server/services/ProductModerationPolicy';
+import { hasProductModerationRole, resolveProductModerationRoute } from '../src/server/services/ProductModerationRoutePolicy';
 import { list as listPrivateBlobs, get as getPrivateBlob } from '@vercel/blob';
 import type { IncomingMessage, ServerResponse } from 'http';
 import { createRequire } from 'module';
@@ -126,20 +127,19 @@ function repairMarketplaceCategory(product: any): string {
 
 
 async function handleAdminProductModeration(req: any, res: any): Promise<boolean> {
-  const parsedUrl = new URL(req.url || '/', 'http://localhost');
-  let pathname = parsedUrl.searchParams.get('__path') || parsedUrl.pathname;
-  if (!pathname.startsWith('/api/')) pathname = '/api' + (pathname.startsWith('/') ? pathname : '/' + pathname);
-  const collectionPath = pathname === '/api/admin/products/moderation';
-  const itemMatch = pathname.match(/^\/api\/admin\/products\/([^/]+)\/moderation$/);
-  if (!collectionPath && !itemMatch) return false;
+  const route = resolveProductModerationRoute(req.url || '/');
+  if (!route) return false;
+  if (route.kind === 'invalid') {
+    return res.status(400).json({ success: false, error: 'INVALID_PRODUCT_ID' });
+  }
+  const collectionPath = route.kind === 'collection';
 
   const authHeader = String(req.headers?.authorization || '');
   const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : authHeader.trim();
   if (!token) return res.status(401).json({ success: false, error: 'UNAUTHORIZED' });
   const user = await getServerModule().authService.authenticateToken(token);
   if (!user) return res.status(401).json({ success: false, error: 'UNAUTHORIZED' });
-  const roles = Array.isArray(user.roles) ? user.roles : [];
-  if (!roles.some((role: string) => ['PLATFORM_ADMIN', 'COMPLIANCE_OFFICER', 'COMPLIANCE_ADMIN'].includes(role))) {
+  if (!hasProductModerationRole(user.roles)) {
     return res.status(403).json({ success: false, error: 'FORBIDDEN' });
   }
   if (!durableProductStorageEnabled()) {
@@ -154,11 +154,11 @@ async function handleAdminProductModeration(req: any, res: any): Promise<boolean
     return res.status(200).json({ success: true, count: queue.length, products: queue });
   }
 
-  if (!itemMatch || req.method !== 'POST') {
+  if (route.kind !== 'item' || req.method !== 'POST') {
     return res.status(405).json({ success: false, error: 'METHOD_NOT_ALLOWED' });
   }
 
-  const id = decodeURIComponent(itemMatch[1]);
+  const id = route.id;
   const status = String(req.body?.status || '').toUpperCase();
   if (!['APPROVED', 'REJECTED', 'PENDING_REVIEW'].includes(status)) {
     return res.status(400).json({ success: false, error: 'INVALID_MODERATION_STATUS' });
