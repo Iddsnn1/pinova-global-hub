@@ -1077,7 +1077,7 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
 
           <div className="p-3 rounded-xl bg-purple-950/30 border border-purple-800/40 text-xs text-purple-200/90 flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-            <span>Dispute management records administrative decisions and triggers Escrow release or refund rules in accordance with Official Pi payment lifecycle, without custody of user Pi or wallet private keys.</span>
+            <span>{t('admin.ha.disputeGovernanceNote')}</span>
           </div>
 
           {/* Disputes Table */}
@@ -1185,7 +1185,7 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
                 <Radio className="w-5 h-5 text-indigo-400" />
                 <span>{t('admin.ui.70')}</span>
               </h3>
-              <p className="text-xs text-slate-400">Live operational status across 7 critical system integration domains.</p>
+              <p className="text-xs text-slate-400">{t('admin.ha.liveIntegrationStatus')}</p>
             </div>
             <div className="px-3 py-1 rounded-xl bg-emerald-950 border border-emerald-800 text-emerald-300 text-xs font-bold flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
@@ -1275,13 +1275,13 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
                 <SlidersHorizontal className="w-5 h-5 text-purple-400" />
                 <span>{t('admin.ui.75')}</span>
               </h3>
-              <p className="text-xs text-slate-400">Gradual rollout percentages, beta testing groups, regional activations, and emergency safety killswitches.</p>
+              <p className="text-xs text-slate-400">{t('admin.ha.featureRolloutDescription')}</p>
             </div>
           </div>
 
           <div className="p-3 rounded-xl bg-purple-950/30 border border-purple-800/40 text-xs text-purple-200/90 flex items-center gap-2">
             <Lock className="w-4 h-4 text-amber-400 shrink-0" />
-            <span>Feature flags manage application features and interface options; they never alter Official Pi authentication or payment integrity.</span>
+            <span>{t('admin.ha.featureFlagSafetyNote')}</span>
           </div>
 
           {/* Feature Flags Cards List */}
@@ -1411,7 +1411,7 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
                 <HardDrive className="w-5 h-5 text-indigo-400" />
                 <span>{t('admin.ui.81')}</span>
               </h3>
-              <p className="text-xs text-slate-400">Database health scores, configuration snapshot hashes, recovery simulations, and integrity checks.</p>
+              <p className="text-xs text-slate-400">{t('admin.ha.backupRecoveryDescription')}</p>
             </div>
             <div className="flex items-center gap-2">
               <button
@@ -1431,7 +1431,7 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
 
           <div className="p-3 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-300 flex items-center gap-2">
             <Lock className="w-4 h-4 text-emerald-400 shrink-0" />
-            <span>Administrative visibility only. Infrastructure secrets, wallet private keys, and API credentials are zero-exposed.</span>
+            <span>{t('admin.ha.adminVisibilityNote')}</span>
           </div>
 
           {/* Backup Status Overview Grid */}
@@ -1439,24 +1439,24 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
             <div className="p-5 rounded-3xl bg-slate-900 border border-slate-800 space-y-2">
               <span className="text-[10px] font-extrabold uppercase text-slate-400 block">{t('admin.ui.82')}</span>
               <span className="text-2xl font-black text-emerald-400">{backupRecoveryStatus.databaseHealthScore}%</span>
-              <span className="text-xs text-slate-400 block">Zero corrupted indices</span>
+              <span className="text-xs text-slate-400 block">{t('admin.ha.zeroCorruptedIndices')}</span>
             </div>
 
             <div className="p-5 rounded-3xl bg-slate-900 border border-slate-800 space-y-2">
-              <span className="text-[10px] font-extrabold uppercase text-slate-400 block">Recovery Readiness</span>
+              <span className="text-[10px] font-extrabold uppercase text-slate-400 block">{t('admin.ha.recoveryReadiness')}</span>
               <span className="text-2xl font-black text-indigo-400">{backupRecoveryStatus.recoveryReadinessPercent}%</span>
-              <span className="text-xs text-slate-400 block">Tested & Verified</span>
+              <span className="text-xs text-slate-400 block">{t('admin.ha.testedVerified')}</span>
             </div>
 
             <div className="p-5 rounded-3xl bg-slate-900 border border-slate-800 space-y-2">
-              <span className="text-[10px] font-extrabold uppercase text-slate-400 block">Snapshot Size</span>
+              <span className="text-[10px] font-extrabold uppercase text-slate-400 block">{t('admin.ha.snapshotSize')}</span>
               <span className="text-2xl font-black text-white">{backupRecoveryStatus.sizeMb} MB</span>
               <span className="text-xs text-slate-400 block">{backupRecoveryStatus.backupType}</span>
             </div>
 
             <div className="p-5 rounded-3xl bg-slate-900 border border-slate-800 space-y-2">
-              <span className="text-[10px] font-extrabold uppercase text-slate-400 block">Integrity Check</span>
-              <span className="text-2xl font-black text-emerald-400">PASSED</span>
+              <span className="text-[10px] font-extrabold uppercase text-slate-400 block">{t('admin.ha.integrityCheck')}</span>
+              <span className="text-2xl font-black text-emerald-400">{t('admin.ha.passed')}</span>
               <span className="text-[10px] text-slate-500 block truncate" title={backupRecoveryStatus.configSnapshotHash}>
                 Hash: {backupRecoveryStatus.configSnapshotHash.slice(0, 16)}...
               </span>
@@ -1465,16 +1465,16 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
 
           {/* Historical Snapshots Table */}
           <div className="p-5 rounded-3xl bg-slate-900 border border-slate-800 space-y-4">
-            <h4 className="font-bold text-white text-sm">Historical Snapshot Ledger</h4>
+            <h4 className="font-bold text-white text-sm">{t('admin.ha.historicalSnapshotLedger')}</h4>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs text-slate-300">
                 <thead className="bg-slate-950 text-slate-400 font-bold uppercase text-[10px] border-b border-slate-800">
                   <tr>
-                    <th className="p-3">Snapshot ID</th>
+                    <th className="p-3">{t('admin.ha.snapshotId')}</th>
                     <th className="p-3">Type</th>
                     <th className="p-3">Timestamp</th>
                     <th className="p-3">Size (MB)</th>
-                    <th className="p-3">Verification Hash</th>
+                    <th className="p-3">{t('admin.ha.verificationHash')}</th>
                     <th className="p-3">{t('admin.ui.38')}</th>
                   </tr>
                 </thead>
@@ -1507,16 +1507,16 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
             <div>
               <h3 className="font-bold text-white text-sm flex items-center gap-2">
                 <Flame className="w-5 h-5 text-red-400" />
-                <span>Centralized Incident Tracking Console</span>
+                <span>{t('admin.ha.incidentConsole')}</span>
               </h3>
-              <p className="text-xs text-slate-400">Track service outages, performance degradation, API timeouts, and authentication incidents with severity classification.</p>
+              <p className="text-xs text-slate-400">{t('admin.ha.incidentDescription')}</p>
             </div>
             <button
               onClick={() => setIsCreateIncidentModalOpen(true)}
               className="px-3.5 py-1.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold transition-all shadow-md flex items-center gap-1.5"
             >
               <Plus className="w-4 h-4 text-white" />
-              <span>Report Incident</span>
+              <span>{t('admin.ha.reportIncident')}</span>
             </button>
           </div>
 
