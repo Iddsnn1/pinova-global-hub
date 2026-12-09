@@ -60,6 +60,7 @@ const durableVendorStorageEnabled = () => getServerModule().durableVendorStorage
 const durableProductStorageEnabled = () => getServerModule().durableProductStorageEnabled();
 const listDurableProducts = (options?: any) => getServerModule().listDurableProducts(options);
 const saveDurableProduct = (product: any) => getServerModule().saveDurableProduct(product);
+const saveDurableProductIfUnchanged = (product: any, expectedUpdatedAt: string) => getServerModule().saveDurableProductIfUnchanged(product, expectedUpdatedAt);
 
 function getApp() {
   const mod = getServerModule();
@@ -178,14 +179,17 @@ async function handleAdminProductModeration(req: any, res: any): Promise<boolean
     ? (existing as any).moderationReviewHistory.slice(-49)
     : [];
   history.push({ status, reviewer: reviewedBy, reviewedAt, notes });
-  const updated = await saveDurableProduct({
+  const updated = await saveDurableProductIfUnchanged({
     ...existing,
     ...reviewedProductModeration(Number(existing.stock || 0), status as any),
     moderationReviewedBy: reviewedBy,
     moderationReviewedAt: reviewedAt,
     moderationNotes: notes,
     moderationReviewHistory: history
-  } as any);
+  } as any, String((existing as any).updatedAt || ''));
+  if (!updated) {
+    return res.status(409).json({ success: false, error: 'PRODUCT_MODIFIED_RETRY' });
+  }
   return res.status(200).json({ success: true, product: updated });
 }
 
