@@ -775,7 +775,7 @@ export const ElectricityDiscovery  React.FC<ElectricityDiscoveryProps> = ({
               <span className="text-slate-300">
                 {meterVerificationResult?.tariffBand
                   ? meterVerificationResult.tariffBand
-                    '{t('electricity.tariffUnavailable')}'}
+                    t('electricity.tariffUnavailable')}
               </span>
             </div>
             <div className="flex justify-between">
@@ -783,7 +783,7 @@ export const ElectricityDiscovery  React.FC<ElectricityDiscoveryProps> = ({
               <span className="text-slate-300">
                 {meterVerificationResult?.unitsPurchasable
                   ? `${meterVerificationResult.unitsPurchasable} kWh`
-                    '{t('electricity.deliveredAtToken')}'}
+                    t('electricity.deliveredAtToken')}
               </span>
             </div>
             <div className="flex justify-between pt-2 border-t border-slate-800 font-bold text-sm">
