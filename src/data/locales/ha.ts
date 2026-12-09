@@ -2500,4 +2500,6 @@ export const haDictionary: TranslationDictionary = {
   'ai.model.p99Latency': "Jinkirin P99:",
   'ai.model.modelExample': "misali: Gemini 3.7 Flash Pro",
   'ai.model.versionExample': "misali: v3.7.0",
+  'developer.slaCommitmentDescription': "Ya wuce burin yarjejeniyar SLA na 99.90% a dukkan hanyoyin API guda 6.",
+  'developer.noMajorOutages': "Ba a samu wani babban katsewar aiki ba a cikin kwanaki 30.",
 };
