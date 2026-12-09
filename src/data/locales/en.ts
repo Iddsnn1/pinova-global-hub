@@ -2623,4 +2623,10 @@ export const enDictionary: TranslationDictionary = {
   'admin.extra.resolveSellerRelease': "Resolve & Release Escrow Funds to Seller",
   'admin.extra.requestDisputeEvidence': "Request Additional Dispute Evidence",
   'admin.extra.dismissDispute': "Dismiss Dispute Claim",
+  'ai.model.canaryTest1': "1% Canary Test",
+  'ai.model.canaryRamp25': "25% Ramp",
+  'ai.model.canaryScale50': "50% Scale",
+  'ai.model.canaryFullPromotion': "100% Full Promotion",
+  'ai.privacy.userOwned100': "100% User Owned",
+  'ai.privacy.daysStorage': "{{days}} Days Storage",
 };
