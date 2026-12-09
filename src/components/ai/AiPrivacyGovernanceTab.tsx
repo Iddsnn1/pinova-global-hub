@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from '../../context/LanguageContext';
 import {
   Lock,
   Download,
@@ -45,6 +46,7 @@ export const AiPrivacyGovernanceTab: React.FC<AiPrivacyGovernanceTabProps> = ({
   onAddAuditLog,
   setNoticeMessage
 }) => {
+  const { t } = useTranslation();
   // ----------------------------------------------------
   // 1. PRIVACY PREFERENCE CENTER STATE
   // ----------------------------------------------------
@@ -370,7 +372,7 @@ export const AiPrivacyGovernanceTab: React.FC<AiPrivacyGovernanceTabProps> = ({
         <div className="p-4 rounded-2xl bg-rose-500/15 border-2 border-rose-500/40 text-rose-300 text-xs font-bold flex items-center justify-between gap-4 animate-pulse">
           <div className="flex items-center gap-2">
             <AlertTriangle className="w-5 h-5 text-rose-400" />
-            <span>BACKGROUND AI PROFILING & VECTORIZATION: STOPPED & REVOKED</span>
+            <span>{t('ai.privacy.backgroundProfilingStopped')}</span>
           </div>
           <button
             onClick={() => {
@@ -390,7 +392,7 @@ export const AiPrivacyGovernanceTab: React.FC<AiPrivacyGovernanceTabProps> = ({
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-900/60 border border-purple-700/60 text-amber-300 text-xs font-bold mb-2">
               <ShieldCheck className="w-4 h-4 text-emerald-400" />
-              <span>Full User Sovereign Data Control</span>
+              <span>{t('ai.privacy.fullUserDataControl')}</span>
             </div>
             <h2 className="text-xl sm:text-2xl font-black text-white">
               AI Privacy & Personal Data Usage Summary
@@ -419,34 +421,34 @@ export const AiPrivacyGovernanceTab: React.FC<AiPrivacyGovernanceTabProps> = ({
         {/* Metrics Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center text-xs">
           <div className="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-1">
-            <span className="text-[10px] text-purple-200 uppercase font-bold">Total AI Interactions</span>
+            <span className="text-[10px] text-purple-200 uppercase font-bold">{t('ai.privacy.totalAiInteractions')}</span>
             <div className="text-2xl font-black text-amber-300">{dataUsageSummary.totalInteractionsCount}</div>
-            <span className="text-[9px] text-slate-400">Logged in current window</span>
+            <span className="text-[9px] text-slate-400">{t('ai.privacy.loggedCurrentWindow')}</span>
           </div>
 
           <div className="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-1">
-            <span className="text-[10px] text-purple-200 uppercase font-bold">Data Storage Footprint</span>
+            <span className="text-[10px] text-purple-200 uppercase font-bold">{t('ai.privacy.dataStorageFootprint')}</span>
             <div className="text-2xl font-black text-emerald-400">{(dataUsageSummary.bytesStored / 1024).toFixed(1)} KB</div>
             <span className="text-[9px] text-slate-400">AES-256 Encrypted</span>
           </div>
 
           <div className="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-1">
-            <span className="text-[10px] text-purple-200 uppercase font-bold">Models Exposed</span>
+            <span className="text-[10px] text-purple-200 uppercase font-bold">{t('ai.privacy.modelsExposed')}</span>
             <div className="text-2xl font-black text-indigo-300">{dataUsageSummary.modelsInteractedWithCount} Models</div>
             <span className="text-[9px] text-slate-400">Gemini, GPT-4o, Claude</span>
           </div>
 
           <div className="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-1">
-            <span className="text-[10px] text-purple-200 uppercase font-bold">Retention Auto-Scrub</span>
+            <span className="text-[10px] text-purple-200 uppercase font-bold">{t('ai.privacy.retentionAutoScrub')}</span>
             <div className="text-2xl font-black text-purple-300">{dataUsageSummary.retentionCountdownDays} Days</div>
-            <span className="text-[9px] text-amber-300 font-semibold">Countdown Active</span>
+            <span className="text-[9px] text-amber-300 font-semibold">{t('ai.privacy.countdownActive')}</span>
           </div>
         </div>
 
         {/* Distribution Progress Bar */}
         <div className="space-y-2 pt-2 border-t border-white/10">
           <div className="flex justify-between text-[11px] font-bold text-slate-300">
-            <span>Stored AI Data Distribution</span>
+            <span>{t('ai.privacy.storedDataDistribution')}</span>
             <span>100% User Owned</span>
           </div>
 
@@ -475,7 +477,7 @@ export const AiPrivacyGovernanceTab: React.FC<AiPrivacyGovernanceTabProps> = ({
                 <CheckCircle2 className="w-6 h-6" />
               </div>
               <div>
-                <span className="text-[10px] text-emerald-400 font-bold uppercase tracking-wider block">Official Compliance Record</span>
+                <span className="text-[10px] text-emerald-400 font-bold uppercase tracking-wider block">{t('ai.privacy.officialComplianceRecord')}</span>
                 <h3 className="font-black text-sm text-white">AI Data Deletion Compliance Certificate #{deletionCertificate.certId}</h3>
               </div>
             </div>
@@ -522,7 +524,7 @@ export const AiPrivacyGovernanceTab: React.FC<AiPrivacyGovernanceTabProps> = ({
           {/* Toggle 1 */}
           <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-2">
             <div className="flex items-center justify-between font-bold text-slate-900 dark:text-white">
-              <span>Model Training Data Usage</span>
+              <span>{t('ai.privacy.modelTrainingDataUsage')}</span>
               <input
                 type="checkbox"
                 checked={privacySettings.trainingDataUsageConsent}
@@ -541,7 +543,7 @@ export const AiPrivacyGovernanceTab: React.FC<AiPrivacyGovernanceTabProps> = ({
           {/* Toggle 2 */}
           <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-2">
             <div className="flex items-center justify-between font-bold text-slate-900 dark:text-white">
-              <span>Personalized Search Indexing</span>
+              <span>{t('ai.privacy.personalizedSearchIndexing')}</span>
               <input
                 type="checkbox"
                 checked={privacySettings.personalizedSearchIndexing}
@@ -560,7 +562,7 @@ export const AiPrivacyGovernanceTab: React.FC<AiPrivacyGovernanceTabProps> = ({
           {/* Toggle 3 */}
           <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-2">
             <div className="flex items-center justify-between font-bold text-slate-900 dark:text-white">
-              <span>Cross-Merchant Context Sharing</span>
+              <span>{t('ai.privacy.crossMerchantContextSharing')}</span>
               <input
                 type="checkbox"
                 checked={privacySettings.crossMerchantContextSharing}
@@ -579,7 +581,7 @@ export const AiPrivacyGovernanceTab: React.FC<AiPrivacyGovernanceTabProps> = ({
           {/* Toggle 4 */}
           <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-2">
             <div className="flex items-center justify-between font-bold text-slate-900 dark:text-white">
-              <span>Cross-Session Memory Persistence</span>
+              <span>{t('ai.privacy.crossSessionMemoryPersistence')}</span>
               <input
                 type="checkbox"
                 checked={privacySettings.crossSessionMemoryPersistence}
@@ -597,7 +599,7 @@ export const AiPrivacyGovernanceTab: React.FC<AiPrivacyGovernanceTabProps> = ({
 
           {/* Retention Selector */}
           <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-2">
-            <span className="font-bold text-slate-900 dark:text-white block">AI Memory Retention Period</span>
+            <span className="font-bold text-slate-900 dark:text-white block">{t('ai.privacy.memoryRetentionPeriod')}</span>
             <select
               value={privacySettings.retentionDays}
               onChange={e => {
@@ -620,7 +622,7 @@ export const AiPrivacyGovernanceTab: React.FC<AiPrivacyGovernanceTabProps> = ({
           {/* PII Redaction Indicator */}
           <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-2">
             <div className="flex items-center justify-between font-bold text-slate-900 dark:text-white">
-              <span>Automatic PII Redaction</span>
+              <span>{t('ai.privacy.automaticPiiRedaction')}</span>
               <span className="text-[10px] text-emerald-500 font-extrabold uppercase px-2 py-0.5 rounded bg-emerald-500/10">100% Active</span>
             </div>
             <p className="text-[11px] text-slate-500 leading-relaxed">
@@ -662,7 +664,7 @@ export const AiPrivacyGovernanceTab: React.FC<AiPrivacyGovernanceTabProps> = ({
           
           {/* Interest Tags Manager */}
           <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-4">
-            <h4 className="font-bold text-xs text-slate-900 dark:text-white">User Interest Tags & Vector Preferences</h4>
+            <h4 className="font-bold text-xs text-slate-900 dark:text-white">{t('ai.privacy.userInterestTags')}</h4>
             
             <div className="flex flex-wrap gap-2">
               {userTasteProfile.interestTags.map(tag => (
@@ -701,7 +703,7 @@ export const AiPrivacyGovernanceTab: React.FC<AiPrivacyGovernanceTabProps> = ({
 
           {/* Learned Memory Summary */}
           <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-3">
-            <h4 className="font-bold text-xs text-slate-900 dark:text-white">Active AI Memory Summary & Context</h4>
+            <h4 className="font-bold text-xs text-slate-900 dark:text-white">{t('ai.privacy.activeMemorySummary')}</h4>
             <p className="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300 leading-relaxed font-sans text-xs">
               "{userTasteProfile.aiMemorySummary}"
             </p>
@@ -765,9 +767,9 @@ export const AiPrivacyGovernanceTab: React.FC<AiPrivacyGovernanceTabProps> = ({
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-400 uppercase font-bold text-[10px]">
-                <th className="py-2.5 px-3">Timestamp</th>
-                <th className="py-2.5 px-3">Consent Action</th>
-                <th className="py-2.5 px-3">Scope / Details</th>
+                <th className="py-2.5 px-3">{t('ai.privacy.timestamp')}</th>
+                <th className="py-2.5 px-3">{t('ai.privacy.consentAction')}</th>
+                <th className="py-2.5 px-3">{t('ai.privacy.scopeDetails')}</th>
                 <th className="py-2.5 px-3">Version</th>
                 <th className="py-2.5 px-3 text-right">IP Hash</th>
               </tr>
@@ -810,7 +812,7 @@ export const AiPrivacyGovernanceTab: React.FC<AiPrivacyGovernanceTabProps> = ({
 
             <div className="space-y-3 text-xs">
               <div className="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 space-y-2">
-                <span className="font-bold text-slate-900 dark:text-white block">Purge Scope Selection:</span>
+                <span className="font-bold text-slate-900 dark:text-white block">{t('ai.privacy.purgeScopeSelection')}</span>
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input
                     type="checkbox"
@@ -818,7 +820,7 @@ export const AiPrivacyGovernanceTab: React.FC<AiPrivacyGovernanceTabProps> = ({
                     onChange={e => setDeleteOptions({ ...deleteOptions, purgePrompts: e.target.checked })}
                     className="accent-rose-500"
                   />
-                  <span>Chat Stream & Prompt Histories</span>
+                  <span>{t('ai.privacy.chatPromptHistories')}</span>
                 </label>
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input
@@ -827,7 +829,7 @@ export const AiPrivacyGovernanceTab: React.FC<AiPrivacyGovernanceTabProps> = ({
                     onChange={e => setDeleteOptions({ ...deleteOptions, purgeSearch: e.target.checked })}
                     className="accent-rose-500"
                   />
-                  <span>Catalog Search Logs</span>
+                  <span>{t('ai.privacy.catalogSearchLogs')}</span>
                 </label>
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input
@@ -836,7 +838,7 @@ export const AiPrivacyGovernanceTab: React.FC<AiPrivacyGovernanceTabProps> = ({
                     onChange={e => setDeleteOptions({ ...deleteOptions, purgeEmbeddings: e.target.checked })}
                     className="accent-rose-500"
                   />
-                  <span>Semantic Vector Embeddings</span>
+                  <span>{t('ai.privacy.semanticEmbeddings')}</span>
                 </label>
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input
@@ -845,7 +847,7 @@ export const AiPrivacyGovernanceTab: React.FC<AiPrivacyGovernanceTabProps> = ({
                     onChange={e => setDeleteOptions({ ...deleteOptions, purgeTasteProfile: e.target.checked })}
                     className="accent-rose-500"
                   />
-                  <span>Personalization & Taste Profile</span>
+                  <span>{t('ai.privacy.personalizationTasteProfile')}</span>
                 </label>
               </div>
 
