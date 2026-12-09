@@ -48,7 +48,7 @@ import { resolveEducationInvoiceListScope } from './src/server/routes/educationI
 import { resolveEducationPaymentHistoryAccess } from './src/server/routes/educationPaymentHistoryAccess';
 import { canVerifyInstitutionAccreditation, resolveStudentVerificationAccess } from './src/server/routes/educationVerificationAccess';
 import { ProductRepository } from './src/server/db/repositories/ProductRepository';
-import { durableProductStorageEnabled, getDurableProduct, listDurableProducts, saveDurableProduct, updateDurableProductAvailability, reserveDurableProductStockBatch, softDeleteDurableProduct, deleteDurableProductBlob } from './src/server/services/DurableProductCatalog';
+import { durableProductStorageEnabled, getDurableProduct, listDurableProducts, saveDurableProduct, saveDurableProductIfUnchanged, updateDurableProductAvailability, reserveDurableProductStockBatch, softDeleteDurableProduct, deleteDurableProductBlob } from './src/server/services/DurableProductCatalog';
 import { durableOrderStorageEnabled, getDurableOrder, listDurableOrders, saveDurableOrder, createDurableOrderWithStockReservation, createDurableOrderWithIdempotency, markDurableOrderPaymentVerified, softDeleteDurableOrder } from './src/server/services/DurableOrderStore';
 import { durableVendorStorageEnabled, getDurableVendorApplication, getDurableVendorApplicationByIdentity, listDurableVendorApplications, saveDurableVendorApplication } from './src/server/services/DurableVendorApplicationStore';
 import { objectStorageEnabled, putObject, getObject, deleteObject, publicObjectUrl } from './src/server/services/ObjectStorage';
@@ -6407,6 +6407,6 @@ export { VendorApplicationRepository } from './src/server/db/repositories/Vendor
 export default app;
 
 
-export { durableProductStorageEnabled, getDurableProduct, listDurableProducts, saveDurableProduct, updateDurableProductAvailability, reserveDurableProductStockBatch, softDeleteDurableProduct, deleteDurableProductBlob };
+export { durableProductStorageEnabled, getDurableProduct, listDurableProducts, saveDurableProduct, saveDurableProductIfUnchanged, updateDurableProductAvailability, reserveDurableProductStockBatch, softDeleteDurableProduct, deleteDurableProductBlob };
 export { durableOrderStorageEnabled, getDurableOrder, listDurableOrders, saveDurableOrder, createDurableOrderWithStockReservation, createDurableOrderWithIdempotency, markDurableOrderPaymentVerified, softDeleteDurableOrder };
 export { durableVendorStorageEnabled, getDurableVendorApplication, getDurableVendorApplicationByIdentity, listDurableVendorApplications, saveDurableVendorApplication };
