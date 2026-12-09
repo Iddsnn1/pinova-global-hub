@@ -259,7 +259,7 @@ export const GovernmentDiscovery: React.FC<GovernmentDiscoveryProps> = ({
           onCountryChange={handleCountrySelect}
           onStateChange={handleStateSelect}
           showStateSelector={true}
-          stateLabel="State / Region / Province"
+          stateLabel={t('location.stateRegion')}
         />
 
         {/* Agency Search & Jurisdiction Buttons */}
