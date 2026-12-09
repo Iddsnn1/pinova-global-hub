@@ -763,7 +763,7 @@ export const TransportDiscovery: React.FC<TransportDiscoveryProps> = ({
           <div>
             <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1 flex items-center gap-1">
               <Users className="w-3.5 h-3.5 text-purple-500" />
-              Passengers
+              {t('transport.passengers')}
             </label>
             <select
               value={adults}
