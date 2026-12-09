@@ -1611,12 +1611,12 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
                 className="bg-slate-950 border border-slate-800 text-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold focus:outline-none"
               >
                 <option value="ALL">{t('admin.ha.allAccountTypes')}</option>
-                <option value="Buyer">Buyer</option>
-                <option value="Seller">Seller</option>
-                <option value="Business">Business</option>
-                <option value="Merchant">Merchant</option>
-                <option value="Administrator">Administrator</option>
-                <option value="Staff">Staff</option>
+                <option value="Buyer">{t('admin.extra.buyerRole')}</option>
+                <option value="Seller">{t('admin.extra.sellerRole')}</option>
+                <option value="Business">{t('admin.extra.businessRole')}</option>
+                <option value="Merchant">{t('admin.extra.merchantRole')}</option>
+                <option value="Administrator">{t('admin.extra.administratorRole')}</option>
+                <option value="Staff">{t('admin.extra.staffRole')}</option>
               </select>
 
               <select
@@ -2313,7 +2313,7 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
               <Scale className="w-5 h-5 text-amber-400" />
               <h3 className="font-bold text-white text-sm">{t('admin.extra.assignDisputeModerator')}</h3>
             </div>
-            <p className="text-xs text-slate-400">Case ID: <span className="text-white font-bold">{selectedDisputeForAssign.id}</span></p>
+            <p className="text-xs text-slate-400">{t('admin.extra.caseId')} <span className="text-white font-bold">{selectedDisputeForAssign.id}</span></p>
 
             <div className="space-y-1">
               <label className="text-[11px] font-bold text-slate-300">{t('admin.extra.selectStaffModerator')}</label>
@@ -2358,7 +2358,7 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
 
             <div className="p-3 rounded-2xl bg-slate-950 border border-slate-800 space-y-1 text-xs">
               <div className="flex justify-between">
-                <span className="text-slate-400">Case ID:</span>
+                <span className="text-slate-400">{t('admin.extra.caseId')}</span>
                 <span className="font-bold text-white">{selectedDisputeForDecision.id}</span>
               </div>
               <div className="flex justify-between">
@@ -2378,10 +2378,10 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
                 onChange={(e) => setDisputeDecisionStatus(e.target.value)}
                 className="w-full bg-slate-950 border border-slate-800 text-white rounded-xl p-3 text-xs font-bold"
               >
-                <option value="RESOLVED_BUYER_REFUND">Resolve & Trigger Buyer Escrow Refund</option>
-                <option value="RESOLVED_SELLER_RELEASE">Resolve & Release Escrow Funds to Seller</option>
-                <option value="AWAITING_EVIDENCE">Request Additional Dispute Evidence</option>
-                <option value="DISMISSED">Dismiss Dispute Claim</option>
+                <option value="RESOLVED_BUYER_REFUND">{t('admin.extra.resolveBuyerRefund')}</option>
+                <option value="RESOLVED_SELLER_RELEASE">{t('admin.extra.resolveSellerRelease')}</option>
+                <option value="AWAITING_EVIDENCE">{t('admin.extra.requestDisputeEvidence')}</option>
+                <option value="DISMISSED">{t('admin.extra.dismissDispute')}</option>
               </select>
             </div>
 
