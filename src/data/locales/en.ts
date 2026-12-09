@@ -2537,4 +2537,6 @@ export const enDictionary: TranslationDictionary = {
   'ai.model.p99Latency': "p99 Latency:",
   'ai.model.modelExample': "e.g. Gemini 3.7 Flash Pro",
   'ai.model.versionExample': "e.g. v3.7.0",
+  'developer.slaCommitmentDescription': "Exceeds target 99.90% SLA commitment across 6 endpoints.",
+  'developer.noMajorOutages': "Zero catastrophic outage incidents recorded in 30 days.",
 };
