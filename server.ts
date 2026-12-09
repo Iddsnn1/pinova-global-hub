@@ -2851,13 +2851,13 @@ const handleVerifyPayment = async (req: express.Request, res: express.Response) 
 type PiServerNetwork = 'SANDBOX' | 'MAINNET';
 
 /**
- * Resolve the Pi network from server-only deployment configuration.
- * Explicit variables must agree; host-based fallback is used only when none exist.
+ * Resolve the Pi network from explicit server/deployment configuration only.
+ * Missing or conflicting configuration fails closed; request Host is not a
+ * payment-network authority.
  */
 const resolvePiServerNetwork = (
-  req: express.Request
+  _req: express.Request
 ): { network: PiServerNetwork; sandbox: boolean } | null => {
-  const host = (req.get('host') || '').toLowerCase().split(':')[0].trim();
   const candidates: PiServerNetwork[] = [];
 
   const configuredNetwork = String(process.env.PI_NETWORK || '').trim().toLowerCase();
@@ -2892,12 +2892,11 @@ const resolvePiServerNetwork = (
 
   if (candidates.some((candidate) => candidate !== candidates[0])) return null;
 
-  const network = candidates[0] || (
-    host === 'iddsnn.com' || host === 'www.iddsnn.com'
-      ? 'MAINNET'
-      : 'SANDBOX'
-  );
+  // Never infer a payment network from Host or URL. If no explicit
+  // deployment variable is configured, disable payment configuration.
+  if (candidates.length === 0) return null;
 
+  const network = candidates[0];
   return { network, sandbox: network === 'SANDBOX' };
 };
 
