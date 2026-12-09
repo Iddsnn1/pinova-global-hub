@@ -2891,15 +2891,30 @@ const handleGetPaymentConfig = (req: express.Request, res: express.Response) => 
   });
 };
 
-app.post(['/api/v2/payments/approve', '/api/pi-payment/approve', '/api/v1/pi-payment/approve'], paymentRateLimiter, handleApprovePayment);
-app.post(['/api/v2/payments/complete', '/api/pi-payment/complete', '/api/v1/pi-payment/complete'], paymentRateLimiter, handleCompletePayment);
-app.post(['/api/v2/payments/incomplete', '/api/pi-payment/incomplete', '/api/v1/pi-payment/incomplete'], paymentRateLimiter, handleIncompletePayment);
-app.post(['/api/v2/payments/cancel', '/api/pi-payment/cancel', '/api/v1/pi-payment/cancel'], paymentRateLimiter, handleCancelPayment);
-app.get(['/api/v2/payments/verify/:paymentId', '/api/pi-payment/verify/:paymentId', '/api/v2/pi/payments/verify', '/api/v2/payments/verify', '/api/pi-payment/verify'], paymentRateLimiter, handleVerifyPayment);
+// All Pi payment operations must fail closed when deployment network configuration
+// is missing, invalid, or conflicting. The config endpoint performs the same check
+// itself so diagnostics can return a structured 503 response.
+const requirePiNetworkConfiguration: express.RequestHandler = (_req, res, next) => {
+  if (!resolvePiServerNetworkConfig(process.env)) {
+    res.status(503).json({
+      success: false,
+      error: 'PI_NETWORK_CONFIGURATION_INVALID',
+      message: 'Pi network deployment variables are missing or conflicting. Payment operations are disabled until the environment is corrected.'
+    });
+    return;
+  }
+  next();
+};
+
+app.post(['/api/v2/payments/approve', '/api/pi-payment/approve', '/api/v1/pi-payment/approve'], paymentRateLimiter, requirePiNetworkConfiguration, handleApprovePayment);
+app.post(['/api/v2/payments/complete', '/api/pi-payment/complete', '/api/v1/pi-payment/complete'], paymentRateLimiter, requirePiNetworkConfiguration, handleCompletePayment);
+app.post(['/api/v2/payments/incomplete', '/api/pi-payment/incomplete', '/api/v1/pi-payment/incomplete'], paymentRateLimiter, requirePiNetworkConfiguration, handleIncompletePayment);
+app.post(['/api/v2/payments/cancel', '/api/pi-payment/cancel', '/api/v1/pi-payment/cancel'], paymentRateLimiter, requirePiNetworkConfiguration, handleCancelPayment);
+app.get(['/api/v2/payments/verify/:paymentId', '/api/pi-payment/verify/:paymentId', '/api/v2/pi/payments/verify', '/api/v2/payments/verify', '/api/pi-payment/verify'], paymentRateLimiter, requirePiNetworkConfiguration, handleVerifyPayment);
 app.get(['/api/v2/payments/config', '/api/pi-payment/config', '/api/v2/pi/config', '/api/v2/pi/diagnostic', '/api/pi/diagnostic'], handleGetPaymentConfig);
 
 // Server-side Utility Fulfillment & Verification Endpoint
-app.post('/api/v2/utility/fulfill', paymentRateLimiter, async (req, res) => {
+app.post('/api/v2/utility/fulfill', paymentRateLimiter, requirePiNetworkConfiguration, async (req, res) => {
   const { paymentId, txid, category, country, countryCode, providerId, accountNumber, fiatAmount, fiatCurrency, piAmount, packageName, idempotencyKey } = req.body;
   const fxQuoteToken = req.body?.fxQuoteToken ?? req.body?.metadata?.fxQuoteToken;
 
