@@ -2468,4 +2468,10 @@ export const enDictionary: TranslationDictionary = {
   'ai.model.reviewerName': "Reviewer Sign-Off Name:",
   'ai.model.auditNotes': "Justification / Audit Notes:",
   'ai.model.auditPlaceholder': "Provide approval reasoning or rejection grounds...",
+  'ai.model.rollbackDescription': "Instantly revert active production routing to last stable build",
+  'ai.model.requestedBy': "Requested By:",
+  'ai.model.reviewedBy': "Reviewed By:",
+  'ai.model.status': "Status",
+  'ai.model.sunsetDateTarget': "Sunset Date Target:",
+  'ai.model.trafficRerouteTarget': "Automated Traffic Reroute Target:",
 };
