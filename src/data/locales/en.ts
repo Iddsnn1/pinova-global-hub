@@ -2488,4 +2488,5 @@ export const enDictionary: TranslationDictionary = {
   'ai.privacy.typeDelete': "Type",
   'ai.privacy.toConfirm': "to confirm:",
   'ai.privacy.typeDeletePlaceholder': "Type DELETE",
+  'ai.model.rollbackDescriptionSuffix': "with zero downtime, instant system alerts, and append-only audit logs.",
 };
