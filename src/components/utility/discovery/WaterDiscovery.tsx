@@ -271,13 +271,13 @@ export const WaterDiscovery: React.FC<WaterDiscoveryProps> = ({
             </div>
             <div>
               <h3 className="text-base font-bold text-white flex items-center gap-2">
-                Municipal & Regional Water Discovery
+                {t('water.discoveryTitle')}
                 <span className="text-[10px] font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 px-2 py-0.5 rounded-full">
-                  Verified Gateways
+                  {t('water.verifiedGateways')}
                 </span>
               </h3>
               <p className="text-xs text-slate-300 mt-0.5">
-                Location-aware discovery for municipal water utilities, prepaid meters, and bill settlements.
+                {t('water.discoveryDescription')}
               </p>
             </div>
           </div>
@@ -376,14 +376,14 @@ export const WaterDiscovery: React.FC<WaterDiscoveryProps> = ({
                     </div>
                     <span className="text-[11px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2.5 py-1 rounded-full font-semibold flex items-center gap-1">
                       <CheckCircle2 className="w-3 h-3" />
-                      Active Gateway
+                      {t('water.activeGateway')}
                     </span>
                   </div>
 
                   {/* Available Service Options — Interactive Selection Controls */}
                   <div>
                     <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">
-                      Select Water Service Type:
+                      {t('water.selectServiceType')}
                     </label>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {defaultDesigs.map((desig) => {
@@ -423,14 +423,14 @@ export const WaterDiscovery: React.FC<WaterDiscoveryProps> = ({
             </div>
             <div>
               <h5 className="text-sm font-bold text-amber-300">
-                No Verified Digital Water Gateway
+                {t('water.noVerifiedGateway')}
               </h5>
               <p className="text-xs text-slate-300 mt-1 max-w-md mx-auto leading-relaxed">
                 {discoveryResult.statusMessage}
               </p>
             </div>
             <p className="text-[11px] text-slate-400 italic">
-              Try selecting "All States / Regions" or picking a major metropolis (e.g. Dubai, Abu Dhabi, Lagos State, or Greater Accra).
+              {t('water.noGatewayHint')}
             </p>
           </div>
         )}
@@ -446,14 +446,14 @@ export const WaterDiscovery: React.FC<WaterDiscoveryProps> = ({
             <div>
               <h4 className="text-xs font-bold text-cyan-400 uppercase tracking-wider flex items-center gap-2">
                 <FileCheck className="w-4 h-4" />
-                Step 2: Water Account & Settlement Details
+                {t('water.stepTwo')}
               </h4>
               <p className="text-xs text-slate-300 mt-0.5">
                 {selectedProvider.name} &bull; <span className="text-cyan-300 font-semibold">{selectedWaterService}</span>
               </p>
             </div>
             <span className="text-[10px] bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 px-2 py-0.5 rounded-full font-semibold">
-              Direct Gateway
+              {t('water.directGateway')}
             </span>
           </div>
 
@@ -461,7 +461,7 @@ export const WaterDiscovery: React.FC<WaterDiscoveryProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <label className="block text-xs font-semibold text-slate-300">
-                {selectedProvider.accountLabel || 'Municipal Meter / Account Number'} <span className="text-cyan-400">*</span>
+                {selectedProvider.accountLabel || t('water.accountNumberLabel')} <span className="text-cyan-400">*</span>
               </label>
               <input
                 id="water-meter-input"
@@ -471,21 +471,21 @@ export const WaterDiscovery: React.FC<WaterDiscoveryProps> = ({
                   setAccountNumber(e.target.value);
                   setIsAccountVerified(false);
                 }}
-                placeholder={selectedProvider.accountPlaceholder || 'e.g. 209-4819-204 or MTR-99201'}
+                placeholder={selectedProvider.accountPlaceholder || t('water.accountNumberPlaceholder')}
                 className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white placeholder-slate-500 focus:ring-2 focus:ring-cyan-500/50"
               />
             </div>
 
             <div className="space-y-1.5">
               <label className="block text-xs font-semibold text-slate-300">
-                Resident / Account Holder Name
+                {t('water.accountHolderName')}
               </label>
               <input
                 id="water-customer-name-input"
                 type="text"
                 value={customerName}
                 onChange={(e) => setCustomerName(e.target.value)}
-                placeholder="e.g. Mohammed Al Mansoori"
+                placeholder={t('water.accountHolderPlaceholder')}
                 className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white placeholder-slate-500 focus:ring-2 focus:ring-cyan-500/50"
               />
             </div>
@@ -494,7 +494,7 @@ export const WaterDiscovery: React.FC<WaterDiscoveryProps> = ({
           {/* Amount / Package Selection */}
           <div className="space-y-2 pt-1 border-t border-slate-800">
             <label className="block text-xs font-semibold text-slate-300">
-              Select Settlement / Top-up Amount
+              {t('water.settlementAmount')}
             </label>
 
             {selectedProvider.packages && selectedProvider.packages.length > 0 ? (
