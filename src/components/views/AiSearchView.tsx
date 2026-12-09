@@ -772,9 +772,9 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
   // SUB-TAB 3: INVENTORY INTELLIGENCE STATE
   // ----------------------------------------------------
   const [inventoryItems] = useState([
-    { id: 'inv-1', title: 'Pioneer Phone 15 Pro', stock: 4, velocityPerDay: 3.2, leadTimeDays: 7, suggestedReorder: 25, alertType: 'Low Stock Prediction' },
-    { id: 'inv-2', title: 'Wireless ANC Earbuds', stock: 180, velocityPerDay: 0.5, leadTimeDays: 14, suggestedReorder: 0, alertType: 'Overstock Alert' },
-    { id: 'inv-3', title: 'Crypto Hardware Wallet v2', stock: 12, velocityPerDay: 2.1, leadTimeDays: 5, suggestedReorder: 30, alertType: 'Reorder Recommended' },
+    { id: 'inv-1', title: 'Pioneer Phone 15 Pro', stock: 4, velocityPerDay: 3.2, leadTimeDays: 7, suggestedReorder: 25, alertType: t('ai.extra.lowStockPrediction') },
+    { id: 'inv-2', title: 'Wireless ANC Earbuds', stock: 180, velocityPerDay: 0.5, leadTimeDays: 14, suggestedReorder: 0, alertType: t('ai.extra.overstockAlert') },
+    { id: 'inv-3', title: 'Crypto Hardware Wallet v2', stock: 12, velocityPerDay: 2.1, leadTimeDays: 5, suggestedReorder: 30, alertType: t('ai.extra.reorderRecommended') },
     { id: 'inv-4', title: 'Solar Power Bank 20000mAh', stock: 45, velocityPerDay: 1.8, leadTimeDays: 10, suggestedReorder: 0, alertType: 'Optimal Inventory' }
   ]);
 
@@ -2203,8 +2203,8 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
       {activeTab === 'inventory_intelligence' && (
         <div id="ai-inventory-workspace" className="space-y-6 scroll-mt-24">
           <WorkspaceHeader
-            title="AI Inventory Intelligence & Demand Forecasting Suite"
-            subtitle="Predictive restock modeling, inventory velocity forecasting, SKU safety stock calculations, and warehouse telemetry."
+            title={t('ai.extra.inventorySuiteTitle')}
+            subtitle={t('ai.extra.inventorySuiteSubtitle')}
             icon={Package}
             serviceNumber="Service 4"
             actionName="Inventory Intelligence"
@@ -2218,16 +2218,16 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                     Service 4
                   </span>
                   <h3 className="font-black text-sm text-slate-900 dark:text-white flex items-center gap-2">
-                    <Package className="w-5 h-5 text-purple-600" /> Stock Velocity & Predictive Reorder Engine
+                    <Package className="w-5 h-5 text-purple-600" /> {t('ai.extra.stockVelocityEngine')}
                   </h3>
                 </div>
                 <p className="text-xs text-slate-500 mt-1">
-                  Predictive low stock alerts, overstock warnings, velocity tracking, and warehouse reorder advice.
+                  {t('ai.extra.stockVelocityDescription')}
                 </p>
               </div>
 
               <div className="text-xs font-bold text-amber-500 bg-amber-500/10 px-3 py-1.5 rounded-xl border border-amber-500/20">
-                Automated Stock Alerts Active
+                {t('ai.extra.stockAlertsActive')}
               </div>
             </div>
 
@@ -2235,7 +2235,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
             <div className="p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed flex items-start gap-2">
               <Info className="w-4 h-4 text-purple-500 shrink-0 mt-0.5" />
               <span>
-                <strong>Inventory Governance Disclaimer:</strong> AI demand forecasts and warehouse reorder calculations provide operational guidance only. Final purchasing, restocking, and inventory decisions rest entirely with store administrators and merchants.
+                <strong>{t('ai.extra.inventoryGovernanceDisclaimerTitle')}:</strong> {t('ai.extra.inventoryGovernanceDisclaimer')}
               </span>
             </div>
 
@@ -2259,14 +2259,14 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                   </div>
 
                   <div className="grid grid-cols-3 gap-2 text-[11px] font-medium text-slate-500">
-                    <div>Current Stock: <span className="font-bold text-slate-900 dark:text-white block">{item.stock} units</span></div>
-                    <div>Sales Velocity: <span className="font-bold text-slate-900 dark:text-white block">{item.velocityPerDay}/day</span></div>
-                    <div>Lead Time: <span className="font-bold text-slate-900 dark:text-white block">{item.leadTimeDays} days</span></div>
+                    <div>{t('ai.extra.currentStock')}: <span className="font-bold text-slate-900 dark:text-white block">{item.stock} units</span></div>
+                    <div>{t('ai.extra.salesVelocity')}: <span className="font-bold text-slate-900 dark:text-white block">{item.velocityPerDay}/day</span></div>
+                    <div>{t('ai.extra.leadTime')}: <span className="font-bold text-slate-900 dark:text-white block">{item.leadTimeDays} days</span></div>
                   </div>
 
                   {item.suggestedReorder > 0 && (
                     <div className="p-2.5 rounded-xl bg-purple-500/10 border border-purple-500/20 text-purple-700 dark:text-purple-300 text-[11px] font-semibold flex items-center justify-between">
-                      <span>AI Reorder Advisory: Restock {item.suggestedReorder} units</span>
+                      <span>{t('ai.extra.reorderAdvisory')}: {t('ai.extra.restock')} {item.suggestedReorder} {t('ai.extra.units')}</span>
                       <button
                         onClick={() => {
                           setNoticeMessage(`Reorder advisory submitted for approval: +${item.suggestedReorder} units of ${item.title}`);
@@ -2274,7 +2274,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                         }}
                         className="px-2 py-1 bg-purple-600 hover:bg-purple-500 text-white text-[10px] font-bold rounded-lg"
                       >
-                        Approve Reorder
+                        {t('ai.extra.approveReorder')}
                       </button>
                     </div>
                   )}
@@ -2304,8 +2304,8 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
       {activeTab === 'smart_automation' && (
         <div id="ai-fraud-translation-workspace" className="space-y-6 scroll-mt-24">
           <WorkspaceHeader
-            title="AI Fraud Detection, Policy Moderation & Translation Suite"
-            subtitle="Automated phishing scanning, policy moderation, heuristic risk scoring, and multilingual neural translation."
+            title={t('ai.extra.fraudTranslationTitle')}
+            subtitle={t('ai.extra.fraudTranslationSubtitle')}
             icon={ShieldCheck}
             serviceNumber="Service 5"
             actionName="Fraud & Translation"
@@ -2317,14 +2317,14 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
             <div className="lg:col-span-6 p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="font-black text-sm text-slate-900 dark:text-white flex items-center gap-2">
-                  <ShieldCheck className="w-5 h-5 text-purple-600" /> Automated Policy Moderation Engine
+                  <ShieldCheck className="w-5 h-5 text-purple-600" /> {t('ai.extra.policyModerationEngine')}
                 </h3>
                 <span className="px-2 py-0.5 rounded-md bg-purple-600 text-white text-[10px] font-black uppercase">
                   Service 5
                 </span>
               </div>
               <p className="text-xs text-slate-500">
-                Scans user comments, product listings, and messages for phishing, seed phrase scams, or inappropriate language.
+                {t('ai.extra.policyModerationDescription')}
               </p>
 
               <div className="space-y-3 text-xs">
@@ -2333,7 +2333,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                   rows={3}
                   value={moderationTextInput}
                   onChange={(e) => setModerationTextInput(e.target.value)}
-                  placeholder="Paste text to moderate..."
+                  placeholder={t('ai.extra.moderationPlaceholder')}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-medium focus:ring-2 focus:ring-purple-500 focus:outline-none"
                 />
 
@@ -2343,7 +2343,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                   className="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs rounded-xl flex items-center gap-2 shadow-md shadow-purple-600/20"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${isModerating ? 'animate-spin' : ''}`} />
-                  {isModerating ? 'Scanning Policy...' : 'Run Moderation Scan'}
+                  {isModerating ? t('ai.extra.scanningPolicy') : t('ai.extra.runModerationScan')}
                 </button>
               </div>
 
@@ -2354,13 +2354,13 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                     : 'bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-300'
                 }`}>
                   <div className="flex items-center justify-between font-bold">
-                    <span>Status: {moderationResult.isApproved ? 'APPROVED — Policy Compliant' : 'REJECTED — Policy Breach Flagged'}</span>
+                    <span>Status: {moderationResult.isApproved ? t('ai.extra.approvedPolicyCompliant') : t('ai.extra.rejectedPolicyBreach')}</span>
                     <span>Risk Score: {moderationResult.riskScore}/100</span>
                   </div>
                   <p className="text-[11px] leading-relaxed">{moderationResult.reasoning}</p>
                   {moderationResult.suggestedCorrection && (
                     <div className="text-[10px] font-semibold text-amber-500 pt-1">
-                      Action Required: {moderationResult.suggestedCorrection}
+                      {t('ai.extra.actionRequired')}: {moderationResult.suggestedCorrection}
                     </div>
                   )}
                   <AIExplainabilityFooter
@@ -2382,23 +2382,23 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
             {/* Smart Pricing & Fraud Risk Scoring */}
             <div className="lg:col-span-6 p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl space-y-4">
               <h3 className="font-black text-sm text-slate-900 dark:text-white flex items-center gap-2">
-                <TrendingUp className="w-5 h-5 text-indigo-500" /> Dynamic Smart Pricing & Fraud Risk Detection
+                <TrendingUp className="w-5 h-5 text-indigo-500" /> {t('ai.extra.smartPricingFraudDetection')}
               </h3>
               <p className="text-xs text-slate-500">
-                AI algorithm evaluating anomalous price drops, high volume spikes, and new seller risk parameters.
+                {t('ai.extra.smartPricingDescription')}
               </p>
 
               <div className="grid grid-cols-2 gap-3 text-xs">
                 <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-1">
-                  <span className="text-[10px] text-slate-400 font-bold uppercase">Item Price</span>
+                  <span className="text-[10px] text-slate-400 font-bold uppercase">{t('ai.extra.itemPrice')}</span>
                   <div className="font-black text-amber-500 text-base">{fraudRiskItem.pricePi} π</div>
-                  <span className="text-[10px] text-slate-400">Typical: {fraudRiskItem.typicalPricePi} π</span>
+                  <span className="text-[10px] text-slate-400">{t('ai.extra.typicalPrice')}: {fraudRiskItem.typicalPricePi} π</span>
                 </div>
 
                 <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-1">
-                  <span className="text-[10px] text-slate-400 font-bold uppercase">Seller Account Age</span>
-                  <div className="font-black text-slate-900 dark:text-white text-base">{fraudRiskItem.sellerAgeDays} Days</div>
-                  <span className="text-[10px] text-slate-400">24h Sales: {fraudRiskItem.salesVolume24h}</span>
+                  <span className="text-[10px] text-slate-400 font-bold uppercase">{t('ai.extra.sellerAccountAge')}</span>
+                  <div className="font-black text-slate-900 dark:text-white text-base">{fraudRiskItem.sellerAgeDays} {t('ai.extra.days')}</div>
+                  <span className="text-[10px] text-slate-400">{t('ai.extra.sales24h')}: {fraudRiskItem.salesVolume24h}</span>
                 </div>
               </div>
 
@@ -2406,7 +2406,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                 onClick={handleAnalyzeFraudRisk}
                 className="w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-2"
               >
-                <Activity className="w-4 h-4" /> Run AI Risk Score Audit
+                <Activity className="w-4 h-4" /> {t('ai.extra.runRiskScoreAudit')}
               </button>
 
               {fraudAnalysis && (
@@ -2438,15 +2438,15 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
           {/* AI Multilingual Translation */}
           <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl space-y-4">
             <h3 className="font-black text-sm text-slate-900 dark:text-white flex items-center gap-2">
-              <Globe className="w-5 h-5 text-purple-600" /> AI Multilingual Translation Engine
+              <Globe className="w-5 h-5 text-purple-600" /> {t('ai.extra.multilingualTranslationEngine')}
             </h3>
             <p className="text-xs text-slate-500">
-              Translates product details, chat messages, reviews, and storefront descriptions into PiNova supported languages (Arabic, Chinese, French, Hausa, Spanish).
+              {t('ai.extra.multilingualTranslationDescription')}
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-12 gap-4 text-xs">
               <div className="md:col-span-8 space-y-2">
-                <label className="font-bold text-slate-700 dark:text-slate-300 block">Source Content (English):</label>
+                <label className="font-bold text-slate-700 dark:text-slate-300 block">{t('ai.extra.sourceContentEnglish')}:</label>
                 <textarea
                   rows={2}
                   value={translationText}
@@ -2456,7 +2456,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
               </div>
 
               <div className="md:col-span-4 space-y-2">
-                <label className="font-bold text-slate-700 dark:text-slate-300 block">Target Language:</label>
+                <label className="font-bold text-slate-700 dark:text-slate-300 block">{t('ai.extra.targetLanguage')}:</label>
                 <select
                   value={targetLang}
                   onChange={(e) => setTargetLang(e.target.value as any)}
@@ -2465,7 +2465,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                   <option value="fr">French (Français)</option>
                   <option value="ar">Arabic (العربية)</option>
                   <option value="zh">Chinese (中文)</option>
-                  <option value="ha">Hausa (Hausa)</option>
+                  <option value="ha">{t('ai.extra.hausaLanguage')}</option>
                   <option value="es">Spanish (Español)</option>
                 </select>
 
