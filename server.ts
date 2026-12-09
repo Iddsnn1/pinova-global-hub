@@ -35,6 +35,7 @@ import {
 import { createRateLimiter } from './src/server/auth/rateLimit';
 import { getNeonSql } from './src/server/db/NeonDatabase';
 import { AuditService } from './src/server/services/AuditService';
+import { resolvePiServerNetworkConfig } from './src/server/services/PiServerNetworkPolicy';
 import { EducationClassificationEngine } from './src/server/services/EducationClassificationEngine';
 import { StudentVerificationService } from './src/server/services/StudentVerificationService';
 import { getNigeriaAuthoritativeProviderForCapability } from './src/server/services/AuthoritativeEducationProviderRegistry';
@@ -2848,57 +2849,10 @@ const handleVerifyPayment = async (req: express.Request, res: express.Response) 
   }
 };
 
-type PiServerNetwork = 'SANDBOX' | 'MAINNET';
-
-/**
- * Resolve the Pi network from explicit server/deployment configuration only.
- * Missing or conflicting configuration fails closed; request Host is not a
- * payment-network authority.
- */
 const resolvePiServerNetwork = (
   _req: express.Request
-): { network: PiServerNetwork; sandbox: boolean } | null => {
-  const candidates: PiServerNetwork[] = [];
-
-  const configuredNetwork = String(process.env.PI_NETWORK || '').trim().toLowerCase();
-  if (configuredNetwork) {
-    if (['mainnet', 'production'].includes(configuredNetwork)) candidates.push('MAINNET');
-    else if (['testnet', 'sandbox'].includes(configuredNetwork)) candidates.push('SANDBOX');
-    else return null;
-  }
-
-  const sandboxMode = String(process.env.PI_SANDBOX_MODE || '').trim().toLowerCase();
-  if (sandboxMode) {
-    if (['false', '0'].includes(sandboxMode)) candidates.push('MAINNET');
-    else if (['true', '1'].includes(sandboxMode)) candidates.push('SANDBOX');
-    else return null;
-  }
-
-  // Backward compatibility for deployments that still set Vite client envs.
-  // Keep both client network flags aligned with server-side payment verification.
-  const legacyEnv = String(process.env.VITE_PI_ENV || '').trim().toLowerCase();
-  if (legacyEnv) {
-    if (['mainnet', 'production'].includes(legacyEnv)) candidates.push('MAINNET');
-    else if (['testnet', 'sandbox'].includes(legacyEnv)) candidates.push('SANDBOX');
-    else return null;
-  }
-
-  const legacySandbox = String(process.env.VITE_PI_SANDBOX || '').trim().toLowerCase();
-  if (legacySandbox) {
-    if (['false', '0'].includes(legacySandbox)) candidates.push('MAINNET');
-    else if (['true', '1'].includes(legacySandbox)) candidates.push('SANDBOX');
-    else return null;
-  }
-
-  if (candidates.some((candidate) => candidate !== candidates[0])) return null;
-
-  // Never infer a payment network from Host or URL. If no explicit
-  // deployment variable is configured, disable payment configuration.
-  if (candidates.length === 0) return null;
-
-  const network = candidates[0];
-  return { network, sandbox: network === 'SANDBOX' };
-};
+): { network: 'SANDBOX' | 'MAINNET'; sandbox: boolean } | null =>
+  resolvePiServerNetworkConfig(process.env);
 
 const handleGetPaymentConfig = (req: express.Request, res: express.Response) => {
   const piApiKey = (process.env.PI_API_KEY || process.env.PI_SERVER_KEY || '').trim();
