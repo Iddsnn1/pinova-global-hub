@@ -32,16 +32,16 @@ import { formatPiAmount, calculateAuthoritativePiAmount } from '../../../utils/f
 import { useTranslation } from '../../../context/LanguageContext';
 
 interface ElectricityDiscoveryProps {
-  providers  UtilityServiceProvider[];
-  selectedCountryCode  string;
-  initialState?  string;
-  piConversionConfig?  PiConversionConfig;
-  userBalancePi?  number;
-  buyerUsername?  string;
-  onCountryChange  (countryCode  string) => void;
-  onStateChange?  (state  string) => void;
-  onSelectElectricityService?  (provider  UtilityServiceProvider, serviceArea?  ElectricityServiceArea) => void;
-  onTransactionSuccess?  (receipt  UtilityTransactionReceipt) => void;
+  providers: UtilityServiceProvider[];
+  selectedCountryCode: string;
+  initialState?: string;
+  piConversionConfig?: PiConversionConfig;
+  userBalancePi?: number;
+  buyerUsername?: string;
+  onCountryChange: (countryCode: string) => void;
+  onStateChange?: (state: string) => void;
+  onSelectElectricityService?: (provider: UtilityServiceProvider, serviceArea?: ElectricityServiceArea) => void;
+  onTransactionSuccess?: (receipt: UtilityTransactionReceipt) => void;
 }
 
 /**
@@ -55,7 +55,7 @@ function maskMeterNumber(rawMeter: string): string {
   return `${start} •••• ${end}`;
 }
 
-export const ElectricityDiscovery  React.FC<ElectricityDiscoveryProps> = ({
+export const ElectricityDiscovery: React.FC<ElectricityDiscoveryProps> = ({
   providers,
   selectedCountryCode,
   initialState = '',
@@ -88,16 +88,16 @@ export const ElectricityDiscovery  React.FC<ElectricityDiscoveryProps> = ({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [generatedReceipt, setGeneratedReceipt] = useState<UtilityTransactionReceipt | null>(null);
 
-  // Conversion rate (Default GCV  1 Pi = $314,159 USD)
+  // Conversion rate (Default GCV: 1 Pi = $314,159 USD)
   const activeRate = piConversionConfig?.piRateUsd || 314159;
 
   // 1. Resolve Electricity Providers & Service Areas
   const electricityResolution = useMemo(() => {
     return resolveElectricityProviders(
       {
-        countryCode  selectedCountryCode,
-        state  selectedState,
-        serviceAreaId  selectedServiceAreaId
+        countryCode: selectedCountryCode,
+        state: selectedState,
+        serviceAreaId: selectedServiceAreaId
       },
       providers
     );
@@ -113,7 +113,7 @@ export const ElectricityDiscovery  React.FC<ElectricityDiscoveryProps> = ({
     setErrorMessage(null);
   }, [selectedCountryCode, initialState]);
 
-  // Auto-select single resolved provider if 1 1 match in region
+  // Auto-select single resolved provider if 1:1 match in region
   useEffect(() => {
     if (electricityResolution.isProviderResolved && electricityResolution.resolvedProvider) {
       setSelectedProvider(electricityResolution.resolvedProvider);
@@ -129,7 +129,7 @@ export const ElectricityDiscovery  React.FC<ElectricityDiscoveryProps> = ({
   }, [meterNumber, selectedCountryCode, selectedProvider?.id]);
 
   // Handle State Change
-  const handleStateSelect = (st  string) => {
+  const handleStateSelect = (st: string) => {
     setSelectedState(st);
     setSelectedServiceAreaId('');
     setMeterVerificationResult(null);
@@ -140,7 +140,7 @@ export const ElectricityDiscovery  React.FC<ElectricityDiscoveryProps> = ({
   };
 
   // Handle Service Area Selection
-  const handleServiceAreaSelect = (area  ElectricityServiceArea) => {
+  const handleServiceAreaSelect = (area: ElectricityServiceArea) => {
     setSelectedServiceAreaId(area.id);
     const matchingProv = providers.find((p) => p.id === area.providerId) || 
                          electricityResolution.availableProviders.find((p) => p.id === area.providerId);
@@ -164,12 +164,12 @@ export const ElectricityDiscovery  React.FC<ElectricityDiscoveryProps> = ({
 
     try {
       const result = await verifyElectricityMeter({
-        meterNumber  meterNumber.trim(),
+        meterNumber: meterNumber.trim(),
         meterType,
-        preliminaryProviderId  selectedProvider?.id,
-        countryCode  selectedCountryCode,
-        state  selectedState,
-        serviceAreaId  selectedServiceAreaId
+        preliminaryProviderId: selectedProvider?.id,
+        countryCode: selectedCountryCode,
+        state: selectedState,
+        serviceAreaId: selectedServiceAreaId
       });
 
       setMeterVerificationResult(result);
@@ -186,7 +186,7 @@ export const ElectricityDiscovery  React.FC<ElectricityDiscoveryProps> = ({
   };
 
   // Switch Provider in case of Mismatch
-  const handleAcceptMismatchSwitch = (targetProviderId  string) => {
+  const handleAcceptMismatchSwitch = (targetProviderId: string) => {
     const trueProvider = providers.find((p) => p.id === targetProviderId) ||
                          electricityResolution.availableProviders.find((p) => p.id === targetProviderId);
     if (trueProvider) {
@@ -201,8 +201,8 @@ export const ElectricityDiscovery  React.FC<ElectricityDiscoveryProps> = ({
   };
 
   // Calculate fiat and Pi amounts
-  const finalFiatAmount = selectedPackage ? selectedPackage.fiatPrice   (Number(customFiatAmount) || 0);
-  const calculatedPiAmount = finalFiatAmount > 0 ? calculateAuthoritativePiAmount(finalFiatAmount, activeRate)   0;
+  const finalFiatAmount = selectedPackage ? selectedPackage.fiatPrice : (Number(customFiatAmount) || 0);
+  const calculatedPiAmount = finalFiatAmount > 0 ? calculateAuthoritativePiAmount(finalFiatAmount, activeRate) : 0;
 
   // Handle Payment Settlement
   const handleProceedPayment = async () => {
@@ -227,7 +227,7 @@ export const ElectricityDiscovery  React.FC<ElectricityDiscoveryProps> = ({
     }
 
     if (userBalancePi < calculatedPiAmount) {
-      setErrorMessage(t('electricity.error.insufficientBalance', { required  formatPiAmount(calculatedPiAmount), available  formatPiAmount(userBalancePi) }));
+      setErrorMessage(t('electricity.error.insufficientBalance', { required: formatPiAmount(calculatedPiAmount), available: formatPiAmount(userBalancePi) }));
       return;
     }
 
@@ -237,19 +237,19 @@ export const ElectricityDiscovery  React.FC<ElectricityDiscoveryProps> = ({
     try {
       const memo = `Electricity ${selectedServicePlan} - ${selectedProvider.name} (Meter: ${meterNumber})`;
       const paymentResult = await createPiPayment({
-        amountPi  calculatedPiAmount,
+        amountPi: calculatedPiAmount,
         memo,
-        metadata  {
-          category  'electricity',
-          providerId  selectedProvider.id,
+        metadata: {
+          category: 'electricity',
+          providerId: selectedProvider.id,
           meterNumber,
-          serviceArea  electricityResolution.selectedServiceArea?.name || selectedState,
-          fiatAmount  finalFiatAmount
+          serviceArea: electricityResolution.selectedServiceArea?.name || selectedState,
+          fiatAmount: finalFiatAmount
         }
       });
 
       if (!paymentResult.success) {
-        throw new Error(paymentResult.message || t('electricity.error.paymentFailed'));
+        throw new Error(paymentResult.message || 'Payment execution failed on Pi Blockchain.');
       }
 
       // Generate 20-Digit Standard Electricity STS Token
@@ -258,25 +258,25 @@ export const ElectricityDiscovery  React.FC<ElectricityDiscoveryProps> = ({
         return `${seg()}-${seg()}-${seg()}-${seg()}-${seg()}`;
       };
 
-      const receipt  UtilityTransactionReceipt = {
-        transactionId  `TX-ELEC-${Date.now()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`,
-        piPaymentId  paymentResult.txid || `PI-PAY-${Date.now()}`,
-        piTxid  paymentResult.txid,
-        category  'electricity',
-        providerId  selectedProvider.id,
-        providerName  selectedProvider.name,
-        accountNumber  meterNumber,
-        accountName  meterVerificationResult?.customerName || `Meter Account #${meterNumber}`,
-        fiatAmount  finalFiatAmount,
-        fiatCurrency  'USD',
-        appliedPiRateUsd  activeRate,
-        piAmount  calculatedPiAmount,
-        packageName  selectedServicePlan,
-        tokenOrCode  generateStsToken(),
-        serialNumber  `STS-MTR-${Math.floor(10000000 + Math.random() * 90000000)}`,
-        status  'SUCCESS',
-        timestamp  new Date().toISOString(),
-        orderProtectionGuaranteed  true,
+      const receipt: UtilityTransactionReceipt = {
+        transactionId: `TX-ELEC-${Date.now()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`,
+        piPaymentId: paymentResult.txid || `PI-PAY-${Date.now()}`,
+        piTxid: paymentResult.txid,
+        category: 'electricity',
+        providerId: selectedProvider.id,
+        providerName: selectedProvider.name,
+        accountNumber: meterNumber,
+        accountName: meterVerificationResult?.customerName || `Meter Account #${meterNumber}`,
+        fiatAmount: finalFiatAmount,
+        fiatCurrency: 'USD',
+        appliedPiRateUsd: activeRate,
+        piAmount: calculatedPiAmount,
+        packageName: selectedServicePlan,
+        tokenOrCode: generateStsToken(),
+        serialNumber: `STS-MTR-${Math.floor(10000000 + Math.random() * 90000000)}`,
+        status: 'SUCCESS',
+        timestamp: new Date().toISOString(),
+        orderProtectionGuaranteed: true,
         buyerUsername
       };
 
@@ -284,8 +284,8 @@ export const ElectricityDiscovery  React.FC<ElectricityDiscoveryProps> = ({
       if (onTransactionSuccess) {
         onTransactionSuccess(receipt);
       }
-    } catch (err  any) {
-      setErrorMessage(err?.message || t('electricity.error.settlementFailed'));
+    } catch (err: any) {
+      setErrorMessage(err?.message || 'Payment settlement failed. Please try again.');
     } finally {
       setIsProcessingPayment(false);
     }
@@ -309,10 +309,10 @@ export const ElectricityDiscovery  React.FC<ElectricityDiscoveryProps> = ({
         <div className="flex items-center justify-between">
           <label className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
             <Building className="w-3.5 h-3.5 text-amber-400" />
-            {t('electricity.distributionAreas')}
+            Electricity Distribution & Service Areas
           </label>
           <span className="text-[11px] text-slate-400">
-            {electricityResolution.availableProviders.length} {t('electricity.providersIdentified')}
+            {electricityResolution.availableProviders.length} provider(s) identified
           </span>
         </div>
 
@@ -320,7 +320,7 @@ export const ElectricityDiscovery  React.FC<ElectricityDiscoveryProps> = ({
         <div className={`p-3 rounded-xl text-xs flex items-start gap-2.5 ${
           electricityResolution.availableProviders.length > 0
             ? 'bg-slate-900/80 border border-slate-800 text-slate-300'
-              'bg-amber-500/10 border border-amber-500/20 text-amber-300'
+            : 'bg-amber-500/10 border border-amber-500/20 text-amber-300'
         }`}>
           <Info className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
           <p className="leading-relaxed">{electricityResolution.statusMessage}</p>
@@ -330,9 +330,9 @@ export const ElectricityDiscovery  React.FC<ElectricityDiscoveryProps> = ({
         {electricityResolution.availableServiceAreas.length > 0 && (
           <div className="space-y-2">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-              {t('electricity.selectServiceArea')}
+              Select Specific Service Area / District:
             </span>
-            <div className="grid grid-cols-1 sm grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {electricityResolution.availableServiceAreas.map((area) => {
                 const isSelected = selectedServiceAreaId === area.id || 
                                   (!selectedServiceAreaId && area.isPrimary && selectedProvider?.id === area.providerId);
@@ -344,7 +344,7 @@ export const ElectricityDiscovery  React.FC<ElectricityDiscoveryProps> = ({
                     className={`p-3 rounded-xl text-left border transition-all flex flex-col justify-between gap-1.5 ${
                       isSelected
                         ? 'bg-amber-500/15 border-amber-500 text-white shadow-sm ring-1 ring-amber-500/30'
-                          'bg-slate-900/60 border-slate-800 text-slate-300 hover border-slate-700 hover bg-slate-900'
+                        : 'bg-slate-900/60 border-slate-800 text-slate-300 hover:border-slate-700 hover:bg-slate-900'
                     }`}
                   >
                     <div className="flex items-center justify-between w-full">
@@ -378,7 +378,7 @@ export const ElectricityDiscovery  React.FC<ElectricityDiscoveryProps> = ({
             <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
               {t('electricity.distributionCompany')}
             </span>
-            <div className="grid grid-cols-1 sm grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {electricityResolution.availableProviders.map((provider) => {
                 const isSelected = selectedProvider?.id === provider.id;
                 return (
@@ -392,7 +392,7 @@ export const ElectricityDiscovery  React.FC<ElectricityDiscoveryProps> = ({
                     className={`p-3.5 rounded-xl text-left border transition-all flex items-center gap-3 ${
                       isSelected
                         ? 'bg-purple-600/15 border-purple-500 text-white shadow-sm ring-1 ring-purple-500/30'
-                          'bg-slate-900/70 border-slate-800 text-slate-300 hover border-slate-700 hover bg-slate-900'
+                        : 'bg-slate-900/70 border-slate-800 text-slate-300 hover:border-slate-700 hover:bg-slate-900'
                     }`}
                   >
                     <img
@@ -429,11 +429,11 @@ export const ElectricityDiscovery  React.FC<ElectricityDiscoveryProps> = ({
             <Layers className="w-3.5 h-3.5 text-purple-400" />
             Service Plan / Payment Mode
           </label>
-          <div className="grid grid-cols-1 sm grid-cols-3 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             {[
-              { id  'prepaid', title  'Prepaid Token', subtitle  'Standard STS Meter Token', icon  Zap },
-              { id  'postpaid', title  'Postpaid Bill', subtitle  'Monthly Bill Settlement', icon  CheckCircle2 },
-              { id  'commercial', title  'Commercial / MD', subtitle  'Maximum Demand & Power', icon  Building }
+              { id: 'prepaid', title: 'Prepaid Token', subtitle: 'Standard STS Meter Token', icon: Zap },
+              { id: 'postpaid', title: 'Postpaid Bill', subtitle: 'Monthly Bill Settlement', icon: CheckCircle2 },
+              { id: 'commercial', title: 'Commercial / MD', subtitle: 'Maximum Demand & Power', icon: Building }
             ].map((plan) => {
               const isSelected = (plan.id === 'prepaid' && selectedServicePlan.includes('Prepaid')) ||
                                 (plan.id === 'postpaid' && selectedServicePlan.includes('Postpaid')) ||
@@ -457,10 +457,10 @@ export const ElectricityDiscovery  React.FC<ElectricityDiscoveryProps> = ({
                   className={`p-3 rounded-xl border text-left transition-all flex items-center gap-2.5 ${
                     isSelected
                       ? 'bg-purple-600/20 border-purple-500 text-white shadow-sm'
-                        'bg-slate-900/60 border-slate-800 text-slate-400 hover text-slate-200 hover bg-slate-900'
+                      : 'bg-slate-900/60 border-slate-800 text-slate-400 hover:text-slate-200 hover:bg-slate-900'
                   }`}
                 >
-                  <plan.icon className={`w-4 h-4 shrink-0 ${isSelected ? 'text-purple-400'   'text-slate-500'}`} />
+                  <plan.icon className={`w-4 h-4 shrink-0 ${isSelected ? 'text-purple-400' : 'text-slate-500'}`} />
                   <div>
                     <span className="text-xs font-bold block text-slate-100">{plan.title}</span>
                     <span className="text-[10px] text-slate-400">{plan.subtitle}</span>
@@ -478,7 +478,7 @@ export const ElectricityDiscovery  React.FC<ElectricityDiscoveryProps> = ({
           <div className="flex items-center justify-between">
             <label className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
               <CreditCard className="w-3.5 h-3.5 text-purple-400" />
-              {t('electricity.meterCustomerIdentifier')}
+              Meter / Customer Identifier
             </label>
             <span className="text-[10px] text-slate-400">{t('electricity.verificationSteps')}</span>
           </div>
@@ -493,7 +493,7 @@ export const ElectricityDiscovery  React.FC<ElectricityDiscoveryProps> = ({
                   setMeterVerificationResult(null);
                 }}
                 placeholder={selectedProvider.accountPlaceholder || t('electricity.meterPlaceholder')}
-                className="w-full bg-slate-950/80 border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-sm text-white font-mono placeholder text-slate-500 focus outline-none focus ring-2 focus ring-purple-500/50 focus border-purple-500 transition-all"
+                className="w-full bg-slate-950/80 border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-sm text-white font-mono placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 transition-all"
               />
               {meterNumber && (
                 <button
@@ -502,7 +502,7 @@ export const ElectricityDiscovery  React.FC<ElectricityDiscoveryProps> = ({
                     setMeterNumber('');
                     setMeterVerificationResult(null);
                   }}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover text-white"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -512,14 +512,14 @@ export const ElectricityDiscovery  React.FC<ElectricityDiscoveryProps> = ({
               type="button"
               onClick={handleVerifyMeter}
               disabled={isValidatingMeter || !meterNumber.trim() || meterNumber.trim().length < 5}
-              className="px-4 py-2.5 rounded-xl bg-purple-600 hover bg-purple-500 disabled opacity-50 text-white text-xs font-bold transition-all flex items-center gap-1.5 shrink-0 shadow-sm"
+              className="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 disabled:opacity-50 text-white text-xs font-bold transition-all flex items-center gap-1.5 shrink-0 shadow-sm"
             >
               {isValidatingMeter ? (
                 <>
                   <RefreshCw className="w-4 h-4 animate-spin" />
                   <span>{t('electricity.verifyingMeter')}</span>
                 </>
-              )   (
+              ) : (
                 <>
                   <ShieldCheck className="w-4 h-4" />
                   <span>{t('electricity.verify')}</span>
@@ -535,7 +535,7 @@ export const ElectricityDiscovery  React.FC<ElectricityDiscoveryProps> = ({
                 <Building className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                 <span>
                   <strong className="text-slate-200">{t('electricity.providerIdentified')}</strong> {likelyProviderInfo.providerName}
-                  {likelyProviderInfo.serviceAreaName ? ` (${likelyProviderInfo.serviceAreaName})`   ''}
+                  {likelyProviderInfo.serviceAreaName ? ` (${likelyProviderInfo.serviceAreaName})` : ''}
                 </span>
               </div>
               <span className="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400">{t('electricity.likelyProvider')}</span>
@@ -544,7 +544,7 @@ export const ElectricityDiscovery  React.FC<ElectricityDiscoveryProps> = ({
 
           {/* VERIFICATION STATE DISPLAY */}
 
-          {/* State  VERIFIED (Real provider confirmation with validated fields) */}
+          {/* State: VERIFIED (Real provider confirmation with validated fields) */}
           {meterVerificationResult?.status === 'VERIFIED' && meterVerificationResult.isCustomerVerified && (
             <div className="p-3.5 rounded-xl text-xs space-y-2.5 bg-emerald-500/10 border border-emerald-500/30 text-emerald-300">
               <div className="flex items-center justify-between">
@@ -557,7 +557,7 @@ export const ElectricityDiscovery  React.FC<ElectricityDiscoveryProps> = ({
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 sm grid-cols-2 gap-2 pt-1 border-t border-emerald-500/20 text-[11px]">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-emerald-500/20 text-[11px]">
                 {meterVerificationResult.customerName && (
                   <div>
                     <span className="text-emerald-400/80 font-medium">{t('electricity.customer')} </span>
@@ -577,13 +577,13 @@ export const ElectricityDiscovery  React.FC<ElectricityDiscoveryProps> = ({
                   <span className="text-emerald-100">{meterVerificationResult.accountStatus || t('electricity.activeEnabled')}</span>
                 </div>
                 {meterVerificationResult.customerAddress && (
-                  <div className="sm col-span-2">
+                  <div className="sm:col-span-2">
                     <span className="text-emerald-400/80 font-medium">{t('electricity.serviceAddress')} </span>
                     <span className="text-emerald-100">{meterVerificationResult.customerAddress}</span>
                   </div>
                 )}
                 {meterVerificationResult.outstandingDebtFiat !== undefined && meterVerificationResult.outstandingDebtFiat > 0 && (
-                  <div className="sm col-span-2 text-amber-300">
+                  <div className="sm:col-span-2 text-amber-300">
                     <span className="font-medium">{t('electricity.outstandingBalance')} </span>
                     <span className="font-bold">${meterVerificationResult.outstandingDebtFiat.toFixed(2)} USD</span>
                   </div>
@@ -592,7 +592,7 @@ export const ElectricityDiscovery  React.FC<ElectricityDiscoveryProps> = ({
             </div>
           )}
 
-          {/* State  MISMATCH (Selected provider differs from authoritative meter routing) */}
+          {/* State: MISMATCH (Selected provider differs from authoritative meter routing) */}
           {meterVerificationResult?.status === 'MISMATCH' && (
             <div className="p-3.5 rounded-xl text-xs space-y-2.5 bg-rose-500/10 border border-rose-500/30 text-rose-300">
               <div className="flex items-center gap-2 font-bold text-rose-200">
@@ -610,15 +610,15 @@ export const ElectricityDiscovery  React.FC<ElectricityDiscoveryProps> = ({
                 <button
                   type="button"
                   onClick={() => handleAcceptMismatchSwitch(meterVerificationResult.resolvedProviderId)}
-                  className="px-2.5 py-1 rounded bg-purple-600 hover bg-purple-500 text-white font-bold text-[10px] transition-colors"
+                  className="px-2.5 py-1 rounded bg-purple-600 hover:bg-purple-500 text-white font-bold text-[10px] transition-colors"
                 >
-                  {t('electricity.switchTo')} {meterVerificationResult.resolvedProviderName.split(' ')[0]}
+                  Switch to {meterVerificationResult.resolvedProviderName.split(' ')[0]}
                 </button>
               </div>
             </div>
           )}
 
-          {/* State  UNAVAILABLE / PROVIDER_IDENTIFIED (No fake data; clearly informs verification is required) */}
+          {/* State: UNAVAILABLE / PROVIDER_IDENTIFIED (No fake data; clearly informs verification is required) */}
           {meterVerificationResult?.status === 'UNAVAILABLE' && (
             <div className="p-3.5 rounded-xl text-xs space-y-2 bg-slate-950/80 border border-slate-700/80 text-slate-300">
               <div className="flex items-center justify-between">
@@ -640,7 +640,7 @@ export const ElectricityDiscovery  React.FC<ElectricityDiscoveryProps> = ({
             </div>
           )}
 
-          {/* State  INVALID */}
+          {/* State: INVALID */}
           {meterVerificationResult?.status === 'INVALID' && (
             <div className="p-3.5 rounded-xl text-xs space-y-1.5 bg-rose-500/10 border border-rose-500/20 text-rose-300">
               <div className="flex items-center gap-2 font-bold">
@@ -669,7 +669,7 @@ export const ElectricityDiscovery  React.FC<ElectricityDiscoveryProps> = ({
           </div>
 
           {/* Quick Presets */}
-          <div className="grid grid-cols-2 sm grid-cols-4 gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {[10, 25, 50, 100].map((amt) => {
               const isSelected = !selectedPackage && customFiatAmount === amt;
               return (
@@ -683,7 +683,7 @@ export const ElectricityDiscovery  React.FC<ElectricityDiscoveryProps> = ({
                   className={`p-2.5 rounded-xl border text-center transition-all ${
                     isSelected
                       ? 'bg-amber-500/20 border-amber-500 text-white font-bold'
-                        'bg-slate-900/60 border-slate-800 text-slate-300 hover border-slate-700'
+                      : 'bg-slate-900/60 border-slate-800 text-slate-300 hover:border-slate-700'
                   }`}
                 >
                   <div className="text-xs font-bold">${amt} USD</div>
@@ -705,10 +705,10 @@ export const ElectricityDiscovery  React.FC<ElectricityDiscoveryProps> = ({
               value={customFiatAmount}
               onChange={(e) => {
                 setSelectedPackage(null);
-                setCustomFiatAmount(e.target.value === '' ? ''   Number(e.target.value));
+                setCustomFiatAmount(e.target.value === '' ? '' : Number(e.target.value));
               }}
               placeholder={t('electricity.customUsdAmount')}
-              className="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl pl-8 pr-28 py-2.5 text-sm text-white focus outline-none focus ring-2 focus ring-amber-500/50 focus border-amber-500 transition-all font-semibold"
+              className="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl pl-8 pr-28 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-amber-500 transition-all font-semibold"
             />
             <div className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-amber-400">
               ≈ {calculatedPiAmount} π
@@ -775,7 +775,7 @@ export const ElectricityDiscovery  React.FC<ElectricityDiscoveryProps> = ({
               <span className="text-slate-300">
                 {meterVerificationResult?.tariffBand
                   ? meterVerificationResult.tariffBand
-                    t('electricity.tariffUnavailable')}
+                  : t('electricity.tariffUnavailable')}
               </span>
             </div>
             <div className="flex justify-between">
@@ -783,7 +783,7 @@ export const ElectricityDiscovery  React.FC<ElectricityDiscoveryProps> = ({
               <span className="text-slate-300">
                 {meterVerificationResult?.unitsPurchasable
                   ? `${meterVerificationResult.unitsPurchasable} kWh`
-                    t('electricity.deliveredAtToken')}
+                  : t('electricity.deliveredAtToken')}
               </span>
             </div>
             <div className="flex justify-between pt-2 border-t border-slate-800 font-bold text-sm">
@@ -796,14 +796,14 @@ export const ElectricityDiscovery  React.FC<ElectricityDiscoveryProps> = ({
             type="button"
             onClick={handleProceedPayment}
             disabled={isProcessingPayment || !meterNumber.trim() || finalFiatAmount <= 0 || meterVerificationResult?.status === 'MISMATCH'}
-            className="w-full mt-3 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-purple-600 hover from-amber-400 hover to-purple-500 disabled opacity-50 text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2"
+            className="w-full mt-3 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-purple-600 hover:from-amber-400 hover:to-purple-500 disabled:opacity-50 text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2"
           >
             {isProcessingPayment ? (
               <>
                 <RefreshCw className="w-4 h-4 animate-spin" />
                 <span>{t('electricity.processingSettlement')}</span>
               </>
-            )   (
+            ) : (
               <>
                 <Zap className="w-4 h-4" />
                 <span>{t('electricity.payGenerateToken', { amount: formatPiAmount(calculatedPiAmount) })}</span>
