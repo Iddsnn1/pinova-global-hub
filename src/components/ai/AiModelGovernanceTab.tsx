@@ -616,10 +616,10 @@ export const AiModelGovernanceTab: React.FC<AiModelGovernanceTabProps> = ({
               className="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-purple-500"
             />
             <div className="flex justify-between text-[10px] text-slate-400 font-bold">
-              <span>1% Canary Test</span>
-              <span>25% Ramp</span>
-              <span>50% Scale</span>
-              <span>100% Full Promotion</span>
+              <span>{t('ai.model.canaryTest1')}</span>
+              <span>{t('ai.model.canaryRamp25')}</span>
+              <span>{t('ai.model.canaryScale50')}</span>
+              <span>{t('ai.model.canaryFullPromotion')}</span>
             </div>
           </div>
 
