@@ -2097,7 +2097,7 @@ export const enDictionary: TranslationDictionary = {
   'electricity.deliveredAtToken': "Delivered at token generation (STS Standard)",
   'electricity.totalSettlement': "Total Settlement:",
   'electricity.processingSettlement': "Processing Pi Settlement...",
-  'electricity.payGenerateToken': "Pay {amount} π & Generate STS Token",
+  'electricity.payGenerateToken': "Pay {{amount}} π & Generate STS Token",
   'electricity.error.meterRequired': "Please enter your meter or account number to verify.",
   'electricity.error.verificationTimeout': "Verification timed out. Please double check meter digits and retry.",
   'electricity.error.providerRequired': "Please select a utility distribution provider.",
