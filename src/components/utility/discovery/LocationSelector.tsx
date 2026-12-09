@@ -180,7 +180,7 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
               onClick={() => setSearchQuery('')}
               className="text-purple-400 hover:underline text-[10px]"
             >
-              Clear Search
+              {t('location.clearSearch')}
             </button>
           </div>
           {filteredCountries.length === 0 ? (
