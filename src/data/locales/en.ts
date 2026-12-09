@@ -2402,4 +2402,12 @@ export const enDictionary: TranslationDictionary = {
   'ai.extra.tokens': "tokens",
   'ai.extra.modelVersionLifecycle': "AI Model Version Governance & Lifecycle Management",
   'ai.extra.modelVersionDescription': "Track model versions, compare performance metrics, schedule upgrades, and execute instant rollbacks with append-only audit logs.",
+  'ai.extra.tabSmartSearch': "AI Smart Search & Support",
+  'ai.extra.tabMerchantStudio': "AI Merchant & Marketing Studio",
+  'ai.extra.tabInventory': "AI Inventory Intelligence",
+  'ai.extra.tabFraudTranslation': "Fraud Detection & Translation",
+  'ai.extra.tabModelGovernance': "AI Model Governance",
+  'ai.extra.tabPrivacyGovernance': "AI Privacy Governance",
+  'ai.extra.tabProviderHealth': "Provider Registry & Health",
+  'ai.extra.tabAnalytics': "AI Analytics & Usage Metrics",
 };
