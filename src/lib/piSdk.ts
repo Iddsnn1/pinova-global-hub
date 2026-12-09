@@ -2075,7 +2075,7 @@ export class PiSdkManagerService {
   }
 
   public async initialize(
-    sandbox?: boolean
+    _sandbox?: boolean
   ): Promise<boolean> {
     const envConfig =
       getPiNetworkConfig();
@@ -2107,11 +2107,20 @@ export class PiSdkManagerService {
       return false;
     }
 
-    const resolvedSandbox =
-      typeof sandbox ===
-      'boolean'
-        ? sandbox
-        : envConfig.effectiveSandbox;
+    // The deployment configuration is the sole authority for Pi network.
+    // Ignore legacy caller-supplied sandbox arguments so no UI/module can
+    // switch a Preview build to Mainnet or Production build to Testnet.
+    const resolvedSandbox = envConfig.effectiveSandbox;
+
+    if (
+      typeof _sandbox === 'boolean' &&
+      _sandbox !== resolvedSandbox
+    ) {
+      logPiTrace(
+        '[Pi SDK] Ignored caller-supplied network override; deployment configuration remains authoritative.',
+        'warn'
+      );
+    }
 
     const resolvedNetwork:
       PiNetworkEnvironment =
