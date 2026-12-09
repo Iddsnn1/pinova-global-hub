@@ -2255,4 +2255,18 @@ export const enDictionary: TranslationDictionary = {
   'finance.extra.timeWindow': "Time Window",
   'finance.extra.category': "Category",
   'finance.extra.auditSearchPlaceholder': "Search audit logs...",
+  // AI Search interface translations
+  'ai.extra.active': "Active",
+  'ai.extra.personalization': "AI Personalization",
+  'ai.extra.budgetLimit': "Budget Limit",
+  'ai.extra.maxPiPlaceholder': "Max Pi (e.g. 50)",
+  'ai.extra.openUniversalSearch': "Open Universal Search",
+  'ai.extra.suggestedPrompts': "Suggested Prompts",
+  'ai.extra.buyingAdvice': "Buying Advice",
+  'ai.extra.browse': "Browse",
+  'ai.extra.paySettle': "Pay / Settle",
+  'ai.extra.searchingCatalog': "AI Commerce Engine querying global marketplace catalog...",
+  'ai.extra.execute': "Execute",
+  'ai.extra.recentSearches': "Recent Searches",
+  'ai.extra.supportPlaceholder': "Ask about returns, order status...",
 };
