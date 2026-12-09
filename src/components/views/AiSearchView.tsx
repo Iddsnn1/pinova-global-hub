@@ -2254,7 +2254,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                         ? 'bg-purple-500/10 text-purple-500 border-purple-500/30'
                         : 'bg-emerald-500/10 text-emerald-500 border-emerald-500/30'
                     }`}>
-                      {item.alertType}
+                      {item.alertType === 'Low Stock Prediction' ? t('ai.extra.lowStockPrediction') : item.alertType === 'Overstock Alert' ? t('ai.extra.overstockAlert') : item.alertType === 'Reorder Recommended' ? t('ai.extra.reorderRecommended') : item.alertType}
                     </span>
                   </div>
 
