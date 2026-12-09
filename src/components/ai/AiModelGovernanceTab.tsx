@@ -472,7 +472,7 @@ export const AiModelGovernanceTab: React.FC<AiModelGovernanceTabProps> = ({
             Emergency AI Model Rollback Center
           </h2>
           <p className="text-xs text-slate-300 max-w-2xl leading-relaxed">
-            Instantly revert active production routing to last stable build (<strong className="text-amber-300">Google Gemini 3.5 Pro v3.5.8</strong>) with zero downtime, instant system alerts, and append-only audit logs.
+            {t('ai.model.rollbackDescription')} (<strong className="text-amber-300">Google Gemini 3.5 Pro v3.5.8</strong>) with zero downtime, instant system alerts, and append-only audit logs.
           </p>
         </div>
 
@@ -532,8 +532,8 @@ export const AiModelGovernanceTab: React.FC<AiModelGovernanceTabProps> = ({
               </div>
 
               <div className="space-y-1 text-[11px] text-slate-500">
-                <div>Target Version: <span className="font-mono text-slate-900 dark:text-slate-200">{req.targetVersion}</span></div>
-                <div>Requested By: <strong>{req.requestedBy}</strong> ({req.requestDate})</div>
+                <div>{t('ai.model.targetVersion')} <span className="font-mono text-slate-900 dark:text-slate-200">{req.targetVersion}</span></div>
+                <div>{t('ai.model.requestedBy')} <strong>{req.requestedBy}</strong> ({req.requestDate})</div>
                 <div className="text-[10px] italic text-slate-600 dark:text-slate-400">"{req.justificationNotes}"</div>
               </div>
 
@@ -556,7 +556,7 @@ export const AiModelGovernanceTab: React.FC<AiModelGovernanceTabProps> = ({
 
               {req.status !== 'Pending_Review' && (
                 <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-1 text-[10px] text-slate-500">
-                  <div>Reviewed By: <strong className="text-slate-800 dark:text-slate-200">{req.reviewerName}</strong> ({req.reviewDate})</div>
+                  <div>{t('ai.model.reviewedBy')} <strong className="text-slate-800 dark:text-slate-200">{req.reviewerName}</strong> ({req.reviewDate})</div>
                   {req.reviewerNotes && <div>Notes: {req.reviewerNotes}</div>}
                   {req.signatureVerificationHash && (
                     <div className="font-mono text-[9px] text-purple-600 dark:text-purple-400 font-bold truncate">
@@ -704,7 +704,7 @@ export const AiModelGovernanceTab: React.FC<AiModelGovernanceTabProps> = ({
                 <th className="py-2.5 px-3">{t('ai.model.deployedAt')}</th>
                 <th className="py-2.5 px-3">{t('ai.model.modelNameVersion')}</th>
                 <th className="py-2.5 px-3">{t('ai.model.environmentTag')}</th>
-                <th className="py-2.5 px-3">Status</th>
+                <th className="py-2.5 px-3">{t('ai.model.status')}</th>
                 <th className="py-2.5 px-3">{t('ai.model.duration')}</th>
                 <th className="py-2.5 px-3">{t('ai.model.rollbackTarget')}</th>
                 <th className="py-2.5 px-3 text-right">{t('ai.model.deployedBy')}</th>
@@ -846,8 +846,8 @@ export const AiModelGovernanceTab: React.FC<AiModelGovernanceTabProps> = ({
               <p className="text-[11px] text-slate-500">{ret.notes}</p>
 
               <div className="space-y-1 text-[11px]">
-                <div>Sunset Date Target: <strong className="text-amber-500">{ret.scheduledSunsetDate}</strong></div>
-                <div>Automated Traffic Reroute Target: <strong className="text-purple-400">{ret.trafficRerouteTarget}</strong></div>
+                <div>{t('ai.model.sunsetDateTarget')} <strong className="text-amber-500">{ret.scheduledSunsetDate}</strong></div>
+                <div>{t('ai.model.trafficRerouteTarget')} <strong className="text-purple-400">{ret.trafficRerouteTarget}</strong></div>
                 <div>Graceful Broadcast Notice: {ret.gracefulNoticeSent ? 'Dispatched to API consumers' : 'Pending dispatch'}</div>
               </div>
 
