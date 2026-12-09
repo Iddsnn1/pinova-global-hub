@@ -72,7 +72,7 @@ export const EventsDiscovery: React.FC<EventsDiscoveryProps> = ({
   // Modal / Booking State
   const [selectedEventForBooking, setSelectedEventForBooking] = useState<GlobalEventItem | null>(null);
   const [selectedTier, setSelectedTier] = useState<EventTicketTier | null>(null);
-  const [ticketQuantity, setTicketQuantity] = useState(1);
+  const [ticket{t('events.quantity')}, setTicketQuantity] = useState(1);
   const [attendeeName, setAttendeeName] = useState('');
   const [attendeeEmail, setAttendeeEmail] = useState('');
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
@@ -433,7 +433,7 @@ export const EventsDiscovery: React.FC<EventsDiscoveryProps> = ({
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-400 text-slate-950 flex items-center gap-1">
                         <Sparkles className="w-3 h-3" />
-                        Featured Event
+                        {t('events.featuredEvent')}
                       </span>
                       <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-900/80 border border-purple-400/40 text-purple-200">
                         {featuredEvent.categoryLabel}
@@ -502,7 +502,7 @@ export const EventsDiscovery: React.FC<EventsDiscoveryProps> = ({
                 <span>{t('events.upcomingEvents', { count: filteredEvents.length })}</span>
               </h3>
               <span className="text-xs text-slate-500 font-bold">
-                Direct Pi Settlement
+                {t('events.directPiSettlement')}
               </span>
             </div>
 
@@ -647,7 +647,7 @@ export const EventsDiscovery: React.FC<EventsDiscoveryProps> = ({
                 onClick={() => setActiveTab('browse')}
                 className="px-4 py-2 rounded-xl bg-purple-600 text-white font-bold text-xs hover:bg-purple-500 shadow-sm"
               >
-                Browse Upcoming Events
+                {t('events.browseUpcoming')}
               </button>
             </div>
           ) : (
@@ -786,14 +786,14 @@ export const EventsDiscovery: React.FC<EventsDiscoveryProps> = ({
                       }}
                       className="px-5 py-2.5 bg-purple-600 hover:bg-purple-500 text-white font-extrabold rounded-xl text-xs"
                     >
-                      View in My Tickets
+                      {t('events.viewMyTickets')}
                     </button>
                     <button
                       type="button"
                       onClick={() => setSelectedEventForBooking(null)}
                       className="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-xl text-xs"
                     >
-                      Done
+                      {t('events.done')}
                     </button>
                   </div>
                 </div>
@@ -816,7 +816,7 @@ export const EventsDiscovery: React.FC<EventsDiscoveryProps> = ({
                   {/* Ticket Tier Selector */}
                   <div className="space-y-2">
                     <label className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-300">
-                      Select Ticket Tier / Access Pass
+                      {t('events.selectTicketTier')}
                     </label>
                     <div className="grid grid-cols-1 gap-2.5">
                       {selectedEventForBooking.ticketTiers.map((tier) => {
@@ -879,27 +879,27 @@ export const EventsDiscovery: React.FC<EventsDiscoveryProps> = ({
                         className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-slate-100"
                       >
                         {[1, 2, 3, 4, 5, 8, 10].map((num) => (
-                          <option key={num} value={num}>{num} {num === 1 ? 'Pass' : 'Passes'}</option>
+                          <option key={num} value={num}>{num} {num === 1 ? t('events.pass') : t('events.passes')}</option>
                         ))}
                       </select>
                     </div>
 
                     <div>
                       <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                        Attendee Full Name
+                        {t('events.attendeeFullName')}
                       </label>
                       <input
                         type="text"
                         value={attendeeName}
                         onChange={(e) => setAttendeeName(e.target.value)}
-                        placeholder="e.g. Alex Pioneer"
+                        placeholder={t('events.attendeeNamePlaceholder')}
                         className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-purple-500"
                       />
                     </div>
 
                     <div>
                       <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                        Attendee Email
+                        {t('events.attendeeEmail')}
                       </label>
                       <input
                         type="email"
