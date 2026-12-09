@@ -2586,4 +2586,10 @@ export const haDictionary: TranslationDictionary = {
   'admin.extra.resolveSellerRelease': "Warware Rikici kuma a Saki Kuɗin Escrow ga Mai Sayarwa",
   'admin.extra.requestDisputeEvidence': "Nemi Ƙarin Shaidar Rikici",
   'admin.extra.dismissDispute': "Yi Watsi da Ƙorafin Rikici",
+  'ai.model.canaryTest1': "Gwajin Canary na 1%",
+  'ai.model.canaryRamp25': "Ƙara Rabo zuwa 25%",
+  'ai.model.canaryScale50': "Faɗaɗa Amfani zuwa 50%",
+  'ai.model.canaryFullPromotion': "Cikakken Sanya Tsari zuwa 100%",
+  'ai.privacy.userOwned100': "Mallakar Mai Amfani 100%",
+  'ai.privacy.daysStorage': "Ajiya na Kwanaki {{days}}",
 };
