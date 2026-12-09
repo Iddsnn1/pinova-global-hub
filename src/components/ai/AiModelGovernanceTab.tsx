@@ -472,7 +472,7 @@ export const AiModelGovernanceTab: React.FC<AiModelGovernanceTabProps> = ({
             Emergency AI Model Rollback Center
           </h2>
           <p className="text-xs text-slate-300 max-w-2xl leading-relaxed">
-            {t('ai.model.rollbackDescription')} (<strong className="text-amber-300">Google Gemini 3.5 Pro v3.5.8</strong>) with zero downtime, instant system alerts, and append-only audit logs.
+            {t('ai.model.rollbackDescription')} (<strong className="text-amber-300">Google Gemini 3.5 Pro v3.5.8</strong>){t('ai.model.rollbackDescriptionSuffix')}
           </p>
         </div>
 
