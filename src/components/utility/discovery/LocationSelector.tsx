@@ -21,7 +21,7 @@ export interface LocationSelectorProps {
 }
 
 const DEFAULT_GLOBAL_COUNTRIES: { code: string; name: string; flag: string; dialCode?: string }[] = [
-  { code: 'GLOBAL', name: t('location.globalServices'), flag: '🌐', dialCode: '' },
+  { code: 'GLOBAL', name: 'Global Services', flag: '🌐', dialCode: '' },
   ...ALL_GLOBAL_COUNTRIES.map((c) => ({ code: c.code, name: c.name, flag: c.flag, dialCode: c.dialCode }))
 ];
 
@@ -48,7 +48,7 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
   }, [activeCode]);
 
   const resolvedStates = availableStates !== undefined ? availableStates : (subInfo.subdivisions || []);
-  const computedStateLabel = stateLabel || (subInfo.subdivisionName ? `${subInfo.subdivisionName}` : 'State / Region');
+  const computedStateLabel = stateLabel || (subInfo.subdivisionName ? `${subInfo.subdivisionName}` : t('location.stateRegion'));
 
   const selectedCountryObj = useMemo(() => {
     return availableCountries.find((c) => c.code.toUpperCase() === activeCode) || {
@@ -222,7 +222,7 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
           >
             {availableCountries.map((c) => (
               <option key={`country-${c.code}`} value={c.code}>
-                {c.flag ? `${c.flag} ` : ''}{c.name} {c.code !== 'GLOBAL' ? `(${c.code})` : ''}
+                {c.flag ? `${c.flag} ` : ''}{c.code === 'GLOBAL' ? t('location.globalServices') : c.name} {c.code !== 'GLOBAL' ? `(${c.code})` : ''}
               </option>
             ))}
           </select>
