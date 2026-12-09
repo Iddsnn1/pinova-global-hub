@@ -1,3 +1,4 @@
+import { pendingProductModeration } from './src/server/services/ProductModerationPolicy';
 import express from 'express';
 import path from 'path';
 import fs from 'fs';
@@ -47,7 +48,7 @@ import { resolveEducationInvoiceListScope } from './src/server/routes/educationI
 import { resolveEducationPaymentHistoryAccess } from './src/server/routes/educationPaymentHistoryAccess';
 import { canVerifyInstitutionAccreditation, resolveStudentVerificationAccess } from './src/server/routes/educationVerificationAccess';
 import { ProductRepository } from './src/server/db/repositories/ProductRepository';
-import { durableProductStorageEnabled, getDurableProduct, listDurableProducts, saveDurableProduct, updateDurableProductAvailability, reserveDurableProductStockBatch, softDeleteDurableProduct, deleteDurableProductBlob } from './src/server/services/DurableProductCatalog';
+import { durableProductStorageEnabled, getDurableProduct, listDurableProducts, saveDurableProduct, saveDurableProductIfUnchanged, updateDurableProductAvailability, reserveDurableProductStockBatch, softDeleteDurableProduct, deleteDurableProductBlob } from './src/server/services/DurableProductCatalog';
 import { durableOrderStorageEnabled, getDurableOrder, listDurableOrders, saveDurableOrder, createDurableOrderWithStockReservation, createDurableOrderWithIdempotency, markDurableOrderPaymentVerified, softDeleteDurableOrder } from './src/server/services/DurableOrderStore';
 import { durableVendorStorageEnabled, getDurableVendorApplication, getDurableVendorApplicationByIdentity, listDurableVendorApplications, saveDurableVendorApplication } from './src/server/services/DurableVendorApplicationStore';
 import { objectStorageEnabled, putObject, getObject, deleteObject, publicObjectUrl } from './src/server/services/ObjectStorage';
@@ -6331,11 +6332,9 @@ app.post('/api/products', authenticate, async (req: AuthenticatedRequest, res) =
       fulfillmentType: body.fulfillmentType,
       availabilityStatus: stock > 0 ? 'in_stock' : 'out_of_stock',
       tags: Array.isArray(body.tags) ? body.tags.filter(Boolean) : [],
-      // Verified/Active merchants may publish products immediately; product purchase APIs
-      // already require isActive and stock, so an approved merchant must not create a
-      // permanently invisible catalog item with no moderation workflow behind it.
-      isActive: stock > 0,
-      moderationStatus: 'APPROVED'
+      // Merchant approval does not equal product approval. New listings require
+      // a separate authorized moderation decision before public visibility.
+      ...pendingProductModeration(stock)
     };
 
     const saved = await saveDurableProduct(product as any);
@@ -6408,6 +6407,6 @@ export { VendorApplicationRepository } from './src/server/db/repositories/Vendor
 export default app;
 
 
-export { durableProductStorageEnabled, getDurableProduct, listDurableProducts, saveDurableProduct, updateDurableProductAvailability, reserveDurableProductStockBatch, softDeleteDurableProduct, deleteDurableProductBlob };
+export { durableProductStorageEnabled, getDurableProduct, listDurableProducts, saveDurableProduct, saveDurableProductIfUnchanged, updateDurableProductAvailability, reserveDurableProductStockBatch, softDeleteDurableProduct, deleteDurableProductBlob };
 export { durableOrderStorageEnabled, getDurableOrder, listDurableOrders, saveDurableOrder, createDurableOrderWithStockReservation, createDurableOrderWithIdempotency, markDurableOrderPaymentVerified, softDeleteDurableOrder };
 export { durableVendorStorageEnabled, getDurableVendorApplication, getDurableVendorApplicationByIdentity, listDurableVendorApplications, saveDurableVendorApplication };
