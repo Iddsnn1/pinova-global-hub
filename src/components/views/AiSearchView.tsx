@@ -1442,7 +1442,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
 
                   <div className="flex items-center gap-1 shrink-0">
                     <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
-                    <span className="text-[9px] font-bold text-emerald-400 hidden xs:inline">Active</span>
+                    <span className="text-[9px] font-bold text-emerald-400 hidden xs:inline">{t('ai.extra.active')}</span>
                   </div>
                 </div>
 
@@ -1500,7 +1500,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
         {/* Global Personalization Control Toggle */}
         <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs shrink-0 self-start sm:self-auto">
           <Sparkles className={`w-3.5 h-3.5 ${personalizationEnabled ? 'text-amber-400' : 'text-slate-400'}`} />
-          <span className="font-bold text-slate-700 dark:text-slate-300 text-[11px]">AI Personalization:</span>
+          <span className="font-bold text-slate-700 dark:text-slate-300 text-[11px]">{t('ai.extra.personalization')}:</span>
           <button
             onClick={() => {
               setPersonalizationEnabled(!personalizationEnabled);
@@ -1553,10 +1553,10 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
 
                 {/* Optional Budget Input */}
                 <div className="flex items-center gap-2 bg-slate-50 dark:bg-slate-800/60 p-1.5 rounded-xl border border-slate-200 dark:border-slate-700">
-                  <span className="text-[11px] font-bold text-slate-500 pl-2">Budget Limit:</span>
+                  <span className="text-[11px] font-bold text-slate-500 pl-2">{t('ai.extra.budgetLimit')}:</span>
                   <input
                     type="number"
-                    placeholder="Max Pi (e.g. 50)"
+                    placeholder={t('ai.extra.maxPiPlaceholder')}
                     value={budgetLimit}
                     onChange={(e) => setBudgetLimit(e.target.value ? Number(e.target.value) : '')}
                     className="w-28 px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white font-bold"
@@ -1597,17 +1597,17 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                     type="button"
                     onClick={() => onOpenUniversalSearch(query || '')}
                     className="px-3 py-1 bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-black rounded-xl shadow flex items-center gap-1.5 shrink-0 transition-transform active:scale-95"
-                    title="Open platform-wide Universal Search"
+                    title={t('ai.extra.openUniversalSearch')}
                   >
                     <Search className="w-3 h-3" />
-                    <span>Open Universal Search</span>
+                    <span>{t('ai.extra.openUniversalSearch')}</span>
                   </button>
                 )}
               </div>
 
               {/* Sample Quick Prompt Chips */}
               <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span className="text-slate-400 font-bold">Suggested Prompts:</span>
+                <span className="text-slate-400 font-bold">{t('ai.extra.suggestedPrompts')}:</span>
                 {samplePrompts.map((sp, idx) => (
                   <button
                     key={idx}
@@ -1662,7 +1662,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                       {msg.buyingAdvice && (
                         <div className="p-2.5 rounded-xl bg-purple-500/10 border border-purple-500/20 text-purple-700 dark:text-purple-300 font-semibold text-[11px] flex items-start gap-1.5">
                           <Info className="w-3.5 h-3.5 text-purple-500 shrink-0 mt-0.5" />
-                          <span><strong>Buying Advice:</strong> {msg.buyingAdvice}</span>
+                          <span><strong>{t('ai.extra.buyingAdvice')}:</strong> {msg.buyingAdvice}</span>
                         </div>
                       )}
 
@@ -1683,7 +1683,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                               onClick={() => onNavigateSection('marketplace', msg.matchedCategory?.id)}
                               className="px-3 py-1.5 bg-pink-600 hover:bg-pink-500 text-white font-bold text-[11px] rounded-xl shrink-0 flex items-center gap-1"
                             >
-                              <span>Browse</span>
+                              <span>{t('ai.extra.browse')}</span>
                               <ChevronRight className="w-3.5 h-3.5" />
                             </button>
                           )}
@@ -1797,7 +1797,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                                     onClick={() => onNavigateSection('utilities', u.id)}
                                     className="px-3 py-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[10px] rounded-lg shrink-0 flex items-center gap-1"
                                   >
-                                    <span>Pay / Settle</span>
+                                    <span>{t('ai.extra.paySettle')}</span>
                                     <ChevronRight className="w-3 h-3" />
                                   </button>
                                 )}
@@ -1867,7 +1867,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                 {isSearching && (
                   <div className="flex items-center gap-2 text-xs text-purple-400 font-bold animate-pulse p-3">
                     <Bot className="w-5 h-5 text-purple-500" />
-                    <span>AI Commerce Engine querying global marketplace catalog...</span>
+                    <span>{t('ai.extra.searchingCatalog')}</span>
                   </div>
                 )}
               </div>
@@ -1936,7 +1936,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                     className="px-5 py-3 rounded-2xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs disabled:opacity-50 transition-colors flex items-center gap-1.5 shadow-md shadow-purple-600/20 shrink-0"
                   >
                     <Send className="w-4 h-4" />
-                    <span className="hidden sm:inline">Execute</span>
+                    <span className="hidden sm:inline">{t('ai.extra.execute')}</span>
                   </button>
                 </div>
 
@@ -1944,7 +1944,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                 <div className="flex flex-wrap items-center justify-between text-[11px] gap-2 pt-1 border-t border-slate-100 dark:border-slate-800">
                   <div className="flex items-center gap-1.5 text-slate-400">
                     <Clock className="w-3.5 h-3.5" />
-                    <span className="font-bold">Recent Searches:</span>
+                    <span className="font-bold">{t('ai.extra.recentSearches')}:</span>
                     {searchHistory.map((sh, idx) => (
                       <button
                         key={idx}
@@ -2020,7 +2020,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                   <div className="flex gap-1.5">
                     <input
                       type="text"
-                      placeholder="Ask about returns, order status..."
+                      placeholder={t('ai.extra.supportPlaceholder')}
                       value={supportQuery}
                       onChange={(e) => setSupportQuery(e.target.value)}
                       className="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white"
