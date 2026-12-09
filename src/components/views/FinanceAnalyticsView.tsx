@@ -127,13 +127,14 @@ const ProvenanceBadge: React.FC<{ provenance: DataSourceProvenance }> = ({ prove
  * Reusable Formula & Explainability Tooltip Component
  */
 const FormulaTooltip: React.FC<{ title: string; formula: string; description: string }> = ({ title, formula, description }) => {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   return (
     <div className="relative inline-block">
       <button
         onClick={() => setOpen(!open)}
         className="p-1 rounded-full text-slate-400 hover:text-purple-500 hover:bg-purple-500/10 transition-colors focus:outline-none"
-        title="Explain Metric Formula & Provenance"
+        title={t('finance.formulaTooltipTitle')}
       >
         <HelpCircle className="w-3.5 h-3.5" />
       </button>
@@ -855,7 +856,7 @@ export const FinanceAnalyticsView: React.FC<FinanceAnalyticsViewProps> = ({
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1 text-xs font-bold text-slate-500 dark:text-slate-400">
                     <span>{t('finance.grossSales')}</span>
-                    <FormulaTooltip title="GMS" formula="Sum of (Item Price * Quantity) for all orders on PiNova" description="Calculated in real-time from verified Pi SDK v2 completed checkout transactions." />
+                    <FormulaTooltip title={t('finance.gmsTitle')} formula={t('finance.gmsFormula')} description={t('finance.gmsDescription')} />
                   </div>
                   <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center font-bold text-lg">
                     π
@@ -883,7 +884,7 @@ export const FinanceAnalyticsView: React.FC<FinanceAnalyticsViewProps> = ({
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1 text-xs font-bold text-slate-500 dark:text-slate-400">
                     <span>{t('finance.netRevenue')}</span>
-                    <FormulaTooltip title="Net Revenue" formula="Gross Sales - Merchant Payouts - Refunds" description="Reflects marketplace platform fee earnings (currently set at 0.00% Pioneer promo tier)." />
+                    <FormulaTooltip title={t('finance.netRevenueTitle')} formula={t('finance.netRevenueFormula')} description={t('finance.netRevenueDescription')} />
                   </div>
                   <div className="w-9 h-9 rounded-xl bg-purple-500/10 text-purple-500 flex items-center justify-center font-bold">
                     <DollarSign className="w-5 h-5" />
@@ -911,7 +912,7 @@ export const FinanceAnalyticsView: React.FC<FinanceAnalyticsViewProps> = ({
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1 text-xs font-bold text-slate-500 dark:text-slate-400">
                     <span>{t('finance.completedOrdersRatio')}</span>
-                    <FormulaTooltip title="Completion Ratio" formula="(Completed Orders ÷ Total Orders) * 100%" description="Measures verified Pi SDK v2 payment approval and successful PSTP delivery." />
+                    <FormulaTooltip title={t('finance.completionRatioTitle')} formula={t('finance.completionRatioFormula')} description={t('finance.completionRatioDescription')} />
                   </div>
                   <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center font-bold">
                     <ShoppingBag className="w-5 h-5" />
@@ -939,7 +940,7 @@ export const FinanceAnalyticsView: React.FC<FinanceAnalyticsViewProps> = ({
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1 text-xs font-bold text-slate-500 dark:text-slate-400">
                     <span>{t('finance.averageOrderValue')}</span>
-                    <FormulaTooltip title="AOV" formula="Gross Sales ÷ Completed Orders" description="Standard marketplace basket value in native Pi currency." />
+                    <FormulaTooltip title={t('finance.aovTitle')} formula={t('finance.aovFormula')} description={t('finance.aovDescription')} />
                   </div>
                   <div className="w-9 h-9 rounded-xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center font-bold">
                     <Target className="w-5 h-5" />
