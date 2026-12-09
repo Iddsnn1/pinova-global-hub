@@ -871,7 +871,7 @@ export const EventsDiscovery: React.FC<EventsDiscoveryProps> = ({
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
                       <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                        Quantity
+                        {t('events.quantity')}
                       </label>
                       <select
                         value={ticketQuantity}
