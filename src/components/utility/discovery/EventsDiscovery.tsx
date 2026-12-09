@@ -72,7 +72,7 @@ export const EventsDiscovery: React.FC<EventsDiscoveryProps> = ({
   // Modal / Booking State
   const [selectedEventForBooking, setSelectedEventForBooking] = useState<GlobalEventItem | null>(null);
   const [selectedTier, setSelectedTier] = useState<EventTicketTier | null>(null);
-  const [ticket{t('events.quantity')}, setTicketQuantity] = useState(1);
+  const [ticketQuantity, setTicketQuantity] = useState(1);
   const [attendeeName, setAttendeeName] = useState('');
   const [attendeeEmail, setAttendeeEmail] = useState('');
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
