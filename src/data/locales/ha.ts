@@ -2451,4 +2451,5 @@ export const haDictionary: TranslationDictionary = {
   'ai.privacy.typeDelete': "Rubuta",
   'ai.privacy.toConfirm': "don tabbatarwa:",
   'ai.privacy.typeDeletePlaceholder': "Rubuta DELETE",
+  'ai.model.rollbackDescriptionSuffix': "ba tare da katse aiki ba, tare da faɗakarwa nan take da rajistar bincike da ba a iya gogewa ba.",
 };
