@@ -1597,7 +1597,7 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
               <Search className="w-4 h-4 text-purple-400" />
               <input
                 type="text"
-                placeholder="Search by username, email, Pi wallet address, or store name..."
+                placeholder={t('admin.ha.userSearchPlaceholder')}
                 value={userQuery}
                 onChange={(e) => setUserQuery(e.target.value)}
                 className="w-full bg-slate-950 border border-slate-800 text-white rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-purple-500"
@@ -1610,7 +1610,7 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
                 onChange={(e) => setUserTypeFilter(e.target.value)}
                 className="bg-slate-950 border border-slate-800 text-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold focus:outline-none"
               >
-                <option value="ALL">All Account Types</option>
+                <option value="ALL">{t('admin.ha.allAccountTypes')}</option>
                 <option value="Buyer">Buyer</option>
                 <option value="Seller">Seller</option>
                 <option value="Business">Business</option>
@@ -1624,11 +1624,11 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
                 onChange={(e) => setUserStatusFilter(e.target.value)}
                 className="bg-slate-950 border border-slate-800 text-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold focus:outline-none"
               >
-                <option value="ALL">All Statuses</option>
-                <option value="ACTIVE">Active</option>
-                <option value="PENDING_VERIFICATION">Pending Verification</option>
-                <option value="UNDER_REVIEW">Under Review</option>
-                <option value="SUSPENDED">Suspended</option>
+                <option value="ALL">{t('admin.ha.allStatuses')}</option>
+                <option value="ACTIVE">{t('admin.ha.active')}</option>
+                <option value="PENDING_VERIFICATION">{t('admin.ha.pendingVerification')}</option>
+                <option value="UNDER_REVIEW">{t('admin.ha.underReview')}</option>
+                <option value="SUSPENDED">{t('admin.ha.suspended')}</option>
               </select>
 
               <select
@@ -1636,10 +1636,10 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
                 onChange={(e) => setUserKycFilter(e.target.value)}
                 className="bg-slate-950 border border-slate-800 text-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold focus:outline-none"
               >
-                <option value="ALL">All Identity Verification Levels</option>
-                <option value="UNVERIFIED">Unverified</option>
-                <option value="LEVEL_1_BASIC">Level 1 Basic</option>
-                <option value="LEVEL_2_IDENTITY_VERIFIED">Level 2 Identity Verified</option>
+                <option value="ALL">{t('admin.ha.allIdentityLevels')}</option>
+                <option value="UNVERIFIED">{t('admin.ha.unverified')}</option>
+                <option value="LEVEL_1_BASIC">{t('admin.ha.level1Basic')}</option>
+                <option value="LEVEL_2_IDENTITY_VERIFIED">{t('admin.ha.level2Verified')}</option>
                 <option value="LEVEL_3_ENTERPRISE_MERCHANT">{t('admin.ui.21')}</option>
               </select>
             </div>
@@ -1781,7 +1781,7 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
             <div>
               <h2 className="text-lg font-bold text-white flex items-center gap-2">
                 <Key className="w-5 h-5 text-amber-400" />
-                <span>Enterprise RBAC Permissions Matrix</span>
+                <span>{t('admin.ha.enterpriseRbacMatrix')}</span>
               </h2>
               <p className="text-xs text-slate-400 mt-0.5">
                 Configure granular access rights across 11 built-in platform roles or define custom permission groups.
@@ -1793,7 +1793,7 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
               className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 text-white text-xs font-bold flex items-center gap-1.5 shadow-md hover:opacity-95"
             >
               <Plus className="w-4 h-4 text-amber-300" />
-              <span>Create Custom Role</span>
+              <span>{t('admin.ha.createCustomRole')}</span>
             </button>
           </div>
 
@@ -1904,15 +1904,15 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
             <div className="p-5 rounded-3xl bg-slate-900 border border-slate-800 space-y-4">
               <h3 className="font-bold text-white text-sm flex items-center gap-2">
                 <Sliders className="w-4 h-4 text-purple-400" />
-                <span>Global Platform Feature Controls</span>
+                <span>{t('admin.ha.globalFeatureControls')}</span>
               </h3>
 
               <div className="space-y-3 text-xs">
                 
                 <div className="p-3.5 rounded-2xl bg-slate-950 border border-slate-800/80 flex items-center justify-between gap-3">
                   <div>
-                    <span className="font-bold text-white block">Marketplace Order Protection Policy</span>
-                    <span className="text-[10px] text-slate-400 block">Enforce marketplace order verification and buyer protection policies across all catalog products.</span>
+                    <span className="font-bold text-white block">{t('admin.ha.marketplaceOrderProtection')}</span>
+                    <span className="text-[10px] text-slate-400 block">{t('admin.ha.orderProtectionDescription')}</span>
                   </div>
                   <button
                     onClick={() => handleToggleSetting('orderProtectionPolicyEnabled')}
@@ -1928,8 +1928,8 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
 
                 <div className="p-3.5 rounded-2xl bg-slate-950 border border-slate-800/80 flex items-center justify-between gap-3">
                   <div>
-                    <span className="font-bold text-white block">Platform Maintenance Mode</span>
-                    <span className="text-[10px] text-slate-400 block">Temporarily pause buyer order checkout while maintaining read access.</span>
+                    <span className="font-bold text-white block">{t('admin.ha.maintenanceMode')}</span>
+                    <span className="text-[10px] text-slate-400 block">{t('admin.ha.maintenanceDescription')}</span>
                   </div>
                   <button
                     onClick={() => handleToggleSetting('maintenanceMode')}
@@ -1945,8 +1945,8 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
 
                 <div className="p-3.5 rounded-2xl bg-slate-950 border border-slate-800/80 flex items-center justify-between gap-3">
                   <div>
-                    <span className="font-bold text-white block">Auto-Approve Level 1 Identity Verification</span>
-                    <span className="text-[10px] text-slate-400 block">Automatically verify basic buyer profile information via Pi SDK v2 authentication.</span>
+                    <span className="font-bold text-white block">{t('admin.ha.autoApproveLevel1')}</span>
+                    <span className="text-[10px] text-slate-400 block">{t('admin.ha.autoApproveDescription')}</span>
                   </div>
                   <button
                     onClick={() => handleToggleSetting('autoApproveLevel1Kyc')}
@@ -1962,10 +1962,10 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
 
                 <div className="p-3.5 rounded-2xl bg-slate-950 border border-slate-800/80 space-y-2">
                   <div className="flex justify-between font-bold text-white">
-                    <span>Pi SDK API Request Management</span>
+                    <span>{t('admin.ha.piSdkRequestManagement')}</span>
                     <span className="text-amber-400">{globalSettings.piSdkRateLimitPerMin} req/min</span>
                   </div>
-                  <p className="text-[10px] text-slate-400">Application-level API request controls for Pi Platform API endpoints to regulate request behavior and maintain optimized application performance.</p>
+                  <p className="text-[10px] text-slate-400">{t('admin.ha.apiRequestDescription')}</p>
                 </div>
 
               </div>
