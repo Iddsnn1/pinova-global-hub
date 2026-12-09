@@ -1138,7 +1138,7 @@ response = client.payments.verify(
             <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
               <span className="text-xs font-bold text-slate-400 block uppercase">{t('developer.ui.54')}</span>
               <div className="text-3xl font-black text-emerald-400">99.98%</div>
-              <p className="text-[11px] text-slate-400">Exceeds target 99.90% SLA commitment across 6 endpoints.</p>
+              <p className="text-[11px] text-slate-400">{t('developer.slaCommitmentDescription')}</p>
             </div>
 
             <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
@@ -1150,7 +1150,7 @@ response = client.payments.verify(
             <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
               <span className="text-xs font-bold text-slate-400 block uppercase">{t('developer.ui.56')}</span>
               <div className="text-3xl font-black text-amber-400">98.4%</div>
-              <p className="text-[11px] text-slate-400">Zero catastrophic outage incidents recorded in 30 days.</p>
+              <p className="text-[11px] text-slate-400">{t('developer.noMajorOutages')}</p>
             </div>
           </div>
         </div>
