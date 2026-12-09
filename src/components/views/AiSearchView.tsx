@@ -2060,8 +2060,8 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
       {activeTab === 'merchant_assistant' && (
         <div id="ai-merchant-studio-workspace" className="space-y-6 scroll-mt-24">
           <WorkspaceHeader
-            title="AI Merchant Studio & Copywriting Suite"
-            subtitle="Autonomous neural copywriting, SEO meta-generation, localized translations, and market positioning hooks for verified Pi merchants."
+            title={t('ai.extra.merchantStudioTitle')}
+            subtitle={t('ai.extra.merchantStudioSubtitle')}
             icon={Store}
             serviceNumber="Service 3"
             actionName="Merchant Copy & Marketing"
@@ -2073,19 +2073,19 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
             <div className="lg:col-span-6 p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="font-black text-sm text-slate-900 dark:text-white flex items-center gap-2">
-                  <Store className="w-5 h-5 text-purple-600" /> AI Product Copywriter & SEO Generator
+                  <Store className="w-5 h-5 text-purple-600" /> {t('ai.extra.productCopywriter')}
                 </h3>
                 <span className="px-2 py-0.5 rounded-md bg-purple-600 text-white text-[10px] font-black uppercase">
                   Service 3
                 </span>
               </div>
               <p className="text-xs text-slate-500">
-                Generate compelling product descriptions, SEO tags, category suggestions, and marketing hooks in seconds.
+                {t('ai.extra.productCopyDescription')}
               </p>
 
               <form onSubmit={handleGenerateMerchantCopy} className="space-y-4 text-xs">
                 <div className="space-y-1.5">
-                  <label className="font-bold text-slate-700 dark:text-slate-300">Product Title / Name:</label>
+                  <label className="font-bold text-slate-700 dark:text-slate-300">{t('ai.extra.productTitle')}:</label>
                   <input
                     id="merchant-title-input"
                     type="text"
@@ -2097,7 +2097,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="font-bold text-slate-700 dark:text-slate-300">Product Category:</label>
+                  <label className="font-bold text-slate-700 dark:text-slate-300">{t('ai.extra.productCategory')}:</label>
                   <select
                     value={merchantCategoryInput}
                     onChange={(e) => setMerchantCategoryInput(e.target.value)}
@@ -2113,7 +2113,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="font-bold text-slate-700 dark:text-slate-300">Key Features (comma separated):</label>
+                  <label className="font-bold text-slate-700 dark:text-slate-300">{t('ai.extra.keyFeatures')}:</label>
                   <textarea
                     rows={3}
                     value={merchantFeaturesInput}
@@ -2128,7 +2128,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                   className="w-full py-3 bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-2 shadow-md shadow-purple-600/20"
                 >
                   <Sparkles className="w-4 h-4 text-amber-300" />
-                  {isGeneratingMerchantCopy ? 'AI Writing Listing...' : 'Generate AI Copy & SEO Pack'}
+                  {isGeneratingMerchantCopy ? t('ai.extra.aiWritingListing') : t('ai.extra.generateCopySeo')}
                 </button>
               </form>
             </div>
@@ -2136,25 +2136,25 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
             {/* Generated Output Card */}
             <div className="lg:col-span-6 p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl space-y-4">
               <h3 className="font-black text-sm text-slate-900 dark:text-white flex items-center gap-2">
-                <FileText className="w-5 h-5 text-amber-500" /> AI Generated Result & Insights
+                <FileText className="w-5 h-5 text-amber-500" /> {t('ai.extra.generatedResult')}
               </h3>
 
               {!merchantCopyResult ? (
                 <div className="py-16 text-center text-slate-400 text-xs space-y-2">
                   <Sparkles className="w-8 h-8 text-slate-300 dark:text-slate-700 mx-auto" />
-                  <p>Fill out the product parameters and click "Generate AI Copy" to preview listing copy.</p>
+                  <p>{t('ai.extra.fillProductParameters')}</p>
                 </div>
               ) : (
                 <div className="space-y-4 text-xs">
                   <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-1.5">
-                    <span className="font-extrabold text-slate-900 dark:text-white uppercase text-[10px] tracking-wider text-purple-600">Generated Description:</span>
+                    <span className="font-extrabold text-slate-900 dark:text-white uppercase text-[10px] tracking-wider text-purple-600">{t('ai.extra.generatedDescription')}:</span>
                     <p className="text-slate-800 dark:text-slate-200 leading-relaxed font-medium text-xs">
                       {merchantCopyResult.generatedDescription}
                     </p>
                   </div>
 
                   <div className="space-y-1">
-                    <span className="font-bold text-slate-700 dark:text-slate-300 text-[11px]">Suggested Title Options:</span>
+                    <span className="font-bold text-slate-700 dark:text-slate-300 text-[11px]">{t('ai.extra.suggestedTitleOptions')}:</span>
                     {merchantCopyResult.suggestedTitles.map((t, idx) => (
                       <div key={idx} className="p-2 rounded-xl bg-purple-500/10 text-purple-700 dark:text-purple-300 font-bold text-[11px] border border-purple-500/20">
                         • {t}
@@ -2163,7 +2163,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                   </div>
 
                   <div className="space-y-1">
-                    <span className="font-bold text-slate-700 dark:text-slate-300 text-[11px]">Suggested Tags & Keywords:</span>
+                    <span className="font-bold text-slate-700 dark:text-slate-300 text-[11px]">{t('ai.extra.suggestedTagsKeywords')}:</span>
                     <div className="flex flex-wrap gap-1.5 pt-1">
                       {merchantCopyResult.suggestedTags.map((tag, idx) => (
                         <span key={idx} className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px] font-bold border border-slate-200 dark:border-slate-700">
@@ -2174,8 +2174,8 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                   </div>
 
                   <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-300 text-[11px] font-semibold space-y-1">
-                    <span><strong>Marketing Hook:</strong> {merchantCopyResult.marketingHook}</span>
-                    <span className="block text-[10px] opacity-80">Inventory Advisory: {merchantCopyResult.inventoryAdvice}</span>
+                    <span><strong>{t('ai.extra.marketingHook')}:</strong> {merchantCopyResult.marketingHook}</span>
+                    <span className="block text-[10px] opacity-80">{t('ai.extra.inventoryAdvisory')}: {merchantCopyResult.inventoryAdvice}</span>
                   </div>
 
                   <AIExplainabilityFooter
