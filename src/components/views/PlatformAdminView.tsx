@@ -1747,7 +1747,7 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
                               setNewRoleSelection(u.role);
                             }}
                             className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors"
-                            title="Assign Role"
+                            title={t('admin.extra.assignRole')}
                           >
                             <Edit3 className="w-3.5 h-3.5 text-purple-400" />
                           </button>
@@ -2061,9 +2061,9 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
             <table className="w-full text-left text-xs text-slate-300">
               <thead className="bg-slate-950 text-slate-400 font-bold uppercase text-[10px] border-b border-slate-800">
                 <tr>
-                  <th className="p-3">Timestamp</th>
+                  <th className="p-3">{t('admin.extra.timestamp')}</th>
                   <th className="p-3">{t('admin.extra.adminUsername')}</th>
-                  <th className="p-3">Role</th>
+                  <th className="p-3">{t('admin.extra.role')}</th>
                   <th className="p-3">{t('admin.extra.target')}</th>
                   <th className="p-3">{t('admin.extra.action')}</th>
                   <th className="p-3">{t('admin.extra.details')}</th>
@@ -2237,10 +2237,10 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
         <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
           <div className="bg-slate-900 border border-slate-800 rounded-3xl max-w-md w-full p-6 space-y-4">
             <h3 className="font-bold text-white text-sm text-red-400">Suspend Account: {selectedUserForSuspend.username}</h3>
-            <p className="text-xs text-slate-400">Specify the official compliance reason for account suspension. This action will be logged in the append-only audit trail.</p>
+            <p className="text-xs text-slate-400">{t('admin.extra.suspensionReasonDescription')}</p>
 
             <textarea
-              placeholder="e.g. Counterfeit product listings flagged by content moderation."
+              placeholder={t('admin.extra.suspensionReasonPlaceholder')}
               value={suspensionReasonInput}
               onChange={(e) => setSuspensionReasonInput(e.target.value)}
               className="w-full h-24 bg-slate-950 border border-slate-800 text-xs text-white p-3 rounded-xl focus:outline-none"
@@ -2420,12 +2420,12 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
           <div className="bg-slate-900 border border-red-800/60 rounded-3xl max-w-md w-full p-6 space-y-4">
             <div className="flex items-center gap-2 text-red-400">
               <AlertTriangle className="w-5 h-5" />
-              <h3 className="font-bold text-white text-sm">Emergency Feature Killswitch Activation</h3>
+              <h3 className="font-bold text-white text-sm">{t('admin.extra.emergencyKillswitch')}</h3>
             </div>
-            <p className="text-xs text-slate-300">Target Feature Flag: <span className="font-mono font-bold text-purple-300">{selectedFlagForKillswitch.key}</span></p>
+            <p className="text-xs text-slate-300">{t('admin.extra.targetFeatureFlag')} <span className="font-mono font-bold text-purple-300">{selectedFlagForKillswitch.key}</span></p>
 
             <textarea
-              placeholder="Provide reason for immediate killswitch invocation (e.g. Degraded third-party provider latency detected)..."
+              placeholder={t('admin.extra.killswitchReasonPlaceholder')}
               value={killswitchReasonInput}
               onChange={(e) => setKillswitchReasonInput(e.target.value)}
               className="w-full h-24 bg-slate-950 border border-slate-800 text-xs text-white p-3 rounded-xl focus:outline-none"
@@ -2456,12 +2456,12 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
           <div className="bg-slate-900 border border-slate-800 rounded-3xl max-w-lg w-full p-6 space-y-4">
             <div className="flex items-center gap-2">
               <Flame className="w-5 h-5 text-red-400" />
-              <h3 className="font-bold text-white text-sm">Create Operational Incident Ticket</h3>
+              <h3 className="font-bold text-white text-sm">{t('admin.extra.createIncidentTicket')}</h3>
             </div>
 
             <input
               type="text"
-              placeholder="Incident Title (e.g. Utility Provider Gateway Timeout)"
+              placeholder={t('admin.extra.incidentTitlePlaceholder')}
               value={newIncidentTitle}
               onChange={(e) => setNewIncidentTitle(e.target.value)}
               className="w-full bg-slate-950 border border-slate-800 text-xs text-white p-3 rounded-xl"
@@ -2469,38 +2469,38 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-[10px] font-bold text-slate-400 block mb-1">Affected Component</label>
+                <label className="text-[10px] font-bold text-slate-400 block mb-1">{t('admin.extra.affectedComponent')}</label>
                 <select
                   value={newIncidentComponent}
                   onChange={(e) => setNewIncidentComponent(e.target.value as any)}
                   className="w-full bg-slate-950 border border-slate-800 text-white rounded-xl p-2.5 text-xs font-bold"
                 >
-                  <option value="PI_PLATFORM_API">Official Pi Platform API</option>
-                  <option value="UTILITY_PROVIDER_GATEWAY">Utility Provider Gateway</option>
-                  <option value="AI_SERVICE">AI Service Infrastructure</option>
-                  <option value="NOTIFICATION_DISPATCHER">Notification Dispatcher</option>
-                  <option value="ESCROW_MONITOR">Escrow State Monitor</option>
-                  <option value="AUTH_SERVICE">Pi Auth Service</option>
+                  <option value="PI_PLATFORM_API">{t('admin.extra.piPlatformApi')}</option>
+                  <option value="UTILITY_PROVIDER_GATEWAY">{t('admin.extra.utilityProviderGateway')}</option>
+                  <option value="AI_SERVICE">{t('admin.extra.aiServiceInfrastructure')}</option>
+                  <option value="NOTIFICATION_DISPATCHER">{t('admin.extra.notificationDispatcher')}</option>
+                  <option value="ESCROW_MONITOR">{t('admin.extra.escrowStateMonitor')}</option>
+                  <option value="AUTH_SERVICE">{t('admin.extra.piAuthService')}</option>
                 </select>
               </div>
 
               <div>
-                <label className="text-[10px] font-bold text-slate-400 block mb-1">Severity Rating</label>
+                <label className="text-[10px] font-bold text-slate-400 block mb-1">{t('admin.extra.severityRating')}</label>
                 <select
                   value={newIncidentSeverity}
                   onChange={(e) => setNewIncidentSeverity(e.target.value as any)}
                   className="w-full bg-slate-950 border border-slate-800 text-white rounded-xl p-2.5 text-xs font-bold"
                 >
-                  <option value="SEV_1_CRITICAL">SEV-1 Critical</option>
-                  <option value="SEV_2_HIGH">SEV-2 High</option>
-                  <option value="SEV_3_MEDIUM">SEV-3 Medium</option>
-                  <option value="SEV_4_LOW">SEV-4 Low</option>
+                  <option value="SEV_1_CRITICAL">{t('admin.extra.sev1Critical')}</option>
+                  <option value="SEV_2_HIGH">{t('admin.extra.sev2High')}</option>
+                  <option value="SEV_3_MEDIUM">{t('admin.extra.sev3Medium')}</option>
+                  <option value="SEV_4_LOW">{t('admin.extra.sev4Low')}</option>
                 </select>
               </div>
             </div>
 
             <textarea
-              placeholder="Detailed impact summary and initial triage observations..."
+              placeholder={t('admin.extra.incidentSummaryPlaceholder')}
               value={newIncidentSummary}
               onChange={(e) => setNewIncidentSummary(e.target.value)}
               className="w-full h-24 bg-slate-950 border border-slate-800 text-xs text-white p-3 rounded-xl focus:outline-none"
@@ -2532,21 +2532,21 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
             <h3 className="font-bold text-white text-sm">Update Timeline for {selectedIncidentForUpdate.code}</h3>
 
             <div className="space-y-1">
-              <label className="text-[10px] font-bold text-slate-400 block">Incident Status</label>
+              <label className="text-[10px] font-bold text-slate-400 block">{t('admin.extra.incidentStatus')}</label>
               <select
                 value={incidentUpdateStatus}
                 onChange={(e) => setIncidentUpdateStatus(e.target.value as any)}
                 className="w-full bg-slate-950 border border-slate-800 text-white rounded-xl p-3 text-xs font-bold"
               >
-                <option value="INVESTIGATING">Investigating</option>
-                <option value="IDENTIFIED">Identified</option>
-                <option value="MONITORING">Monitoring</option>
-                <option value="RESOLVED">Resolved</option>
+                <option value="INVESTIGATING">{t('admin.extra.investigating')}</option>
+                <option value="IDENTIFIED">{t('admin.extra.identified')}</option>
+                <option value="MONITORING">{t('admin.extra.monitoring')}</option>
+                <option value="RESOLVED">{t('admin.extra.resolved')}</option>
               </select>
             </div>
 
             <textarea
-              placeholder="Detail investigation findings, patch deployments, or resolution confirmation..."
+              placeholder={t('admin.extra.incidentUpdatePlaceholder')}
               value={incidentUpdateText}
               onChange={(e) => setIncidentUpdateText(e.target.value)}
               className="w-full h-24 bg-slate-950 border border-slate-800 text-xs text-white p-3 rounded-xl focus:outline-none"
