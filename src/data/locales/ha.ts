@@ -2496,4 +2496,8 @@ export const haDictionary: TranslationDictionary = {
   'admin.ha.piSdkRequestManagement': "Gudanar da Buƙatun API na Pi SDK",
   'admin.ha.apiRequestDescription': "Ikon sarrafa buƙatun API a matakin manhaja don daidaita yadda ake aika buƙatu da kiyaye ingancin aiki.",
   'admin.ha.utilityPaymentGateways': "Hanyoyin Biyan Kuɗin Ayyukan Amfani da Kuɗaɗen Lantarki",
+  'ai.model.p95Latency': "Jinkirin P95:",
+  'ai.model.p99Latency': "Jinkirin P99:",
+  'ai.model.modelExample': "misali: Gemini 3.7 Flash Pro",
+  'ai.model.versionExample': "misali: v3.7.0",
 };
