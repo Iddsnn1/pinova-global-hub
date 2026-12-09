@@ -604,22 +604,29 @@ export function getPiEnvironmentDetails(): PiEnvironmentDetails {
   let hasConflict = false;
   let conflictWarning: string | undefined;
 
+  const invalidEnvValue =
+    Boolean(rawEnv) && !envWantsMainnet && !envWantsSandbox;
+  const invalidSandboxValue =
+    Boolean(rawSandbox) && !sandboxWantsMainnet && !sandboxWantsSandbox;
+
   if (
-    rawEnv &&
-    rawSandbox &&
-    (
-      (envWantsMainnet && sandboxWantsSandbox) ||
-      (envWantsSandbox && sandboxWantsMainnet)
-    )
+    (rawEnv && rawSandbox &&
+      (
+        (envWantsMainnet && sandboxWantsSandbox) ||
+        (envWantsSandbox && sandboxWantsMainnet)
+      )) ||
+    invalidEnvValue ||
+    invalidSandboxValue
   ) {
     hasConflict = true;
 
-    conflictWarning =
-      `Conflicting Pi environment variables detected ` +
-      `(VITE_PI_ENV="${metaEnv.VITE_PI_ENV}", ` +
-      `VITE_PI_SANDBOX="${metaEnv.VITE_PI_SANDBOX}"). ` +
-      `Configuration is INVALID and payments are blocked ` +
-      `until consistent.`;
+    conflictWarning = invalidEnvValue || invalidSandboxValue
+      ? 'Unrecognized Pi environment configuration detected. Configuration is INVALID and payments are blocked until corrected.'
+      : `Conflicting Pi environment variables detected ` +
+        `(VITE_PI_ENV="${metaEnv.VITE_PI_ENV}", ` +
+        `VITE_PI_SANDBOX="${metaEnv.VITE_PI_SANDBOX}"). ` +
+        `Configuration is INVALID and payments are blocked ` +
+        `until consistent.`;
   }
 
   const consistency =
