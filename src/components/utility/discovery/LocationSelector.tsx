@@ -51,12 +51,19 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
   const computedStateLabel = stateLabel || (subInfo.subdivisionName ? `${subInfo.subdivisionName}` : t('location.stateRegion'));
 
   const selectedCountryObj = useMemo(() => {
-    return availableCountries.find((c) => c.code.toUpperCase() === activeCode) || {
+    const selected = availableCountries.find((c) => c.code.toUpperCase() === activeCode);
+    if (selected) {
+      return {
+        ...selected,
+        name: activeCode === 'GLOBAL' ? t('location.globalServices') : selected.name
+      };
+    }
+    return {
       code: activeCode,
-      name: activeCode === 'GLOBAL' ? 'Global Services' : activeCode,
+      name: activeCode === 'GLOBAL' ? t('location.globalServices') : activeCode,
       flag: '🌐'
     };
-  }, [availableCountries, activeCode]);
+  }, [availableCountries, activeCode, t]);
 
   const filteredCountries = useMemo(() => {
     if (!searchQuery.trim()) return availableCountries;
