@@ -429,7 +429,7 @@ export const AiPrivacyGovernanceTab: React.FC<AiPrivacyGovernanceTabProps> = ({
           <div className="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-1">
             <span className="text-[10px] text-purple-200 uppercase font-bold">{t('ai.privacy.dataStorageFootprint')}</span>
             <div className="text-2xl font-black text-emerald-400">{(dataUsageSummary.bytesStored / 1024).toFixed(1)} KB</div>
-            <span className="text-[9px] text-slate-400">AES-256 Encrypted</span>
+            <span className="text-[9px] text-slate-400">{t('ai.privacy.aesEncrypted')}</span>
           </div>
 
           <div className="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-1">
@@ -453,10 +453,10 @@ export const AiPrivacyGovernanceTab: React.FC<AiPrivacyGovernanceTabProps> = ({
           </div>
 
           <div className="w-full bg-slate-800 h-3 rounded-full overflow-hidden flex">
-            <div className="bg-purple-500 h-full" style={{ width: `${dataUsageSummary.dataDistributionPct.promptsHistory}%` }} title="Prompts & Chat (40%)" />
-            <div className="bg-indigo-500 h-full" style={{ width: `${dataUsageSummary.dataDistributionPct.recommendations}%` }} title="Recommendations (35%)" />
-            <div className="bg-emerald-500 h-full" style={{ width: `${dataUsageSummary.dataDistributionPct.semanticEmbeddings}%` }} title="Embeddings (15%)" />
-            <div className="bg-amber-500 h-full" style={{ width: `${dataUsageSummary.dataDistributionPct.tasteProfiles}%` }} title="Taste Profile (10%)" />
+            <div className="bg-purple-500 h-full" style={{ width: `${dataUsageSummary.dataDistributionPct.promptsHistory}%` }} title={t('ai.privacy.promptsChat')} />
+            <div className="bg-indigo-500 h-full" style={{ width: `${dataUsageSummary.dataDistributionPct.recommendations}%` }} title={t('ai.privacy.recommendations')} />
+            <div className="bg-emerald-500 h-full" style={{ width: `${dataUsageSummary.dataDistributionPct.semanticEmbeddings}%` }} title={t('ai.privacy.embeddings')} />
+            <div className="bg-amber-500 h-full" style={{ width: `${dataUsageSummary.dataDistributionPct.tasteProfiles}%` }} title={t('ai.privacy.tasteProfile')} />
           </div>
 
           <div className="flex flex-wrap gap-4 text-[10px] font-semibold text-slate-400">
@@ -494,7 +494,7 @@ export const AiPrivacyGovernanceTab: React.FC<AiPrivacyGovernanceTabProps> = ({
             <div className="text-emerald-400 font-bold">Verification Hash: {deletionCertificate.hash}</div>
             <div className="text-slate-300">Timestamp: {deletionCertificate.timestamp}</div>
             <div className="text-slate-300">Purged Scope: {deletionCertificate.purgedScope}</div>
-            <div className="text-slate-400 text-[10px]">GDPR Article 17 & Pi Network User Charter Verified</div>
+            <div className="text-slate-400 text-[10px]">{t('ai.privacy.complianceVerified')}</div>
           </div>
         </div>
       )}
@@ -676,7 +676,7 @@ export const AiPrivacyGovernanceTab: React.FC<AiPrivacyGovernanceTabProps> = ({
                   <button
                     onClick={() => handleRemoveInterestTag(tag)}
                     className="hover:text-rose-500 font-black text-sm leading-none ml-1"
-                    title="Remove tag"
+                    title={t('ai.privacy.removeTag')}
                   >
                     ×
                   </button>
@@ -687,7 +687,7 @@ export const AiPrivacyGovernanceTab: React.FC<AiPrivacyGovernanceTabProps> = ({
             <div className="flex gap-2 pt-2">
               <input
                 type="text"
-                placeholder="Add custom interest tag (e.g., 5G_Phones)..."
+                placeholder={t('ai.privacy.addInterestPlaceholder')}
                 value={newTagInput}
                 onChange={e => setNewTagInput(e.target.value)}
                 className="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-medium"
@@ -770,8 +770,8 @@ export const AiPrivacyGovernanceTab: React.FC<AiPrivacyGovernanceTabProps> = ({
                 <th className="py-2.5 px-3">{t('ai.privacy.timestamp')}</th>
                 <th className="py-2.5 px-3">{t('ai.privacy.consentAction')}</th>
                 <th className="py-2.5 px-3">{t('ai.privacy.scopeDetails')}</th>
-                <th className="py-2.5 px-3">Version</th>
-                <th className="py-2.5 px-3 text-right">IP Hash</th>
+                <th className="py-2.5 px-3">{t('ai.privacy.version')}</th>
+                <th className="py-2.5 px-3 text-right">{t('ai.privacy.ipHash')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -858,7 +858,7 @@ export const AiPrivacyGovernanceTab: React.FC<AiPrivacyGovernanceTabProps> = ({
                   onChange={e => setDeleteOptions({ ...deleteOptions, anonymizeOnly: e.target.checked })}
                   className="accent-amber-500"
                 />
-                <span>Anonymize Only (Scrub PII, disassociate user ID, preserve non-identifiable aggregate metrics)</span>
+                <span>{t('ai.privacy.anonymizeOnly')}</span>
               </div>
 
               <div>
@@ -869,7 +869,7 @@ export const AiPrivacyGovernanceTab: React.FC<AiPrivacyGovernanceTabProps> = ({
                   type="text"
                   value={deleteOptions.confirmText}
                   onChange={e => setDeleteOptions({ ...deleteOptions, confirmText: e.target.value })}
-                  placeholder="Type DELETE"
+                  placeholder={t('ai.privacy.typeDeletePlaceholder')}
                   className="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white font-mono text-xs font-bold"
                 />
               </div>
