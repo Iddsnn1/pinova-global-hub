@@ -1468,14 +1468,14 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-2">
         <div className="flex items-center gap-2 overflow-x-auto pb-1">
           {[
-            { id: 'shopping_assistant', label: 'AI Smart Search & Support', icon: ShoppingBag },
-            { id: 'merchant_assistant', label: 'AI Merchant & Marketing Studio', icon: Store },
-            { id: 'inventory_intelligence', label: 'AI Inventory Intelligence', icon: Package },
-            { id: 'smart_automation', label: 'Fraud Detection & Translation', icon: ShieldCheck },
-            { id: 'model_governance', label: 'AI Model Governance', icon: FileText },
-            { id: 'privacy_governance', label: 'AI Privacy Governance', icon: Lock },
-            { id: 'architecture_governance', label: 'Provider Registry & Health', icon: Sliders },
-            { id: 'audit_monitoring', label: 'AI Analytics & Usage Metrics', icon: Activity }
+            { id: 'shopping_assistant', label: t('ai.extra.tabSmartSearch'), icon: ShoppingBag },
+            { id: 'merchant_assistant', label: t('ai.extra.tabMerchantStudio'), icon: Store },
+            { id: 'inventory_intelligence', label: t('ai.extra.tabInventory'), icon: Package },
+            { id: 'smart_automation', label: t('ai.extra.tabFraudTranslation'), icon: ShieldCheck },
+            { id: 'model_governance', label: t('ai.extra.tabModelGovernance'), icon: FileText },
+            { id: 'privacy_governance', label: t('ai.extra.tabPrivacyGovernance'), icon: Lock },
+            { id: 'architecture_governance', label: t('ai.extra.tabProviderHealth'), icon: Sliders },
+            { id: 'audit_monitoring', label: t('ai.extra.tabAnalytics'), icon: Activity }
           ].map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
