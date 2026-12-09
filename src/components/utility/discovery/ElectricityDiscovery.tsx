@@ -47,7 +47,7 @@ interface ElectricityDiscoveryProps {
 /**
  * Mask sensitive meter number for privacy-compliant customer display
  */
-function maskMeterNumber(rawMeter  string)  string {
+function maskMeterNumber(rawMeter: string): string {
   const clean = rawMeter.replace(/\s+/g, '');
   if (clean.length <= 6) return clean;
   const start = clean.slice(0, 4);
@@ -235,7 +235,7 @@ export const ElectricityDiscovery  React.FC<ElectricityDiscoveryProps> = ({
     setIsProcessingPayment(true);
 
     try {
-      const memo = `Electricity ${selectedServicePlan} - ${selectedProvider.name} ({t('electricity.meter')} ${meterNumber})`;
+      const memo = `Electricity ${selectedServicePlan} - ${selectedProvider.name} (Meter: ${meterNumber})`;
       const paymentResult = await createPiPayment({
         amountPi  calculatedPiAmount,
         memo,
