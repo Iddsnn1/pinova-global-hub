@@ -5328,6 +5328,41 @@ const handleFlightBook = async (req: express.Request, res: express.Response) => 
     const isLiveOfferId = /^off_[A-Za-z0-9]+$/.test(cleanOfferId);
     const isLiveDuffelBooking = configured && isLiveOfferId;
 
+    // Authoritative Pi Payment Verification
+    const verification = await verifyPiPaymentAuthoritative(cleanPaymentId);
+
+    if (!verification.verified) {
+      console.warn(`[Flight Lifecycle] flight.payment.verification_failed reqId=${reqId} paymentId=${cleanPaymentId}`);
+      res.status(400).json({
+        success: false,
+        status: 'VERIFICATION_FAILED',
+        message: 'Server verification failed. Payment is not confirmed on Pi Platform.',
+        reqId
+      });
+      return;
+    }
+
+    const flightNetworkConfig = resolvePiServerNetworkConfig(process.env);
+    if (!flightNetworkConfig) {
+      res.status(503).json({
+        success: false,
+        error: 'PI_NETWORK_CONFIGURATION_INVALID',
+        message: 'Pi network deployment variables are missing or conflicting. Flight booking is disabled until the environment is corrected.',
+        reqId
+      });
+      return;
+    }
+    const expectedFlightNetwork = flightNetworkConfig.network === 'MAINNET' ? 'Pi Network' : 'Pi Testnet';
+    if (String(verification.paymentData?.network || '').trim() !== expectedFlightNetwork) {
+      res.status(400).json({
+        success: false,
+        error: 'PI_PAYMENT_NETWORK_MISMATCH',
+        message: 'The verified Pi payment network does not match the flight booking environment.',
+        reqId
+      });
+      return;
+    }
+
     // Invariant: 1 Pi Payment ID -> 1 Booking Attempt -> 1 Idempotency Key -> at most 1 Duffel Order
     const existingBooking =
       flightFulfillmentRepo.findByPaymentId(cleanPaymentId) ||
@@ -5492,41 +5527,6 @@ const handleFlightBook = async (req: express.Request, res: express.Response) => 
         });
         return;
       }
-    }
-
-    // Authoritative Pi Payment Verification
-    const verification = await verifyPiPaymentAuthoritative(cleanPaymentId);
-
-    if (!verification.verified) {
-      console.warn(`[Flight Lifecycle] flight.payment.verification_failed reqId=${reqId} paymentId=${cleanPaymentId}`);
-      res.status(400).json({
-        success: false,
-        status: 'VERIFICATION_FAILED',
-        message: 'Server verification failed. Payment is not confirmed on Pi Platform.',
-        reqId
-      });
-      return;
-    }
-
-    const flightNetworkConfig = resolvePiServerNetworkConfig(process.env);
-    if (!flightNetworkConfig) {
-      res.status(503).json({
-        success: false,
-        error: 'PI_NETWORK_CONFIGURATION_INVALID',
-        message: 'Pi network deployment variables are missing or conflicting. Flight booking is disabled until the environment is corrected.',
-        reqId
-      });
-      return;
-    }
-    const expectedFlightNetwork = flightNetworkConfig.network === 'MAINNET' ? 'Pi Network' : 'Pi Testnet';
-    if (String(verification.paymentData?.network || '').trim() !== expectedFlightNetwork) {
-      res.status(400).json({
-        success: false,
-        error: 'PI_PAYMENT_NETWORK_MISMATCH',
-        message: 'The verified Pi payment network does not match the flight booking environment.',
-        reqId
-      });
-      return;
     }
 
     console.log(`[Flight Lifecycle] flight.payment.verified reqId=${reqId} paymentId=${cleanPaymentId}`);
