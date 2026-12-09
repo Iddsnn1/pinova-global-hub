@@ -704,30 +704,19 @@ export function getPiEnvironmentDetails(): PiEnvironmentDetails {
     };
   }
 
-  // Safe domain fallback when deployment variables are absent.
-  // Production domains are Mainnet; Preview and all other origins remain Testnet.
-  if (domainInfo.classification === 'OFFICIAL_REGISTERED_DOMAIN') {
-    return {
-      network: 'MAINNET',
-      sandbox: false,
-      source: 'OFFICIAL_REGISTERED_DOMAIN',
-      hasConflict: false,
-      environmentConsistency: 'CONSISTENT',
-      configuredNetwork: 'MAINNET',
-      effectiveSandbox: false,
-      environmentSource: 'OFFICIAL_REGISTERED_DOMAIN'
-    };
-  }
-
+  // Deployment network must be explicit on both client and server.
+  // Keep the SDK on the safer Testnet side, but mark configuration invalid
+  // so initialize() blocks until the deployment variables are corrected.
   return {
     network: 'SANDBOX',
     sandbox: true,
     source: 'TESTNET_CONFIG',
-    hasConflict: false,
-    environmentConsistency: 'CONSISTENT',
+    hasConflict: true,
+    conflictWarning: 'Pi network deployment configuration is missing. Payments and Pi SDK initialization are blocked until VITE_PI_ENV or VITE_PI_SANDBOX is explicitly configured.',
+    environmentConsistency: 'INVALID',
     configuredNetwork: 'SANDBOX',
     effectiveSandbox: true,
-    environmentSource: 'TESTNET_CONFIG'
+    environmentSource: 'MISSING_DEPLOYMENT_CONFIGURATION'
   };
 }
 
