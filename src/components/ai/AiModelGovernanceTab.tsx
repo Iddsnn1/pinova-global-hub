@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from '../../context/LanguageContext';
 import {
   ShieldCheck,
   CheckCircle2,
@@ -47,6 +48,7 @@ export const AiModelGovernanceTab: React.FC<AiModelGovernanceTabProps> = ({
   onAddAuditLog,
   setNoticeMessage
 }) => {
+  const { t } = useTranslation();
   // ----------------------------------------------------
   // 1. AI MODEL APPROVAL WORKFLOW STATE
   // ----------------------------------------------------
@@ -464,7 +466,7 @@ export const AiModelGovernanceTab: React.FC<AiModelGovernanceTabProps> = ({
         <div className="space-y-2">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs font-black">
             <AlertTriangle className="w-4 h-4 text-rose-400 animate-bounce" />
-            <span>Emergency Kill-Switch & Production Safeguard</span>
+            <span>{t('ai.model.emergencySafeguard')}</span>
           </div>
           <h2 className="text-xl sm:text-2xl font-black text-white flex items-center gap-2">
             Emergency AI Model Rollback Center
@@ -479,7 +481,7 @@ export const AiModelGovernanceTab: React.FC<AiModelGovernanceTabProps> = ({
           className="px-6 py-3.5 bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-white font-black text-xs rounded-2xl shadow-xl hover:shadow-rose-600/30 transition-all flex items-center gap-2 shrink-0 border border-white/20 active:scale-95"
         >
           <RotateCcw className="w-4 h-4 text-white" />
-          <span>Execute Instant 1-Click Rollback</span>
+          <span>{t('ai.model.executeRollback')}</span>
         </button>
       </div>
 
@@ -592,14 +594,14 @@ export const AiModelGovernanceTab: React.FC<AiModelGovernanceTabProps> = ({
         <div className="p-5 rounded-2xl bg-indigo-950/20 border border-indigo-800/40 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <span className="text-[10px] text-indigo-400 font-bold uppercase tracking-wider block">Candidate Model in Canary Deployment</span>
+              <span className="text-[10px] text-indigo-400 font-bold uppercase tracking-wider block">{t('ai.model.candidateCanary')}</span>
               <h4 className="font-black text-sm text-slate-900 dark:text-white">{stagedRollout.modelName} ({stagedRollout.version})</h4>
               <span className="text-xs text-purple-400 font-semibold">{stagedRollout.currentStep}</span>
             </div>
 
             <div className="text-right">
               <span className="text-3xl font-black text-amber-400">{stagedRollout.canaryPercentage}%</span>
-              <span className="text-[10px] text-slate-400 block font-semibold">Canary Traffic Allocated</span>
+              <span className="text-[10px] text-slate-400 block font-semibold">{t('ai.model.canaryTrafficAllocated')}</span>
             </div>
           </div>
 
@@ -641,15 +643,15 @@ export const AiModelGovernanceTab: React.FC<AiModelGovernanceTabProps> = ({
           {/* Threshold Indicators */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-slate-800 text-xs">
             <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
-              <span className="text-[10px] text-slate-400 uppercase font-bold block">Max Error Rate Threshold</span>
+              <span className="text-[10px] text-slate-400 uppercase font-bold block">{t('ai.model.maxErrorThreshold')}</span>
               <span className="font-bold text-emerald-400">&lt; {stagedRollout.healthThresholds.maxErrorRatePct}%</span>
             </div>
             <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
-              <span className="text-[10px] text-slate-400 uppercase font-bold block">Max P95 Latency Threshold</span>
+              <span className="text-[10px] text-slate-400 uppercase font-bold block">{t('ai.model.maxLatencyThreshold')}</span>
               <span className="font-bold text-indigo-400">&lt; {stagedRollout.healthThresholds.maxP95LatencyMs} ms</span>
             </div>
             <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
-              <span className="text-[10px] text-slate-400 uppercase font-bold block">Min Quality Score Threshold</span>
+              <span className="text-[10px] text-slate-400 uppercase font-bold block">{t('ai.model.minQualityThreshold')}</span>
               <span className="font-bold text-amber-400">&gt; {stagedRollout.healthThresholds.minQualityScorePct}%</span>
             </div>
           </div>
@@ -678,7 +680,7 @@ export const AiModelGovernanceTab: React.FC<AiModelGovernanceTabProps> = ({
           </div>
 
           <div className="flex items-center gap-1.5 overflow-x-auto text-xs">
-            <span className="text-slate-400 font-bold shrink-0">Filter Tag:</span>
+            <span className="text-slate-400 font-bold shrink-0">{t('ai.model.filterTag')}</span>
             {['All', 'prod-primary', 'staging', 'canary-10', 'rollback-target'].map(tag => (
               <button
                 key={tag}
@@ -699,13 +701,13 @@ export const AiModelGovernanceTab: React.FC<AiModelGovernanceTabProps> = ({
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-400 uppercase font-bold text-[10px]">
-                <th className="py-2.5 px-3">Deployed At</th>
-                <th className="py-2.5 px-3">Model Name & Version</th>
-                <th className="py-2.5 px-3">Environment Tag</th>
+                <th className="py-2.5 px-3">{t('ai.model.deployedAt')}</th>
+                <th className="py-2.5 px-3">{t('ai.model.modelNameVersion')}</th>
+                <th className="py-2.5 px-3">{t('ai.model.environmentTag')}</th>
                 <th className="py-2.5 px-3">Status</th>
-                <th className="py-2.5 px-3">Duration</th>
-                <th className="py-2.5 px-3">Rollback Target</th>
-                <th className="py-2.5 px-3 text-right">Deployed By</th>
+                <th className="py-2.5 px-3">{t('ai.model.duration')}</th>
+                <th className="py-2.5 px-3">{t('ai.model.rollbackTarget')}</th>
+                <th className="py-2.5 px-3 text-right">{t('ai.model.deployedBy')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -768,7 +770,7 @@ export const AiModelGovernanceTab: React.FC<AiModelGovernanceTabProps> = ({
 
               <div className="space-y-1.5 text-[11px]">
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Avg Latency:</span>
+                  <span className="text-slate-400">{t('ai.model.avgLatency')}</span>
                   <span className="font-bold text-slate-900 dark:text-white">{sla.avgLatencyMs} ms</span>
                 </div>
                 <div className="flex justify-between">
@@ -780,21 +782,21 @@ export const AiModelGovernanceTab: React.FC<AiModelGovernanceTabProps> = ({
                   <span className="font-bold text-purple-400">{sla.p99LatencyMs} ms</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Token Throughput:</span>
+                  <span className="text-slate-400">{t('ai.model.tokenThroughput')}</span>
                   <span className="font-bold text-emerald-400">{sla.tokenThroughputPerSec} tok/s</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Rate Limit Used:</span>
+                  <span className="text-slate-400">{t('ai.model.rateLimitUsed')}</span>
                   <span className="font-bold text-amber-400">{sla.rateLimitConsumptionPct}%</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Error Rate:</span>
+                  <span className="text-slate-400">{t('ai.model.errorRate')}</span>
                   <span className="font-bold text-rose-400">{sla.errorRatePct}%</span>
                 </div>
               </div>
 
               <div className="p-2 rounded-xl bg-slate-100 dark:bg-slate-900 text-[10px] text-slate-500 space-y-0.5">
-                <span className="font-bold text-slate-700 dark:text-slate-300 block">Error Breakdown:</span>
+                <span className="font-bold text-slate-700 dark:text-slate-300 block">{t('ai.model.errorBreakdown')}</span>
                 <div>429 Rate Limits: {sla.errorBreakdown.rateLimit429}%</div>
                 <div>500 Server Errors: {sla.errorBreakdown.serverError500}%</div>
                 <div>504 Timeouts: {sla.errorBreakdown.timeout504}%</div>
@@ -874,10 +876,10 @@ export const AiModelGovernanceTab: React.FC<AiModelGovernanceTabProps> = ({
       {showNewApprovalModal && (
         <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
-            <h3 className="font-black text-sm text-slate-900 dark:text-white">Request AI Model Approval</h3>
+            <h3 className="font-black text-sm text-slate-900 dark:text-white">{t('ai.model.requestApprovalTitle')}</h3>
             <form onSubmit={handleCreateApprovalRequest} className="space-y-3 text-xs">
               <div>
-                <label className="font-bold text-slate-700 dark:text-slate-300 block mb-1">Model Name:</label>
+                <label className="font-bold text-slate-700 dark:text-slate-300 block mb-1">{t('ai.model.modelName')}</label>
                 <input
                   type="text"
                   required
@@ -889,7 +891,7 @@ export const AiModelGovernanceTab: React.FC<AiModelGovernanceTabProps> = ({
               </div>
 
               <div>
-                <label className="font-bold text-slate-700 dark:text-slate-300 block mb-1">Target Version:</label>
+                <label className="font-bold text-slate-700 dark:text-slate-300 block mb-1">{t('ai.model.targetVersion')}</label>
                 <input
                   type="text"
                   required
@@ -901,10 +903,10 @@ export const AiModelGovernanceTab: React.FC<AiModelGovernanceTabProps> = ({
               </div>
 
               <div>
-                <label className="font-bold text-slate-700 dark:text-slate-300 block mb-1">Justification & Notes:</label>
+                <label className="font-bold text-slate-700 dark:text-slate-300 block mb-1">{t('ai.model.justificationNotes')}</label>
                 <textarea
                   rows={3}
-                  placeholder="Explain accuracy gains, latency benchmarks, or safety tests..."
+                  placeholder={t('ai.model.justificationPlaceholder')}
                   value={newRequestForm.justificationNotes}
                   onChange={e => setNewRequestForm({ ...newRequestForm, justificationNotes: e.target.value })}
                   className="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white font-medium"
@@ -944,7 +946,7 @@ export const AiModelGovernanceTab: React.FC<AiModelGovernanceTabProps> = ({
 
             <div className="space-y-3 text-xs">
               <div>
-                <label className="font-bold text-slate-700 dark:text-slate-300 block mb-1">Reviewer Sign-Off Name:</label>
+                <label className="font-bold text-slate-700 dark:text-slate-300 block mb-1">{t('ai.model.reviewerName')}</label>
                 <input
                   type="text"
                   value={reviewModalState.reviewerName}
@@ -954,12 +956,12 @@ export const AiModelGovernanceTab: React.FC<AiModelGovernanceTabProps> = ({
               </div>
 
               <div>
-                <label className="font-bold text-slate-700 dark:text-slate-300 block mb-1">Justification / Audit Notes:</label>
+                <label className="font-bold text-slate-700 dark:text-slate-300 block mb-1">{t('ai.model.auditNotes')}</label>
                 <textarea
                   rows={3}
                   value={reviewModalState.reviewerNotes}
                   onChange={e => setReviewModalState({ ...reviewModalState, reviewerNotes: e.target.value })}
-                  placeholder="Provide approval reasoning or rejection grounds..."
+                  placeholder={t('ai.model.auditPlaceholder')}
                   className="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white font-medium"
                 />
               </div>
