@@ -2533,4 +2533,8 @@ export const enDictionary: TranslationDictionary = {
   'admin.ha.piSdkRequestManagement': "Pi SDK API Request Management",
   'admin.ha.apiRequestDescription': "Application-level API request controls for Pi Platform API endpoints to regulate request behavior and maintain optimized application performance.",
   'admin.ha.utilityPaymentGateways': "Utility & Bill Payment Gateways",
+  'ai.model.p95Latency': "p95 Latency:",
+  'ai.model.p99Latency': "p99 Latency:",
+  'ai.model.modelExample': "e.g. Gemini 3.7 Flash Pro",
+  'ai.model.versionExample': "e.g. v3.7.0",
 };
