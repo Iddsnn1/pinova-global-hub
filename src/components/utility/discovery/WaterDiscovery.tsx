@@ -25,6 +25,7 @@ import { LocationSelector } from './LocationSelector';
 import { createPiPayment } from '../../../lib/piSdk';
 import { DigitalReceiptModal } from '../DigitalReceiptModal';
 import { formatPiAmount, calculateAuthoritativePiAmount } from '../../../utils/formatters';
+import { useTranslation } from '../../../context/LanguageContext';
 
 interface WaterDiscoveryProps {
   providers: UtilityServiceProvider[];
@@ -51,6 +52,7 @@ export const WaterDiscovery: React.FC<WaterDiscoveryProps> = ({
   onSelectWaterService,
   onTransactionSuccess
 }) => {
+  const { t } = useTranslation();
   const [selectedState, setSelectedState] = useState<string>(initialState);
   const [cityOrLga, setCityOrLga] = useState<string>('');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -168,7 +170,7 @@ export const WaterDiscovery: React.FC<WaterDiscoveryProps> = ({
   // Handle Meter / Account Verification
   const handleVerifyAccount = () => {
     if (!accountNumber.trim()) {
-      setErrorMessage('Please enter a valid municipal meter or account reference number.');
+      setErrorMessage(t('water.error.accountRequired'));
       return;
     }
     setIsValidatingAccount(true);
@@ -185,21 +187,21 @@ export const WaterDiscovery: React.FC<WaterDiscoveryProps> = ({
   // Handle Pi Payment Execution
   const handleProcessPayment = async () => {
     if (!selectedProvider || !selectedWaterService) {
-      setErrorMessage('Please select a water service provider and service type.');
+      setErrorMessage(t('water.error.providerRequired'));
       return;
     }
     if (!accountNumber.trim()) {
-      setErrorMessage('Please provide your meter or account reference number.');
+      setErrorMessage(t('water.error.meterRequired'));
       return;
     }
     if (effectiveFiatAmount <= 0) {
-      setErrorMessage('Please specify a valid payment amount.');
+      setErrorMessage(t('water.error.amountInvalid'));
       return;
     }
 
     const piAmountNum = effectivePiAmount;
     if (userBalancePi < piAmountNum) {
-      setErrorMessage(`Insufficient Pi balance. Required: ${formatPiAmount(effectivePiAmount)} π, Available: ${formatPiAmount(userBalancePi)} π`);
+      setErrorMessage(t('water.error.insufficientBalance', { required: formatPiAmount(effectivePiAmount), available: formatPiAmount(userBalancePi) }));
       return;
     }
 
@@ -297,7 +299,7 @@ export const WaterDiscovery: React.FC<WaterDiscoveryProps> = ({
           onCityOrLgaChange={setCityOrLga}
           showStateSelector={true}
           showCitySelector={false}
-          stateLabel="Emirate / State / Region"
+          stateLabel={t('water.stateLabel')}
         />
 
         {/* Search Bar */}
@@ -308,7 +310,7 @@ export const WaterDiscovery: React.FC<WaterDiscoveryProps> = ({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search water utility by name (e.g. DEWA, FEWA, ADDC, Lagos Water)..."
+              placeholder={t('water.searchPlaceholder')}
               className="w-full bg-slate-800 border border-slate-700 rounded-xl pl-10 pr-3.5 py-2 text-xs text-white placeholder-slate-500 focus:ring-2 focus:ring-cyan-500/50"
             />
           </div>
@@ -319,10 +321,10 @@ export const WaterDiscovery: React.FC<WaterDiscoveryProps> = ({
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
-            <span>Step 1: Select Water Utility & Service</span>
+            <span>{t('water.stepOne')}</span>
           </h4>
           <span className="text-xs text-cyan-400 font-semibold">
-            {discoveryResult.availableProviders.length} Provider(s) Available
+            {discoveryResult.availableProviders.length} {t('water.providersAvailable')}
           </span>
         </div>
 
@@ -543,7 +545,7 @@ export const WaterDiscovery: React.FC<WaterDiscoveryProps> = ({
                       setCustomFiatAmount(val);
                       setSelectedPackage(null);
                     }}
-                    placeholder="Enter USD amount"
+                    placeholder={t('water.usdAmount')}
                     className="w-full bg-slate-800 border border-slate-700 rounded-xl pl-7 pr-3 py-2.5 text-xs text-white font-mono placeholder-slate-500 focus:ring-2 focus:ring-cyan-500/50"
                   />
                 </div>
@@ -573,25 +575,25 @@ export const WaterDiscovery: React.FC<WaterDiscoveryProps> = ({
           {/* Order Review Summary */}
           <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-3.5 space-y-2 text-xs">
             <div className="flex items-center justify-between text-slate-400">
-              <span>Utility Biller</span>
+              <span>{t('water.utilityBiller')}</span>
               <span className="font-semibold text-slate-200">{selectedProvider.name}</span>
             </div>
             <div className="flex items-center justify-between text-slate-400">
-              <span>Service Type</span>
+              <span>{t('water.serviceType')}</span>
               <span className="font-semibold text-cyan-300">{selectedWaterService}</span>
             </div>
             {accountNumber && (
               <div className="flex items-center justify-between text-slate-400">
-                <span>Meter / Account ID</span>
+                <span>{t('water.meterAccountId')}</span>
                 <span className="font-mono font-semibold text-slate-200">{accountNumber}</span>
               </div>
             )}
             <div className="flex items-center justify-between text-slate-400">
-              <span>Fiat Value</span>
+              <span>{t('water.fiatValue')}</span>
               <span className="font-mono font-bold text-slate-200">${effectiveFiatAmount.toFixed(2)} USD</span>
             </div>
             <div className="border-t border-slate-800 pt-2 flex items-center justify-between">
-              <span className="font-bold text-slate-200">Total Pi Network Due</span>
+              <span className="font-bold text-slate-200">{t('water.totalPiDue')}</span>
               <span className="font-mono font-bold text-sm text-cyan-400 flex items-center gap-1">
                 <Coins className="w-4 h-4" />
                 {formatPiAmount(effectivePiAmount)} π
@@ -618,12 +620,12 @@ export const WaterDiscovery: React.FC<WaterDiscoveryProps> = ({
             {isProcessingPayment ? (
               <>
                 <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                <span>Processing Water Settlement...</span>
+                <span>{t('water.processing')}</span>
               </>
             ) : (
               <>
                 <ShieldCheck className="w-4 h-4" />
-                <span>Settle Water Bill &bull; Pay {formatPiAmount(effectivePiAmount)} π</span>
+                <span>{t('water.settleBill')} &bull; Pay {formatPiAmount(effectivePiAmount)} π</span>
               </>
             )}
           </button>
