@@ -2245,4 +2245,14 @@ export const enDictionary: TranslationDictionary = {
   'electricity.plan.commercialSubtitle': "Maximum Demand & Power",
   'education.discovery.stepTwo': "Step 2: Student Clearance & Payment Details",
   'education.discovery.readyForSettlement': "Ready for Settlement",
+  // Additional Developer and Finance UI labels
+  'developer.extra.cachedConfiguration': "Optimized via in-memory cached configuration layers.",
+  'developer.extra.apiKeyPlaceholder': "e.g., Shipping Service Gateway Key",
+  'finance.extra.layoutProfilePlaceholder': "New Layout Profile Name...",
+  'finance.extra.reportTitlePlaceholder': "e.g., Weekly Electronics GMS Audit",
+  'finance.extra.reportDescriptionPlaceholder': "Brief description of this saved report context...",
+  'finance.extra.perspective': "Perspective",
+  'finance.extra.timeWindow': "Time Window",
+  'finance.extra.category': "Category",
+  'finance.extra.auditSearchPlaceholder': "Search audit logs...",
 };
