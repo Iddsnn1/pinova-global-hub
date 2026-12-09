@@ -30,6 +30,7 @@ import { ALL_GLOBAL_COUNTRIES } from '../../../data/countriesData';
 import { PiConversionConfig, UtilityTransactionReceipt } from '../../../types/utility';
 import { createPiPayment } from '../../../lib/piSdk';
 import { formatPiAmount, calculateAuthoritativePiAmount } from '../../../utils/formatters';
+import { useTranslation } from '../../../context/LanguageContext';
 
 interface EventsDiscoveryProps {
   selectedCountryCode?: string;
@@ -40,17 +41,6 @@ interface EventsDiscoveryProps {
   onTransactionSuccess?: (receipt: UtilityTransactionReceipt) => void;
 }
 
-const CATEGORY_FILTERS = [
-  { id: 'all', label: 'All Categories' },
-  { id: 'pi_community', label: 'Pi Community & Web3' },
-  { id: 'web3', label: 'FinTech & Blockchain' },
-  { id: 'tech', label: 'AI & Engineering' },
-  { id: 'music', label: 'Music & Concerts' },
-  { id: 'business', label: 'Business & Gala' },
-  { id: 'sports', label: 'Sports & Gaming' },
-  { id: 'arts', label: 'Arts & Culture' }
-];
-
 export const EventsDiscovery: React.FC<EventsDiscoveryProps> = ({
   selectedCountryCode = 'GLOBAL',
   piConversionConfig,
@@ -59,6 +49,17 @@ export const EventsDiscovery: React.FC<EventsDiscoveryProps> = ({
   onCountryChange,
   onTransactionSuccess
 }) => {
+  const { t } = useTranslation();
+  const CATEGORY_FILTERS = [
+    { id: 'all', label: t('events.category.all') },
+    { id: 'pi_community', label: t('events.category.piCommunity') },
+    { id: 'web3', label: t('events.category.web3') },
+    { id: 'tech', label: t('events.category.tech') },
+    { id: 'music', label: t('events.category.music') },
+    { id: 'business', label: t('events.category.business') },
+    { id: 'sports', label: t('events.category.sports') },
+    { id: 'arts', label: t('events.category.arts') }
+  ];
   // Navigation tabs: 'browse' | 'my_tickets'
   const [activeTab, setActiveTab] = useState<'browse' | 'my_tickets'>('browse');
 
@@ -72,8 +73,8 @@ export const EventsDiscovery: React.FC<EventsDiscoveryProps> = ({
   const [selectedEventForBooking, setSelectedEventForBooking] = useState<GlobalEventItem | null>(null);
   const [selectedTier, setSelectedTier] = useState<EventTicketTier | null>(null);
   const [ticketQuantity, setTicketQuantity] = useState(1);
-  const [attendeeName, setAttendeeName] = useState('');
-  const [attendeeEmail, setAttendeeEmail] = useState('');
+  const [attendeeName, set{t('events.attendee')}Name] = useState('');
+  const [attendeeEmail, set{t('events.attendee')}Email] = useState('');
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
   const [bookingErrorMessage, setBookingErrorMessage] = useState<string | null>(null);
   const [bookingSuccessTicket, setBookingSuccessTicket] = useState<PurchasedEventTicket | null>(null);
@@ -177,8 +178,8 @@ export const EventsDiscovery: React.FC<EventsDiscoveryProps> = ({
     setSelectedEventForBooking(event);
     setSelectedTier(event.ticketTiers[0] || null);
     setTicketQuantity(1);
-    setAttendeeName(buyerUsername || '');
-    setAttendeeEmail(`${buyerUsername.toLowerCase().replace(/\s+/g, '')}@pinetwork.com`);
+    set{t('events.attendee')}Name(buyerUsername || '');
+    set{t('events.attendee')}Email(`${buyerUsername.toLowerCase().replace(/\s+/g, '')}@pinetwork.com`);
     setBookingErrorMessage(null);
     setBookingSuccessTicket(null);
   };
@@ -187,11 +188,11 @@ export const EventsDiscovery: React.FC<EventsDiscoveryProps> = ({
   const handleProcessTicketPayment = async () => {
     if (!selectedEventForBooking || !selectedTier) return;
     if (!attendeeName.trim()) {
-      setBookingErrorMessage('Please enter the attendee full name.');
+      setBookingErrorMessage('{t('events.error.attendeeName')}');
       return;
     }
     if (!attendeeEmail.trim() || !attendeeEmail.includes('@')) {
-      setBookingErrorMessage('Please enter a valid attendee email for ticket delivery.');
+      setBookingErrorMessage('{t('events.error.attendeeEmail')}');
       return;
     }
 
@@ -295,10 +296,10 @@ export const EventsDiscovery: React.FC<EventsDiscoveryProps> = ({
         <div>
           <h2 className="text-xl font-black text-slate-900 dark:text-slate-100 flex items-center gap-2">
             <Ticket className="w-5 h-5 text-purple-600 dark:text-purple-400" />
-            <span>Event Centers & Tickets</span>
+            <span>{t('events.title')}</span>
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Discover global conferences, music festivals, summits, and VIP access passes payable directly in Pi Coin.
+            {t('events.description')}
           </p>
         </div>
 
@@ -314,7 +315,7 @@ export const EventsDiscovery: React.FC<EventsDiscoveryProps> = ({
             }`}
           >
             <Sparkles className="w-3.5 h-3.5" />
-            <span>Explore Events</span>
+            <span>{t('events.explore')}</span>
           </button>
           <button
             type="button"
@@ -326,7 +327,7 @@ export const EventsDiscovery: React.FC<EventsDiscoveryProps> = ({
             }`}
           >
             <QrCode className="w-3.5 h-3.5" />
-            <span>My Tickets</span>
+            <span>{t('events.myTickets')}</span>
             {myTickets.length > 0 && (
               <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-amber-400 text-slate-950 font-black">
                 {myTickets.length}
@@ -348,7 +349,7 @@ export const EventsDiscovery: React.FC<EventsDiscoveryProps> = ({
                 <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
-                  placeholder="Search events, keynote summits, music festivals, venues, or cities..."
+                  placeholder={t('events.searchPlaceholder')}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full pl-10 pr-8 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20"
@@ -374,7 +375,7 @@ export const EventsDiscovery: React.FC<EventsDiscoveryProps> = ({
                   }}
                   className="w-full px-3 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl text-xs font-bold text-slate-900 dark:text-slate-100 focus:outline-none focus:border-purple-500"
                 >
-                  <option value="GLOBAL">🌐 All Countries (Global)</option>
+                  <option value="GLOBAL">🌐 {t('events.allCountries')}</option>
                   {ALL_GLOBAL_COUNTRIES.map((c) => (
                     <option key={c.code} value={c.code}>
                       {c.flag} {c.name}
@@ -395,7 +396,7 @@ export const EventsDiscovery: React.FC<EventsDiscoveryProps> = ({
                   }`}
                 >
                   <Crown className="w-3.5 h-3.5" />
-                  <span>VIP Passes</span>
+                  <span>{t('events.vipPasses')}</span>
                 </button>
               </div>
             </div>
@@ -449,17 +450,17 @@ export const EventsDiscovery: React.FC<EventsDiscoveryProps> = ({
 
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs border-t border-purple-900/60 pt-4">
                     <div>
-                      <div className="text-[10px] text-slate-400 font-bold uppercase">Date & Time</div>
+                      <div className="text-[10px] text-slate-400 font-bold uppercase">{t('events.dateTime')}</div>
                       <div className="font-extrabold text-amber-300">{featuredEvent.date}</div>
                       <div className="text-[11px] text-slate-300">{featuredEvent.time}</div>
                     </div>
                     <div>
-                      <div className="text-[10px] text-slate-400 font-bold uppercase">Venue Location</div>
+                      <div className="text-[10px] text-slate-400 font-bold uppercase">{t('events.venueLocation')}</div>
                       <div className="font-extrabold text-white truncate">{featuredEvent.venue}</div>
                       <div className="text-[11px] text-slate-300">{featuredEvent.flag} {featuredEvent.city}, {featuredEvent.country}</div>
                     </div>
                     <div>
-                      <div className="text-[10px] text-slate-400 font-bold uppercase">Starting From</div>
+                      <div className="text-[10px] text-slate-400 font-bold uppercase">{t('events.startingFrom')}</div>
                       <div className="font-black text-purple-300 text-sm">
                         {calculatePi(featuredEvent.ticketTiers[0]?.fiatPrice || 35).toFixed(6)} π
                       </div>
@@ -474,7 +475,7 @@ export const EventsDiscovery: React.FC<EventsDiscoveryProps> = ({
                       className="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black text-xs shadow-lg transition-all flex items-center gap-2 group"
                     >
                       <Ticket className="w-4 h-4" />
-                      <span>Book Passes in Pi</span>
+                      <span>{t('events.bookPasses')}</span>
                       <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                     </button>
                   </div>
@@ -498,10 +499,10 @@ export const EventsDiscovery: React.FC<EventsDiscoveryProps> = ({
             <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
               <h3 className="text-base font-extrabold text-slate-900 dark:text-slate-100 flex items-center gap-2">
                 <Calendar className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-                <span>Upcoming Events ({filteredEvents.length})</span>
+                <span>{t('events.upcomingEvents', { count: filteredEvents.length })}</span>
               </h3>
               <span className="text-xs text-slate-500 font-bold">
-                Direct Pi Settlement
+                {t('events.directPiSettlement')}
               </span>
             </div>
 
@@ -511,9 +512,9 @@ export const EventsDiscovery: React.FC<EventsDiscoveryProps> = ({
                   <Ticket className="w-6 h-6" />
                 </div>
                 <div className="space-y-1">
-                  <h4 className="font-extrabold text-slate-900 dark:text-slate-100 text-sm">No Events Found</h4>
+                  <h4 className="font-extrabold text-slate-900 dark:text-slate-100 text-sm">{t('events.noEventsFound')}</h4>
                   <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
-                    We couldn't find any events matching your selected filters. Try clearing your search or switching country to Global.
+                    {t('events.noEventsDescription')}
                   </p>
                 </div>
                 <button
@@ -526,7 +527,7 @@ export const EventsDiscovery: React.FC<EventsDiscoveryProps> = ({
                   }}
                   className="px-4 py-2 rounded-xl bg-purple-600 text-white font-bold text-xs hover:bg-purple-500 shadow-sm"
                 >
-                  Reset Filters
+                  {t('events.resetFilters')}
                 </button>
               </div>
             ) : (
@@ -589,7 +590,7 @@ export const EventsDiscovery: React.FC<EventsDiscoveryProps> = ({
 
                           <div className="flex items-center justify-between pt-2">
                             <div>
-                              <div className="text-[10px] text-slate-400 font-bold uppercase">From</div>
+                              <div className="text-[10px] text-slate-400 font-bold uppercase">{t('events.from')}</div>
                               <div className="text-sm font-black text-purple-600 dark:text-purple-400">
                                 {formatPiAmount(startingPi)} π
                               </div>
@@ -602,7 +603,7 @@ export const EventsDiscovery: React.FC<EventsDiscoveryProps> = ({
                               className="px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs shadow-sm transition-all flex items-center gap-1.5"
                             >
                               <Ticket className="w-3.5 h-3.5" />
-                              <span>Select Pass</span>
+                              <span>{t('events.selectPass')}</span>
                             </button>
                           </div>
                         </div>
@@ -622,11 +623,11 @@ export const EventsDiscovery: React.FC<EventsDiscoveryProps> = ({
           <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
             <h3 className="text-base font-extrabold text-slate-900 dark:text-slate-100 flex items-center gap-2">
               <QrCode className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-              <span>Purchased Event Passes ({myTickets.length})</span>
+              <span>{t('events.purchasedPasses', { count: myTickets.length })}</span>
             </h3>
             <span className="text-xs text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1">
               <ShieldCheck className="w-3.5 h-3.5" />
-              <span>Verified On-Chain Pi Tickets</span>
+              <span>{t('events.verifiedOnChain')}</span>
             </span>
           </div>
 
@@ -636,9 +637,9 @@ export const EventsDiscovery: React.FC<EventsDiscoveryProps> = ({
                 <Ticket className="w-6 h-6" />
               </div>
               <div className="space-y-1">
-                <h4 className="font-extrabold text-slate-900 dark:text-slate-100 text-sm">No Purchased Passes Yet</h4>
+                <h4 className="font-extrabold text-slate-900 dark:text-slate-100 text-sm">{t('events.noPurchasedPasses')}</h4>
                 <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
-                  Your booked conference badges, VIP gala seats, and concert tickets will appear here with dynamic QR codes.
+                  {t('events.noPurchasedDescription')}
                 </p>
               </div>
               <button
@@ -646,7 +647,7 @@ export const EventsDiscovery: React.FC<EventsDiscoveryProps> = ({
                 onClick={() => setActiveTab('browse')}
                 className="px-4 py-2 rounded-xl bg-purple-600 text-white font-bold text-xs hover:bg-purple-500 shadow-sm"
               >
-                Browse Upcoming Events
+                {t('events.browseUpcoming')}
               </button>
             </div>
           ) : (
@@ -671,20 +672,20 @@ export const EventsDiscovery: React.FC<EventsDiscoveryProps> = ({
                   <div className="p-4 space-y-3 text-xs text-slate-700 dark:text-slate-300">
                     <div className="grid grid-cols-2 gap-2 text-[11px] pb-2 border-b border-slate-100 dark:border-slate-800">
                       <div>
-                        <span className="text-slate-400 block text-[10px] font-bold uppercase">Attendee</span>
+                        <span className="text-slate-400 block text-[10px] font-bold uppercase">{t('events.attendee')}</span>
                         <span className="font-extrabold text-slate-900 dark:text-slate-100">{ticket.attendeeName}</span>
                       </div>
                       <div>
-                        <span className="text-slate-400 block text-[10px] font-bold uppercase">Ticket ID</span>
+                        <span className="text-slate-400 block text-[10px] font-bold uppercase">{t('events.ticketId')}</span>
                         <span className="font-mono font-bold text-purple-600 dark:text-purple-400">{ticket.ticketId}</span>
                       </div>
                       <div>
-                        <span className="text-slate-400 block text-[10px] font-bold uppercase">Date & Venue</span>
+                        <span className="text-slate-400 block text-[10px] font-bold uppercase">{t('events.dateVenue')}</span>
                         <span className="font-bold">{ticket.eventDate}</span>
                         <span className="block text-slate-400 text-[10px]">{ticket.eventVenue}</span>
                       </div>
                       <div>
-                        <span className="text-slate-400 block text-[10px] font-bold uppercase">Settled Pi</span>
+                        <span className="text-slate-400 block text-[10px] font-bold uppercase">{t('events.settledPi')}</span>
                         <span className="font-black text-amber-600 dark:text-amber-400">{formatPiAmount(ticket.piAmount)} π</span>
                         <span className="block text-slate-400 text-[10px]">(${ticket.fiatAmount} USD)</span>
                       </div>
@@ -695,7 +696,7 @@ export const EventsDiscovery: React.FC<EventsDiscoveryProps> = ({
                       <div className="space-y-0.5">
                         <div className="text-[10px] font-extrabold text-purple-900 dark:text-purple-200 flex items-center gap-1">
                           <ShieldCheck className="w-3 h-3 text-emerald-500" />
-                          <span>Official Entry Pass Token</span>
+                          <span>{t('events.officialEntryToken')}</span>
                         </div>
                         <div className="font-mono text-[10px] text-slate-500 select-all">{ticket.qrCodeData}</div>
                       </div>
@@ -703,10 +704,10 @@ export const EventsDiscovery: React.FC<EventsDiscoveryProps> = ({
                         type="button"
                         onClick={() => {
                           navigator.clipboard.writeText(ticket.qrCodeData);
-                          alert('Ticket pass code copied!');
+                          alert(t('events.codeCopied'));
                         }}
                         className="p-2 rounded-xl bg-purple-600 text-white hover:bg-purple-500"
-                        title="Copy Code"
+                        title={t('events.copyCode')}
                       >
                         <Copy className="w-3.5 h-3.5" />
                       </button>
@@ -763,17 +764,17 @@ export const EventsDiscovery: React.FC<EventsDiscoveryProps> = ({
                     <CheckCircle2 className="w-7 h-7" />
                   </div>
                   <div className="space-y-1">
-                    <h4 className="text-lg font-black text-slate-900 dark:text-slate-100">Ticket Reserved Successfully!</h4>
+                    <h4 className="text-lg font-black text-slate-900 dark:text-slate-100">{t('events.ticketReserved')}</h4>
                     <p className="text-xs text-slate-500 dark:text-slate-400">
-                      Your entry token has been created and securely added to your passes.
+                      {t('events.ticketReservedDescription')}
                     </p>
                   </div>
 
                   <div className="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-purple-200 dark:border-purple-800/80 text-left space-y-2 text-xs">
-                    <div><span className="font-bold">Pass Code:</span> <span className="font-mono font-bold text-purple-600 dark:text-purple-400">{bookingSuccessTicket.ticketId}</span></div>
-                    <div><span className="font-bold">Tier:</span> {bookingSuccessTicket.tierName}</div>
-                    <div><span className="font-bold">Attendee:</span> {bookingSuccessTicket.attendeeName} ({bookingSuccessTicket.attendeeEmail})</div>
-                    <div><span className="font-bold">Settled Pi:</span> <span className="font-black text-purple-600 dark:text-purple-400">{bookingSuccessTicket.piAmount.toFixed(6)} π</span></div>
+                    <div><span className="font-bold">{t('events.passCode')}</span> <span className="font-mono font-bold text-purple-600 dark:text-purple-400">{bookingSuccessTicket.ticketId}</span></div>
+                    <div><span className="font-bold">{t('events.tier')}</span> {bookingSuccessTicket.tierName}</div>
+                    <div><span className="font-bold">{t('events.attendee')}:</span> {bookingSuccessTicket.attendeeName} ({bookingSuccessTicket.attendeeEmail})</div>
+                    <div><span className="font-bold">{t('events.settledPi')}:</span> <span className="font-black text-purple-600 dark:text-purple-400">{bookingSuccessTicket.piAmount.toFixed(6)} π</span></div>
                   </div>
 
                   <div className="flex gap-2 justify-center">
@@ -785,7 +786,7 @@ export const EventsDiscovery: React.FC<EventsDiscoveryProps> = ({
                       }}
                       className="px-5 py-2.5 bg-purple-600 hover:bg-purple-500 text-white font-extrabold rounded-xl text-xs"
                     >
-                      View in My Tickets
+                      {t('events.viewMyTickets')}
                     </button>
                     <button
                       type="button"
@@ -866,7 +867,7 @@ export const EventsDiscovery: React.FC<EventsDiscoveryProps> = ({
                     </div>
                   </div>
 
-                  {/* Quantity and Attendee Details */}
+                  {/* Quantity and {t('events.attendee')} Details */}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
                       <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
@@ -885,12 +886,12 @@ export const EventsDiscovery: React.FC<EventsDiscoveryProps> = ({
 
                     <div>
                       <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                        Attendee Full Name
+                        {t('events.attendee')} Full Name
                       </label>
                       <input
                         type="text"
                         value={attendeeName}
-                        onChange={(e) => setAttendeeName(e.target.value)}
+                        onChange={(e) => set{t('events.attendee')}Name(e.target.value)}
                         placeholder="e.g. Alex Pioneer"
                         className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-purple-500"
                       />
@@ -898,12 +899,12 @@ export const EventsDiscovery: React.FC<EventsDiscoveryProps> = ({
 
                     <div>
                       <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                        Attendee Email
+                        {t('events.attendee')} Email
                       </label>
                       <input
                         type="email"
                         value={attendeeEmail}
-                        onChange={(e) => setAttendeeEmail(e.target.value)}
+                        onChange={(e) => set{t('events.attendee')}Email(e.target.value)}
                         placeholder="attendee@pi.network"
                         className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-purple-500"
                       />
@@ -941,12 +942,12 @@ export const EventsDiscovery: React.FC<EventsDiscoveryProps> = ({
                         {isProcessingPayment ? (
                           <>
                             <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                            <span>Processing Pi Payment...</span>
+                            <span>{t('events.processingPayment')}</span>
                           </>
                         ) : (
                           <>
                             <CreditCard className="w-4 h-4" />
-                            <span>Pay with Pi ({formatPiAmount(calculatePi(selectedTier.fiatPrice * ticketQuantity))} π)</span>
+                            <span>{t('events.payWithPi')} ({formatPiAmount(calculatePi(selectedTier.fiatPrice * ticketQuantity))} π)</span>
                           </>
                         )}
                       </button>
