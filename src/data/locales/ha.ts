@@ -2060,7 +2060,7 @@ export const haDictionary: TranslationDictionary = {
   'electricity.deliveredAtToken': "Za a bayar lokacin samar da token (Mizanin STS)",
   'electricity.totalSettlement': "Jimillar Biyan Kuɗi:",
   'electricity.processingSettlement': "Ana aiwatar da biyan Pi...",
-  'electricity.payGenerateToken': "Biya {amount} π sannan a samar da STS Token",
+  'electricity.payGenerateToken': "Biya {{amount}} π sannan a samar da STS Token",
   'electricity.error.meterRequired': "Da fatan shigar da lambar mita ko asusu domin tabbatarwa.",
   'electricity.error.verificationTimeout': "Lokacin tabbatarwa ya ƙare. Da fatan duba lambobin mita sannan a sake gwadawa.",
   'electricity.error.providerRequired': "Da fatan zaɓi kamfanin rarraba wutar lantarki.",
