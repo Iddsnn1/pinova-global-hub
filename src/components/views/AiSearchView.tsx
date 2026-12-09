@@ -2506,7 +2506,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
       {activeTab === 'model_governance' && (
         <div id="ai-model-governance-workspace" className="space-y-6 scroll-mt-24">
           <WorkspaceHeader
-            title="AI Model Governance & Risk Management Dashboard"
+            title={t('ai.extra.modelGovernanceTitle')}
             subtitle="Autonomous model version tracking, approval workflows, staged rollout monitors, and compliance verification."
             icon={ShieldCheck}
             serviceNumber="Service 6"
@@ -2535,7 +2535,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
       {activeTab === 'privacy_governance' && (
         <div id="ai-privacy-governance-workspace" className="space-y-6 scroll-mt-24">
           <WorkspaceHeader
-            title="AI Privacy Governance & Compliance Management"
+            title={t('ai.extra.privacyGovernanceTitle')}
             subtitle="Consent tracking, automated PII redaction, cryptographic retention boundaries, and Pi ecosystem privacy compliance."
             icon={Lock}
             serviceNumber="Service 7"
@@ -2564,7 +2564,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
       {activeTab === 'architecture_governance' && (
         <div id="ai-provider-registry-workspace" className="space-y-6 scroll-mt-24">
           <WorkspaceHeader
-            title="AI Provider Registry, Adapters & Health Dashboard"
+            title={t('ai.extra.providerRegistryTitle')}
             subtitle="Multi-provider runtime switcher, live SLA metrics, dynamic prompt template library, and automatic failover engine."
             icon={Cpu}
             serviceNumber="Service 8"
@@ -2576,7 +2576,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h3 className="font-black text-sm text-slate-900 dark:text-white flex items-center gap-2">
-                  <Activity className="w-5 h-5 text-emerald-500" /> AI Provider Health & Real-Time Availability Dashboard
+                  <Activity className="w-5 h-5 text-emerald-500" /> {t('ai.extra.providerHealthDashboard')}
                 </h3>
                 <p className="text-xs text-slate-500">
                   Monitors active model status, uptime availability, error rates, and failover preparedness.
@@ -2592,7 +2592,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                 }`}
               >
                 <AlertCircle className="w-4 h-4" />
-                {simulatedOutageActive ? 'Restore Primary Provider' : 'AI Provider Failover Test'}
+                {simulatedOutageActive ? t('ai.extra.restorePrimaryProvider') : t('ai.extra.providerFailoverTest')}
               </button>
             </div>
 
@@ -2623,9 +2623,9 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
 
                   <div className="space-y-1 text-[11px] text-slate-500">
                     <div>Model: <span className="font-mono text-slate-800 dark:text-slate-200">{hp.modelName}</span></div>
-                    <div>API Availability: <strong className="text-emerald-500">{hp.availabilityPct}%</strong></div>
-                    <div>Avg Latency: <strong className="text-slate-800 dark:text-slate-200">{hp.avgLatencyMs} ms</strong></div>
-                    <div>Success Rate: <strong>{hp.successRatePct}%</strong> (Errors: {hp.errorRatePct}%)</div>
+                    <div>{t('ai.extra.apiAvailability')}: <strong className="text-emerald-500">{hp.availabilityPct}%</strong></div>
+                    <div>{t('ai.extra.averageLatency')}: <strong className="text-slate-800 dark:text-slate-200">{hp.avgLatencyMs} ms</strong></div>
+                    <div>{t('ai.extra.successRate')}: <strong>{hp.successRatePct}%</strong> (Errors: {hp.errorRatePct}%)</div>
                   </div>
 
                   <div className="p-2 rounded-xl bg-slate-100 dark:bg-slate-900 text-[10px] text-slate-500 truncate">
@@ -2641,7 +2641,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h3 className="font-black text-sm text-slate-900 dark:text-white flex items-center gap-2">
-                  <Sliders className="w-5 h-5 text-purple-600" /> AI Provider Registry & Provider Adapters
+                  <Sliders className="w-5 h-5 text-purple-600" /> {t('ai.extra.providerRegistryAdapters')}
                 </h3>
                 <p className="text-xs text-slate-500">
                   Switch active AI providers dynamically without altering marketplace code logic.
@@ -2805,7 +2805,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
 
                   <div className="grid grid-cols-3 gap-2 text-[11px]">
                     <div className="p-2 rounded-xl bg-slate-100 dark:bg-slate-900 text-center">
-                      <span className="text-[9px] text-slate-400 block uppercase font-bold">Quality Score</span>
+                      <span className="text-[9px] text-slate-400 block uppercase font-bold">{t('ai.extra.qualityScore')}</span>
                       <span className="font-bold text-emerald-500">{mv.qualityScorePct}%</span>
                     </div>
                     <div className="p-2 rounded-xl bg-slate-100 dark:bg-slate-900 text-center">
@@ -2813,7 +2813,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                       <span className="font-bold text-slate-800 dark:text-slate-200">{mv.avgLatencyMs} ms</span>
                     </div>
                     <div className="p-2 rounded-xl bg-slate-100 dark:bg-slate-900 text-center">
-                      <span className="text-[9px] text-slate-400 block uppercase font-bold">Compute Units</span>
+                      <span className="text-[9px] text-slate-400 block uppercase font-bold">{t('ai.extra.computeUnits')}</span>
                       <span className="font-bold text-indigo-400">{mv.resourceUsageUnits}</span>
                     </div>
                   </div>
@@ -2865,7 +2865,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                   onClick={handleDeleteConversationHistory}
                   className="px-3 py-1.5 bg-rose-600/10 text-rose-500 border border-rose-500/20 hover:bg-rose-600 hover:text-white font-bold text-xs rounded-xl flex items-center gap-1.5"
                 >
-                  <Trash2 className="w-3.5 h-3.5" /> Purge Chat History
+                  <Trash2 className="w-3.5 h-3.5" /> {t('ai.extra.purgeChatHistory')}
                 </button>
               </div>
             </div>
@@ -2874,7 +2874,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
               <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-2">
                 <div className="flex items-center justify-between font-bold">
-                  <span>Data Processing Consent</span>
+                  <span>{t('ai.extra.dataProcessingConsent')}</span>
                   <input
                     type="checkbox"
                     checked={privacySettings.dataProcessingConsent}
@@ -2882,12 +2882,12 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                     className="w-4 h-4 accent-emerald-500 rounded"
                   />
                 </div>
-                <p className="text-[11px] text-slate-500">Permits AI model analysis of natural language shopping queries.</p>
+                <p className="text-[11px] text-slate-500">{t('ai.extra.dataProcessingDescription')}</p>
               </div>
 
               <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-2">
                 <div className="flex items-center justify-between font-bold">
-                  <span>Personalization Consent</span>
+                  <span>{t('ai.extra.personalizationConsent')}</span>
                   <input
                     type="checkbox"
                     checked={privacySettings.personalizationConsent}
@@ -2895,19 +2895,19 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                     className="w-4 h-4 accent-emerald-500 rounded"
                   />
                 </div>
-                <p className="text-[11px] text-slate-500">Tailors product suggestions according to browser preference tags.</p>
+                <p className="text-[11px] text-slate-500">{t('ai.extra.personalizationDescription')}</p>
               </div>
 
               <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-2">
                 <div className="flex items-center justify-between font-bold">
-                  <span>PII Redaction</span>
+                  <span>{t('ai.extra.piiRedaction')}</span>
                   <span className="text-[10px] text-emerald-500 font-extrabold uppercase">AES-256</span>
                 </div>
-                <p className="text-[11px] text-slate-500">Auto-sanitizes emails, card numbers, and secret seed phrases.</p>
+                <p className="text-[11px] text-slate-500">{t('ai.extra.piiRedactionDescription')}</p>
               </div>
 
               <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-2">
-                <span className="font-bold block">Retention Policy</span>
+                <span className="font-bold block">{t('ai.extra.retentionPolicy')}</span>
                 <select
                   value={privacySettings.retentionDays}
                   onChange={(e) => setPrivacySettings({ ...privacySettings, retentionDays: Number(e.target.value) as any })}
@@ -2925,7 +2925,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
             {/* Interactive PII & Sensitive Data Sanitizer Tester */}
             <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 space-y-3">
               <h4 className="font-bold text-xs text-slate-900 dark:text-white flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-emerald-500" /> Interactive Sensitive Data & PII Redaction Tester
+                <ShieldCheck className="w-4 h-4 text-emerald-500" /> {t('ai.extra.piiRedactionTester')}
               </h4>
               <div className="grid grid-cols-1 md:grid-cols-12 gap-3 text-xs">
                 <div className="md:col-span-8 space-y-1">
@@ -2934,7 +2934,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                     value={piiInputText}
                     onChange={(e) => setPiiInputText(e.target.value)}
                     className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-mono text-[11px]"
-                    placeholder="Enter text with email or passphrases..."
+                    placeholder={t('ai.extra.piiInputPlaceholder')}
                   />
                 </div>
                 <div className="md:col-span-4">
@@ -2942,7 +2942,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                     onClick={handleTestPiiRedaction}
                     className="w-full py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-2"
                   >
-                    <Eye className="w-4 h-4" /> Run PII Sanitizer Test
+                    <Eye className="w-4 h-4" /> {t('ai.extra.runPiiTest')}
                   </button>
                 </div>
               </div>
@@ -3005,7 +3005,7 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
       {activeTab === 'audit_monitoring' && (
         <div id="ai-usage-analytics-workspace" className="space-y-6 scroll-mt-24">
           <WorkspaceHeader
-            title="AI Usage Metrics, Analytics & Audit Trail"
+            title={t('ai.extra.usageAnalyticsTitle')}
             subtitle="Transparent token consumption metrics, query latency benchmarks, and append-only governance audit trails."
             icon={Activity}
             serviceNumber="Service 9"
@@ -3032,34 +3032,34 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
                 onClick={handleExportAuditLogs}
                 className="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs rounded-xl flex items-center gap-2 shadow-md shadow-purple-600/20"
               >
-                <Copy className="w-4 h-4" /> Export Audit Logs (JSON)
+                <Copy className="w-4 h-4" /> {t('ai.extra.exportAuditLogs')}
               </button>
             </div>
 
             {/* Metrics Overview Cards */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
               <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-1">
-                <span className="text-[10px] text-slate-400 font-bold uppercase">Total Tokens Processed</span>
+                <span className="text-[10px] text-slate-400 font-bold uppercase">{t('ai.extra.totalTokensProcessed')}</span>
                 <div className="text-2xl font-black text-purple-600 dark:text-purple-400">443,400</div>
                 <span className="text-[9px] text-slate-400">August 2026</span>
               </div>
 
               <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-1">
-                <span className="text-[10px] text-slate-400 font-bold uppercase">Average Latency</span>
+                <span className="text-[10px] text-slate-400 font-bold uppercase">{t('ai.extra.averageLatency')}</span>
                 <div className="text-2xl font-black text-emerald-600 dark:text-emerald-400">124 ms</div>
-                <span className="text-[9px] text-emerald-500 font-bold">Ultra Fast Response</span>
+                <span className="text-[9px] text-emerald-500 font-bold">{t('ai.extra.ultraFastResponse')}</span>
               </div>
 
               <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-1">
-                <span className="text-[10px] text-slate-400 font-bold uppercase">Policy Compliance</span>
+                <span className="text-[10px] text-slate-400 font-bold uppercase">{t('ai.extra.policyCompliance')}</span>
                 <div className="text-2xl font-black text-indigo-600 dark:text-indigo-400">99.8%</div>
-                <span className="text-[9px] text-slate-400">Zero unmoderated breaches</span>
+                <span className="text-[9px] text-slate-400">{t('ai.extra.zeroUnmoderatedBreaches')}</span>
               </div>
 
               <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-1">
-                <span className="text-[10px] text-slate-400 font-bold uppercase">AI Compute Resource Usage</span>
+                <span className="text-[10px] text-slate-400 font-bold uppercase">{t('ai.extra.computeResourceUsage')}</span>
                 <div className="text-2xl font-black text-amber-500">2,880 Units</div>
-                <span className="text-[9px] text-slate-400">Neutral processing metrics</span>
+                <span className="text-[9px] text-slate-400">{t('ai.extra.neutralProcessingMetrics')}</span>
               </div>
             </div>
 
@@ -3068,11 +3068,11 @@ export const AiSearchView: React.FC<AiSearchViewProps> = ({
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-400 uppercase font-bold text-[10px]">
-                    <th className="py-2.5 px-3">Timestamp</th>
-                    <th className="py-2.5 px-3">Actor / Role</th>
-                    <th className="py-2.5 px-3">AI Provider</th>
-                    <th className="py-2.5 px-3">Operation / Action</th>
-                    <th className="py-2.5 px-3">Prompt Snippet</th>
+                    <th className="py-2.5 px-3">{t('ai.extra.timestamp')}</th>
+                    <th className="py-2.5 px-3">{t('ai.extra.actorRole')}</th>
+                    <th className="py-2.5 px-3">{t('ai.extra.aiProvider')}</th>
+                    <th className="py-2.5 px-3">{t('ai.extra.operationAction')}</th>
+                    <th className="py-2.5 px-3">{t('ai.extra.promptSnippet')}</th>
                     <th className="py-2.5 px-3 text-right">Status</th>
                   </tr>
                 </thead>
