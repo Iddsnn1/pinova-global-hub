@@ -2218,4 +2218,18 @@ export const haDictionary: TranslationDictionary = {
   'finance.extra.timeWindow': "Lokacin Bincike",
   'finance.extra.category': "Rukuni",
   'finance.extra.auditSearchPlaceholder': "Nemo bayanan tarihin ayyuka...",
+  // AI Search interface translations
+  'ai.extra.active': "Aiki",
+  'ai.extra.personalization': "Keɓancewar AI",
+  'ai.extra.budgetLimit': "Iyakar Kasafi",
+  'ai.extra.maxPiPlaceholder': "Mafi yawan Pi (misali 50)",
+  'ai.extra.openUniversalSearch': "Buɗe Bincike na Gaba Ɗaya",
+  'ai.extra.suggestedPrompts': "Shawarwarin Tambayoyi",
+  'ai.extra.buyingAdvice': "Shawarar Saye",
+  'ai.extra.browse': "Duba",
+  'ai.extra.paySettle': "Biya / Kammala Biya",
+  'ai.extra.searchingCatalog': "Injin Kasuwancin AI yana bincika kundin kasuwar saye da sayarwa...",
+  'ai.extra.execute': "Aiwatar",
+  'ai.extra.recentSearches': "Binciken Kwanan Nan",
+  'ai.extra.supportPlaceholder': "Tambaya game da mayar da kaya ko matsayin oda...",
 };
