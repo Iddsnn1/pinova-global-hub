@@ -3688,7 +3688,7 @@ app.post('/api/education/invoices/:id/apply-scholarship', authenticate, requireR
 });
 
 // 5. Secure Pi School Fees Settlement & Digital Receipt Issuance (Phase 5 & 12 Remediation)
-app.post('/api/education/invoices/pay', paymentRateLimiter, authenticate, async (req: AuthenticatedRequest, res) => {
+app.post('/api/education/invoices/pay', paymentRateLimiter, requirePiNetworkConfiguration, authenticate, async (req: AuthenticatedRequest, res) => {
   try {
     const {
       invoiceId,
@@ -5508,6 +5508,27 @@ const handleFlightBook = async (req: express.Request, res: express.Response) => 
       return;
     }
 
+    const flightNetworkConfig = resolvePiServerNetworkConfig(process.env);
+    if (!flightNetworkConfig) {
+      res.status(503).json({
+        success: false,
+        error: 'PI_NETWORK_CONFIGURATION_INVALID',
+        message: 'Pi network deployment variables are missing or conflicting. Flight booking is disabled until the environment is corrected.',
+        reqId
+      });
+      return;
+    }
+    const expectedFlightNetwork = flightNetworkConfig.network === 'MAINNET' ? 'Pi Network' : 'Pi Testnet';
+    if (String(verification.paymentData?.network || '').trim() !== expectedFlightNetwork) {
+      res.status(400).json({
+        success: false,
+        error: 'PI_PAYMENT_NETWORK_MISMATCH',
+        message: 'The verified Pi payment network does not match the flight booking environment.',
+        reqId
+      });
+      return;
+    }
+
     console.log(`[Flight Lifecycle] flight.payment.verified reqId=${reqId} paymentId=${cleanPaymentId}`);
 
     const recordedPayment = paymentLedgerRepo.findByPaymentId(cleanPaymentId);
@@ -6277,8 +6298,8 @@ app.post('/api/v1/flight/search', flightRateLimiter(60), handleFlightSearch);
 app.post('/api/flight/revalidate', flightRateLimiter(60), handleFlightRevalidate);
 app.post('/api/v1/flight/revalidate', flightRateLimiter(60), handleFlightRevalidate);
 
-app.post('/api/flight/book', flightRateLimiter(10), handleFlightBook);
-app.post('/api/v1/flight/book', flightRateLimiter(10), handleFlightBook);
+app.post('/api/flight/book', flightRateLimiter(10), requirePiNetworkConfiguration, handleFlightBook);
+app.post('/api/v1/flight/book', flightRateLimiter(10), requirePiNetworkConfiguration, handleFlightBook);
 
 // Process error handlers for production resilience
 process.on('unhandledRejection', (reason, promise) => {
