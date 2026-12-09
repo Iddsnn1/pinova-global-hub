@@ -774,11 +774,11 @@ export const AiModelGovernanceTab: React.FC<AiModelGovernanceTabProps> = ({
                   <span className="font-bold text-slate-900 dark:text-white">{sla.avgLatencyMs} ms</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-400">p95 Latency:</span>
+                  <span className="text-slate-400">{t('ai.model.p95Latency')}</span>
                   <span className="font-bold text-indigo-400">{sla.p95LatencyMs} ms</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-400">p99 Latency:</span>
+                  <span className="text-slate-400">{t('ai.model.p99Latency')}</span>
                   <span className="font-bold text-purple-400">{sla.p99LatencyMs} ms</span>
                 </div>
                 <div className="flex justify-between">
@@ -883,7 +883,7 @@ export const AiModelGovernanceTab: React.FC<AiModelGovernanceTabProps> = ({
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Gemini 3.7 Flash Pro"
+                  placeholder={t('ai.model.modelExample')}
                   value={newRequestForm.modelName}
                   onChange={e => setNewRequestForm({ ...newRequestForm, modelName: e.target.value })}
                   className="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white font-medium"
@@ -895,7 +895,7 @@ export const AiModelGovernanceTab: React.FC<AiModelGovernanceTabProps> = ({
                 <input
                   type="text"
                   required
-                  placeholder="e.g. v3.7.0"
+                  placeholder={t('ai.model.versionExample')}
                   value={newRequestForm.targetVersion}
                   onChange={e => setNewRequestForm({ ...newRequestForm, targetVersion: e.target.value })}
                   className="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white font-medium"
