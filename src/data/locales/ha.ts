@@ -2431,4 +2431,10 @@ export const haDictionary: TranslationDictionary = {
   'ai.model.reviewerName': "Sunan Mai Tabbatar da Dubawa:",
   'ai.model.auditNotes': "Dalilai / Bayanan Bincike:",
   'ai.model.auditPlaceholder': "Bayyana dalilin amincewa ko ƙin amincewa...",
+  'ai.model.rollbackDescription': "Mayar da zirga-zirgar tsarin aiki nan take zuwa samfurin ƙarshe mai aminci",
+  'ai.model.requestedBy': "Wanda Ya Nema:",
+  'ai.model.reviewedBy': "Wanda Ya Duba:",
+  'ai.model.status': "Matsayi",
+  'ai.model.sunsetDateTarget': "Ranar Ƙarewar Amfani da Aka Nufa:",
+  'ai.model.trafficRerouteTarget': "Wurin da Za a Mayar da Zirga-zirga ta atomatik:",
 };
