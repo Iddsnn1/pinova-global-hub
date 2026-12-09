@@ -2234,4 +2234,15 @@ export const enDictionary: TranslationDictionary = {
   'events.attendeeFullName': "Attendee Full Name",
   'events.attendeeNamePlaceholder': "e.g. Alex Pioneer",
   'events.attendeeEmail': "Attendee Email",
+  // Electricity and Education discovery labels
+  'electricity.servicePlanHeading': "Service Plan / Payment Mode",
+  'electricity.tokenRechargeAmount': "Token Recharge Amount",
+  'electricity.plan.prepaidTitle': "Prepaid Token",
+  'electricity.plan.prepaidSubtitle': "Standard STS Meter Token",
+  'electricity.plan.postpaidTitle': "Postpaid Bill",
+  'electricity.plan.postpaidSubtitle': "Monthly Bill Settlement",
+  'electricity.plan.commercialTitle': "Commercial / MD",
+  'electricity.plan.commercialSubtitle': "Maximum Demand & Power",
+  'education.discovery.stepTwo': "Step 2: Student Clearance & Payment Details",
+  'education.discovery.readyForSettlement': "Ready for Settlement",
 };
