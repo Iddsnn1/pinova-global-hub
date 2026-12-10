@@ -283,11 +283,11 @@ export const TransportDiscovery: React.FC<TransportDiscoveryProps> = ({
   // Get user-friendly mode label
   const getModeLabel = (mode: TransportModeType): string => {
     switch (mode) {
-      case 'air': return 'Flights';
-      case 'rail': return 'Train';
-      case 'bus': return 'Inter-City Bus';
-      case 'bus_line': return 'Inter-City Bus Line';
-      default: return 'Transport';
+      case 'air': return t('transport.modeFlights');
+      case 'rail': return t('transport.modeTrain');
+      case 'bus': return t('transport.modeBus');
+      case 'bus_line': return t('transport.modeBusLine');
+      default: return t('transport.title');
     }
   };
 
@@ -431,7 +431,7 @@ export const TransportDiscovery: React.FC<TransportDiscoveryProps> = ({
               type="button"
               onClick={() => setSelectedMode(null)}
               className="p-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors"
-              title="Return to Transport Modes"
+              title={t('transport.returnToModes')}
             >
               <ArrowLeft className="w-4 h-4" />
             </button>
@@ -666,7 +666,7 @@ export const TransportDiscovery: React.FC<TransportDiscoveryProps> = ({
               type="button"
               id="transport-swap-btn"
               onClick={handleSwapStations}
-              title="Swap Origin and Destination"
+              title={t('transport.swapRoute')}
               className="p-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 transition-colors shadow-sm"
             >
               <ArrowLeftRight className="w-4 h-4" />
@@ -749,14 +749,14 @@ export const TransportDiscovery: React.FC<TransportDiscoveryProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Trip Type</label>
+            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">{t('transport.tripType')}</label>
             <select
               value={tripType}
               onChange={(e) => setTripType(e.target.value as any)}
               className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-purple-500"
             >
-              <option value="one_way">One Way</option>
-              <option value="round_trip">Round Trip</option>
+              <option value="one_way">{t('transport.oneWay')}</option>
+              <option value="round_trip">{t('transport.roundTrip')}</option>
             </select>
           </div>
 
@@ -772,8 +772,8 @@ export const TransportDiscovery: React.FC<TransportDiscoveryProps> = ({
             >
               <option value={1}>{t('transport.passengerAdult')}</option>
               <option value={2}>{t('transport.passengerPlural')}</option>
-              <option value={3}>3 Passengers</option>
-              <option value={4}>4 Passengers</option>
+              <option value={3}>{t('transport.passengers3')}</option>
+              <option value={4}>{t('transport.passengers4')}</option>
             </select>
           </div>
 
@@ -980,7 +980,7 @@ export const TransportDiscovery: React.FC<TransportDiscoveryProps> = ({
                 <span className="p-1.5 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400">
                   <User className="w-4 h-4" />
                 </span>
-                <h4 className="text-base font-black">Passenger Details & Transit Pass</h4>
+                <h4 className="text-base font-black">{t('transport.passengerDetails')}</h4>
               </div>
               <button
                 type="button"
@@ -994,7 +994,7 @@ export const TransportDiscovery: React.FC<TransportDiscoveryProps> = ({
             <form onSubmit={handleConfirmPassengerDetails} className="space-y-4">
               <div className="grid grid-cols-12 gap-3">
                 <div className="col-span-4">
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Title</label>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{t('transport.titleLabel')}</label>
                   <select
                     value={passengerTitle}
                     onChange={(e) => setPassengerTitle(e.target.value as any)}
@@ -1007,24 +1007,24 @@ export const TransportDiscovery: React.FC<TransportDiscoveryProps> = ({
                   </select>
                 </div>
                 <div className="col-span-4">
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Given Name *</label>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{t('transport.givenName')}</label>
                   <input
                     type="text"
                     required
                     value={givenName}
                     onChange={(e) => setGivenName(e.target.value)}
-                    placeholder="e.g. Ibrahim"
+                    placeholder={t('transport.givenName')}
                     className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-400"
                   />
                 </div>
                 <div className="col-span-4">
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Family Name *</label>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{t('transport.familyName')}</label>
                   <input
                     type="text"
                     required
                     value={familyName}
                     onChange={(e) => setFamilyName(e.target.value)}
-                    placeholder="e.g. Bello"
+                    placeholder={t('transport.familyName')}
                     className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-400"
                   />
                 </div>
@@ -1032,7 +1032,7 @@ export const TransportDiscovery: React.FC<TransportDiscoveryProps> = ({
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Phone Number *</label>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{t('transport.phoneNumber')}</label>
                   <input
                     type="tel"
                     required
@@ -1043,7 +1043,7 @@ export const TransportDiscovery: React.FC<TransportDiscoveryProps> = ({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Email Address *</label>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{t('transport.emailAddress')}</label>
                   <input
                     type="email"
                     required
@@ -1057,7 +1057,7 @@ export const TransportDiscovery: React.FC<TransportDiscoveryProps> = ({
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  National ID / NIN / Passport Number (Manifest Verification)
+                  {t('transport.nationalId')}
                 </label>
                 <input
                   type="text"
@@ -1070,15 +1070,15 @@ export const TransportDiscovery: React.FC<TransportDiscoveryProps> = ({
 
               <div className="p-4 bg-slate-50 dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-slate-500 dark:text-slate-400">Route & Carrier:</span>
+                  <span className="text-slate-500 dark:text-slate-400">{t('transport.routeCarrier')}</span>
                   <span className="font-bold text-slate-900 dark:text-white">{originInput} ➔ {destinationInput} • {selectedPendingOption.provider.name}</span>
                 </div>
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-slate-500 dark:text-slate-400">Total Fare (USD):</span>
+                  <span className="text-slate-500 dark:text-slate-400">{t('transport.totalFare')}</span>
                   <span className="font-bold text-slate-900 dark:text-white font-mono">${selectedPendingOption.fiatFare.toFixed(2)} USD</span>
                 </div>
                 <div className="flex items-center justify-between text-xs pt-1 border-t border-slate-200 dark:border-slate-800">
-                  <span className="font-extrabold text-amber-600 dark:text-amber-300">Pi Payment Required:</span>
+                  <span className="font-extrabold text-amber-600 dark:text-amber-300">{t('transport.piPaymentRequired')}</span>
                   <span className="text-amber-600 dark:text-amber-300 font-black text-sm font-mono">{formatPiAmount(selectedPendingOption.piFare)} π</span>
                 </div>
               </div>
@@ -1087,7 +1087,7 @@ export const TransportDiscovery: React.FC<TransportDiscoveryProps> = ({
                 type="submit"
                 className="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-black py-3.5 rounded-2xl transition-all shadow-lg shadow-purple-600/30 flex items-center justify-center gap-2 text-xs uppercase tracking-wider"
               >
-                <span>Proceed to Review & Pay with Pi</span>
+                <span>{t('transport.proceedReviewPay')}</span>
                 <ChevronRight className="w-4 h-4" />
               </button>
             </form>
