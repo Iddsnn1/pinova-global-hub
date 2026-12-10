@@ -98,27 +98,27 @@ class FlightReceiptErrorBoundary extends Component<
             <ShieldCheck className="w-7 h-7" />
           </div>
           <div>
-            <h4 className="text-lg font-black text-white">Flight Booking Result</h4>
+            <h4 className="text-lg font-black text-white">{t('flight.bookingResult')}</h4>
             <p className="text-xs text-slate-300 max-w-md mx-auto mt-1">
               We received your Pi payment. We are processing the flight booking result.
             </p>
           </div>
           <div className="bg-slate-950 border border-slate-800 rounded-2xl p-4 max-w-sm mx-auto text-left text-xs space-y-2">
             <div>
-              <span className="text-slate-500">Booking Reference:</span>{' '}
+              <span className="text-slate-500">{t('flight.bookingReference')}</span>{' '}
               <span className="font-mono text-amber-300 font-bold">
                 {confirmedBooking?.bookingReference || 'SECURED-IN-ESCROW'}
               </span>
             </div>
             <div>
-              <span className="text-slate-500">Payment ID:</span>{' '}
+              <span className="text-slate-500">{t('flight.paymentId')}</span>{' '}
               <span className="font-mono text-slate-300">
                 {confirmedBooking?.payment?.piPaymentId || 'Recorded on Pi Ledger'}
               </span>
             </div>
             <div>
-              <span className="text-slate-500">Status:</span>{' '}
-              <span className="text-emerald-400 font-bold">Payment Verified / Escrow Active</span>
+              <span className="text-slate-500">{t('flight.status')}</span>{' '}
+              <span className="text-emerald-400 font-bold">{t('flight.paymentVerifiedEscrow')}</span>
             </div>
           </div>
           <div className="pt-2">
@@ -128,7 +128,7 @@ class FlightReceiptErrorBoundary extends Component<
               onClick={onClose}
               className="px-6 py-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-extrabold text-xs rounded-xl shadow-md"
             >
-              Return to Flight Services
+              {t('flight.returnFlightServices')}
             </button>
           </div>
         </div>
@@ -199,7 +199,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
     'male' | 'female' | 'other'
   >('male');
 
-  const [nationality, setNationality] =
+  const [nationality, set{t('flight.nationality')}] =
     useState('Nigeria');
 
   const [passportNumber, setPassportNumber] =
@@ -882,10 +882,10 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
         offerId:
           offer.offerId,
 
-        reconciliationStatus:
+        reconciliation{t('flight.status')}
           bookResponse?.booking?.reconciliationStatus || (isReconciliationRequired ? 'PENDING' : 'NOT_REQUIRED'),
 
-        bookingStatus:
+        booking{t('flight.status')}
           isSuccessfulBooking
             ? (bookResponse?.booking?.bookingStatus || 'TICKET_ISSUED')
             : (isReconciliationRequired
@@ -1408,7 +1408,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
 
                 <div>
                   <label className="block text-[11px] font-bold text-slate-400 mb-1">
-                    Date of Birth *
+                    {t('flight.dateOfBirth')}
                   </label>
 
                   <input
@@ -1428,7 +1428,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
 
                 <div>
                   <label className="block text-[11px] font-bold text-slate-400 mb-1">
-                    Gender *
+                    {t('flight.gender')}
                   </label>
 
                   <select
@@ -1454,7 +1454,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
 
                 <div>
                   <label className="block text-[11px] font-bold text-slate-400 mb-1">
-                    Nationality
+                    {t('flight.nationality')}
                   </label>
 
                   <input
@@ -1462,7 +1462,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
                     type="text"
                     value={nationality}
                     onChange={(e) =>
-                      setNationality(
+                      set{t('flight.nationality')}(
                         e.target.value
                       )
                     }
@@ -1476,7 +1476,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
 
                 <div>
                   <label className="block text-[11px] font-bold text-slate-400 mb-1">
-                    Passport / Travel ID Number
+                    {t('flight.passportNumber')}
                   </label>
 
                   <input
@@ -1495,7 +1495,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
 
                 <div>
                   <label className="block text-[11px] font-bold text-slate-400 mb-1">
-                    Passport Expiry Date
+                    {t('flight.passportExpiry')}
                   </label>
 
                   <input
@@ -1516,14 +1516,14 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
               <div className="border-t border-slate-800 pt-3 space-y-3">
 
                 <div className="text-xs font-extrabold text-slate-300 uppercase tracking-wider">
-                  Contact Information
+                  {t('flight.contactInformation')}
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
 
                   <div>
                     <label className="block text-[11px] font-bold text-slate-400 mb-1">
-                      Email Address *
+                      {t('flight.emailAddress')}
                     </label>
 
                     <input
@@ -1543,7 +1543,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
 
                   <div>
                     <label className="block text-[11px] font-bold text-slate-400 mb-1">
-                      Mobile Phone *
+                      {t('flight.mobilePhone')}
                     </label>
 
                     <input
@@ -1572,7 +1572,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
                   onClick={onClose}
                   className="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs rounded-xl"
                 >
-                  Cancel
+                  {t('flight.cancel')}
                 </button>
 
                 <button
@@ -1586,12 +1586,12 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
                     <>
                       <RefreshCw className="w-4 h-4 animate-spin" />
                       <span>
-                        Revalidating Fare...
+                        {t('flight.revalidatingFare')}
                       </span>
                     </>
                   ) : (
                     <span>
-                      Review Fare & Payment
+                      {t('flight.reviewFarePayment')}
                     </span>
                   )}
                 </button>
@@ -1774,7 +1774,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
                   <Lock className="w-4 h-4" />
 
                   <span>
-                    Confirm & Pay {formattedPi} π
+                    {t('flight.confirmPay')} {formattedPi} π
                   </span>
                 </button>
 
@@ -2128,7 +2128,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
                         onClick={onClose}
                         className="px-6 py-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-extrabold text-xs rounded-xl shadow-md"
                       >
-                        Return to Flight Services
+                        {t('flight.returnFlightServices')}
                       </button>
                     </div>
                   </div>
