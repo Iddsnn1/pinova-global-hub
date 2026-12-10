@@ -98,27 +98,27 @@ class FlightReceiptErrorBoundary extends Component<
             <ShieldCheck className="w-7 h-7" />
           </div>
           <div>
-            <h4 className="text-lg font-black text-white">{t('flight.bookingResult')}</h4>
+            <h4 className="text-lg font-black text-white">Flight Booking Result</h4>
             <p className="text-xs text-slate-300 max-w-md mx-auto mt-1">
               We received your Pi payment. We are processing the flight booking result.
             </p>
           </div>
           <div className="bg-slate-950 border border-slate-800 rounded-2xl p-4 max-w-sm mx-auto text-left text-xs space-y-2">
             <div>
-              <span className="text-slate-500">{t('flight.bookingReference')}</span>{' '}
+              <span className="text-slate-500">Booking Reference:</span>{' '}
               <span className="font-mono text-amber-300 font-bold">
                 {confirmedBooking?.bookingReference || 'SECURED-IN-ESCROW'}
               </span>
             </div>
             <div>
-              <span className="text-slate-500">{t('flight.paymentId')}</span>{' '}
+              <span className="text-slate-500">Payment ID:</span>{' '}
               <span className="font-mono text-slate-300">
                 {confirmedBooking?.payment?.piPaymentId || 'Recorded on Pi Ledger'}
               </span>
             </div>
             <div>
-              <span className="text-slate-500">{t('flight.status')}</span>{' '}
-              <span className="text-emerald-400 font-bold">{t('flight.paymentVerifiedEscrow')}</span>
+              <span className="text-slate-500">Status:</span>{' '}
+              <span className="text-emerald-400 font-bold">Payment Verified / Escrow Active</span>
             </div>
           </div>
           <div className="pt-2">
@@ -128,7 +128,7 @@ class FlightReceiptErrorBoundary extends Component<
               onClick={onClose}
               className="px-6 py-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-extrabold text-xs rounded-xl shadow-md"
             >
-              {t('flight.returnFlightServices')}
+              Return to Flight Services
             </button>
           </div>
         </div>
@@ -199,7 +199,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
     'male' | 'female' | 'other'
   >('male');
 
-  const [nationality, set{t('flight.nationality')}] =
+  const [nationality, setNationality] =
     useState('Nigeria');
 
   const [passportNumber, setPassportNumber] =
@@ -882,10 +882,10 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
         offerId:
           offer.offerId,
 
-        reconciliation{t('flight.status')}
+        reconciliationStatus:
           bookResponse?.booking?.reconciliationStatus || (isReconciliationRequired ? 'PENDING' : 'NOT_REQUIRED'),
 
-        booking{t('flight.status')}
+        bookingStatus:
           isSuccessfulBooking
             ? (bookResponse?.booking?.bookingStatus || 'TICKET_ISSUED')
             : (isReconciliationRequired
