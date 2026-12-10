@@ -73,26 +73,11 @@ export const AdminOrderCenter: React.FC<AdminOrderCenterProps> = ({
 
   const handleResolveDispute = (e: React.FormEvent) => {
     e.preventDefault();
-    const resolved = service.disputeManager.resolveDisputeByAdmin(
-      selectedDisputeId,
-      arbitrationDecision,
-      arbitrationNote,
-      'PlatformAdmin'
+    // Fail closed: no durable, server-authoritative dispute settlement endpoint
+    // exists yet. Never mark a refund or seller payout as completed in browser state.
+    setArbitrationSuccessMsg(
+      'Settlement not executed. Dispute decisions are temporarily disabled until a durable server-side arbitration and payment-settlement workflow is available.'
     );
-    if (resolved && activeOrder) {
-      const nextStatus: PstpOrderStatus = arbitrationDecision === 'release_seller' ? 'Completed' : 'Refunded';
-      const { updatedOrder } = service.lifecycleManager.transitionState(
-        activeOrder,
-        nextStatus,
-        'PlatformAdmin',
-        'admin',
-        `Dispute resolved with decision: ${arbitrationDecision}. Note: ${arbitrationNote}`
-      );
-      setSelectedOrder(updatedOrder);
-      if (onOrderUpdated) onOrderUpdated(updatedOrder);
-    }
-    setArbitrationSuccessMsg(`Dispute ${selectedDisputeId} resolved successfully. Ruling recorded in append-only audit log.`);
-    setArbitrationNote('');
   };
 
   return (
@@ -296,7 +281,7 @@ export const AdminOrderCenter: React.FC<AdminOrderCenterProps> = ({
               <Gavel className="w-6 h-6 text-red-400" />
               <div>
                 <h3 className="text-sm font-bold">PiNova Dispute Arbitration Portal</h3>
-                <p className="text-xs text-slate-400">Arbitrate buyer-seller disputes and issue non-custodial protocol refunds.</p>
+                <p className="text-xs text-amber-300">Dispute settlement is unavailable until a durable server-side arbitration workflow is implemented. This screen must not claim refunds or seller payouts have executed.</p>
               </div>
             </div>
           </div>
@@ -309,7 +294,7 @@ export const AdminOrderCenter: React.FC<AdminOrderCenterProps> = ({
           )}
 
           <form onSubmit={handleResolveDispute} className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-3 bg-slate-50 dark:bg-slate-950 text-xs">
-            <div className="font-bold text-slate-800 dark:text-slate-200">Executive Ruling & Settlement</div>
+            <div className="font-bold text-slate-800 dark:text-slate-200">Proposed Ruling (Not Executed)</div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="font-bold text-slate-600 dark:text-slate-400 block mb-1">Target Dispute</label>
@@ -354,7 +339,7 @@ export const AdminOrderCenter: React.FC<AdminOrderCenterProps> = ({
               type="submit"
               className="px-5 py-2.5 bg-purple-600 hover:bg-purple-500 text-white rounded-lg font-bold shadow-sm transition-colors"
             >
-              Execute Binding Ruling
+              Settlement Unavailable
             </button>
           </form>
         </div>
