@@ -17,6 +17,8 @@ async function run() {
       'buyer:dispute:key-1', 'pstp-dispute-create:v1', 'sha256-request'
     );
     assert.equal(result.status, 'RESERVED');
+    assert.ok(result.leaseToken);
+    assert.match(mock.calls[0].query, /lease_expires_at <= now\(\)/);
     assert.equal(mock.calls.length, 1);
     assert.match(mock.calls[0].query, /ON CONFLICT \(idempotency_key\) DO UPDATE/);
     assert.match(mock.calls[0].query, /expires_at <= now\(\)/);
@@ -27,6 +29,7 @@ async function run() {
       operation_fingerprint: 'pstp-dispute-create:v1',
       request_hash: 'sha256-request',
       status: 'RESOLVED',
+      lease_token: 'lease-old',
       response: { success: true, dispute: { id: 'DSP-1' } }
     }]]);
     const result = await new NeonIdempotencyRepository(mock.sql).reserve(
@@ -42,6 +45,7 @@ async function run() {
       operation_fingerprint: 'pstp-dispute-create:v1',
       request_hash: 'different-hash',
       status: 'PENDING',
+      lease_token: 'lease-old',
       response: null
     }]]);
     const result = await new NeonIdempotencyRepository(mock.sql).reserve(
@@ -65,14 +69,15 @@ async function run() {
 
   {
     const mock = makeSql([[{ idempotency_key: 'buyer:dispute:key-1' }]]);
-    await new NeonIdempotencyRepository(mock.sql).resolve('buyer:dispute:key-1', { success: true });
+    await new NeonIdempotencyRepository(mock.sql).resolve('buyer:dispute:key-1', 'lease-current', { success: true });
     assert.match(mock.calls[0].query, /status = 'RESOLVED'/);
     assert.match(mock.calls[0].query, /status = 'PENDING'/);
+    assert.ok(mock.calls[0].values.includes('lease-current'));
   }
 
   {
     const mock = makeSql([[]]);
-    await new NeonIdempotencyRepository(mock.sql).release('buyer:dispute:key-1');
+    await new NeonIdempotencyRepository(mock.sql).release('buyer:dispute:key-1', 'lease-current');
     assert.match(mock.calls[0].query, /DELETE FROM pstp_idempotency_records/);
     assert.match(mock.calls[0].query, /status = 'PENDING'/);
   }

@@ -36,6 +36,46 @@ async function run() {
   }
 
   {
+    const mock = makeSql([{ data: dispute }]);
+    const response = { success: true, dispute };
+    const saved = await new NeonPstpWorkflowRepository(mock.sql).createDisputeWithAuditAndIdempotency(
+      dispute,
+      audit,
+      {
+        key: 'buyer:dispute:key-1',
+        operationFingerprint: 'pstp-dispute-create:v1',
+        requestHash: 'sha256-request',
+        leaseToken: 'lease-current'
+      },
+      response
+    );
+    assert.deepEqual(saved, dispute);
+    assert.equal(mock.calls.length, 1, 'idempotency resolution, dispute, and audit must share one SQL statement');
+    assert.match(mock.calls[0].query, /UPDATE pstp_idempotency_records/);
+    assert.match(mock.calls[0].query, /INSERT INTO pstp_disputes/);
+    assert.match(mock.calls[0].query, /INSERT INTO pstp_audit_logs/);
+    assert.match(mock.calls[0].query, /FROM resolved_idempotency/);
+    assert.ok(mock.calls[0].values.includes('buyer:dispute:key-1'));
+    assert.ok(mock.calls[0].values.includes('sha256-request'));
+    assert.ok(mock.calls[0].values.includes('lease-current'));
+    assert.match(mock.calls[0].query, /lease_expires_at > now\(\)/);
+  }
+
+  {
+    const mock = makeSql([]);
+    await assert.rejects(
+      () => new NeonPstpWorkflowRepository(mock.sql).createDisputeWithAuditAndIdempotency(
+        dispute,
+        audit,
+        { key: 'buyer:dispute:key-2', operationFingerprint: 'pstp-dispute-create:v1', requestHash: 'sha256-request', leaseToken: 'lease-current' },
+        { success: true, dispute }
+      ),
+      /PSTP_IDEMPOTENCY_RESERVATION_NOT_FINALIZED/
+    );
+    assert.equal(mock.calls.length, 1);
+  }
+
+  {
     const comment = {
       id: 'C-ATOMIC-1', sender: 'seller', role: 'seller' as const,
       text: 'I have responded', timestamp: '2026-12-10T12:05:00.000Z'
