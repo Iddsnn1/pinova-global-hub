@@ -25,6 +25,7 @@ import {
   bookFlightTicket,
   revalidateFlightOffer
 } from '../../modules/flight';
+import { useTranslation } from '../../context/LanguageContext';
 
 interface FlightBookingModalProps {
   offer: FlightOffer;
@@ -146,6 +147,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
   onClose,
   onBookingSuccess
 }) => {
+  const { t } = useTranslation();
   /*
    * ============================================================
    * FLOW STATE
@@ -1462,7 +1464,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
                     type="text"
                     value={nationality}
                     onChange={(e) =>
-                      set{t('flight.nationality')}(
+                      setNationality(
                         e.target.value
                       )
                     }
