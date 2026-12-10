@@ -41,11 +41,11 @@ export class NeonPstpWorkflowRepository {
   public async createDisputeWithAuditAndIdempotency(
     dispute: PstpDisputeEntity,
     audit: PstpAuditLogEntity,
-    idempotency: { key: string; operationFingerprint: string; requestHash: string },
+    idempotency: { key: string; operationFingerprint: string; requestHash: string; leaseToken: string },
     response: unknown
   ): Promise<PstpDisputeEntity> {
     const key = idempotency.key.trim();
-    if (!key || !idempotency.operationFingerprint || !idempotency.requestHash) {
+    if (!key || !idempotency.operationFingerprint || !idempotency.requestHash || !idempotency.leaseToken) {
       throw new Error('PSTP_IDEMPOTENCY_INPUT_INVALID');
     }
     const rows = this.toRows<JsonRow>(await this.sql`
@@ -57,7 +57,9 @@ export class NeonPstpWorkflowRepository {
         WHERE idempotency_key = ${key}
           AND operation_fingerprint = ${idempotency.operationFingerprint}
           AND request_hash = ${idempotency.requestHash}
+          AND lease_token = ${idempotency.leaseToken}
           AND status = 'PENDING'
+          AND lease_expires_at > now()
           AND expires_at > now()
         RETURNING idempotency_key
       ),
