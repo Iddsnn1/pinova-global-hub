@@ -178,4 +178,13 @@ export const haDictionary: TranslationDictionary = {
   'flight.noFlights': 'Ba a Samu Jirgin Sama a Wannan Hanya ba',
   'flight.noFlightsDescription': 'Ba a samu jadawalin jiragen sama tsakanin wurin tashi da wurin zuwa a ranar da aka zaɓa ba.',
 
+  'flight.validationName': 'Shigar da sunan farko da na ƙarshe na fasinja.',
+  'flight.validationTitle': 'Zaɓi muƙamin fasinja (Mr, Mrs, Ms).',
+  'flight.validationGender': 'Zaɓi jinsin fasinja (Namiji ko Mace) domin fitar da tikitin jirgi.',
+  'flight.validationDobFormat': 'Shigar da ranar haihuwar fasinja a tsarin YYYY-MM-DD.',
+  'flight.validationDobPast': 'Ranar haihuwar fasinja dole ta kasance ingantacciyar rana a baya.',
+  'flight.validationDobYear': 'Shigar da ingantacciyar ranar haihuwa bayan shekarar 1900.',
+  'flight.validationContact': 'Shigar da ingantaccen imel da lambar waya domin aika tikitin lantarki.',
+  'flight.validationFare': 'Kuɗin jirgi dole ya zama adadi mai inganci wanda ya fi sifili.',
+
 };
