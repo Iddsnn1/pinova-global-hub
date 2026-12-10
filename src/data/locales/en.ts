@@ -259,4 +259,13 @@ export const enDictionary: TranslationDictionary = {
   'flight.noFlights': 'No Flights Found on Selected Route',
   'flight.noFlightsDescription': 'We could not find matching scheduled flights between the selected origin and destination on the selected date.',
 
+  'flight.validationName': 'Please enter passenger first and last name.',
+  'flight.validationTitle': 'Please select a passenger title (Mr, Mrs, Ms).',
+  'flight.validationGender': 'Please select passenger gender (Male or Female) required for carrier ticket issuance.',
+  'flight.validationDobFormat': "Please enter the passenger's date of birth in YYYY-MM-DD format.",
+  'flight.validationDobPast': 'Passenger date of birth must be a valid date in the past.',
+  'flight.validationDobYear': 'Please enter a valid passenger date of birth (after 1900).',
+  'flight.validationContact': 'Please provide a valid email and phone number for e-ticket delivery.',
+  'flight.validationFare': 'Flight fare must be a valid positive amount.',
+
 };
