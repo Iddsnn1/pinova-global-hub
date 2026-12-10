@@ -878,48 +878,15 @@ app.post(['/api/pstp/disputes/:id/comment', '/api/v1/pstp/disputes/:id/comment']
 
 // Protected Dispute Resolution (Restricted to Server-Verified Admins with State Machine Validation)
 app.post(['/api/pstp/disputes/:id/resolve', '/api/v1/pstp/disputes/:id/resolve'], disputeRateLimiter, authenticate, requireRole(['PLATFORM_ADMIN', 'COMPLIANCE_OFFICER']), (req: AuthenticatedRequest, res) => {
-  const { id } = req.params;
-  const { decision, note, refundAmountPi } = req.body;
-  const dispute = pstpDisputeRepo.findById(id);
-
-  if (!dispute) {
-    res.status(404).json({ success: false, error: 'DISPUTE_NOT_FOUND', message: 'Dispute not found' });
-    return;
-  }
-
-  // Prevent invalid re-resolution on already resolved/closed disputes
-  if (dispute.status === 'resolved_refunded' || dispute.status === 'resolved_rejected' || dispute.status === 'closed') {
-    res.status(400).json({
-      success: false,
-      error: 'INVALID_STATUS_TRANSITION',
-      message: `Dispute ${id} is already in terminal state "${dispute.status}". Re-resolution rejected.`
-    });
-    return;
-  }
-
-  // Authoritatively derive resolver identity from authenticated user
-  const resolvedBy = req.user?.username || 'Platform_Admin';
-
-  const updatedDispute = pstpDisputeRepo.resolveDispute(id, {
-    decision,
-    note: note || 'Admin resolved dispute according to PSTP guidelines',
-    refundAmountPi: refundAmountPi ? Number(refundAmountPi) : (decision === 'full_refund' ? dispute.amountPi : 0),
-    resolvedBy,
-    resolvedAt: new Date().toISOString()
+  // A local dispute decision is not a Pi Platform refund or seller payout.
+  // Until a durable, idempotent settlement workflow is implemented, fail closed:
+  // do not mutate the dispute status or write an audit event that implies settlement.
+  return res.status(503).json({
+    success: false,
+    error: 'DISPUTE_SETTLEMENT_UNAVAILABLE',
+    message: 'Dispute resolution is temporarily unavailable. No ruling, refund, escrow release, or seller payout was executed.',
+    settlementExecuted: false
   });
-
-  // Record immutable audit log
-  auditService.recordPstpAudit({
-    orderId: dispute.orderId,
-    actor: resolvedBy,
-    actorRole: 'admin',
-    action: 'DISPUTE_RESOLVED',
-    details: `Admin decision: ${decision}. Note: ${note || 'None'}. Refund Pi: ${refundAmountPi || 0}`,
-    ipAddress: req.ip || '127.0.0.1',
-    deviceInfo: (req.headers['user-agent'] as string) || 'Admin Console'
-  });
-
-  res.json({ success: true, dispute: updatedDispute });
 });
 
 // 3. Vendor Application System Endpoints (Secure KYC Storage & AES-256-GCM Encryption)
