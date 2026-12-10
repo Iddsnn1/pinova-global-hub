@@ -410,7 +410,7 @@ export const PstpShieldCenter: React.FC<PstpShieldCenterProps> = ({
                     <span>3. Append-only Audit Trail</span>
                   </div>
                   <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                    Every status transition, dispute comment, refund approval, and payment verification is recorded server-side with verified timestamps, IP data, and actor roles.
+                    Server-side audit records are available only for events explicitly handled by audited backend workflows. This screen does not itself execute or verify refunds or seller payouts.
                   </p>
                 </div>
 
