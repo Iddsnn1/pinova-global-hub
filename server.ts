@@ -655,66 +655,40 @@ app.get(['/api/debug/runtime', '/debug/runtime'], async (req, res) => {
 
 // PSTP REST API Endpoints
 
-// 1. Audit Logs Retrieval (Protected with Server-Side Admin Authorization & Pagination)
+// 1. PSTP Audit Logs
+// The active PSTP audit repository is still file-backed. Do not expose its
+// contents as a durable audit trail or accept writes through this API until
+// the Neon append-only repository is wired into the runtime.
 app.get(['/api/pstp/audit-logs', '/api/v1/pstp/audit-logs'], async (req, res) => {
   const auth = await checkAdminAuth(req);
   if (!auth.authenticated) {
-    res.status(401).json({
-      success: false,
-      error: 'UNAUTHORIZED',
-      message: 'Authentication required to access PSTP audit logs.'
-    });
-    return;
+    return res.status(401).json({ success: false, error: 'UNAUTHORIZED', message: 'Authentication required to access PSTP audit logs.' });
   }
   if (!auth.authorized) {
-    res.status(403).json({
-      success: false,
-      error: 'FORBIDDEN',
-      message: 'Access denied: Administrative privileges required.'
-    });
-    return;
+    return res.status(403).json({ success: false, error: 'FORBIDDEN', message: 'Administrative privileges required.' });
   }
-
-  const allLogs = pstpAuditRepo.getAll();
-  const page = Math.max(1, parseInt(req.query.page as string || '1', 10));
-  const limit = Math.min(100, Math.max(1, parseInt(req.query.limit as string || '50', 10)));
-  const startIndex = (page - 1) * limit;
-  const paginatedLogs = allLogs.slice(startIndex, startIndex + limit);
-
-  res.json({
-    success: true,
-    count: paginatedLogs.length,
-    total: allLogs.length,
-    page,
-    limit,
-    totalPages: Math.ceil(allLogs.length / limit),
-    logs: paginatedLogs
+  return res.status(503).json({
+    success: false,
+    error: 'PSTP_AUDIT_STORAGE_UNAVAILABLE',
+    message: 'The durable PSTP audit repository is not connected. No audit records were read.',
+    auditDataAvailable: false
   });
 });
 
-// Create Audit Log Entry (Strict Server-Side Protected Ingestion)
-app.post(['/api/pstp/audit-logs', '/api/v1/pstp/audit-logs'], authenticate, async (req: AuthenticatedRequest, res) => {
+app.post(['/api/pstp/audit-logs', '/api/v1/pstp/audit-logs'], authenticate, requireAuthenticatedUser, async (req: AuthenticatedRequest, res) => {
   const auth = await checkAdminAuth(req);
   if (!auth.authenticated) {
-    res.status(401).json({ success: false, error: 'UNAUTHORIZED', message: 'Authentication required to post audit log' });
-    return;
+    return res.status(401).json({ success: false, error: 'UNAUTHORIZED', message: 'Authentication required to post audit logs.' });
   }
-
-  const { orderId, paymentId, action, details, ipAddress, deviceInfo } = req.body;
-  const actor = req.user?.username || auth.user?.username || 'system';
-  const actorRole = req.user?.roles[0] || auth.user?.roles[0] || 'system';
-
-  const newLog = auditService.recordPstpAudit({
-    orderId,
-    paymentId,
-    actor,
-    actorRole,
-    action: action || 'AUDIT_EVENT',
-    details: details || 'PSTP Security Audit Log Entry',
-    ipAddress: ipAddress || req.ip || '127.0.0.1',
-    deviceInfo: deviceInfo || (req.headers['user-agent'] as string) || 'Server Verified Session'
+  if (!auth.authorized) {
+    return res.status(403).json({ success: false, error: 'FORBIDDEN', message: 'Administrative privileges required.' });
+  }
+  return res.status(503).json({
+    success: false,
+    error: 'PSTP_AUDIT_STORAGE_UNAVAILABLE',
+    message: 'The durable PSTP audit repository is not connected. No audit record was written.',
+    auditRecordCreated: false
   });
-  res.json({ success: true, log: newLog });
 });
 
 // 2. Disputes API (Phase 2 Remediation)
