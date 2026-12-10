@@ -410,7 +410,7 @@ export const PstpShieldCenter: React.FC<PstpShieldCenterProps> = ({
                     <span>3. Append-only Audit Trail</span>
                   </div>
                   <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                    Server-side audit records are available only for events explicitly handled by audited backend workflows. This screen does not itself execute or verify refunds or seller payouts.
+                    Audit entries currently use local filesystem storage and are not guaranteed to persist across serverless instances or restarts. Do not treat this as a durable audit trail; this screen does not execute or verify refunds or seller payouts.
                   </p>
                 </div>
 
