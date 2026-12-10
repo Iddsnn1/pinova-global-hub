@@ -30,6 +30,7 @@
     "test:edu:directory:v2:client": "tsx tests/education_directory_v2_client_suite.ts",
     "test:edu:guardian": "tsx tests/guardian_children_authorization_suite.ts",
     "test:pstp:neon": "tsx tests/neon_pstp_repository_suite.ts",
+    "test:pstp:atomic": "tsx tests/neon_pstp_atomic_workflow_suite.ts",
     "test:pstp:order-context": "tsx tests/pstp_dispute_order_context_suite.ts"
   },
   "dependencies": {
