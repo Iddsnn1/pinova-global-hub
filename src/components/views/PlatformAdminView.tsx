@@ -1074,7 +1074,7 @@ export const PlatformAdminView: React.FC<PlatformAdminViewProps> = ({
 
           <div className="p-3 rounded-xl bg-purple-950/30 border border-purple-800/40 text-xs text-purple-200/90 flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-            <span>Dispute management records administrative decisions and triggers Escrow release or refund rules in accordance with Official Pi payment lifecycle, without custody of user Pi or wallet private keys.</span>
+            <span>Dispute decisions are administrative records only. Refunds or seller payouts are not executed by this screen; any future settlement must be verified through an authorized server-side payment workflow.</span>
           </div>
 
           {/* Disputes Table */}
