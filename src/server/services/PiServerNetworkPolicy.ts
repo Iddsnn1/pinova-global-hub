@@ -56,3 +56,17 @@ export function resolvePiServerNetworkConfig(
   const network = candidates[0];
   return { network, sandbox: network === 'SANDBOX' };
 }
+
+/**
+ * Require an authoritative payment record to explicitly identify the same
+ * Pi network as the deployment. Missing/unknown network data fails closed.
+ */
+export function matchesPiPaymentNetwork(
+  paymentData: unknown,
+  config: PiServerNetworkConfig
+): boolean {
+  if (!paymentData || typeof paymentData !== 'object') return false;
+  const network = String((paymentData as { network?: unknown }).network || '').trim();
+  const expectedNetwork = config.network === 'MAINNET' ? 'Pi Network' : 'Pi Testnet';
+  return network === expectedNetwork;
+}
