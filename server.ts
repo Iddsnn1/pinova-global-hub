@@ -35,7 +35,7 @@ import {
 import { createRateLimiter } from './src/server/auth/rateLimit';
 import { getNeonSql } from './src/server/db/NeonDatabase';
 import { AuditService } from './src/server/services/AuditService';
-import { resolvePiServerNetworkConfig } from './src/server/services/PiServerNetworkPolicy';
+import { matchesPiPaymentNetwork, resolvePiServerNetworkConfig } from './src/server/services/PiServerNetworkPolicy';
 import { EducationClassificationEngine } from './src/server/services/EducationClassificationEngine';
 import { StudentVerificationService } from './src/server/services/StudentVerificationService';
 import { getNigeriaAuthoritativeProviderForCapability } from './src/server/services/AuthoritativeEducationProviderRegistry';
@@ -3083,6 +3083,25 @@ app.post('/api/v2/utility/fulfill', paymentRateLimiter, requirePiNetworkConfigur
       success: false,
       status: 'VERIFICATION_FAILED',
       message: 'Server verification failed. Payment is not confirmed on Pi Platform.'
+    });
+    return;
+  }
+
+  const utilityNetworkConfig = resolvePiServerNetworkConfig(process.env);
+  if (!utilityNetworkConfig) {
+    res.status(503).json({
+      success: false,
+      error: 'PI_NETWORK_CONFIGURATION_INVALID',
+      message: 'Pi network deployment variables are missing or conflicting. Utility fulfillment is disabled until the environment is corrected.'
+    });
+    return;
+  }
+  if (!matchesPiPaymentNetwork(verification.paymentData, utilityNetworkConfig)) {
+    console.warn(`[Utility Fulfillment] Payment network mismatch or unavailable for Payment ID: ${paymentId}`);
+    res.status(400).json({
+      success: false,
+      error: 'PI_PAYMENT_NETWORK_MISMATCH',
+      message: 'The verified Pi payment network does not match the utility fulfillment environment.'
     });
     return;
   }
