@@ -718,7 +718,7 @@ app.post(['/api/pstp/audit-logs', '/api/v1/pstp/audit-logs'], authenticate, asyn
 });
 
 // 2. Disputes API (Phase 2 Remediation)
-app.get(['/api/pstp/disputes', '/api/v1/pstp/disputes'], authenticate, async (req: AuthenticatedRequest, res) => {
+app.get(['/api/pstp/disputes', '/api/v1/pstp/disputes'], authenticate, requireAuthenticatedUser, async (req: AuthenticatedRequest, res) => {
   const adminAuth = await checkAdminAuth(req);
   const isAdmin = adminAuth.authenticated && adminAuth.authorized;
   const currentUser = req.user?.username;
@@ -738,7 +738,7 @@ app.get(['/api/pstp/disputes', '/api/v1/pstp/disputes'], authenticate, async (re
   res.json({ success: true, count: disputes.length, disputes });
 });
 
-app.get(['/api/pstp/disputes/:id', '/api/v1/pstp/disputes/:id'], authenticate, async (req: AuthenticatedRequest, res) => {
+app.get(['/api/pstp/disputes/:id', '/api/v1/pstp/disputes/:id'], authenticate, requireAuthenticatedUser, async (req: AuthenticatedRequest, res) => {
   const { id } = req.params;
   const dispute = pstpDisputeRepo.findById(id);
   if (!dispute) {
@@ -762,68 +762,20 @@ app.get(['/api/pstp/disputes/:id', '/api/v1/pstp/disputes/:id'], authenticate, a
   res.json({ success: true, dispute });
 });
 
-app.post(['/api/pstp/disputes', '/api/v1/pstp/disputes'], disputeRateLimiter, authenticate, async (req: AuthenticatedRequest, res) => {
-  try {
-    const { orderId, reason, description, amountPi, evidenceFiles } = req.body;
-    const idempotencyKey = (req.headers['idempotency-key'] as string) || (req.headers['x-idempotency-key'] as string) || req.body.idempotencyKey || `DISP-${orderId}-${Date.now()}`;
-
-    // Derive buyer identity authoritatively from server authenticated user
-    const buyerUsername = req.user?.username || req.body.buyerUsername || 'Pioneer_User';
-    const sellerUsername = req.body.sellerUsername || 'Seller_Merchant';
-
-    // Atomic idempotency reservation to prevent race conditions & duplicate tickets
-    const reservation = await idempotencyRepo.reserveIdempotencyKey(
-      idempotencyKey,
-      req.user?.id || buyerUsername,
-      'PSTP_CREATE_DISPUTE'
-    );
-
-    if (reservation.status === 'RESOLVED' && reservation.cachedResult) {
-      res.json(reservation.cachedResult);
-      return;
-    }
-
-    const newDispute = pstpDisputeRepo.createDispute({
-      orderId: orderId || `ORD-${Date.now()}`,
-      buyerUsername,
-      sellerUsername,
-      reason: reason || 'Item issue',
-      description: description || 'Buyer submitted a dispute',
-      amountPi: Number(amountPi) || 0,
-      status: 'open',
-      evidenceFiles: evidenceFiles || [],
-      comments: [
-        {
-          id: `CMT-${Date.now()}`,
-          sender: buyerUsername,
-          role: 'buyer',
-          text: description || 'Opened dispute ticket.',
-          timestamp: new Date().toISOString()
-        }
-      ]
-    });
-
-    // Authoritative audit log
-    auditService.recordPstpAudit({
-      orderId: newDispute.orderId,
-      actor: buyerUsername,
-      actorRole: 'buyer',
-      action: 'DISPUTE_FILED',
-      details: `Dispute filed for order ${newDispute.orderId}. Reason: ${reason}`,
-      ipAddress: req.ip || '127.0.0.1',
-      deviceInfo: (req.headers['user-agent'] as string) || 'Pi Browser'
-    });
-
-    const responsePayload = { success: true, dispute: newDispute };
-    await idempotencyRepo.completeIdempotencyKey(idempotencyKey, responsePayload);
-    res.json(responsePayload);
-  } catch (err: any) {
-    res.status(500).json({ success: false, error: 'DISPUTE_CREATION_FAILED', message: err.message });
-  }
+app.post(['/api/pstp/disputes', '/api/v1/pstp/disputes'], disputeRateLimiter, authenticate, requireAuthenticatedUser, async (_req: AuthenticatedRequest, res) => {
+  // Dispute intake currently relies on local JSON persistence and client-supplied
+  // seller/order metadata. Do not create records until durable storage and
+  // authoritative order ownership/merchant resolution are implemented.
+  return res.status(503).json({
+    success: false,
+    error: 'DISPUTE_INTAKE_UNAVAILABLE',
+    message: 'Dispute filing is temporarily unavailable while secure, durable order-linked intake is being implemented. No dispute record was created.',
+    disputeCreated: false
+  });
 });
 
 // Protected Dispute Comments (Restricted to Buyer, Seller, or Compliance Admin)
-app.post(['/api/pstp/disputes/:id/comment', '/api/v1/pstp/disputes/:id/comment'], disputeRateLimiter, authenticate, (req: AuthenticatedRequest, res) => {
+app.post(['/api/pstp/disputes/:id/comment', '/api/v1/pstp/disputes/:id/comment'], disputeRateLimiter, authenticate, requireAuthenticatedUser, (req: AuthenticatedRequest, res) => {
   const { id } = req.params;
   const { text } = req.body;
   const dispute = pstpDisputeRepo.findById(id);
@@ -833,7 +785,7 @@ app.post(['/api/pstp/disputes/:id/comment', '/api/v1/pstp/disputes/:id/comment']
     return;
   }
 
-  const currentUser = req.user?.username || req.body.sender || 'User';
+  const currentUser = req.user?.username || '';
   const isAdmin = req.user?.roles.some((r) => r === 'PLATFORM_ADMIN' || r === 'COMPLIANCE_OFFICER');
   const isSeller = dispute.sellerUsername === currentUser;
   const isBuyer = dispute.buyerUsername === currentUser;
