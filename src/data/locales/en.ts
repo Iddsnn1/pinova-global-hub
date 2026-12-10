@@ -163,7 +163,7 @@ export const enDictionary: TranslationDictionary = {
   'receipt.title': 'Official PiNova Digital Receipt',
   'receipt.download': 'Download PDF Receipt',
   'receipt.fulfilled': 'FULFILLED & DELIVERED',
-  'receipt.date': 'Transaction Date'
+  'receipt.date': 'Transaction Date',
 
   // Home and Transport Discovery
   'home.transport': 'Travel & Transport',
