@@ -22,7 +22,13 @@ export class NeonPstpAuditRepository {
 
   private decode(row: JsonRow | undefined): PstpAuditLogEntity | null {
     if (!row) return null;
-    if (typeof row.data === 'string') return JSON.parse(row.data) as PstpAuditLogEntity;
+    if (typeof row.data === 'string') {
+      try {
+        return JSON.parse(row.data) as PstpAuditLogEntity;
+      } catch {
+        throw new Error('PSTP_AUDIT_NEON_ROW_INVALID');
+      }
+    }
     if (row.data && typeof row.data === 'object') return row.data as PstpAuditLogEntity;
     throw new Error('PSTP_AUDIT_NEON_ROW_INVALID');
   }
