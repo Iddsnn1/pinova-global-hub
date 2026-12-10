@@ -220,6 +220,10 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
         }
 
         const order = matchingOrders[0];
+        if (order.serverVerified !== true) {
+          results.push({ orderId: order.id, trackingNumber, status: 'ignored', reason: 'ORDER_PAYMENT_NOT_SERVER_VERIFIED' });
+          continue;
+        }
         const expected = expectedCarrierTransition(order.pstpStatus);
 
         if (expected !== nextStatus) {
@@ -338,6 +342,9 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
 
       const order = await getDurableOrder(orderId);
       if (!order) return json(res, 404, { ok: false, error: 'ORDER_NOT_FOUND' });
+      if (order.serverVerified !== true) {
+        return json(res, 409, { ok: false, error: 'ORDER_PAYMENT_NOT_SERVER_VERIFIED' });
+      }
       if (!order.trackingNumber || order.trackingNumber !== trackingNumber) {
         return json(res, 409, { ok: false, error: 'TRACKING_NUMBER_MISMATCH' });
       }
