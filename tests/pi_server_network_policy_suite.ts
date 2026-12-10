@@ -38,7 +38,6 @@ assert.equal(
   'legacy sandbox flag must agree with primary settings'
 );
 
-console.log('Pi server network policy suite passed.');
 
 const mainnet = resolvePiServerNetworkConfig({ PI_NETWORK: 'mainnet' })!;
 const testnet = resolvePiServerNetworkConfig({ PI_NETWORK: 'testnet' })!;
@@ -48,3 +47,5 @@ assert.equal(matchesPiPaymentNetwork({ network: 'Pi Testnet' }, mainnet), false)
 assert.equal(matchesPiPaymentNetwork({ network: 'Pi Network' }, testnet), false);
 assert.equal(matchesPiPaymentNetwork({ amount: 1 }, testnet), false, 'missing payment network must fail closed');
 assert.equal(matchesPiPaymentNetwork(null, testnet), false, 'missing payment data must fail closed');
+
+console.log('Pi server network policy suite passed.');
