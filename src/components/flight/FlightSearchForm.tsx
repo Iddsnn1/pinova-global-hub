@@ -30,6 +30,7 @@ export const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
   apiMessage,
   initialCriteria
 }) => {
+  const { t } = useTranslation();
   const [tripType, setTripType] = useState<TripType>(initialCriteria?.tripType || 'one_way');
   const [originCode, setOriginCode] = useState<string>(initialCriteria?.origin || 'KAN');
   const [destinationCode, setDestinationCode] = useState<string>(initialCriteria?.destination || 'JED');
