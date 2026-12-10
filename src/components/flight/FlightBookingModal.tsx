@@ -25,6 +25,7 @@ import {
   bookFlightTicket,
   revalidateFlightOffer
 } from '../../modules/flight';
+import { useTranslation } from '../../context/LanguageContext';
 
 interface FlightBookingModalProps {
   offer: FlightOffer;
@@ -146,6 +147,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
   onClose,
   onBookingSuccess
 }) => {
+  const { t } = useTranslation();
   /*
    * ============================================================
    * FLOW STATE
@@ -350,20 +352,20 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
    */
   const validatePassengerDetails = (): string | null => {
     if (!givenName || !givenName.trim() || !familyName || !familyName.trim()) {
-      return 'Please enter passenger first and last name.';
+      return t('flight.validationName');
     }
 
     if (!title || !title.trim()) {
-      return 'Please select a passenger title (Mr, Mrs, Ms).';
+      return t('flight.validationTitle');
     }
 
     if (!gender || (gender !== 'male' && gender !== 'female')) {
-      return 'Please select passenger gender (Male or Female) required for carrier ticket issuance.';
+      return t('flight.validationGender');
     }
 
     const trimmedDob = typeof dateOfBirth === 'string' ? dateOfBirth.trim() : '';
     if (!trimmedDob || !/^\d{4}-\d{2}-\d{2}$/.test(trimmedDob)) {
-      return "Please enter the passenger's date of birth in YYYY-MM-DD format.";
+      return t('flight.validationDobFormat');
     }
 
     const [yStr, mStr, dStr] = trimmedDob.split('-');
@@ -372,7 +374,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
     const day = parseInt(dStr, 10);
 
     if (isNaN(year) || isNaN(month) || isNaN(day) || month < 1 || month > 12 || day < 1 || day > 31) {
-      return "Please enter the passenger's date of birth in YYYY-MM-DD format.";
+      return t('flight.validationDobFormat');
     }
 
     const dobDate = new Date(year, month - 1, day);
@@ -381,28 +383,28 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
       dobDate.getMonth() !== month - 1 ||
       dobDate.getDate() !== day
     ) {
-      return "Please enter the passenger's date of birth in YYYY-MM-DD format.";
+      return t('flight.validationDobFormat');
     }
 
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     if (dobDate.getTime() >= today.getTime()) {
-      return 'Passenger date of birth must be a valid date in the past.';
+      return t('flight.validationDobPast');
     }
 
     if (year < 1900) {
-      return 'Please enter a valid passenger date of birth (after 1900).';
+      return t('flight.validationDobYear');
     }
 
     if (!email || !email.trim() || !email.includes('@') || !phone || !phone.trim()) {
-      return 'Please provide a valid email and phone number for e-ticket delivery.';
+      return t('flight.validationContact');
     }
 
     if (
       !Number.isFinite(currentFareFiat) ||
       currentFareFiat <= 0
     ) {
-      return 'Flight fare must be a valid positive amount.';
+      return t('flight.validationFare');
     }
 
     return null;
@@ -1408,7 +1410,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
 
                 <div>
                   <label className="block text-[11px] font-bold text-slate-400 mb-1">
-                    Date of Birth *
+                    {t('flight.dateOfBirth')}
                   </label>
 
                   <input
@@ -1428,7 +1430,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
 
                 <div>
                   <label className="block text-[11px] font-bold text-slate-400 mb-1">
-                    Gender *
+                    {t('flight.gender')}
                   </label>
 
                   <select
@@ -1454,7 +1456,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
 
                 <div>
                   <label className="block text-[11px] font-bold text-slate-400 mb-1">
-                    Nationality
+                    {t('flight.nationality')}
                   </label>
 
                   <input
@@ -1476,7 +1478,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
 
                 <div>
                   <label className="block text-[11px] font-bold text-slate-400 mb-1">
-                    Passport / Travel ID Number
+                    {t('flight.passportNumber')}
                   </label>
 
                   <input
@@ -1495,7 +1497,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
 
                 <div>
                   <label className="block text-[11px] font-bold text-slate-400 mb-1">
-                    Passport Expiry Date
+                    {t('flight.passportExpiry')}
                   </label>
 
                   <input
@@ -1516,14 +1518,14 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
               <div className="border-t border-slate-800 pt-3 space-y-3">
 
                 <div className="text-xs font-extrabold text-slate-300 uppercase tracking-wider">
-                  Contact Information
+                  {t('flight.contactInformation')}
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
 
                   <div>
                     <label className="block text-[11px] font-bold text-slate-400 mb-1">
-                      Email Address *
+                      {t('flight.emailAddress')}
                     </label>
 
                     <input
@@ -1543,7 +1545,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
 
                   <div>
                     <label className="block text-[11px] font-bold text-slate-400 mb-1">
-                      Mobile Phone *
+                      {t('flight.mobilePhone')}
                     </label>
 
                     <input
@@ -1572,7 +1574,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
                   onClick={onClose}
                   className="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs rounded-xl"
                 >
-                  Cancel
+                  {t('flight.cancel')}
                 </button>
 
                 <button
@@ -1586,12 +1588,12 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
                     <>
                       <RefreshCw className="w-4 h-4 animate-spin" />
                       <span>
-                        Revalidating Fare...
+                        {t('flight.revalidatingFare')}
                       </span>
                     </>
                   ) : (
                     <span>
-                      Review Fare & Payment
+                      {t('flight.reviewFarePayment')}
                     </span>
                   )}
                 </button>
@@ -1774,7 +1776,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
                   <Lock className="w-4 h-4" />
 
                   <span>
-                    Confirm & Pay {formattedPi} π
+                    {t('flight.confirmPay')} {formattedPi} π
                   </span>
                 </button>
 
@@ -2128,7 +2130,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
                         onClick={onClose}
                         className="px-6 py-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-extrabold text-xs rounded-xl shadow-md"
                       >
-                        Return to Flight Services
+                        {t('flight.returnFlightServices')}
                       </button>
                     </div>
                   </div>

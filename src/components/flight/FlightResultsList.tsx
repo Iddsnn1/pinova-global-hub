@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { FlightOffer, FlightSearchCriteria, FlightFareOption } from '../../types/flight';
 import { AIRLINE_INFO } from '../../data/flightData';
+import { useTranslation } from '../../context/LanguageContext';
 
 interface FlightResultsListProps {
   offers: FlightOffer[];
@@ -33,6 +34,7 @@ const FlightOfferCard: React.FC<{
   piRateUsd: number;
   onSelectOffer: (offer: FlightOffer) => void;
 }> = ({ offer, piRateUsd, onSelectOffer }) => {
+  const { t } = useTranslation();
   const initialOption = offer.fareOptions && offer.fareOptions.length > 0
     ? offer.fareOptions[0]
     : null;
@@ -176,9 +178,9 @@ const FlightOfferCard: React.FC<{
           </div>
           <div className="text-[10px] font-bold">
             {offer.stops === 0 ? (
-              <span className="text-emerald-400">Non-stop Direct</span>
+              <span className="text-emerald-400">{t('flight.nonstop')}</span>
             ) : (
-              <span className="text-amber-400">{offer.stops} Stop ({offer.stopAirports?.join(', ') || 'Connection'})</span>
+              <span className="text-amber-400">{offer.stops} Stop ({offer.stopAirports?.join(', ') || t('flight.connection')})</span>
             )}
           </div>
         </div>
@@ -259,7 +261,7 @@ const FlightOfferCard: React.FC<{
           onClick={handleSelect}
           className="px-5 py-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-extrabold text-xs rounded-xl shadow-md shadow-purple-600/30 flex items-center gap-1.5 transition-all"
         >
-          <span>Select & Book</span>
+          <span>{t('flight.selectBook')}</span>
           <ChevronRight className="w-4 h-4" />
         </button>
       </div>
@@ -277,6 +279,7 @@ export const FlightResultsList: React.FC<FlightResultsListProps> = ({
   onRetry,
   piRateUsd
 }) => {
+  const { t } = useTranslation();
   // 1. Loading State
   if (isLoading) {
     return (
@@ -286,14 +289,14 @@ export const FlightResultsList: React.FC<FlightResultsListProps> = ({
             <Plane className="w-6 h-6 animate-bounce" />
           </div>
           <div>
-            <h4 className="font-black text-base text-white">Searching Airline Network & GDS Schedules...</h4>
+            <h4 className="font-black text-base text-white">{t('flight.searchingNetwork')}</h4>
             <p className="text-xs text-slate-400 mt-1">
-              Comparing verified routes and real-time carrier availability for {searchCriteria?.origin} ➔ {searchCriteria?.destination}
+              {t('flight.comparingRoutes',{origin:searchCriteria?.origin || '',destination:searchCriteria?.destination || ''})}
             </p>
           </div>
           <div className="flex justify-center items-center gap-2 text-xs font-bold text-amber-400">
             <RefreshCw className="w-4 h-4 animate-spin" />
-            <span>Calculating Pi exchange rate conversion...</span>
+            <span>{t('flight.calculatingPi')}</span>
           </div>
         </div>
 
@@ -323,7 +326,7 @@ export const FlightResultsList: React.FC<FlightResultsListProps> = ({
           <AlertCircle className="w-6 h-6" />
         </div>
         <div>
-          <h4 className="font-black text-base text-white">Flight Search Unavailable</h4>
+          <h4 className="font-black text-base text-white">{t('flight.unavailable')}</h4>
           <p className="text-xs text-slate-400 mt-1 max-w-md mx-auto">
             {errorMessage || 'Unable to retrieve flight options at this time. Please retry or adjust your departure date.'}
           </p>
@@ -333,7 +336,7 @@ export const FlightResultsList: React.FC<FlightResultsListProps> = ({
           className="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs rounded-xl border border-slate-700 inline-flex items-center gap-2 transition-colors"
         >
           <RefreshCw className="w-4 h-4" />
-          <span>Try Search Again</span>
+          <span>{t('flight.tryAgain')}</span>
         </button>
       </div>
     );
@@ -347,9 +350,9 @@ export const FlightResultsList: React.FC<FlightResultsListProps> = ({
           <Plane className="w-6 h-6" />
         </div>
         <div>
-          <h4 className="font-black text-base text-white">No Flights Found on Selected Route</h4>
+          <h4 className="font-black text-base text-white">{t('flight.noFlights')}</h4>
           <p className="text-xs text-slate-400 mt-1 max-w-md mx-auto">
-            We could not find matching scheduled flights between {searchCriteria?.origin || 'origin'} and {searchCriteria?.destination || 'destination'} on the selected date.
+            {t('flight.noFlightsDescription')}
           </p>
         </div>
         <div className="text-xs text-purple-400 font-bold">
