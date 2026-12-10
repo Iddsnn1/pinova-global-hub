@@ -2442,16 +2442,15 @@ const handleApprovePayment = async (req: express.Request, res: express.Response)
 
     console.log(`[Pi Approval Started] Payment ID: ${cleanPaymentId} | Endpoint: ${req.path} | Time: ${timestamp} | Network: ${selectedNetwork} | HasKey: ${hasKey}`);
 
-    // Idempotency: Return existing approval if already processed
-    const existingApproval = paymentLedgerRepo.findByPaymentId(cleanPaymentId);
-    if (existingApproval && (existingApproval.status === 'APPROVED' || existingApproval.status === 'COMPLETED')) {
-      console.log(`[Pi Approval Idempotent Replay] Payment ID: ${cleanPaymentId} | Status: ${existingApproval.status}`);
-      res.json({
-        success: true,
-        paymentId: cleanPaymentId,
-        status: existingApproval.status.toLowerCase(),
-        message: 'Payment already approved (idempotent replay)'
-      });
+    // A local ledger replay is not authoritative evidence of the payment network.
+    // Live payments are re-read from Pi Platform below before returning success.
+    const deploymentNetwork = resolvePiServerNetworkConfig(process.env);
+    if (!deploymentNetwork) {
+      res.status(503).json({ success: false, error: 'PI_NETWORK_CONFIGURATION_INVALID', message: 'Pi network deployment variables are invalid.' });
+      return;
+    }
+    if (isDevPayment && deploymentNetwork.network !== 'SANDBOX') {
+      res.status(400).json({ success: false, error: 'PI_DEV_PAYMENT_NOT_ALLOWED', message: 'Development payment identifiers are only accepted in a Testnet deployment.' });
       return;
     }
 
@@ -2476,6 +2475,14 @@ const handleApprovePayment = async (req: express.Request, res: express.Response)
           success: false,
           error: 'PI_PAYMENT_LOOKUP_FAILED',
           message: 'Unable to retrieve the payment from Pi Platform before approval.'
+        });
+        return;
+      }
+      if (!matchesPiPaymentNetwork(paymentData, deploymentNetwork)) {
+        res.status(400).json({
+          success: false,
+          error: 'PI_PAYMENT_NETWORK_MISMATCH',
+          message: 'The Pi Platform payment network does not match the application deployment.'
         });
         return;
       }
@@ -2627,17 +2634,14 @@ const handleCompletePayment = async (req: express.Request, res: express.Response
 
     console.log(`[Pi Completion Started] Payment ID: ${cleanPaymentId} | Endpoint: ${req.path} | Time: ${timestamp} | Network: ${selectedNetwork}`);
 
-    // Idempotency: Return existing completion if already processed
-    const existingCompletion = paymentLedgerRepo.findByPaymentId(cleanPaymentId);
-    if (existingCompletion && existingCompletion.status === 'COMPLETED') {
-      console.log(`[Pi Completion Idempotent Replay] Payment ID: ${cleanPaymentId} | Txid: ${cleanTxid}`);
-      res.json({
-        success: true,
-        paymentId: cleanPaymentId,
-        txid: existingCompletion.txid || cleanTxid,
-        status: 'completed',
-        message: 'Payment already completed (idempotent replay)'
-      });
+    // Local ledger state cannot establish which Pi network owns a payment.
+    const deploymentNetwork = resolvePiServerNetworkConfig(process.env);
+    if (!deploymentNetwork) {
+      res.status(503).json({ success: false, error: 'PI_NETWORK_CONFIGURATION_INVALID', message: 'Pi network deployment variables are invalid.' });
+      return;
+    }
+    if (isDevPayment && deploymentNetwork.network !== 'SANDBOX') {
+      res.status(400).json({ success: false, error: 'PI_DEV_PAYMENT_NOT_ALLOWED', message: 'Development payment identifiers are only accepted in a Testnet deployment.' });
       return;
     }
 
@@ -2661,6 +2665,29 @@ const handleCompletePayment = async (req: express.Request, res: express.Response
           success: false,
           error: 'PI_PAYMENT_LOOKUP_FAILED',
           message: 'Unable to retrieve the payment from Pi Platform before completion.'
+        });
+        return;
+      }
+      if (!matchesPiPaymentNetwork(paymentData, deploymentNetwork)) {
+        res.status(400).json({
+          success: false,
+          error: 'PI_PAYMENT_NETWORK_MISMATCH',
+          message: 'The Pi Platform payment network does not match the application deployment.'
+        });
+        return;
+      }
+      const existingCompletion = paymentLedgerRepo.findByPaymentId(cleanPaymentId);
+      if (existingCompletion && existingCompletion.status === 'COMPLETED') {
+        if (existingCompletion.txid && existingCompletion.txid !== cleanTxid) {
+          res.status(409).json({ success: false, error: 'PI_TRANSACTION_ID_MISMATCH', message: 'The supplied transaction ID does not match the recorded completion.' });
+          return;
+        }
+        res.json({
+          success: true,
+          paymentId: cleanPaymentId,
+          txid: existingCompletion.txid || cleanTxid,
+          status: 'completed',
+          message: 'Payment already completed (idempotent replay)'
         });
         return;
       }
