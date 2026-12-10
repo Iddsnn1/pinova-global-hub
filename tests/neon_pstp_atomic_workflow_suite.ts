@@ -61,6 +61,18 @@ async function run() {
     assert.equal(mock.calls.length, 0);
   }
 
+  {
+    const duplicateError = Object.assign(new Error('duplicate active dispute'), {
+      code: '23505',
+      constraint: 'pstp_disputes_one_active_per_order_uidx'
+    });
+    const sql = async () => { throw duplicateError; };
+    await assert.rejects(
+      new NeonPstpWorkflowRepository(sql as any).createDisputeWithAudit(dispute, audit),
+      /PSTP_DISPUTE_ACTIVE_ALREADY_EXISTS/
+    );
+  }
+
   console.log('Neon PSTP atomic workflow suite: all assertions passed');
 }
 

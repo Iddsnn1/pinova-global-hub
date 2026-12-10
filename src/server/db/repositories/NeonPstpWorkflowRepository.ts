@@ -41,7 +41,9 @@ export class NeonPstpWorkflowRepository {
     dispute: PstpDisputeEntity,
     audit: PstpAuditLogEntity
   ): Promise<PstpDisputeEntity> {
-    const rows = this.toRows<JsonRow>(await this.sql`
+    let result: QueryResult;
+    try {
+      result = await this.sql`
       WITH inserted_dispute AS (
         INSERT INTO pstp_disputes
           (id, order_id, buyer_username, seller_username, status, created_at, updated_at, data)
@@ -61,7 +63,18 @@ export class NeonPstpWorkflowRepository {
       )
       SELECT inserted_dispute.data
       FROM inserted_dispute CROSS JOIN inserted_audit
-    `);
+    `;
+    } catch (error) {
+      const databaseError = error as { code?: unknown; constraint?: unknown };
+      if (
+        databaseError?.code === '23505' &&
+        databaseError?.constraint === 'pstp_disputes_one_active_per_order_uidx'
+      ) {
+        throw new Error('PSTP_DISPUTE_ACTIVE_ALREADY_EXISTS');
+      }
+      throw error;
+    }
+    const rows = this.toRows<JsonRow>(result);
     const saved = this.decode(rows[0]);
     if (!saved) throw new Error('PSTP_WORKFLOW_NEON_CREATE_RETURNED_NO_ROW');
     return saved;
