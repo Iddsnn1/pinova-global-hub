@@ -35,6 +35,7 @@ import {
 import { createRateLimiter } from './src/server/auth/rateLimit';
 import { getNeonSql } from './src/server/db/NeonDatabase';
 import { AuditService } from './src/server/services/AuditService';
+import { matchesPiPaymentNetwork, resolvePiServerNetworkConfig } from './src/server/services/PiServerNetworkPolicy';
 import { EducationClassificationEngine } from './src/server/services/EducationClassificationEngine';
 import { StudentVerificationService } from './src/server/services/StudentVerificationService';
 import { getNigeriaAuthoritativeProviderForCapability } from './src/server/services/AuthoritativeEducationProviderRegistry';
@@ -2441,16 +2442,15 @@ const handleApprovePayment = async (req: express.Request, res: express.Response)
 
     console.log(`[Pi Approval Started] Payment ID: ${cleanPaymentId} | Endpoint: ${req.path} | Time: ${timestamp} | Network: ${selectedNetwork} | HasKey: ${hasKey}`);
 
-    // Idempotency: Return existing approval if already processed
-    const existingApproval = paymentLedgerRepo.findByPaymentId(cleanPaymentId);
-    if (existingApproval && (existingApproval.status === 'APPROVED' || existingApproval.status === 'COMPLETED')) {
-      console.log(`[Pi Approval Idempotent Replay] Payment ID: ${cleanPaymentId} | Status: ${existingApproval.status}`);
-      res.json({
-        success: true,
-        paymentId: cleanPaymentId,
-        status: existingApproval.status.toLowerCase(),
-        message: 'Payment already approved (idempotent replay)'
-      });
+    // A local ledger replay is not authoritative evidence of the payment network.
+    // Live payments are re-read from Pi Platform below before returning success.
+    const deploymentNetwork = resolvePiServerNetworkConfig(process.env);
+    if (!deploymentNetwork) {
+      res.status(503).json({ success: false, error: 'PI_NETWORK_CONFIGURATION_INVALID', message: 'Pi network deployment variables are invalid.' });
+      return;
+    }
+    if (isDevPayment && deploymentNetwork.network !== 'SANDBOX') {
+      res.status(400).json({ success: false, error: 'PI_DEV_PAYMENT_NOT_ALLOWED', message: 'Development payment identifiers are only accepted in a Testnet deployment.' });
       return;
     }
 
@@ -2475,6 +2475,14 @@ const handleApprovePayment = async (req: express.Request, res: express.Response)
           success: false,
           error: 'PI_PAYMENT_LOOKUP_FAILED',
           message: 'Unable to retrieve the payment from Pi Platform before approval.'
+        });
+        return;
+      }
+      if (!matchesPiPaymentNetwork(paymentData, deploymentNetwork)) {
+        res.status(400).json({
+          success: false,
+          error: 'PI_PAYMENT_NETWORK_MISMATCH',
+          message: 'The Pi Platform payment network does not match the application deployment.'
         });
         return;
       }
@@ -2560,42 +2568,63 @@ const handleApprovePayment = async (req: express.Request, res: express.Response)
         return;
       }
     } else {
-      // Non-production (Dev/Sandbox Mode):
-      paymentLedgerRepo.recordApproval(cleanPaymentId);
-
-      if (hasKey && !isDevPayment) {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 10000);
-
-        try {
-          const response = await fetch(`https://api.minepi.com/v2/payments/${encodeURIComponent(cleanPaymentId)}/approve`, {
-            method: 'POST',
-            headers: {
-              'Authorization': `Key ${piApiKey}`,
-              'Content-Type': 'application/json'
-            },
-            signal: controller.signal
-          });
-          clearTimeout(timeoutId);
-
-          if (response.ok) {
-            const data = await response.json();
-            res.json({ success: true, paymentId: cleanPaymentId, status: 'approved', data });
-            return;
-          }
-        } catch (fetchErr: any) {
-          clearTimeout(timeoutId);
-          console.warn(`[Pi Approval Dev Fallback] Live attempt failed: ${fetchErr.message}`);
-        }
+      if (isDevPayment) {
+        paymentLedgerRepo.recordApproval(cleanPaymentId);
+        res.json({
+          success: true,
+          paymentId: cleanPaymentId,
+          status: 'approved',
+          message: 'Payment approved by PiNova Escrow Server (Testnet development payment).'
+        });
+        return;
       }
-
-      console.log(`[Pi Approval Success Sandbox] Payment ID: ${cleanPaymentId} | Endpoint: ${req.path} | Time: ${timestamp} | Status: 200`);
-      res.json({
-        success: true,
-        paymentId: cleanPaymentId,
-        status: 'approved',
-        message: 'Payment approved by PiNova Escrow Server (Sandbox/Dev Test Payment)'
-      });
+      if (!hasKey) {
+        res.status(503).json({ success: false, error: 'PI_SERVER_CREDENTIAL_MISSING', message: 'A Pi Platform API key is required to approve a real payment.' });
+        return;
+      }
+      const paymentData = await fetchPiPaymentServerAuthoritative(cleanPaymentId, piApiKey);
+      if (!paymentData) {
+        res.status(502).json({ success: false, error: 'PI_PAYMENT_LOOKUP_FAILED', message: 'Unable to retrieve the payment from Pi Platform before approval.' });
+        return;
+      }
+      if (!matchesPiPaymentNetwork(paymentData, deploymentNetwork)) {
+        res.status(400).json({ success: false, error: 'PI_PAYMENT_NETWORK_MISMATCH', message: 'The Pi Platform payment network does not match the application deployment.' });
+        return;
+      }
+      if (paymentData?.status?.cancelled === true || paymentData?.status?.user_cancelled === true) {
+        res.status(409).json({ success: false, error: 'PI_PAYMENT_ALREADY_CANCELLED', message: 'Cancelled Pi payments cannot be approved.' });
+        return;
+      }
+      if (paymentData?.status?.developer_completed === true || paymentData?.status?.developer_approved === true) {
+        const completed = paymentData?.status?.developer_completed === true;
+        if (completed) paymentLedgerRepo.recordCompletion(cleanPaymentId, paymentData?.transaction?.txid || undefined);
+        else paymentLedgerRepo.recordApproval(cleanPaymentId);
+        res.json({ success: true, paymentId: cleanPaymentId, status: completed ? 'completed' : 'approved', message: 'Payment state confirmed on Pi Platform.' });
+        return;
+      }
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 10000);
+      try {
+        const response = await fetch(`https://api.minepi.com/v2/payments/${encodeURIComponent(cleanPaymentId)}/approve`, {
+          method: 'POST',
+          headers: { 'Authorization': `Key ${piApiKey}`, 'Content-Type': 'application/json' },
+          signal: controller.signal
+        });
+        clearTimeout(timeoutId);
+        if (!response.ok) {
+          res.status(response.status).json({ success: false, error: response.status === 401 || response.status === 403 ? 'PI_API_KEY_INVALID' : 'PI_APPROVAL_FAILED', message: `Pi Platform Approval failed with HTTP status ${response.status}` });
+          return;
+        }
+        const data = await response.json();
+        paymentLedgerRepo.recordApproval(cleanPaymentId);
+        res.json({ success: true, paymentId: cleanPaymentId, status: 'approved', data });
+        return;
+      } catch (fetchErr: any) {
+        clearTimeout(timeoutId);
+        const isTimeout = fetchErr.name === 'AbortError';
+        res.status(isTimeout ? 504 : 502).json({ success: false, error: isTimeout ? 'PI_PLATFORM_TIMEOUT' : 'PI_PLATFORM_NETWORK_ERROR', message: 'Pi Platform approval could not be confirmed.' });
+        return;
+      }
     }
   } catch (err: any) {
     console.error(`[Pi Approval Exception] Endpoint: ${req.path} | Time: ${timestamp} | Error: ${err.message}`);
@@ -2626,17 +2655,14 @@ const handleCompletePayment = async (req: express.Request, res: express.Response
 
     console.log(`[Pi Completion Started] Payment ID: ${cleanPaymentId} | Endpoint: ${req.path} | Time: ${timestamp} | Network: ${selectedNetwork}`);
 
-    // Idempotency: Return existing completion if already processed
-    const existingCompletion = paymentLedgerRepo.findByPaymentId(cleanPaymentId);
-    if (existingCompletion && existingCompletion.status === 'COMPLETED') {
-      console.log(`[Pi Completion Idempotent Replay] Payment ID: ${cleanPaymentId} | Txid: ${cleanTxid}`);
-      res.json({
-        success: true,
-        paymentId: cleanPaymentId,
-        txid: existingCompletion.txid || cleanTxid,
-        status: 'completed',
-        message: 'Payment already completed (idempotent replay)'
-      });
+    // Local ledger state cannot establish which Pi network owns a payment.
+    const deploymentNetwork = resolvePiServerNetworkConfig(process.env);
+    if (!deploymentNetwork) {
+      res.status(503).json({ success: false, error: 'PI_NETWORK_CONFIGURATION_INVALID', message: 'Pi network deployment variables are invalid.' });
+      return;
+    }
+    if (isDevPayment && deploymentNetwork.network !== 'SANDBOX') {
+      res.status(400).json({ success: false, error: 'PI_DEV_PAYMENT_NOT_ALLOWED', message: 'Development payment identifiers are only accepted in a Testnet deployment.' });
       return;
     }
 
@@ -2660,6 +2686,29 @@ const handleCompletePayment = async (req: express.Request, res: express.Response
           success: false,
           error: 'PI_PAYMENT_LOOKUP_FAILED',
           message: 'Unable to retrieve the payment from Pi Platform before completion.'
+        });
+        return;
+      }
+      if (!matchesPiPaymentNetwork(paymentData, deploymentNetwork)) {
+        res.status(400).json({
+          success: false,
+          error: 'PI_PAYMENT_NETWORK_MISMATCH',
+          message: 'The Pi Platform payment network does not match the application deployment.'
+        });
+        return;
+      }
+      const existingCompletion = paymentLedgerRepo.findByPaymentId(cleanPaymentId);
+      if (existingCompletion && existingCompletion.status === 'COMPLETED') {
+        if (existingCompletion.txid && existingCompletion.txid !== cleanTxid) {
+          res.status(409).json({ success: false, error: 'PI_TRANSACTION_ID_MISMATCH', message: 'The supplied transaction ID does not match the recorded completion.' });
+          return;
+        }
+        res.json({
+          success: true,
+          paymentId: cleanPaymentId,
+          txid: existingCompletion.txid || cleanTxid,
+          status: 'completed',
+          message: 'Payment already completed (idempotent replay)'
         });
         return;
       }
@@ -2734,44 +2783,77 @@ const handleCompletePayment = async (req: express.Request, res: express.Response
         return;
       }
     } else {
-      // Non-production (Dev/Sandbox Mode):
-      paymentLedgerRepo.recordCompletion(cleanPaymentId, cleanTxid);
-
-      if (hasKey && !isDevPayment) {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 10000);
-
-        try {
-          const response = await fetch(`https://api.minepi.com/v2/payments/${encodeURIComponent(cleanPaymentId)}/complete`, {
-            method: 'POST',
-            headers: {
-              'Authorization': `Key ${piApiKey}`,
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ txid: cleanTxid }),
-            signal: controller.signal
-          });
-          clearTimeout(timeoutId);
-
-          if (response.ok) {
-            const data = await response.json();
-            res.json({ success: true, paymentId: cleanPaymentId, txid: cleanTxid, status: 'completed', data });
-            return;
-          }
-        } catch (fetchErr: any) {
-          clearTimeout(timeoutId);
-          console.warn(`[Pi Completion Dev Fallback] Live attempt failed: ${fetchErr.message}`);
-        }
+      if (isDevPayment) {
+        paymentLedgerRepo.recordCompletion(cleanPaymentId, cleanTxid);
+        res.json({
+          success: true,
+          paymentId: cleanPaymentId,
+          txid: cleanTxid,
+          status: 'completed',
+          message: 'Payment completed in the isolated Testnet development ledger.'
+        });
+        return;
       }
-
-      console.log(`[Pi Completion Success Sandbox] Payment ID: ${cleanPaymentId} | Endpoint: ${req.path} | Time: ${timestamp} | Status: 200`);
-      res.json({
-        success: true,
-        paymentId: cleanPaymentId,
-        txid: cleanTxid,
-        status: 'completed',
-        message: 'Payment completed & Escrow locked in PiNova Ledger (Sandbox/Dev Test Payment)'
-      });
+      if (!hasKey) {
+        res.status(503).json({ success: false, error: 'PI_SERVER_CREDENTIAL_MISSING', message: 'A Pi Platform API key is required to complete a real payment.' });
+        return;
+      }
+      const paymentData = await fetchPiPaymentServerAuthoritative(cleanPaymentId, piApiKey);
+      if (!paymentData) {
+        res.status(502).json({ success: false, error: 'PI_PAYMENT_LOOKUP_FAILED', message: 'Unable to retrieve the payment from Pi Platform before completion.' });
+        return;
+      }
+      if (!matchesPiPaymentNetwork(paymentData, deploymentNetwork)) {
+        res.status(400).json({ success: false, error: 'PI_PAYMENT_NETWORK_MISMATCH', message: 'The Pi Platform payment network does not match the application deployment.' });
+        return;
+      }
+      if (paymentData?.status?.cancelled === true || paymentData?.status?.user_cancelled === true) {
+        res.status(409).json({ success: false, error: 'PI_PAYMENT_ALREADY_CANCELLED', message: 'Cancelled Pi payments cannot be completed.' });
+        return;
+      }
+      const platformTxid = String(paymentData?.transaction?.txid || '').trim();
+      if (platformTxid && platformTxid !== cleanTxid) {
+        res.status(409).json({ success: false, error: 'PI_TRANSACTION_ID_MISMATCH', message: 'The supplied transaction ID does not match the Pi Platform payment.' });
+        return;
+      }
+      const paymentAmount = Number(paymentData?.amount);
+      if (!Number.isFinite(paymentAmount) || paymentAmount <= 0) {
+        res.status(409).json({ success: false, error: 'PI_PAYMENT_INVALID_AMOUNT', message: 'Pi Platform returned an invalid payment amount.' });
+        return;
+      }
+      const existingCompletion = paymentLedgerRepo.findByPaymentId(cleanPaymentId);
+      if (existingCompletion && existingCompletion.status === 'COMPLETED') {
+        if (existingCompletion.txid && existingCompletion.txid !== cleanTxid) {
+          res.status(409).json({ success: false, error: 'PI_TRANSACTION_ID_MISMATCH', message: 'The supplied transaction ID does not match the recorded completion.' });
+          return;
+        }
+        res.json({ success: true, paymentId: cleanPaymentId, txid: existingCompletion.txid || cleanTxid, status: 'completed', message: 'Payment already completed (idempotent replay)' });
+        return;
+      }
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 10000);
+      try {
+        const response = await fetch(`https://api.minepi.com/v2/payments/${encodeURIComponent(cleanPaymentId)}/complete`, {
+          method: 'POST',
+          headers: { 'Authorization': `Key ${piApiKey}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ txid: cleanTxid }),
+          signal: controller.signal
+        });
+        clearTimeout(timeoutId);
+        if (!response.ok) {
+          res.status(response.status).json({ success: false, error: response.status === 401 || response.status === 403 ? 'PI_API_KEY_INVALID' : 'PI_COMPLETION_FAILED', message: `Pi Platform Completion failed with HTTP status ${response.status}` });
+          return;
+        }
+        const data = await response.json();
+        paymentLedgerRepo.recordCompletion(cleanPaymentId, cleanTxid);
+        res.json({ success: true, paymentId: cleanPaymentId, txid: cleanTxid, status: 'completed', data });
+        return;
+      } catch (fetchErr: any) {
+        clearTimeout(timeoutId);
+        const isTimeout = fetchErr.name === 'AbortError';
+        res.status(isTimeout ? 504 : 502).json({ success: false, error: isTimeout ? 'PI_PLATFORM_TIMEOUT' : 'PI_PLATFORM_NETWORK_ERROR', message: 'Pi Platform completion could not be confirmed.' });
+        return;
+      }
     }
   } catch (err: any) {
     console.error(`[Pi Completion Exception] Endpoint: ${req.path} | Time: ${timestamp} | Error: ${err.message}`);
@@ -2828,6 +2910,25 @@ const handleVerifyPayment = async (req: express.Request, res: express.Response) 
     const verification = await verifyPiPaymentAuthoritative(paymentId);
 
     if (verification.verified) {
+      const networkConfig = resolvePiServerNetwork(req);
+      if (!networkConfig) {
+        res.status(503).json({
+          success: false,
+          verified: false,
+          error: 'PI_NETWORK_CONFIGURATION_INVALID',
+          message: 'Pi network deployment variables are missing or conflicting.'
+        });
+        return;
+      }
+      if (!matchesPiPaymentNetwork(verification.paymentData, networkConfig)) {
+        res.status(400).json({
+          success: false,
+          verified: false,
+          error: 'PI_PAYMENT_NETWORK_MISMATCH',
+          message: 'The verified Pi payment network does not match the application deployment.'
+        });
+        return;
+      }
       res.json({
         success: true,
         verified: true,
@@ -2848,47 +2949,72 @@ const handleVerifyPayment = async (req: express.Request, res: express.Response) 
   }
 };
 
+const resolvePiServerNetwork = (
+  _req: express.Request
+): { network: 'SANDBOX' | 'MAINNET'; sandbox: boolean } | null =>
+  resolvePiServerNetworkConfig(process.env);
+
 const handleGetPaymentConfig = (req: express.Request, res: express.Response) => {
   const piApiKey = (process.env.PI_API_KEY || process.env.PI_SERVER_KEY || '').trim();
   const configured = Boolean(piApiKey && piApiKey !== 'YOUR_PI_PLATFORM_API_KEY' && piApiKey !== 'MY_PI_API_KEY');
   const runtimeHost = (req.get('host') || '').toLowerCase().trim() || 'iddsnn.com';
+  const networkConfig = resolvePiServerNetwork(req);
 
-  let isSandbox = true;
-  if (process.env.PI_SANDBOX_MODE === 'false' || process.env.PI_SANDBOX_MODE === '0') {
-    isSandbox = false;
-  } else {
-    isSandbox = true;
+  if (!networkConfig) {
+    res.status(503).json({
+      success: false,
+      apiConfiguration: 'invalid',
+      error: 'PI_NETWORK_CONFIGURATION_INVALID',
+      message: 'Pi network deployment variables are missing or conflicting. Payments are disabled until the environment is corrected.'
+    });
+    return;
   }
 
+  const { sandbox: isSandbox } = networkConfig;
   const configuredAppUrl = process.env.APP_URL || process.env.VITE_APP_URL || 'https://iddsnn.com';
   const runtimeProto = req.get('x-forwarded-proto') || req.protocol || 'https';
   const runtimeOrigin = req.get('origin') || `${runtimeProto}://${runtimeHost}`;
 
-  console.log(`[Pi Server Diagnostic] runtimeOrigin=${runtimeOrigin} runtimeHost=${runtimeHost} configuredAppUrl=${configuredAppUrl} sandbox=${isSandbox} network=${isSandbox ? 'SANDBOX' : 'MAINNET'} piSdkAvailability=${configured ? 'configured' : 'missing'}`);
+  console.log(`[Pi Server Diagnostic] runtimeOrigin=${runtimeOrigin} runtimeHost=${runtimeHost} configuredAppUrl=${configuredAppUrl} sandbox=${isSandbox} network=${networkConfig.network} piSdkAvailability=${configured ? 'configured' : 'missing'}`);
 
   res.json({
     success: true,
     apiConfiguration: configured ? 'configured' : 'missing',
-    network: isSandbox ? 'SANDBOX' : 'MAINNET',
+    network: networkConfig.network,
     sandbox: isSandbox,
     version: '2.0',
     configuredAppUrl,
     runtimeOrigin,
     expectedProductionOrigin: 'https://iddsnn.com',
-    piSdkEnvironment: isSandbox ? 'SANDBOX' : 'MAINNET',
+    piSdkEnvironment: networkConfig.network,
     piSdkAvailability: configured ? 'configured' : 'missing'
   });
 };
 
-app.post(['/api/v2/payments/approve', '/api/pi-payment/approve', '/api/v1/pi-payment/approve'], paymentRateLimiter, handleApprovePayment);
-app.post(['/api/v2/payments/complete', '/api/pi-payment/complete', '/api/v1/pi-payment/complete'], paymentRateLimiter, handleCompletePayment);
-app.post(['/api/v2/payments/incomplete', '/api/pi-payment/incomplete', '/api/v1/pi-payment/incomplete'], paymentRateLimiter, handleIncompletePayment);
-app.post(['/api/v2/payments/cancel', '/api/pi-payment/cancel', '/api/v1/pi-payment/cancel'], paymentRateLimiter, handleCancelPayment);
-app.get(['/api/v2/payments/verify/:paymentId', '/api/pi-payment/verify/:paymentId', '/api/v2/pi/payments/verify', '/api/v2/payments/verify', '/api/pi-payment/verify'], paymentRateLimiter, handleVerifyPayment);
+// All Pi payment operations must fail closed when deployment network configuration
+// is missing, invalid, or conflicting. The config endpoint performs the same check
+// itself so diagnostics can return a structured 503 response.
+const requirePiNetworkConfiguration: express.RequestHandler = (_req, res, next) => {
+  if (!resolvePiServerNetworkConfig(process.env)) {
+    res.status(503).json({
+      success: false,
+      error: 'PI_NETWORK_CONFIGURATION_INVALID',
+      message: 'Pi network deployment variables are missing or conflicting. Payment operations are disabled until the environment is corrected.'
+    });
+    return;
+  }
+  next();
+};
+
+app.post(['/api/v2/payments/approve', '/api/pi-payment/approve', '/api/v1/pi-payment/approve'], paymentRateLimiter, requirePiNetworkConfiguration, handleApprovePayment);
+app.post(['/api/v2/payments/complete', '/api/pi-payment/complete', '/api/v1/pi-payment/complete'], paymentRateLimiter, requirePiNetworkConfiguration, handleCompletePayment);
+app.post(['/api/v2/payments/incomplete', '/api/pi-payment/incomplete', '/api/v1/pi-payment/incomplete'], paymentRateLimiter, requirePiNetworkConfiguration, handleIncompletePayment);
+app.post(['/api/v2/payments/cancel', '/api/pi-payment/cancel', '/api/v1/pi-payment/cancel'], paymentRateLimiter, requirePiNetworkConfiguration, handleCancelPayment);
+app.get(['/api/v2/payments/verify/:paymentId', '/api/pi-payment/verify/:paymentId', '/api/v2/pi/payments/verify', '/api/v2/payments/verify', '/api/pi-payment/verify'], paymentRateLimiter, requirePiNetworkConfiguration, handleVerifyPayment);
 app.get(['/api/v2/payments/config', '/api/pi-payment/config', '/api/v2/pi/config', '/api/v2/pi/diagnostic', '/api/pi/diagnostic'], handleGetPaymentConfig);
 
 // Server-side Utility Fulfillment & Verification Endpoint
-app.post('/api/v2/utility/fulfill', paymentRateLimiter, async (req, res) => {
+app.post('/api/v2/utility/fulfill', paymentRateLimiter, requirePiNetworkConfiguration, async (req, res) => {
   const { paymentId, txid, category, country, countryCode, providerId, accountNumber, fiatAmount, fiatCurrency, piAmount, packageName, idempotencyKey } = req.body;
   const fxQuoteToken = req.body?.fxQuoteToken ?? req.body?.metadata?.fxQuoteToken;
 
@@ -3057,6 +3183,25 @@ app.post('/api/v2/utility/fulfill', paymentRateLimiter, async (req, res) => {
       success: false,
       status: 'VERIFICATION_FAILED',
       message: 'Server verification failed. Payment is not confirmed on Pi Platform.'
+    });
+    return;
+  }
+
+  const utilityNetworkConfig = resolvePiServerNetworkConfig(process.env);
+  if (!utilityNetworkConfig) {
+    res.status(503).json({
+      success: false,
+      error: 'PI_NETWORK_CONFIGURATION_INVALID',
+      message: 'Pi network deployment variables are missing or conflicting. Utility fulfillment is disabled until the environment is corrected.'
+    });
+    return;
+  }
+  if (!matchesPiPaymentNetwork(verification.paymentData, utilityNetworkConfig)) {
+    console.warn(`[Utility Fulfillment] Payment network mismatch or unavailable for Payment ID: ${paymentId}`);
+    res.status(400).json({
+      success: false,
+      error: 'PI_PAYMENT_NETWORK_MISMATCH',
+      message: 'The verified Pi payment network does not match the utility fulfillment environment.'
     });
     return;
   }
@@ -3662,7 +3807,7 @@ app.post('/api/education/invoices/:id/apply-scholarship', authenticate, requireR
 });
 
 // 5. Secure Pi School Fees Settlement & Digital Receipt Issuance (Phase 5 & 12 Remediation)
-app.post('/api/education/invoices/pay', paymentRateLimiter, authenticate, async (req: AuthenticatedRequest, res) => {
+app.post('/api/education/invoices/pay', paymentRateLimiter, requirePiNetworkConfiguration, authenticate, async (req: AuthenticatedRequest, res) => {
   try {
     const {
       invoiceId,
@@ -3759,7 +3904,16 @@ app.post('/api/education/invoices/pay', paymentRateLimiter, authenticate, async 
       const authoritativeUserUid = String(paymentData?.user_uid || '').trim();
       const authenticatedPiUid = String((req.user as any)?.piUid || '').trim();
       const direction = String(paymentData?.direction || '').trim();
-      const expectedNetwork = process.env.VITE_PI_ENV === 'production' || process.env.PI_SANDBOX_MODE === 'false'
+      const networkConfig = resolvePiServerNetwork(req);
+      if (!networkConfig) {
+        res.status(503).json({
+          success: false,
+          error: 'PI_NETWORK_CONFIGURATION_INVALID',
+          message: 'Pi network deployment variables are missing or conflicting. Payment verification is disabled until the environment is corrected.'
+        });
+        return;
+      }
+      const expectedNetwork = networkConfig.network === 'MAINNET'
         ? 'Pi Network'
         : 'Pi Testnet';
 
@@ -5293,6 +5447,41 @@ const handleFlightBook = async (req: express.Request, res: express.Response) => 
     const isLiveOfferId = /^off_[A-Za-z0-9]+$/.test(cleanOfferId);
     const isLiveDuffelBooking = configured && isLiveOfferId;
 
+    // Authoritative Pi Payment Verification
+    const verification = await verifyPiPaymentAuthoritative(cleanPaymentId);
+
+    if (!verification.verified) {
+      console.warn(`[Flight Lifecycle] flight.payment.verification_failed reqId=${reqId} paymentId=${cleanPaymentId}`);
+      res.status(400).json({
+        success: false,
+        status: 'VERIFICATION_FAILED',
+        message: 'Server verification failed. Payment is not confirmed on Pi Platform.',
+        reqId
+      });
+      return;
+    }
+
+    const flightNetworkConfig = resolvePiServerNetworkConfig(process.env);
+    if (!flightNetworkConfig) {
+      res.status(503).json({
+        success: false,
+        error: 'PI_NETWORK_CONFIGURATION_INVALID',
+        message: 'Pi network deployment variables are missing or conflicting. Flight booking is disabled until the environment is corrected.',
+        reqId
+      });
+      return;
+    }
+    const expectedFlightNetwork = flightNetworkConfig.network === 'MAINNET' ? 'Pi Network' : 'Pi Testnet';
+    if (String(verification.paymentData?.network || '').trim() !== expectedFlightNetwork) {
+      res.status(400).json({
+        success: false,
+        error: 'PI_PAYMENT_NETWORK_MISMATCH',
+        message: 'The verified Pi payment network does not match the flight booking environment.',
+        reqId
+      });
+      return;
+    }
+
     // Invariant: 1 Pi Payment ID -> 1 Booking Attempt -> 1 Idempotency Key -> at most 1 Duffel Order
     const existingBooking =
       flightFulfillmentRepo.findByPaymentId(cleanPaymentId) ||
@@ -5457,20 +5646,6 @@ const handleFlightBook = async (req: express.Request, res: express.Response) => 
         });
         return;
       }
-    }
-
-    // Authoritative Pi Payment Verification
-    const verification = await verifyPiPaymentAuthoritative(cleanPaymentId);
-
-    if (!verification.verified) {
-      console.warn(`[Flight Lifecycle] flight.payment.verification_failed reqId=${reqId} paymentId=${cleanPaymentId}`);
-      res.status(400).json({
-        success: false,
-        status: 'VERIFICATION_FAILED',
-        message: 'Server verification failed. Payment is not confirmed on Pi Platform.',
-        reqId
-      });
-      return;
     }
 
     console.log(`[Flight Lifecycle] flight.payment.verified reqId=${reqId} paymentId=${cleanPaymentId}`);
@@ -6242,8 +6417,8 @@ app.post('/api/v1/flight/search', flightRateLimiter(60), handleFlightSearch);
 app.post('/api/flight/revalidate', flightRateLimiter(60), handleFlightRevalidate);
 app.post('/api/v1/flight/revalidate', flightRateLimiter(60), handleFlightRevalidate);
 
-app.post('/api/flight/book', flightRateLimiter(10), handleFlightBook);
-app.post('/api/v1/flight/book', flightRateLimiter(10), handleFlightBook);
+app.post('/api/flight/book', flightRateLimiter(10), requirePiNetworkConfiguration, handleFlightBook);
+app.post('/api/v1/flight/book', flightRateLimiter(10), requirePiNetworkConfiguration, handleFlightBook);
 
 // Process error handlers for production resilience
 process.on('unhandledRejection', (reason, promise) => {

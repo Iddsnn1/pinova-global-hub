@@ -6,6 +6,7 @@ import { durableProductStorageEnabled, getDurableProduct } from '../dist/server.
 import type { Order, OrderItem, PstpOrderStatus } from '../src/types';
 import { isAllowedOrderTransition, isAllowedSellerTransition, expectedCarrierTransition } from '../src/modules/orders/lifecycle';
 import { getPiAuthoritativeTransactionId, matchesPiAmountAt12Decimals } from '../src/server/services/PiOrderPaymentContract';
+import { matchesPiPaymentNetwork, resolvePiServerNetworkConfig } from '../src/server/services/PiServerNetworkPolicy';
 
 function json(res: ServerResponse, status: number, body: unknown) {
   res.statusCode = status;
@@ -219,6 +220,10 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
         }
 
         const order = matchingOrders[0];
+        if (order.serverVerified !== true) {
+          results.push({ orderId: order.id, trackingNumber, status: 'ignored', reason: 'ORDER_PAYMENT_NOT_SERVER_VERIFIED' });
+          continue;
+        }
         const expected = expectedCarrierTransition(order.pstpStatus);
 
         if (expected !== nextStatus) {
@@ -337,6 +342,9 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
 
       const order = await getDurableOrder(orderId);
       if (!order) return json(res, 404, { ok: false, error: 'ORDER_NOT_FOUND' });
+      if (order.serverVerified !== true) {
+        return json(res, 409, { ok: false, error: 'ORDER_PAYMENT_NOT_SERVER_VERIFIED' });
+      }
       if (!order.trackingNumber || order.trackingNumber !== trackingNumber) {
         return json(res, 409, { ok: false, error: 'TRACKING_NUMBER_MISMATCH' });
       }
@@ -534,13 +542,30 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       if (order.serverVerified === true) {
         const body = await readJson(req);
         const requestedPaymentId = String(body.paymentId || '').trim();
-        if (requestedPaymentId && requestedPaymentId !== String(order.piPaymentId || '').trim()) {
+        const boundPaymentId = String(order.piPaymentId || '').trim();
+        if (requestedPaymentId && requestedPaymentId !== boundPaymentId) {
           return json(res, 409, {
             ok: false,
             verified: false,
             error: 'PI_PAYMENT_ALREADY_VERIFIED_WITH_DIFFERENT_PAYMENT',
             currentPaymentIdBound: true,
             message: 'This order is already server-verified with a different Pi payment. A new payment cannot be rebound to the order.'
+          });
+        }
+        const deploymentNetwork = resolvePiServerNetworkConfig(process.env);
+        if (!deploymentNetwork) {
+          return json(res, 503, { ok: false, verified: false, error: 'PI_NETWORK_CONFIGURATION_INVALID' });
+        }
+        if (!boundPaymentId) return json(res, 409, { ok: false, verified: false, error: 'PI_PAYMENT_ID_REQUIRED' });
+        const replayVerification = await verifyPiPaymentAuthoritative(boundPaymentId);
+        if (!replayVerification.verified || !matchesPiPaymentNetwork(replayVerification.paymentData, deploymentNetwork)) {
+          return json(res, 409, {
+            ok: false,
+            verified: false,
+            error: replayVerification.verified ? 'PI_PAYMENT_NETWORK_MISMATCH' : 'PI_PAYMENT_NOT_VERIFIED',
+            message: replayVerification.verified
+              ? 'The Pi Platform payment network does not match the application deployment.'
+              : replayVerification.message
           });
         }
         return json(res, 200, { ok: true, verified: true, duplicate: true, order, serverAuthoritative: true });
@@ -552,9 +577,21 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       const existingPayment = paymentLedgerRepo.findByPaymentId(paymentId);
       if (existingPayment?.orderId && existingPayment.orderId !== order.id) return json(res, 409, { ok: false, verified: false, error: 'PI_PAYMENT_ALREADY_BOUND_TO_ORDER' });
 
+      const deploymentNetwork = resolvePiServerNetworkConfig(process.env);
+      if (!deploymentNetwork) {
+        return json(res, 503, { ok: false, verified: false, error: 'PI_NETWORK_CONFIGURATION_INVALID' });
+      }
       const verification = await verifyPiPaymentAuthoritative(paymentId);
       if (!verification.verified) return json(res, 402, { ok: false, verified: false, error: 'PI_PAYMENT_NOT_VERIFIED', message: verification.message });
       const paymentData = verification.paymentData || {};
+      if (!matchesPiPaymentNetwork(paymentData, deploymentNetwork)) {
+        return json(res, 409, {
+          ok: false,
+          verified: false,
+          error: 'PI_PAYMENT_NETWORK_MISMATCH',
+          message: 'The Pi Platform payment network does not match the application deployment.'
+        });
+      }
       const paymentAmount = Number(paymentData.amount);
       if (!matchesPiAmountAt12Decimals(paymentAmount, order.totalPi)) return json(res, 409, { ok: false, verified: false, error: 'PI_PAYMENT_AMOUNT_MISMATCH' });
 
@@ -741,6 +778,17 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       }
       if (order.serverVerified !== true) {
         return json(res, 409, { ok: false, error: 'ORDER_PAYMENT_NOT_SERVER_VERIFIED' });
+      }
+      // Idempotent replay: a previously committed receipt confirmation is already complete.
+      if (order.pstpStatus === 'Completed' && order.escrowStatus === 'released') {
+        return json(res, 200, {
+          ok: true,
+          duplicate: true,
+          order,
+          serverAuthoritative: true,
+          escrowStatus: order.escrowStatus,
+          pstpStatus: order.pstpStatus
+        });
       }
       if (order.pstpStatus !== 'Delivered') {
         return json(res, 409, {
