@@ -22,7 +22,13 @@ export class NeonPstpDisputeRepository {
 
   private decode(row: JsonRow | undefined): PstpDisputeEntity | null {
     if (!row) return null;
-    if (typeof row.data === 'string') return JSON.parse(row.data) as PstpDisputeEntity;
+    if (typeof row.data === 'string') {
+      try {
+        return JSON.parse(row.data) as PstpDisputeEntity;
+      } catch {
+        throw new Error('PSTP_DISPUTE_NEON_ROW_INVALID');
+      }
+    }
     if (row.data && typeof row.data === 'object') return row.data as PstpDisputeEntity;
     throw new Error('PSTP_DISPUTE_NEON_ROW_INVALID');
   }
