@@ -352,20 +352,20 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
    */
   const validatePassengerDetails = (): string | null => {
     if (!givenName || !givenName.trim() || !familyName || !familyName.trim()) {
-      return 'Please enter passenger first and last name.';
+      return t('flight.validationName');
     }
 
     if (!title || !title.trim()) {
-      return 'Please select a passenger title (Mr, Mrs, Ms).';
+      return t('flight.validationTitle');
     }
 
     if (!gender || (gender !== 'male' && gender !== 'female')) {
-      return 'Please select passenger gender (Male or Female) required for carrier ticket issuance.';
+      return t('flight.validationGender');
     }
 
     const trimmedDob = typeof dateOfBirth === 'string' ? dateOfBirth.trim() : '';
     if (!trimmedDob || !/^\d{4}-\d{2}-\d{2}$/.test(trimmedDob)) {
-      return "Please enter the passenger's date of birth in YYYY-MM-DD format.";
+      return t('flight.validationDobFormat');
     }
 
     const [yStr, mStr, dStr] = trimmedDob.split('-');
@@ -374,7 +374,7 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
     const day = parseInt(dStr, 10);
 
     if (isNaN(year) || isNaN(month) || isNaN(day) || month < 1 || month > 12 || day < 1 || day > 31) {
-      return "Please enter the passenger's date of birth in YYYY-MM-DD format.";
+      return t('flight.validationDobFormat');
     }
 
     const dobDate = new Date(year, month - 1, day);
@@ -383,28 +383,28 @@ export const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
       dobDate.getMonth() !== month - 1 ||
       dobDate.getDate() !== day
     ) {
-      return "Please enter the passenger's date of birth in YYYY-MM-DD format.";
+      return t('flight.validationDobFormat');
     }
 
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     if (dobDate.getTime() >= today.getTime()) {
-      return 'Passenger date of birth must be a valid date in the past.';
+      return t('flight.validationDobPast');
     }
 
     if (year < 1900) {
-      return 'Please enter a valid passenger date of birth (after 1900).';
+      return t('flight.validationDobYear');
     }
 
     if (!email || !email.trim() || !email.includes('@') || !phone || !phone.trim()) {
-      return 'Please provide a valid email and phone number for e-ticket delivery.';
+      return t('flight.validationContact');
     }
 
     if (
       !Number.isFinite(currentFareFiat) ||
       currentFareFiat <= 0
     ) {
-      return 'Flight fare must be a valid positive amount.';
+      return t('flight.validationFare');
     }
 
     return null;
