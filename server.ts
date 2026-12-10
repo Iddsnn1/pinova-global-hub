@@ -718,117 +718,31 @@ app.post(['/api/pstp/audit-logs', '/api/v1/pstp/audit-logs'], authenticate, asyn
 });
 
 // 2. Disputes API (Phase 2 Remediation)
-app.get(['/api/pstp/disputes', '/api/v1/pstp/disputes'], authenticate, requireAuthenticatedUser, async (req: AuthenticatedRequest, res) => {
-  const adminAuth = await checkAdminAuth(req);
-  const isAdmin = adminAuth.authenticated && adminAuth.authorized;
-  const currentUser = req.user?.username;
-
-  let disputes = pstpDisputeRepo.getAll();
-  if (!isAdmin) {
-    if (!currentUser) {
-      res.status(401).json({ success: false, error: 'UNAUTHORIZED', message: 'Authentication required to view disputes.' });
-      return;
-    }
-    const actor = currentUser.trim().replace(/^@/, '').toLowerCase();
-    disputes = disputes.filter((d) =>
-      d.buyerUsername.trim().replace(/^@/, '').toLowerCase() === actor ||
-      d.sellerUsername.trim().replace(/^@/, '').toLowerCase() === actor
-    );
-  }
-  res.json({ success: true, count: disputes.length, disputes });
+// All dispute reads and writes remain unavailable until these routes use the
+// Neon-backed repositories. The legacy JSON repository is not durable across
+// serverless instances/restarts, so serving it would imply records are complete
+// and consistent when they may not be.
+const disputeStorageUnavailable = (_req: AuthenticatedRequest, res: Response) => res.status(503).json({
+  success: false,
+  error: 'DISPUTE_STORAGE_UNAVAILABLE',
+  message: 'Dispute records are temporarily unavailable until durable storage is connected. No dispute data was read or changed.',
+  disputeDataAvailable: false
 });
 
-app.get(['/api/pstp/disputes/:id', '/api/v1/pstp/disputes/:id'], authenticate, requireAuthenticatedUser, async (req: AuthenticatedRequest, res) => {
-  const { id } = req.params;
-  const dispute = pstpDisputeRepo.findById(id);
-  if (!dispute) {
-    res.status(404).json({ success: false, error: 'DISPUTE_NOT_FOUND', message: 'Dispute not found' });
-    return;
-  }
+app.get(['/api/pstp/disputes', '/api/v1/pstp/disputes'], authenticate, requireAuthenticatedUser, disputeStorageUnavailable);
 
-  const adminAuth = await checkAdminAuth(req);
-  const isAdmin = adminAuth.authenticated && adminAuth.authorized;
-  const currentUser = req.user?.username;
-  const actor = String(currentUser || '').trim().replace(/^@/, '').toLowerCase();
-  const isParty = Boolean(actor) && (
-    dispute.buyerUsername.trim().replace(/^@/, '').toLowerCase() === actor ||
-    dispute.sellerUsername.trim().replace(/^@/, '').toLowerCase() === actor
-  );
+app.get(['/api/pstp/disputes/:id', '/api/v1/pstp/disputes/:id'], authenticate, requireAuthenticatedUser, disputeStorageUnavailable);
 
-  if (!isAdmin && !isParty) {
-    res.status(403).json({ success: false, error: 'FORBIDDEN', message: 'Access denied: You are not authorized to view this dispute.' });
-    return;
-  }
-
-  res.json({ success: true, dispute });
-});
-
-app.post(['/api/pstp/disputes', '/api/v1/pstp/disputes'], disputeRateLimiter, authenticate, requireAuthenticatedUser, async (_req: AuthenticatedRequest, res) => {
-  // Dispute intake currently relies on local JSON persistence and client-supplied
-  // seller/order metadata. Do not create records until durable storage and
-  // authoritative order ownership/merchant resolution are implemented.
+app.post(['/api/pstp/disputes', '/api/v1/pstp/disputes'], disputeRateLimiter, authenticate, requireAuthenticatedUser, (_req: AuthenticatedRequest, res) => {
   return res.status(503).json({
     success: false,
     error: 'DISPUTE_INTAKE_UNAVAILABLE',
-    message: 'Dispute filing is temporarily unavailable while secure, durable order-linked intake is being implemented. No dispute record was created.',
+    message: 'Dispute filing is temporarily unavailable until durable storage and authoritative order ownership are connected. No dispute record was created.',
     disputeCreated: false
   });
 });
 
-// Protected Dispute Comments (Restricted to Buyer, Seller, or Compliance Admin)
-app.post(['/api/pstp/disputes/:id/comment', '/api/v1/pstp/disputes/:id/comment'], disputeRateLimiter, authenticate, requireAuthenticatedUser, (req: AuthenticatedRequest, res) => {
-  const { id } = req.params;
-  const { text } = req.body;
-  const dispute = pstpDisputeRepo.findById(id);
-
-  if (!dispute) {
-    res.status(404).json({ success: false, error: 'DISPUTE_NOT_FOUND', message: 'Dispute not found' });
-    return;
-  }
-
-  const currentUser = req.user?.username || '';
-  const actor = currentUser.trim().replace(/^@/, '').toLowerCase();
-  const isAdmin = req.user?.roles.some((r) => r === 'PLATFORM_ADMIN' || r === 'COMPLIANCE_OFFICER');
-  const isSeller = dispute.sellerUsername.trim().replace(/^@/, '').toLowerCase() === actor;
-  const isBuyer = dispute.buyerUsername.trim().replace(/^@/, '').toLowerCase() === actor;
-
-  if (!isAdmin && !isSeller && !isBuyer) {
-    res.status(403).json({
-      success: false,
-      error: 'FORBIDDEN',
-      message: 'Access denied: You are not an authorized party or compliance officer for this dispute.'
-    });
-    return;
-  }
-
-  // Derive role authoritatively on the server
-  let derivedRole: 'admin' | 'seller' | 'buyer' = 'buyer';
-  if (isAdmin) {
-    derivedRole = 'admin';
-  } else if (isSeller) {
-    derivedRole = 'seller';
-  } else {
-    derivedRole = 'buyer';
-  }
-
-  const updatedDispute = pstpDisputeRepo.addComment(id, {
-    sender: currentUser,
-    role: derivedRole,
-    text: text || ''
-  });
-
-  auditService.recordPstpAudit({
-    orderId: dispute.orderId,
-    actor: currentUser,
-    actorRole: derivedRole,
-    action: 'DISPUTE_COMMENT_ADDED',
-    details: `Added ${derivedRole} comment to dispute ${id}`,
-    ipAddress: req.ip || '127.0.0.1',
-    deviceInfo: (req.headers['user-agent'] as string) || 'Pi Browser'
-  });
-
-  res.json({ success: true, dispute: updatedDispute });
-});
+app.post(['/api/pstp/disputes/:id/comment', '/api/v1/pstp/disputes/:id/comment'], disputeRateLimiter, authenticate, requireAuthenticatedUser, disputeStorageUnavailable);
 
 // Protected Dispute Resolution (Restricted to Server-Verified Admins with State Machine Validation)
 app.post(['/api/pstp/disputes/:id/resolve', '/api/v1/pstp/disputes/:id/resolve'], disputeRateLimiter, authenticate, requireRole(['PLATFORM_ADMIN', 'COMPLIANCE_OFFICER']), (req: AuthenticatedRequest, res) => {
