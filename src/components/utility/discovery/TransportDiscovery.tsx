@@ -38,6 +38,7 @@ import {
 } from '../../../data/transportData';
 import { FlightServicesHub } from '../../flight/FlightServicesHub';
 import { formatPiAmount, calculateAuthoritativePiAmount } from '../../../utils/formatters';
+import { useTranslation } from '../../../context/LanguageContext';
 
 export type TransportModeType = 'air' | 'rail' | 'bus' | 'bus_line';
 
@@ -91,6 +92,7 @@ export const TransportDiscovery: React.FC<TransportDiscoveryProps> = ({
   onTransactionSuccess,
   onSelectOption
 }) => {
+  const { t } = useTranslation();
   // 1. Initial State: No transport mode selected initially on clean landing
   const [selectedMode, setSelectedMode] = useState<TransportModeType | null>(null);
 
@@ -303,10 +305,10 @@ export const TransportDiscovery: React.FC<TransportDiscoveryProps> = ({
             </span>
             <div>
               <h3 className="text-lg font-black text-slate-900 dark:text-white tracking-tight">
-                Transport
+                {t('transport.title')}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-                Find verified transport services and routes worldwide.
+                {t('transport.subtitle')}
               </p>
             </div>
           </div>
@@ -315,7 +317,7 @@ export const TransportDiscovery: React.FC<TransportDiscoveryProps> = ({
         {/* Transport Mode Selection */}
         <div className="space-y-3">
           <div className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-300">
-            Transport Mode
+            {t('transport.mode')}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -332,12 +334,12 @@ export const TransportDiscovery: React.FC<TransportDiscoveryProps> = ({
               <div className="space-y-0.5 flex-1 min-w-0">
                 <div className="flex items-center justify-between">
                   <h4 className="text-sm font-extrabold text-slate-900 dark:text-white group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">
-                    Flights
+                    {t('transport.flights')}
                   </h4>
                   <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-purple-400 transition-colors" />
                 </div>
                 <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                  Airlines & GDS flight bookings
+                  {t('transport.flightDescription')}
                 </p>
               </div>
             </button>
@@ -355,12 +357,12 @@ export const TransportDiscovery: React.FC<TransportDiscoveryProps> = ({
               <div className="space-y-0.5 flex-1 min-w-0">
                 <div className="flex items-center justify-between">
                   <h4 className="text-sm font-extrabold text-slate-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
-                    Train
+                    {t('transport.train')}
                   </h4>
                   <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-amber-400 transition-colors" />
                 </div>
                 <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                  High-speed rail & passenger trains
+                  {t('transport.trainDescription')}
                 </p>
               </div>
             </button>
@@ -378,12 +380,12 @@ export const TransportDiscovery: React.FC<TransportDiscoveryProps> = ({
               <div className="space-y-0.5 flex-1 min-w-0">
                 <div className="flex items-center justify-between">
                   <h4 className="text-sm font-extrabold text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
-                    Inter-City Bus
+                    {t('transport.intercityBus')}
                   </h4>
                   <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-emerald-400 transition-colors" />
                 </div>
                 <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                  Scheduled long-distance coach operators
+                  {t('transport.busDescription')}
                 </p>
               </div>
             </button>
@@ -401,12 +403,12 @@ export const TransportDiscovery: React.FC<TransportDiscoveryProps> = ({
               <div className="space-y-0.5 flex-1 min-w-0">
                 <div className="flex items-center justify-between">
                   <h4 className="text-sm font-extrabold text-slate-900 dark:text-white group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">
-                    Inter-City Bus Line
+                    {t('transport.busLine')}
                   </h4>
                   <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-teal-400 transition-colors" />
                 </div>
                 <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                  Interstate highway transit corridors & express lines
+                  {t('transport.busLineDescription')}
                 </p>
               </div>
             </button>
@@ -600,7 +602,7 @@ export const TransportDiscovery: React.FC<TransportDiscoveryProps> = ({
           {/* Step 1: From / Origin */}
           <div className="sm:col-span-5 relative">
             <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-              From / Origin *
+              {t('transport.fromOrigin')}
             </label>
             <div className="relative">
               <input
@@ -632,7 +634,7 @@ export const TransportDiscovery: React.FC<TransportDiscoveryProps> = ({
             {showOriginSuggestions && originSuggestions.length > 0 && (
               <div className="absolute z-20 left-0 right-0 top-full mt-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xl max-h-48 overflow-y-auto p-1.5 space-y-1">
                 <div className="px-2 py-1 text-[10px] font-black uppercase text-slate-400">
-                  Suggested Stations / Terminals
+                  {t('transport.suggestedStations')}
                 </div>
                 {originSuggestions.map((st) => (
                   <button
@@ -674,7 +676,7 @@ export const TransportDiscovery: React.FC<TransportDiscoveryProps> = ({
           {/* Step 2: To / Destination */}
           <div className="sm:col-span-5 relative">
             <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-              To / Destination *
+              {t('transport.toDestination')}
             </label>
             <div className="relative">
               <input
@@ -761,30 +763,30 @@ export const TransportDiscovery: React.FC<TransportDiscoveryProps> = ({
           <div>
             <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1 flex items-center gap-1">
               <Users className="w-3.5 h-3.5 text-purple-500" />
-              Passengers
+              {t('transport.passengers')}
             </label>
             <select
               value={adults}
               onChange={(e) => setAdults(parseInt(e.target.value) || 1)}
               className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-purple-500"
             >
-              <option value={1}>1 Passenger (Adult)</option>
-              <option value={2}>2 Passengers</option>
+              <option value={1}>{t('transport.passengerAdult')}</option>
+              <option value={2}>{t('transport.passengerPlural')}</option>
               <option value={3}>3 Passengers</option>
               <option value={4}>4 Passengers</option>
             </select>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Class / Seat Type</label>
+            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">{t('transport.seatClass')}</label>
             <select
               value={cabinClass}
               onChange={(e) => setCabinClass(e.target.value as any)}
               className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-purple-500"
             >
-              <option value="economy">Standard Economy</option>
-              <option value="business">First / Executive VIP</option>
-              <option value="first">Sleeper / Royal Cabin</option>
+              <option value="economy">{t('transport.standardEconomy')}</option>
+              <option value="business">{t('transport.executiveVip')}</option>
+              <option value="first">{t('transport.royalCabin')}</option>
             </select>
           </div>
         </div>
@@ -799,7 +801,7 @@ export const TransportDiscovery: React.FC<TransportDiscoveryProps> = ({
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <h4 className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider flex items-center gap-2">
-                  <span>Available Route Corridors & Schedules</span>
+                  <span>{t('transport.availableRoutes')}</span>
                   <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px] font-extrabold">
                     {routeResolutionResult.results.length} verified
                   </span>
@@ -898,7 +900,7 @@ export const TransportDiscovery: React.FC<TransportDiscoveryProps> = ({
                                 : 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-emerald-600/30'
                           }`}
                         >
-                          <span>Book Pass</span>
+                          <span>{t('transport.bookPass')}</span>
                           <ChevronRight className="w-4 h-4" />
                         </button>
                       </div>
@@ -915,7 +917,7 @@ export const TransportDiscovery: React.FC<TransportDiscoveryProps> = ({
               </div>
               <div className="space-y-1">
                 <h4 className="text-sm text-slate-900 dark:text-white font-extrabold">
-                  No services found for this route
+                  {t('transport.noServices')}
                 </h4>
                 <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
                   No verified {getModeLabel(selectedMode)} services are currently available for <strong className="text-slate-900 dark:text-white">{originInput}</strong> ➔ <strong className="text-slate-900 dark:text-white">{destinationInput}</strong>.
@@ -932,7 +934,7 @@ export const TransportDiscovery: React.FC<TransportDiscoveryProps> = ({
                   }}
                   className="text-xs font-bold px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition-colors"
                 >
-                  Change Origin
+                  {t('transport.changeOrigin')}
                 </button>
                 <button
                   type="button"
@@ -942,14 +944,14 @@ export const TransportDiscovery: React.FC<TransportDiscoveryProps> = ({
                   }}
                   className="text-xs font-bold px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition-colors"
                 >
-                  Change Destination
+                  {t('transport.changeDestination')}
                 </button>
                 <button
                   type="button"
                   onClick={() => setSelectedMode(null)}
                   className="text-xs font-bold px-3.5 py-2 rounded-xl bg-purple-50 dark:bg-purple-950/40 hover:bg-purple-100 dark:hover:bg-purple-900/50 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 transition-colors"
                 >
-                  Change Transport Mode
+                  {t('transport.changeMode')}
                 </button>
               </div>
             </div>
