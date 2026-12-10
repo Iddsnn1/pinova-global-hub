@@ -287,8 +287,8 @@ export const AdminOrderCenter: React.FC<AdminOrderCenterProps> = ({
           </div>
 
           {arbitrationSuccessMsg && (
-            <div className="p-3 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 text-xs font-bold rounded-xl border border-emerald-200 flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+            <div className="p-3 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 text-xs font-bold rounded-xl border border-amber-300 flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 text-amber-600" />
               {arbitrationSuccessMsg}
             </div>
           )}
@@ -337,7 +337,9 @@ export const AdminOrderCenter: React.FC<AdminOrderCenterProps> = ({
 
             <button
               type="submit"
-              className="px-5 py-2.5 bg-purple-600 hover:bg-purple-500 text-white rounded-lg font-bold shadow-sm transition-colors"
+              disabled
+              title="Server-side dispute settlement is not implemented."
+              className="px-5 py-2.5 bg-slate-400 text-white rounded-lg font-bold shadow-sm cursor-not-allowed opacity-80"
             >
               Settlement Unavailable
             </button>
