@@ -34,6 +34,59 @@ export class NeonPstpWorkflowRepository {
   }
 
   /**
+   * Atomically finalizes a reserved idempotency key together with the dispute
+   * and audit inserts. A failure in any CTE rolls back the entire statement,
+   * preventing a successful dispute with a permanently PENDING retry key.
+   */
+  public async createDisputeWithAuditAndIdempotency(
+    dispute: PstpDisputeEntity,
+    audit: PstpAuditLogEntity,
+    idempotency: { key: string; operationFingerprint: string; requestHash: string },
+    response: unknown
+  ): Promise<PstpDisputeEntity> {
+    const key = idempotency.key.trim();
+    if (!key || !idempotency.operationFingerprint || !idempotency.requestHash) {
+      throw new Error('PSTP_IDEMPOTENCY_INPUT_INVALID');
+    }
+    const rows = this.toRows<JsonRow>(await this.sql`
+      WITH resolved_idempotency AS (
+        UPDATE pstp_idempotency_records
+        SET status = 'RESOLVED',
+            response = ${JSON.stringify(response)}::jsonb,
+            updated_at = now()
+        WHERE idempotency_key = ${key}
+          AND operation_fingerprint = ${idempotency.operationFingerprint}
+          AND request_hash = ${idempotency.requestHash}
+          AND status = 'PENDING'
+          AND expires_at > now()
+        RETURNING idempotency_key
+      ),
+      inserted_dispute AS (
+        INSERT INTO pstp_disputes
+          (id, order_id, buyer_username, seller_username, status, created_at, updated_at, data)
+        SELECT
+          ${dispute.id}, ${dispute.orderId}, ${dispute.buyerUsername}, ${dispute.sellerUsername},
+          ${dispute.status}, ${dispute.createdAt}, ${dispute.updatedAt}, ${JSON.stringify(dispute)}::jsonb
+        FROM resolved_idempotency
+        RETURNING data
+      ),
+      inserted_audit AS (
+        INSERT INTO pstp_audit_logs (id, order_id, payment_id, occurred_at, data)
+        SELECT
+          ${audit.id}, ${audit.orderId ?? null}, ${audit.paymentId ?? null},
+          ${audit.timestamp}, ${JSON.stringify(audit)}::jsonb
+        FROM inserted_dispute
+        RETURNING id
+      )
+      SELECT inserted_dispute.data
+      FROM inserted_dispute CROSS JOIN inserted_audit
+    `);
+    const saved = this.decode(rows[0]);
+    if (!saved) throw new Error('PSTP_IDEMPOTENCY_RESERVATION_NOT_FINALIZED');
+    return saved;
+  }
+
+  /**
    * Inserts the dispute and its audit event in one PostgreSQL statement.
    * If either insert fails, PostgreSQL rolls back the whole statement.
    */
