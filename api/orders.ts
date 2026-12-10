@@ -779,6 +779,17 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       if (order.serverVerified !== true) {
         return json(res, 409, { ok: false, error: 'ORDER_PAYMENT_NOT_SERVER_VERIFIED' });
       }
+      // Idempotent replay: a previously committed receipt confirmation is already complete.
+      if (order.pstpStatus === 'Completed' && order.escrowStatus === 'released') {
+        return json(res, 200, {
+          ok: true,
+          duplicate: true,
+          order,
+          serverAuthoritative: true,
+          escrowStatus: order.escrowStatus,
+          pstpStatus: order.pstpStatus
+        });
+      }
       if (order.pstpStatus !== 'Delivered') {
         return json(res, 409, {
           ok: false,
