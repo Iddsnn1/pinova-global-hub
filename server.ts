@@ -2568,42 +2568,63 @@ const handleApprovePayment = async (req: express.Request, res: express.Response)
         return;
       }
     } else {
-      // Non-production (Dev/Sandbox Mode):
-      paymentLedgerRepo.recordApproval(cleanPaymentId);
-
-      if (hasKey && !isDevPayment) {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 10000);
-
-        try {
-          const response = await fetch(`https://api.minepi.com/v2/payments/${encodeURIComponent(cleanPaymentId)}/approve`, {
-            method: 'POST',
-            headers: {
-              'Authorization': `Key ${piApiKey}`,
-              'Content-Type': 'application/json'
-            },
-            signal: controller.signal
-          });
-          clearTimeout(timeoutId);
-
-          if (response.ok) {
-            const data = await response.json();
-            res.json({ success: true, paymentId: cleanPaymentId, status: 'approved', data });
-            return;
-          }
-        } catch (fetchErr: any) {
-          clearTimeout(timeoutId);
-          console.warn(`[Pi Approval Dev Fallback] Live attempt failed: ${fetchErr.message}`);
-        }
+      if (isDevPayment) {
+        paymentLedgerRepo.recordApproval(cleanPaymentId);
+        res.json({
+          success: true,
+          paymentId: cleanPaymentId,
+          status: 'approved',
+          message: 'Payment approved by PiNova Escrow Server (Testnet development payment).'
+        });
+        return;
       }
-
-      console.log(`[Pi Approval Success Sandbox] Payment ID: ${cleanPaymentId} | Endpoint: ${req.path} | Time: ${timestamp} | Status: 200`);
-      res.json({
-        success: true,
-        paymentId: cleanPaymentId,
-        status: 'approved',
-        message: 'Payment approved by PiNova Escrow Server (Sandbox/Dev Test Payment)'
-      });
+      if (!hasKey) {
+        res.status(503).json({ success: false, error: 'PI_SERVER_CREDENTIAL_MISSING', message: 'A Pi Platform API key is required to approve a real payment.' });
+        return;
+      }
+      const paymentData = await fetchPiPaymentServerAuthoritative(cleanPaymentId, piApiKey);
+      if (!paymentData) {
+        res.status(502).json({ success: false, error: 'PI_PAYMENT_LOOKUP_FAILED', message: 'Unable to retrieve the payment from Pi Platform before approval.' });
+        return;
+      }
+      if (!matchesPiPaymentNetwork(paymentData, deploymentNetwork)) {
+        res.status(400).json({ success: false, error: 'PI_PAYMENT_NETWORK_MISMATCH', message: 'The Pi Platform payment network does not match the application deployment.' });
+        return;
+      }
+      if (paymentData?.status?.cancelled === true || paymentData?.status?.user_cancelled === true) {
+        res.status(409).json({ success: false, error: 'PI_PAYMENT_ALREADY_CANCELLED', message: 'Cancelled Pi payments cannot be approved.' });
+        return;
+      }
+      if (paymentData?.status?.developer_completed === true || paymentData?.status?.developer_approved === true) {
+        const completed = paymentData?.status?.developer_completed === true;
+        if (completed) paymentLedgerRepo.recordCompletion(cleanPaymentId, paymentData?.transaction?.txid || undefined);
+        else paymentLedgerRepo.recordApproval(cleanPaymentId);
+        res.json({ success: true, paymentId: cleanPaymentId, status: completed ? 'completed' : 'approved', message: 'Payment state confirmed on Pi Platform.' });
+        return;
+      }
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 10000);
+      try {
+        const response = await fetch(`https://api.minepi.com/v2/payments/${encodeURIComponent(cleanPaymentId)}/approve`, {
+          method: 'POST',
+          headers: { 'Authorization': `Key ${piApiKey}`, 'Content-Type': 'application/json' },
+          signal: controller.signal
+        });
+        clearTimeout(timeoutId);
+        if (!response.ok) {
+          res.status(response.status).json({ success: false, error: response.status === 401 || response.status === 403 ? 'PI_API_KEY_INVALID' : 'PI_APPROVAL_FAILED', message: `Pi Platform Approval failed with HTTP status ${response.status}` });
+          return;
+        }
+        const data = await response.json();
+        paymentLedgerRepo.recordApproval(cleanPaymentId);
+        res.json({ success: true, paymentId: cleanPaymentId, status: 'approved', data });
+        return;
+      } catch (fetchErr: any) {
+        clearTimeout(timeoutId);
+        const isTimeout = fetchErr.name === 'AbortError';
+        res.status(isTimeout ? 504 : 502).json({ success: false, error: isTimeout ? 'PI_PLATFORM_TIMEOUT' : 'PI_PLATFORM_NETWORK_ERROR', message: 'Pi Platform approval could not be confirmed.' });
+        return;
+      }
     }
   } catch (err: any) {
     console.error(`[Pi Approval Exception] Endpoint: ${req.path} | Time: ${timestamp} | Error: ${err.message}`);
@@ -2762,44 +2783,77 @@ const handleCompletePayment = async (req: express.Request, res: express.Response
         return;
       }
     } else {
-      // Non-production (Dev/Sandbox Mode):
-      paymentLedgerRepo.recordCompletion(cleanPaymentId, cleanTxid);
-
-      if (hasKey && !isDevPayment) {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 10000);
-
-        try {
-          const response = await fetch(`https://api.minepi.com/v2/payments/${encodeURIComponent(cleanPaymentId)}/complete`, {
-            method: 'POST',
-            headers: {
-              'Authorization': `Key ${piApiKey}`,
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ txid: cleanTxid }),
-            signal: controller.signal
-          });
-          clearTimeout(timeoutId);
-
-          if (response.ok) {
-            const data = await response.json();
-            res.json({ success: true, paymentId: cleanPaymentId, txid: cleanTxid, status: 'completed', data });
-            return;
-          }
-        } catch (fetchErr: any) {
-          clearTimeout(timeoutId);
-          console.warn(`[Pi Completion Dev Fallback] Live attempt failed: ${fetchErr.message}`);
-        }
+      if (isDevPayment) {
+        paymentLedgerRepo.recordCompletion(cleanPaymentId, cleanTxid);
+        res.json({
+          success: true,
+          paymentId: cleanPaymentId,
+          txid: cleanTxid,
+          status: 'completed',
+          message: 'Payment completed in the isolated Testnet development ledger.'
+        });
+        return;
       }
-
-      console.log(`[Pi Completion Success Sandbox] Payment ID: ${cleanPaymentId} | Endpoint: ${req.path} | Time: ${timestamp} | Status: 200`);
-      res.json({
-        success: true,
-        paymentId: cleanPaymentId,
-        txid: cleanTxid,
-        status: 'completed',
-        message: 'Payment completed & Escrow locked in PiNova Ledger (Sandbox/Dev Test Payment)'
-      });
+      if (!hasKey) {
+        res.status(503).json({ success: false, error: 'PI_SERVER_CREDENTIAL_MISSING', message: 'A Pi Platform API key is required to complete a real payment.' });
+        return;
+      }
+      const paymentData = await fetchPiPaymentServerAuthoritative(cleanPaymentId, piApiKey);
+      if (!paymentData) {
+        res.status(502).json({ success: false, error: 'PI_PAYMENT_LOOKUP_FAILED', message: 'Unable to retrieve the payment from Pi Platform before completion.' });
+        return;
+      }
+      if (!matchesPiPaymentNetwork(paymentData, deploymentNetwork)) {
+        res.status(400).json({ success: false, error: 'PI_PAYMENT_NETWORK_MISMATCH', message: 'The Pi Platform payment network does not match the application deployment.' });
+        return;
+      }
+      if (paymentData?.status?.cancelled === true || paymentData?.status?.user_cancelled === true) {
+        res.status(409).json({ success: false, error: 'PI_PAYMENT_ALREADY_CANCELLED', message: 'Cancelled Pi payments cannot be completed.' });
+        return;
+      }
+      const platformTxid = String(paymentData?.transaction?.txid || '').trim();
+      if (platformTxid && platformTxid !== cleanTxid) {
+        res.status(409).json({ success: false, error: 'PI_TRANSACTION_ID_MISMATCH', message: 'The supplied transaction ID does not match the Pi Platform payment.' });
+        return;
+      }
+      const paymentAmount = Number(paymentData?.amount);
+      if (!Number.isFinite(paymentAmount) || paymentAmount <= 0) {
+        res.status(409).json({ success: false, error: 'PI_PAYMENT_INVALID_AMOUNT', message: 'Pi Platform returned an invalid payment amount.' });
+        return;
+      }
+      const existingCompletion = paymentLedgerRepo.findByPaymentId(cleanPaymentId);
+      if (existingCompletion && existingCompletion.status === 'COMPLETED') {
+        if (existingCompletion.txid && existingCompletion.txid !== cleanTxid) {
+          res.status(409).json({ success: false, error: 'PI_TRANSACTION_ID_MISMATCH', message: 'The supplied transaction ID does not match the recorded completion.' });
+          return;
+        }
+        res.json({ success: true, paymentId: cleanPaymentId, txid: existingCompletion.txid || cleanTxid, status: 'completed', message: 'Payment already completed (idempotent replay)' });
+        return;
+      }
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 10000);
+      try {
+        const response = await fetch(`https://api.minepi.com/v2/payments/${encodeURIComponent(cleanPaymentId)}/complete`, {
+          method: 'POST',
+          headers: { 'Authorization': `Key ${piApiKey}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ txid: cleanTxid }),
+          signal: controller.signal
+        });
+        clearTimeout(timeoutId);
+        if (!response.ok) {
+          res.status(response.status).json({ success: false, error: response.status === 401 || response.status === 403 ? 'PI_API_KEY_INVALID' : 'PI_COMPLETION_FAILED', message: `Pi Platform Completion failed with HTTP status ${response.status}` });
+          return;
+        }
+        const data = await response.json();
+        paymentLedgerRepo.recordCompletion(cleanPaymentId, cleanTxid);
+        res.json({ success: true, paymentId: cleanPaymentId, txid: cleanTxid, status: 'completed', data });
+        return;
+      } catch (fetchErr: any) {
+        clearTimeout(timeoutId);
+        const isTimeout = fetchErr.name === 'AbortError';
+        res.status(isTimeout ? 504 : 502).json({ success: false, error: isTimeout ? 'PI_PLATFORM_TIMEOUT' : 'PI_PLATFORM_NETWORK_ERROR', message: 'Pi Platform completion could not be confirmed.' });
+        return;
+      }
     }
   } catch (err: any) {
     console.error(`[Pi Completion Exception] Endpoint: ${req.path} | Time: ${timestamp} | Error: ${err.message}`);
