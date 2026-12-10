@@ -722,7 +722,7 @@ app.post(['/api/pstp/audit-logs', '/api/v1/pstp/audit-logs'], authenticate, asyn
 // Neon-backed repositories. The legacy JSON repository is not durable across
 // serverless instances/restarts, so serving it would imply records are complete
 // and consistent when they may not be.
-const disputeStorageUnavailable = (_req: AuthenticatedRequest, res: Response) => res.status(503).json({
+const disputeStorageUnavailable = (_req: AuthenticatedRequest, res: express.Response) => res.status(503).json({
   success: false,
   error: 'DISPUTE_STORAGE_UNAVAILABLE',
   message: 'Dispute records are temporarily unavailable until durable storage is connected. No dispute data was read or changed.',
