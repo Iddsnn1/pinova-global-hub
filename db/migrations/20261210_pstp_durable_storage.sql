@@ -64,3 +64,24 @@ DROP TRIGGER IF EXISTS pstp_audit_logs_no_truncate ON public.pstp_audit_logs;
 CREATE TRIGGER pstp_audit_logs_no_truncate
   BEFORE TRUNCATE ON public.pstp_audit_logs
   FOR EACH STATEMENT EXECUTE FUNCTION public.reject_pstp_audit_truncate();
+
+-- Enforce one active dispute per order, while allowing a new dispute after
+-- the previous one is resolved or closed. Fail safely if existing data
+-- already violates the policy; do not silently choose or delete a dispute.
+DO $$
+BEGIN
+  IF EXISTS (
+    SELECT 1
+    FROM public.pstp_disputes
+    WHERE status IN ('open', 'seller_responded', 'under_review')
+    GROUP BY order_id
+    HAVING COUNT(*) > 1
+  ) THEN
+    RAISE EXCEPTION 'PSTP_DUPLICATE_ACTIVE_DISPUTES_REQUIRE_REVIEW';
+  END IF;
+END;
+$$;
+
+CREATE UNIQUE INDEX IF NOT EXISTS pstp_disputes_one_active_per_order_uidx
+  ON public.pstp_disputes (order_id)
+  WHERE status IN ('open', 'seller_responded', 'under_review');
