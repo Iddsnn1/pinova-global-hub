@@ -2910,6 +2910,25 @@ const handleVerifyPayment = async (req: express.Request, res: express.Response) 
     const verification = await verifyPiPaymentAuthoritative(paymentId);
 
     if (verification.verified) {
+      const networkConfig = resolvePiServerNetwork(req);
+      if (!networkConfig) {
+        res.status(503).json({
+          success: false,
+          verified: false,
+          error: 'PI_NETWORK_CONFIGURATION_INVALID',
+          message: 'Pi network deployment variables are missing or conflicting.'
+        });
+        return;
+      }
+      if (!matchesPiPaymentNetwork(verification.paymentData, networkConfig)) {
+        res.status(400).json({
+          success: false,
+          verified: false,
+          error: 'PI_PAYMENT_NETWORK_MISMATCH',
+          message: 'The verified Pi payment network does not match the application deployment.'
+        });
+        return;
+      }
       res.json({
         success: true,
         verified: true,
