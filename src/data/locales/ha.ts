@@ -82,7 +82,7 @@ export const haDictionary: TranslationDictionary = {
   // Admin i18n
   'admin.i18n.title': 'Gudanar da Harsuna da Fassarorin Duniya',
   'admin.i18n.subtitle': 'Gudanar da fassarar harsuna 23, gyara fassarori, ajiye fayilolin fassara.',
-  'admin.i18n.activeLangs': 'Harsuna Masu Aiki'
+  'admin.i18n.activeLangs': 'Harsuna Masu Aiki',
 
   // Home and Transport Discovery
   'home.transport': 'Tafiya da Sufuri',
