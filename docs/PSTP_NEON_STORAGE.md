@@ -12,3 +12,11 @@ The legacy `PstpDisputeRepository` and `PstpAuditRepository` still use the JSON-
 6. Keep dispute intake and settlement endpoints fail-closed until order ownership, authenticated actor mapping, idempotency, and server-verified payment checks are enforced by the durable workflow.
 
 Never apply this migration to Production as part of this change. Application startup does not run migrations.
+
+## Preview schema reconnaissance (read-only, 2026-12-10)
+
+The Neon Preview branch `br-shiny-dust-b2gghz70` is ready and currently contains the existing `orders`, `products`, `user_identities`, and `pinova_schema_migrations` tables. The PSTP tables do not yet exist.
+
+The Preview dataset currently reports 2 orders (both marked server-verified), 4 product rows, and 0 user identity rows. The two order-item product IDs did not match any current `products.id` values. Therefore, do not derive seller ownership from a live products join without first defining and testing the intended historical-order reconciliation behavior. The order JSONB snapshots include product `sellerId` and `sellerName`, but the Preview dataset does not currently provide identity rows to map those seller IDs to authenticated usernames.
+
+This reconnaissance used catalog inspection and aggregate/read-only SELECT queries only. No rows were changed and no migration was executed. Before route integration, add a repository contract that resolves the buyer from the authoritative order row, resolves seller identity from a documented authoritative source (including historical snapshot handling), and rejects ambiguous/missing seller identity rather than trusting request-body fields.
