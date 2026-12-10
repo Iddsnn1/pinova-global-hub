@@ -44,7 +44,8 @@ async function run() {
       {
         key: 'buyer:dispute:key-1',
         operationFingerprint: 'pstp-dispute-create:v1',
-        requestHash: 'sha256-request'
+        requestHash: 'sha256-request',
+        leaseToken: 'lease-current'
       },
       response
     );
@@ -56,6 +57,8 @@ async function run() {
     assert.match(mock.calls[0].query, /FROM resolved_idempotency/);
     assert.ok(mock.calls[0].values.includes('buyer:dispute:key-1'));
     assert.ok(mock.calls[0].values.includes('sha256-request'));
+    assert.ok(mock.calls[0].values.includes('lease-current'));
+    assert.match(mock.calls[0].query, /lease_expires_at > now\(\)/);
   }
 
   {
@@ -64,7 +67,7 @@ async function run() {
       () => new NeonPstpWorkflowRepository(mock.sql).createDisputeWithAuditAndIdempotency(
         dispute,
         audit,
-        { key: 'buyer:dispute:key-2', operationFingerprint: 'pstp-dispute-create:v1', requestHash: 'sha256-request' },
+        { key: 'buyer:dispute:key-2', operationFingerprint: 'pstp-dispute-create:v1', requestHash: 'sha256-request', leaseToken: 'lease-current' },
         { success: true, dispute }
       ),
       /PSTP_IDEMPOTENCY_RESERVATION_NOT_FINALIZED/
