@@ -749,9 +749,10 @@ app.get(['/api/pstp/disputes/:id', '/api/v1/pstp/disputes/:id'], authenticate, r
   const adminAuth = await checkAdminAuth(req);
   const isAdmin = adminAuth.authenticated && adminAuth.authorized;
   const currentUser = req.user?.username;
-  const isParty = currentUser && (
-    dispute.buyerUsername.toLowerCase() === currentUser.toLowerCase() ||
-    dispute.sellerUsername.toLowerCase() === currentUser.toLowerCase()
+  const actor = String(currentUser || '').trim().replace(/^@/, '').toLowerCase();
+  const isParty = Boolean(actor) && (
+    dispute.buyerUsername.trim().replace(/^@/, '').toLowerCase() === actor ||
+    dispute.sellerUsername.trim().replace(/^@/, '').toLowerCase() === actor
   );
 
   if (!isAdmin && !isParty) {
