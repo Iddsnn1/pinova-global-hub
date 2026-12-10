@@ -724,15 +724,15 @@ app.get(['/api/pstp/disputes', '/api/v1/pstp/disputes'], authenticate, requireAu
   const currentUser = req.user?.username;
 
   let disputes = pstpDisputeRepo.getAll();
-  if (isProduction && !isAdmin) {
+  if (!isAdmin) {
     if (!currentUser) {
       res.status(401).json({ success: false, error: 'UNAUTHORIZED', message: 'Authentication required to view disputes.' });
       return;
     }
-    disputes = disputes.filter(
-      (d) =>
-        d.buyerUsername.toLowerCase() === currentUser.toLowerCase() ||
-        d.sellerUsername.toLowerCase() === currentUser.toLowerCase()
+    const actor = currentUser.trim().replace(/^@/, '').toLowerCase();
+    disputes = disputes.filter((d) =>
+      d.buyerUsername.trim().replace(/^@/, '').toLowerCase() === actor ||
+      d.sellerUsername.trim().replace(/^@/, '').toLowerCase() === actor
     );
   }
   res.json({ success: true, count: disputes.length, disputes });
@@ -754,7 +754,7 @@ app.get(['/api/pstp/disputes/:id', '/api/v1/pstp/disputes/:id'], authenticate, r
     dispute.sellerUsername.toLowerCase() === currentUser.toLowerCase()
   );
 
-  if (isProduction && !isAdmin && !isParty) {
+  if (!isAdmin && !isParty) {
     res.status(403).json({ success: false, error: 'FORBIDDEN', message: 'Access denied: You are not authorized to view this dispute.' });
     return;
   }
@@ -786,9 +786,10 @@ app.post(['/api/pstp/disputes/:id/comment', '/api/v1/pstp/disputes/:id/comment']
   }
 
   const currentUser = req.user?.username || '';
+  const actor = currentUser.trim().replace(/^@/, '').toLowerCase();
   const isAdmin = req.user?.roles.some((r) => r === 'PLATFORM_ADMIN' || r === 'COMPLIANCE_OFFICER');
-  const isSeller = dispute.sellerUsername === currentUser;
-  const isBuyer = dispute.buyerUsername === currentUser;
+  const isSeller = dispute.sellerUsername.trim().replace(/^@/, '').toLowerCase() === actor;
+  const isBuyer = dispute.buyerUsername.trim().replace(/^@/, '').toLowerCase() === actor;
 
   if (!isAdmin && !isSeller && !isBuyer) {
     res.status(403).json({
