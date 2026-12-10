@@ -54,11 +54,11 @@ CREATE TRIGGER pstp_audit_logs_no_delete
 CREATE OR REPLACE FUNCTION public.reject_pstp_audit_truncate()
 RETURNS trigger
 LANGUAGE plpgsql
-AS $
+AS $$
 BEGIN
   RAISE EXCEPTION 'PSTP_AUDIT_LOGS_APPEND_ONLY';
 END;
-$;
+$$;
 
 DROP TRIGGER IF EXISTS pstp_audit_logs_no_truncate ON public.pstp_audit_logs;
 CREATE TRIGGER pstp_audit_logs_no_truncate
