@@ -23,6 +23,7 @@ import {
 import { Product, Order, Vendor, PiUser } from '../../types';
 import { MainSection, MarketplaceCategory } from '../../types/navigation';
 import { ConnectPiButton, AuthStatus } from '../auth/ConnectPiButton';
+import { useTranslation } from '../../context/LanguageContext';
 
 interface HomeViewProps {
   user: PiUser;
@@ -60,6 +61,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
   authStatus = user?.authenticated ? 'connected' : 'disconnected'
 }) => {
   const [trackingQuery, setTrackingQuery] = useState('');
+  const { t } = useTranslation();
   return (
     <div className="max-w-7xl mx-auto px-3 sm:px-6 space-y-6 sm:space-y-7 pb-20 animate-fade-in">
       
@@ -265,9 +267,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </div>
             <div>
               <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 group-hover:text-cyan-500 transition-colors">
-                Travel & Transport
+                {t('home.transport')}
               </h3>
-              <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Flights & Mobility</p>
+              <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{t('home.transportSubtitle')}</p>
             </div>
           </div>
 
@@ -282,9 +284,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </div>
             <div>
               <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 group-hover:text-blue-500 transition-colors">
-                Services
+                {t('home.services')}
               </h3>
-              <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Freelance & Tech</p>
+              <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{t('home.servicesSubtitle')}</p>
             </div>
           </div>
 
