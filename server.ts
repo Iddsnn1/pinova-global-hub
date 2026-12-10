@@ -655,178 +655,65 @@ app.get(['/api/debug/runtime', '/debug/runtime'], async (req, res) => {
 
 // PSTP REST API Endpoints
 
-// 1. Audit Logs Retrieval (Protected with Server-Side Admin Authorization & Pagination)
+// 1. PSTP Audit Logs
+// The runtime still initializes file-backed audit storage. Do not expose it as
+// a durable audit trail or accept writes until the Neon append-only repository
+// is connected to these routes.
 app.get(['/api/pstp/audit-logs', '/api/v1/pstp/audit-logs'], async (req, res) => {
   const auth = await checkAdminAuth(req);
   if (!auth.authenticated) {
-    res.status(401).json({
-      success: false,
-      error: 'UNAUTHORIZED',
-      message: 'Authentication required to access PSTP audit logs.'
-    });
-    return;
+    return res.status(401).json({ success: false, error: 'UNAUTHORIZED', message: 'Authentication required to access PSTP audit logs.' });
   }
   if (!auth.authorized) {
-    res.status(403).json({
-      success: false,
-      error: 'FORBIDDEN',
-      message: 'Access denied: Administrative privileges required.'
-    });
-    return;
+    return res.status(403).json({ success: false, error: 'FORBIDDEN', message: 'Administrative privileges required.' });
   }
-
-  const allLogs = pstpAuditRepo.getAll();
-  const page = Math.max(1, parseInt(req.query.page as string || '1', 10));
-  const limit = Math.min(100, Math.max(1, parseInt(req.query.limit as string || '50', 10)));
-  const startIndex = (page - 1) * limit;
-  const paginatedLogs = allLogs.slice(startIndex, startIndex + limit);
-
-  res.json({
-    success: true,
-    count: paginatedLogs.length,
-    total: allLogs.length,
-    page,
-    limit,
-    totalPages: Math.ceil(allLogs.length / limit),
-    logs: paginatedLogs
+  return res.status(503).json({
+    success: false,
+    error: 'PSTP_AUDIT_STORAGE_UNAVAILABLE',
+    message: 'The durable PSTP audit repository is not connected. No audit records were read.',
+    auditDataAvailable: false
   });
 });
 
-// Create Audit Log Entry (Strict Server-Side Protected Ingestion)
-app.post(['/api/pstp/audit-logs', '/api/v1/pstp/audit-logs'], authenticate, async (req: AuthenticatedRequest, res) => {
+app.post(['/api/pstp/audit-logs', '/api/v1/pstp/audit-logs'], authenticate, requireAuthenticatedUser, async (req: AuthenticatedRequest, res) => {
   const auth = await checkAdminAuth(req);
   if (!auth.authenticated) {
-    res.status(401).json({ success: false, error: 'UNAUTHORIZED', message: 'Authentication required to post audit log' });
-    return;
+    return res.status(401).json({ success: false, error: 'UNAUTHORIZED', message: 'Authentication required to post audit logs.' });
   }
-
-  const { orderId, paymentId, action, details, ipAddress, deviceInfo } = req.body;
-  const actor = req.user?.username || auth.user?.username || 'system';
-  const actorRole = req.user?.roles[0] || auth.user?.roles[0] || 'system';
-
-  const newLog = auditService.recordPstpAudit({
-    orderId,
-    paymentId,
-    actor,
-    actorRole,
-    action: action || 'AUDIT_EVENT',
-    details: details || 'PSTP Security Audit Log Entry',
-    ipAddress: ipAddress || req.ip || '127.0.0.1',
-    deviceInfo: deviceInfo || (req.headers['user-agent'] as string) || 'Server Verified Session'
+  if (!auth.authorized) {
+    return res.status(403).json({ success: false, error: 'FORBIDDEN', message: 'Administrative privileges required.' });
+  }
+  return res.status(503).json({
+    success: false,
+    error: 'PSTP_AUDIT_STORAGE_UNAVAILABLE',
+    message: 'The durable PSTP audit repository is not connected. No audit record was written.',
+    auditRecordCreated: false
   });
-  res.json({ success: true, log: newLog });
 });
 
-// 2. Disputes API (Phase 2 Remediation)
-app.get(['/api/pstp/disputes', '/api/v1/pstp/disputes'], authenticate, requireAuthenticatedUser, async (req: AuthenticatedRequest, res) => {
-  const adminAuth = await checkAdminAuth(req);
-  const isAdmin = adminAuth.authenticated && adminAuth.authorized;
-  const currentUser = req.user?.username;
-
-  let disputes = pstpDisputeRepo.getAll();
-  if (isProduction && !isAdmin) {
-    if (!currentUser) {
-      res.status(401).json({ success: false, error: 'UNAUTHORIZED', message: 'Authentication required to view disputes.' });
-      return;
-    }
-    disputes = disputes.filter(
-      (d) =>
-        d.buyerUsername.toLowerCase() === currentUser.toLowerCase() ||
-        d.sellerUsername.toLowerCase() === currentUser.toLowerCase()
-    );
-  }
-  res.json({ success: true, count: disputes.length, disputes });
+// 2. PSTP dispute routes remain fail-closed until Neon repositories are wired
+// into runtime reads and writes. The legacy JSON repository is not authoritative
+// across serverless instances or restarts.
+const disputeStorageUnavailable = (_req: AuthenticatedRequest, res: express.Response) => res.status(503).json({
+  success: false,
+  error: 'DISPUTE_STORAGE_UNAVAILABLE',
+  message: 'Dispute records are temporarily unavailable until durable storage is connected. No dispute data was read or changed.',
+  disputeDataAvailable: false
 });
 
-app.get(['/api/pstp/disputes/:id', '/api/v1/pstp/disputes/:id'], authenticate, requireAuthenticatedUser, async (req: AuthenticatedRequest, res) => {
-  const { id } = req.params;
-  const dispute = pstpDisputeRepo.findById(id);
-  if (!dispute) {
-    res.status(404).json({ success: false, error: 'DISPUTE_NOT_FOUND', message: 'Dispute not found' });
-    return;
-  }
+app.get(['/api/pstp/disputes', '/api/v1/pstp/disputes'], authenticate, requireAuthenticatedUser, disputeStorageUnavailable);
+app.get(['/api/pstp/disputes/:id', '/api/v1/pstp/disputes/:id'], authenticate, requireAuthenticatedUser, disputeStorageUnavailable);
 
-  const adminAuth = await checkAdminAuth(req);
-  const isAdmin = adminAuth.authenticated && adminAuth.authorized;
-  const currentUser = req.user?.username;
-  const isParty = currentUser && (
-    dispute.buyerUsername.toLowerCase() === currentUser.toLowerCase() ||
-    dispute.sellerUsername.toLowerCase() === currentUser.toLowerCase()
-  );
-
-  if (isProduction && !isAdmin && !isParty) {
-    res.status(403).json({ success: false, error: 'FORBIDDEN', message: 'Access denied: You are not authorized to view this dispute.' });
-    return;
-  }
-
-  res.json({ success: true, dispute });
-});
-
-app.post(['/api/pstp/disputes', '/api/v1/pstp/disputes'], disputeRateLimiter, authenticate, requireAuthenticatedUser, async (_req: AuthenticatedRequest, res) => {
-  // Dispute intake currently relies on local JSON persistence and client-supplied
-  // seller/order metadata. Do not create records until durable storage and
-  // authoritative order ownership/merchant resolution are implemented.
+app.post(['/api/pstp/disputes', '/api/v1/pstp/disputes'], disputeRateLimiter, authenticate, requireAuthenticatedUser, (_req: AuthenticatedRequest, res) => {
   return res.status(503).json({
     success: false,
     error: 'DISPUTE_INTAKE_UNAVAILABLE',
-    message: 'Dispute filing is temporarily unavailable while secure, durable order-linked intake is being implemented. No dispute record was created.',
+    message: 'Dispute filing is temporarily unavailable until durable storage and authoritative order ownership are connected. No dispute record was created.',
     disputeCreated: false
   });
 });
 
-// Protected Dispute Comments (Restricted to Buyer, Seller, or Compliance Admin)
-app.post(['/api/pstp/disputes/:id/comment', '/api/v1/pstp/disputes/:id/comment'], disputeRateLimiter, authenticate, requireAuthenticatedUser, (req: AuthenticatedRequest, res) => {
-  const { id } = req.params;
-  const { text } = req.body;
-  const dispute = pstpDisputeRepo.findById(id);
-
-  if (!dispute) {
-    res.status(404).json({ success: false, error: 'DISPUTE_NOT_FOUND', message: 'Dispute not found' });
-    return;
-  }
-
-  const currentUser = req.user?.username || '';
-  const isAdmin = req.user?.roles.some((r) => r === 'PLATFORM_ADMIN' || r === 'COMPLIANCE_OFFICER');
-  const isSeller = dispute.sellerUsername === currentUser;
-  const isBuyer = dispute.buyerUsername === currentUser;
-
-  if (!isAdmin && !isSeller && !isBuyer) {
-    res.status(403).json({
-      success: false,
-      error: 'FORBIDDEN',
-      message: 'Access denied: You are not an authorized party or compliance officer for this dispute.'
-    });
-    return;
-  }
-
-  // Derive role authoritatively on the server
-  let derivedRole: 'admin' | 'seller' | 'buyer' = 'buyer';
-  if (isAdmin) {
-    derivedRole = 'admin';
-  } else if (isSeller) {
-    derivedRole = 'seller';
-  } else {
-    derivedRole = 'buyer';
-  }
-
-  const updatedDispute = pstpDisputeRepo.addComment(id, {
-    sender: currentUser,
-    role: derivedRole,
-    text: text || ''
-  });
-
-  auditService.recordPstpAudit({
-    orderId: dispute.orderId,
-    actor: currentUser,
-    actorRole: derivedRole,
-    action: 'DISPUTE_COMMENT_ADDED',
-    details: `Added ${derivedRole} comment to dispute ${id}`,
-    ipAddress: req.ip || '127.0.0.1',
-    deviceInfo: (req.headers['user-agent'] as string) || 'Pi Browser'
-  });
-
-  res.json({ success: true, dispute: updatedDispute });
-});
+app.post(['/api/pstp/disputes/:id/comment', '/api/v1/pstp/disputes/:id/comment'], disputeRateLimiter, authenticate, requireAuthenticatedUser, disputeStorageUnavailable);
 
 // Protected Dispute Resolution (Restricted to Server-Verified Admins with State Machine Validation)
 app.post(['/api/pstp/disputes/:id/resolve', '/api/v1/pstp/disputes/:id/resolve'], disputeRateLimiter, authenticate, requireRole(['PLATFORM_ADMIN', 'COMPLIANCE_OFFICER']), (req: AuthenticatedRequest, res) => {
