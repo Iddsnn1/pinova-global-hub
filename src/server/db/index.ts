@@ -1,5 +1,6 @@
 export * from './types';
 export * from './StorageEngine';
+export * from './repositories/NeonIdempotencyRepository';
 export * from './repositories/PaymentLedgerRepository';
 export * from './repositories/PstpAuditRepository';
 export * from './repositories/PstpDisputeRepository';
