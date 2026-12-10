@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { resolvePiServerNetworkConfig } from '../src/server/services/PiServerNetworkPolicy';
+import { matchesPiPaymentNetwork, resolvePiServerNetworkConfig } from '../src/server/services/PiServerNetworkPolicy';
 
 assert.equal(resolvePiServerNetworkConfig({}), null, 'missing config must fail closed');
 assert.equal(resolvePiServerNetworkConfig({ PI_NETWORK: 'unknown' }), null, 'unknown network must fail closed');
@@ -39,3 +39,12 @@ assert.equal(
 );
 
 console.log('Pi server network policy suite passed.');
+
+const mainnet = resolvePiServerNetworkConfig({ PI_NETWORK: 'mainnet' })!;
+const testnet = resolvePiServerNetworkConfig({ PI_NETWORK: 'testnet' })!;
+assert.equal(matchesPiPaymentNetwork({ network: 'Pi Network' }, mainnet), true);
+assert.equal(matchesPiPaymentNetwork({ network: 'Pi Testnet' }, testnet), true);
+assert.equal(matchesPiPaymentNetwork({ network: 'Pi Testnet' }, mainnet), false);
+assert.equal(matchesPiPaymentNetwork({ network: 'Pi Network' }, testnet), false);
+assert.equal(matchesPiPaymentNetwork({ amount: 1 }, testnet), false, 'missing payment network must fail closed');
+assert.equal(matchesPiPaymentNetwork(null, testnet), false, 'missing payment data must fail closed');
