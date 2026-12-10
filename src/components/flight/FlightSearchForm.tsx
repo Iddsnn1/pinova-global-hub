@@ -342,7 +342,7 @@ export const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
                   autoFocus
                   value={originSearch}
                   onChange={(e) => setOriginSearch(e.target.value)}
-                  placeholder="{t('flight.searchAirport')}"
+                  placeholder={t('flight.searchAirport')}
                   className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-500"
                 />
                 <div className="max-h-48 overflow-y-auto space-y-1 pr-1">
@@ -415,7 +415,7 @@ export const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
                   autoFocus
                   value={destSearch}
                   onChange={(e) => setDestSearch(e.target.value)}
-                  placeholder="{t('flight.searchAirport')}"
+                  placeholder={t('flight.searchAirport')}
                   className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-500"
                 />
                 <div className="max-h-48 overflow-y-auto space-y-1 pr-1">
