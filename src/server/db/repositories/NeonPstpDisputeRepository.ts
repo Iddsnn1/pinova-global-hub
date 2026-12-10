@@ -88,9 +88,22 @@ export class NeonPstpDisputeRepository {
     const rows = this.toRows<JsonRow>(await this.sql`
       UPDATE pstp_disputes
       SET data = jsonb_set(
-            data,
-            '{comments}',
-            COALESCE(data->'comments', '[]'::jsonb) || ${JSON.stringify([comment])}::jsonb
+            jsonb_set(
+              jsonb_set(
+                data,
+                '{comments}',
+                COALESCE(data->'comments', '[]'::jsonb) || ${JSON.stringify([comment])}::jsonb
+              ),
+              '{status}',
+              to_jsonb(CASE
+                WHEN ${comment.role} = 'seller' AND status = 'open' THEN 'seller_responded'
+                ELSE status
+              END),
+              true
+            ),
+            '{updatedAt}',
+            to_jsonb(${comment.timestamp}),
+            true
           ),
           status = CASE
             WHEN ${comment.role} = 'seller' AND status = 'open' THEN 'seller_responded'
