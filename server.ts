@@ -43,6 +43,7 @@ import { ProductRepository } from './src/server/db/repositories/ProductRepositor
 import { durableProductStorageEnabled, getDurableProduct, listDurableProducts, saveDurableProduct, updateDurableProductAvailability, reserveDurableProductStockBatch, softDeleteDurableProduct, deleteDurableProductBlob } from './src/server/services/DurableProductCatalog';
 import { durableOrderStorageEnabled, getDurableOrder, listDurableOrders, saveDurableOrder, markDurableOrderPaymentVerified, softDeleteDurableOrder } from './src/server/services/DurableOrderStore';
 import { get, list, put } from '@vercel/blob';
+import { validateCompletedPaymentReplay } from './src/server/services/PiPaymentReplayGuard';
 
 dotenv.config();
 
@@ -470,7 +471,7 @@ export async function verifyPiPaymentAuthoritative(paymentId: string): Promise<P
     }
 
     // In development sandbox only: Allow clearly isolated dev_pay_* fallback
-    const recorded = paymentLedgerRepo.findByPaymentId(cleanPaymentId);
+    const recorded = await paymentLedgerRepo.findByPaymentId(cleanPaymentId);
     if (cleanPaymentId.startsWith('dev_pay_') || recorded?.status === 'COMPLETED' || recorded?.status === 'APPROVED') {
       return {
         verified: true,
@@ -2524,7 +2525,7 @@ const handleApprovePayment = async (req: express.Request, res: express.Response)
     console.log(`[Pi Approval Started] Payment ID: ${cleanPaymentId} | Endpoint: ${req.path} | Time: ${timestamp} | Network: ${selectedNetwork} | HasKey: ${hasKey}`);
 
     // Idempotency: Return existing approval if already processed
-    const existingApproval = paymentLedgerRepo.findByPaymentId(cleanPaymentId);
+    const existingApproval = await paymentLedgerRepo.findByPaymentId(cleanPaymentId);
     if (existingApproval && (existingApproval.status === 'APPROVED' || existingApproval.status === 'COMPLETED')) {
       console.log(`[Pi Approval Idempotent Replay] Payment ID: ${cleanPaymentId} | Status: ${existingApproval.status}`);
       res.json({
@@ -2578,7 +2579,12 @@ const handleApprovePayment = async (req: express.Request, res: express.Response)
         return;
       }
       if (paymentData?.status?.developer_completed === true) {
-        paymentLedgerRepo.recordCompletion(cleanPaymentId, paymentData?.transaction?.txid || undefined);
+        const completedTxid = String(paymentData?.transaction?.txid || '').trim();
+        if (!completedTxid) {
+          res.status(409).json({ success: false, error: 'PI_TRANSACTION_ID_REQUIRED', message: 'Pi Platform did not provide the completed payment transaction ID.' });
+          return;
+        }
+        await paymentLedgerRepo.recordCompletion(cleanPaymentId, completedTxid);
         res.json({
           success: true,
           paymentId: cleanPaymentId,
@@ -2588,7 +2594,7 @@ const handleApprovePayment = async (req: express.Request, res: express.Response)
         return;
       }
       if (paymentData?.status?.developer_approved === true) {
-        paymentLedgerRepo.recordApproval(cleanPaymentId);
+        await paymentLedgerRepo.recordApproval(cleanPaymentId);
         res.json({
           success: true,
           paymentId: cleanPaymentId,
@@ -2625,7 +2631,7 @@ const handleApprovePayment = async (req: express.Request, res: express.Response)
         }
 
         const data = await response.json();
-        paymentLedgerRepo.recordApproval(cleanPaymentId);
+        await paymentLedgerRepo.recordApproval(cleanPaymentId);
         console.log(`[Pi Approval Success] Payment ID: ${cleanPaymentId} | Endpoint: ${req.path} | Time: ${timestamp} | Status: 200`);
         res.json({ success: true, paymentId: cleanPaymentId, status: 'approved', data });
         return;
@@ -2643,7 +2649,7 @@ const handleApprovePayment = async (req: express.Request, res: express.Response)
       }
     } else {
       // Non-production (Dev/Sandbox Mode):
-      paymentLedgerRepo.recordApproval(cleanPaymentId);
+      await paymentLedgerRepo.recordApproval(cleanPaymentId);
 
       if (hasKey && !isDevPayment) {
         const controller = new AbortController();
@@ -2709,13 +2715,25 @@ const handleCompletePayment = async (req: express.Request, res: express.Response
     console.log(`[Pi Completion Started] Payment ID: ${cleanPaymentId} | Endpoint: ${req.path} | Time: ${timestamp} | Network: ${selectedNetwork}`);
 
     // Idempotency: Return existing completion if already processed
-    const existingCompletion = paymentLedgerRepo.findByPaymentId(cleanPaymentId);
+    const existingCompletion = await paymentLedgerRepo.findByPaymentId(cleanPaymentId);
     if (existingCompletion && existingCompletion.status === 'COMPLETED') {
+      const replay = validateCompletedPaymentReplay(existingCompletion.txid, cleanTxid);
+      if (replay.ok === false) {
+        console.warn(`[Pi Completion Replay Rejected] Payment ID: ${cleanPaymentId} | Error: ${replay.error}`);
+        res.status(409).json({
+          success: false,
+          error: replay.error,
+          message: replay.error === 'PI_COMPLETION_TXID_UNAVAILABLE'
+            ? 'The original completion transaction ID is unavailable; the replay cannot be verified.'
+            : 'The supplied transaction ID does not match the original completed payment.'
+        });
+        return;
+      }
       console.log(`[Pi Completion Idempotent Replay] Payment ID: ${cleanPaymentId} | Txid: ${cleanTxid}`);
       res.json({
         success: true,
         paymentId: cleanPaymentId,
-        txid: existingCompletion.txid || cleanTxid,
+        txid: replay.txid,
         status: 'completed',
         message: 'Payment already completed (idempotent replay)'
       });
@@ -2754,7 +2772,15 @@ const handleCompletePayment = async (req: express.Request, res: express.Response
         return;
       }
       const platformTxid = String(paymentData?.transaction?.txid || '').trim();
-      if (platformTxid && platformTxid !== cleanTxid) {
+      if (!platformTxid) {
+        res.status(409).json({
+          success: false,
+          error: 'PI_TRANSACTION_ID_REQUIRED',
+          message: 'Pi Platform did not provide the transaction ID required to complete this payment.'
+        });
+        return;
+      }
+      if (platformTxid !== cleanTxid) {
         res.status(409).json({
           success: false,
           error: 'PI_TRANSACTION_ID_MISMATCH',
@@ -2799,7 +2825,7 @@ const handleCompletePayment = async (req: express.Request, res: express.Response
         }
 
         const data = await response.json();
-        paymentLedgerRepo.recordCompletion(cleanPaymentId, cleanTxid);
+        await paymentLedgerRepo.recordCompletion(cleanPaymentId, cleanTxid);
         console.log(`[Pi Completion Success] Payment ID: ${cleanPaymentId} | Endpoint: ${req.path} | Time: ${timestamp} | Status: 200`);
         res.json({ success: true, paymentId: cleanPaymentId, txid: cleanTxid, status: 'completed', data });
         return;
@@ -2817,7 +2843,7 @@ const handleCompletePayment = async (req: express.Request, res: express.Response
       }
     } else {
       // Non-production (Dev/Sandbox Mode):
-      paymentLedgerRepo.recordCompletion(cleanPaymentId, cleanTxid);
+      await paymentLedgerRepo.recordCompletion(cleanPaymentId, cleanTxid);
 
       if (hasKey && !isDevPayment) {
         const controller = new AbortController();
@@ -2885,7 +2911,7 @@ const handleCancelPayment = async (req: express.Request, res: express.Response) 
     const { paymentId } = req.body;
     console.log(`[Pi Server API] Payment cancellation request for ID: ${paymentId}`);
     if (paymentId) {
-      paymentLedgerRepo.recordCancellation(paymentId);
+      await paymentLedgerRepo.recordCancellation(paymentId);
     }
     res.json({
       success: true,
@@ -3062,12 +3088,13 @@ app.post('/api/v2/utility/fulfill', paymentRateLimiter, async (req, res) => {
     return;
   }
 
-  const recordedPayment = paymentLedgerRepo.findByPaymentId(paymentId);
-  const verifiedTxid =
-    verification.paymentData?.transaction?.txid ||
-    recordedPayment?.txid ||
-    txid ||
-    '';
+  const recordedPayment = await paymentLedgerRepo.findByPaymentId(paymentId);
+  const platformTxid = String(verification.paymentData?.transaction?.txid || '').trim();
+  if (isProduction && !platformTxid) {
+    res.status(409).json({ success: false, error: 'PI_TRANSACTION_ID_REQUIRED', message: 'Pi Platform did not provide a verified transaction ID; utility fulfillment is blocked.' });
+    return;
+  }
+  const verifiedTxid = platformTxid || recordedPayment?.txid || txid || '';
 
   // Execute VTU.ng v2 Adapter or Global Escrow Fallback
   let fulfillmentStatus: 'FULFILLED' | 'FULFILLMENT_PENDING' = 'FULFILLMENT_PENDING';
@@ -5205,12 +5232,13 @@ const handleFlightBook = async (req: express.Request, res: express.Response) => 
 
     console.log(`[Flight Lifecycle] flight.payment.verified reqId=${reqId} paymentId=${cleanPaymentId}`);
 
-    const recordedPayment = paymentLedgerRepo.findByPaymentId(cleanPaymentId);
-    const verifiedTxid =
-      verification.paymentData?.transaction?.txid ||
-      recordedPayment?.txid ||
-      txid ||
-      '';
+    const recordedPayment = await paymentLedgerRepo.findByPaymentId(cleanPaymentId);
+    const platformTxid = String(verification.paymentData?.transaction?.txid || '').trim();
+    if (isProduction && !platformTxid) {
+      res.status(409).json({ success: false, error: 'PI_TRANSACTION_ID_REQUIRED', message: 'Pi Platform did not provide a verified transaction ID; flight booking is blocked.', reqId });
+      return;
+    }
+    const verifiedTxid = platformTxid || recordedPayment?.txid || txid || '';
 
     const bookingMode = isLiveDuffelBooking ? 'LIVE_DUFFEL' : 'VERIFIED_CARRIER';
     console.log(`[Flight Lifecycle] book_offer_id=${cleanOfferId} reqId=${reqId} paymentId=${cleanPaymentId} bookingMode=${bookingMode}`);
