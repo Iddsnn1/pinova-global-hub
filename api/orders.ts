@@ -7,6 +7,7 @@ import { durableProductStorageEnabled, getDurableProduct } from '../dist/server.
 import type { Order, OrderItem, PstpOrderStatus } from '../src/types';
 import { isAllowedOrderTransition, isAllowedSellerTransition, expectedCarrierTransition } from '../src/modules/orders/lifecycle';
 import { getPiAuthoritativeTransactionId, matchesPiAmountAt12Decimals } from '../src/server/services/PiOrderPaymentContract';
+import { getSellerOwnedItems, isApprovedActiveMerchantForUser } from '../src/server/security/sellerOrderAccess';
 
 function json(res: ServerResponse, status: number, body: unknown) {
   res.statusCode = status;
@@ -95,22 +96,9 @@ function sellerOrderView(order: Order, username: string): Order | null {
 }
 
 async function getApprovedActiveMerchant(user: any): Promise<any | null> {
-  const usernames = new Set(
-    [user?.username].filter(Boolean).map((value: unknown) => normalizeUsername(value))
-  );
-  const uids = new Set(
-    [user?.piUid, user?.uid, user?.id].filter(Boolean).map((value: unknown) => String(value).trim()).filter(Boolean)
-  );
   const applications = await listDurableVendorApplications();
   return applications.find((application: any) =>
-    application?.status === 'APPROVED' &&
-    application?.verificationStatus === 'Verified' &&
-    application?.sellerStatus === 'Active' &&
-    application?.pstpAgreementAccepted === true &&
-    (
-      usernames.has(normalizeUsername(application?.pioneerUsername)) ||
-      (application?.pioneerUid && uids.has(String(application.pioneerUid).trim()))
-    )
+    isApprovedActiveMerchantForUser(application, user)
   ) || null;
 }
 
