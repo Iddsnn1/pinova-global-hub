@@ -2579,7 +2579,12 @@ const handleApprovePayment = async (req: express.Request, res: express.Response)
         return;
       }
       if (paymentData?.status?.developer_completed === true) {
-        await paymentLedgerRepo.recordCompletion(cleanPaymentId, paymentData?.transaction?.txid || undefined);
+        const completedTxid = String(paymentData?.transaction?.txid || '').trim();
+        if (!completedTxid) {
+          res.status(409).json({ success: false, error: 'PI_TRANSACTION_ID_REQUIRED', message: 'Pi Platform did not provide the completed payment transaction ID.' });
+          return;
+        }
+        await paymentLedgerRepo.recordCompletion(cleanPaymentId, completedTxid);
         res.json({
           success: true,
           paymentId: cleanPaymentId,
@@ -2767,7 +2772,15 @@ const handleCompletePayment = async (req: express.Request, res: express.Response
         return;
       }
       const platformTxid = String(paymentData?.transaction?.txid || '').trim();
-      if (platformTxid && platformTxid !== cleanTxid) {
+      if (!platformTxid) {
+        res.status(409).json({
+          success: false,
+          error: 'PI_TRANSACTION_ID_REQUIRED',
+          message: 'Pi Platform did not provide the transaction ID required to complete this payment.'
+        });
+        return;
+      }
+      if (platformTxid !== cleanTxid) {
         res.status(409).json({
           success: false,
           error: 'PI_TRANSACTION_ID_MISMATCH',
@@ -3076,11 +3089,12 @@ app.post('/api/v2/utility/fulfill', paymentRateLimiter, async (req, res) => {
   }
 
   const recordedPayment = await paymentLedgerRepo.findByPaymentId(paymentId);
-  const verifiedTxid =
-    verification.paymentData?.transaction?.txid ||
-    recordedPayment?.txid ||
-    txid ||
-    '';
+  const platformTxid = String(verification.paymentData?.transaction?.txid || '').trim();
+  if (isProduction && !platformTxid) {
+    res.status(409).json({ success: false, error: 'PI_TRANSACTION_ID_REQUIRED', message: 'Pi Platform did not provide a verified transaction ID; utility fulfillment is blocked.' });
+    return;
+  }
+  const verifiedTxid = platformTxid || recordedPayment?.txid || txid || '';
 
   // Execute VTU.ng v2 Adapter or Global Escrow Fallback
   let fulfillmentStatus: 'FULFILLED' | 'FULFILLMENT_PENDING' = 'FULFILLMENT_PENDING';
@@ -5219,11 +5233,12 @@ const handleFlightBook = async (req: express.Request, res: express.Response) => 
     console.log(`[Flight Lifecycle] flight.payment.verified reqId=${reqId} paymentId=${cleanPaymentId}`);
 
     const recordedPayment = await paymentLedgerRepo.findByPaymentId(cleanPaymentId);
-    const verifiedTxid =
-      verification.paymentData?.transaction?.txid ||
-      recordedPayment?.txid ||
-      txid ||
-      '';
+    const platformTxid = String(verification.paymentData?.transaction?.txid || '').trim();
+    if (isProduction && !platformTxid) {
+      res.status(409).json({ success: false, error: 'PI_TRANSACTION_ID_REQUIRED', message: 'Pi Platform did not provide a verified transaction ID; flight booking is blocked.', reqId });
+      return;
+    }
+    const verifiedTxid = platformTxid || recordedPayment?.txid || txid || '';
 
     const bookingMode = isLiveDuffelBooking ? 'LIVE_DUFFEL' : 'VERIFIED_CARRIER';
     console.log(`[Flight Lifecycle] book_offer_id=${cleanOfferId} reqId=${reqId} paymentId=${cleanPaymentId} bookingMode=${bookingMode}`);
