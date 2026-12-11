@@ -1231,15 +1231,15 @@ app.post(
       ];
       const docType = allowedDocTypes.includes(rawDocType) ? rawDocType : 'national_id';
 
-      // 7. AES-256-GCM encryption (12-byte nonce, 16-byte auth tag)
+      // 7. Generate the document ID before encryption so it can be authenticated as GCM AAD.
+      const randomDocId = crypto.randomBytes(16).toString('hex');
+
+      // 8. AES-256-GCM encryption (12-byte nonce, 16-byte auth tag)
       const iv = crypto.randomBytes(12);
       const cipher = crypto.createCipheriv('aes-256-gcm', encryptionKey, iv);
       cipher.setAAD(Buffer.from(`pinova-vendor-document:${randomDocId}:${ownerUsername.toLowerCase()}`));
       const encryptedBytes = Buffer.concat([cipher.update(fileBuffer), cipher.final()]);
       const authTag = cipher.getAuthTag();
-
-      // 8. Generate cryptographically random document ID
-      const randomDocId = crypto.randomBytes(16).toString('hex');
 
       // 9. Store encrypted ciphertext and metadata in durable object storage.
       if (!vendorDocumentStorageEnabled()) {
