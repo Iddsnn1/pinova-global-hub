@@ -213,7 +213,7 @@ export class PaymentLedgerRepository {
     if (!this.sql) return this.engine!.getAll();
     await this.ensureSchema();
     const rows = await this.sql`SELECT * FROM payment_ledger ORDER BY created_at DESC`;
-    return rows.map(mapRow);
+    return (rows as any[]).map(mapRow);
   }
 
   public async count(): Promise<number> {
