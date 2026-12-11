@@ -2713,7 +2713,7 @@ const handleCompletePayment = async (req: express.Request, res: express.Response
     const existingCompletion = paymentLedgerRepo.findByPaymentId(cleanPaymentId);
     if (existingCompletion && existingCompletion.status === 'COMPLETED') {
       const replay = validateCompletedPaymentReplay(existingCompletion.txid, cleanTxid);
-      if (!replay.ok) {
+      if (replay.ok === false) {
         console.warn(`[Pi Completion Replay Rejected] Payment ID: ${cleanPaymentId} | Error: ${replay.error}`);
         res.status(409).json({
           success: false,
