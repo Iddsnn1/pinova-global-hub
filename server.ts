@@ -1693,7 +1693,10 @@ app.get(
       decipher.setAuthTag(authTag);
       const decryptedBytes = Buffer.concat([decipher.update(encryptedBytes), decipher.final()]);
 
-      res.setHeader('Content-Type', meta.mimeType || 'application/octet-stream');
+      const safeMimeType = ['application/pdf', 'image/jpeg', 'image/png'].includes(String(meta.mimeType || '').toLowerCase())
+        ? String(meta.mimeType).toLowerCase()
+        : 'application/octet-stream';
+      res.setHeader('Content-Type', safeMimeType);
       res.setHeader('Cache-Control', 'private, no-store');
       const dispositionFilename = (meta.originalFilename || 'verification-document').replace(/[^a-zA-Z0-9._-]/g, '_');
       res.setHeader('Content-Disposition', `inline; filename="${dispositionFilename}"`);
