@@ -220,6 +220,6 @@ export class PaymentLedgerRepository {
     if (!this.sql) return this.engine!.count();
     await this.ensureSchema();
     const rows = await this.sql`SELECT count(*)::int AS count FROM payment_ledger`;
-    return Number(rows[0]?.count || 0);
+    return Number((rows as any[])[0]?.count || 0);
   }
 }
