@@ -139,9 +139,11 @@ const integrityOwner = 'seller_alice';
 const integrityIv = crypto.randomBytes(12);
 const integrityPayload = Buffer.from('AUTHENTICATED_KYC_DOCUMENT_PAYLOAD');
 const integrityCipher = crypto.createCipheriv('aes-256-gcm', testKey, integrityIv);
+integrityCipher.setAAD(Buffer.from(`pinova-vendor-document:${integrityId}:${integrityOwner}`));
 const integrityCiphertext = Buffer.concat([integrityCipher.update(integrityPayload), integrityCipher.final()]);
 const integrityMetadata = {
   id: integrityId,
+  integrityVersion: 2,
   owner: integrityOwner,
   iv: integrityIv.toString('hex'),
   authTag: integrityCipher.getAuthTag().toString('hex'),
@@ -171,6 +173,15 @@ assert(!verifyVendorDocumentIntegrity({
   ...integrityInput,
   metadata: { ...integrityMetadata, encryptedByteLength: integrityCiphertext.length + 1 }
 }), 'Incorrect encrypted object length is rejected');
+assert(!verifyVendorDocumentIntegrity({
+  ...integrityInput,
+  metadata: { ...integrityMetadata, owner: 'seller_bob' },
+  owner: 'seller_bob'
+}), 'Changing metadata owner without re-encrypting the document is rejected');
+assert(!verifyVendorDocumentIntegrity({
+  ...integrityInput,
+  metadata: { ...integrityMetadata, integrityVersion: 1 }
+}), 'Legacy unbound KYC metadata fails closed and requires re-upload');
 
 
 // --- SECTION 4: PRIVATE REFERENCE & RESTRICTED STORAGE AUDIT ---
