@@ -54,10 +54,13 @@ export default async function handler(req: any, res: any) {
     const categoriesToSell = Array.isArray(body.categoriesToSell)
       ? body.categoriesToSell.map((value: any) => String(value || '').trim()).filter(Boolean)
       : [];
+    // Keep the legacy marketplace modal compatible: its vendor flow represents
+    // marketplace goods and historically defaulted to the physical category.
+    if (!categoriesToSell.length) categoriesToSell.push('physical');
     const policies = body.policies && typeof body.policies === 'object' ? body.policies : {};
-    const returnRefundPolicy = String(policies.returnRefundPolicy || '').trim();
-    const deliveryShippingPolicy = String(policies.deliveryShippingPolicy || '').trim();
-    const pstpAgreementAccepted = body.pstpAgreementAccepted === true;
+    const returnRefundPolicy = String(policies.returnRefundPolicy || body.returnPolicy || '').trim();
+    const deliveryShippingPolicy = String(policies.deliveryShippingPolicy || body.deliveryTerms || '').trim();
+    const pstpAgreementAccepted = body.pstpAgreementAccepted === true || body.agreedTerms === true;
     const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail);
 
     const missingFields: string[] = [];
