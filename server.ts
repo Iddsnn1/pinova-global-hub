@@ -1234,6 +1234,7 @@ app.post(
       // 7. AES-256-GCM encryption (12-byte nonce, 16-byte auth tag)
       const iv = crypto.randomBytes(12);
       const cipher = crypto.createCipheriv('aes-256-gcm', encryptionKey, iv);
+      cipher.setAAD(Buffer.from(`pinova-vendor-document:${randomDocId}:${ownerUsername.toLowerCase()}`));
       const encryptedBytes = Buffer.concat([cipher.update(fileBuffer), cipher.final()]);
       const authTag = cipher.getAuthTag();
 
@@ -1246,7 +1247,7 @@ app.post(
       }
       await putVendorDocument(`vendor-documents/${randomDocId}.enc`, encryptedBytes, 'application/octet-stream');
       const metadata = {
-        id: randomDocId, originalFilename: sanitizedFilename, mimeType, documentType: docType,
+        id: randomDocId, integrityVersion: 2, originalFilename: sanitizedFilename, mimeType, documentType: docType,
         owner: ownerUsername.toLowerCase(), uploadedAt: new Date().toISOString(),
         iv: iv.toString('hex'), authTag: authTag.toString('hex'),
         encryptedByteLength: encryptedBytes.length, originalSize: fileBuffer.length
@@ -1616,7 +1617,7 @@ app.get(
       }
 
       const { id } = req.params;
-      if (!id || !/^[a-zA-Z0-9_-]{10,64}$/.test(id)) {
+      if (!id || !/^[a-f0-9]{32}$/i.test(id)) {
         res.status(400).json({
           success: false,
           error: 'INVALID_DOCUMENT_ID',
@@ -1674,11 +1675,21 @@ app.get(
         return;
       }
 
+      const encryptedBytes = Buffer.from(encryptedObject.body);
+      if (!verifyVendorDocumentIntegrity({
+        id: id.toLowerCase(),
+        owner: String(meta.owner || '').trim().toLowerCase(),
+        metadata: meta,
+        encryptedBytes,
+        encryptionKey
+      })) {
+        return res.status(409).json({ success: false, error: 'DOCUMENT_INTEGRITY_CHECK_FAILED', message: 'The stored verification document failed its integrity check. Please re-upload it.' });
+      }
+
       const iv = Buffer.from(meta.iv, 'hex');
       const authTag = Buffer.from(meta.authTag, 'hex');
-      const encryptedBytes = Buffer.from(encryptedObject.body);
-
       const decipher = crypto.createDecipheriv('aes-256-gcm', encryptionKey, iv);
+      decipher.setAAD(Buffer.from(`pinova-vendor-document:${id.toLowerCase()}:${String(meta.owner).trim().toLowerCase()}`));
       decipher.setAuthTag(authTag);
       const decryptedBytes = Buffer.concat([decipher.update(encryptedBytes), decipher.final()]);
 
@@ -1705,9 +1716,13 @@ app.get(
     const { username } = req.params;
     const adminAuth = await checkAdminAuth(req);
     const isAdmin = adminAuth.authenticated && adminAuth.authorized;
-    const isOwner = req.user?.username && req.user.username.toLowerCase() === username.toLowerCase();
+    const authUser = req.authenticatedUser || req.user;
+    if (!authUser && !isAdmin) {
+      return res.status(401).json({ success: false, error: 'UNAUTHORIZED', message: 'A valid Pioneer session is required.' });
+    }
+    const isOwner = Boolean(authUser?.username && authUser.username.toLowerCase() === username.toLowerCase());
 
-    if (isProduction && !isAdmin && !isOwner) {
+    if (!isAdmin && !isOwner) {
       res.status(403).json({
         success: false,
         error: 'FORBIDDEN',
@@ -1736,9 +1751,13 @@ app.get(
 );
 
 // POST /api/vendor/apply & /api/v1/vendor/apply
-app.post(['/api/vendor/apply', '/api/v1/vendor/apply'], authenticate, async (req: AuthenticatedRequest, res) => {
+app.post(['/api/vendor/apply', '/api/v1/vendor/apply'], authenticate, requireAuthenticatedUser, async (req: AuthenticatedRequest, res) => {
   try {
-    const effectiveUsername = req.user?.username || req.body?.pioneerUsername;
+    const authUser = req.authenticatedUser;
+    if (!authUser?.username || authUser.isMachineKey) {
+      return res.status(401).json({ success: false, error: 'PIONEER_SESSION_REQUIRED', message: 'A verified Pioneer user session is required to submit a merchant application.' });
+    }
+    const effectiveUsername = authUser.username.trim();
     const {
       pioneerUid,
       storeName,
@@ -1794,11 +1813,11 @@ app.post(['/api/vendor/apply', '/api/v1/vendor/apply'], authenticate, async (req
 
     // Validate that every document reference starts with private://vendor-documents/
     // Rejects http://, https://, arbitrary external URLs, base64 data URLs, or fake references
-    const hasInvalidDoc = rawSubmittedDocs.some((doc: any) => {
-      const ref = (doc?.fileUrl || doc?.url || '').trim();
-      return !ref.startsWith('private://vendor-documents/');
+    const documentReferences = rawSubmittedDocs.map((doc: any) => {
+      const candidate = doc?.fileUrl || doc?.url;
+      return typeof candidate === 'string' ? candidate.trim() : '';
     });
-
+    const hasInvalidDoc = documentReferences.some((ref: string) => !/^private:\/\/vendor-documents\/[a-f0-9]{32}$/i.test(ref));
     if (hasInvalidDoc) {
       res.status(400).json({
         success: false,
@@ -1806,6 +1825,12 @@ app.post(['/api/vendor/apply', '/api/v1/vendor/apply'], authenticate, async (req
         message: 'A securely uploaded verification document is required. Public URLs and external references are strictly prohibited.'
       });
       return;
+    }
+
+    // Every submitted reference must resolve to a stored, intact document owned by this authenticated Pioneer.
+    const verifiedReferences = await Promise.all(documentReferences.map((ref: string) => verifyVendorDocumentReference(ref, effectiveUsername)));
+    if (verifiedReferences.some((verified: boolean) => !verified)) {
+      return res.status(403).json({ success: false, error: 'KYC_DOCUMENT_OWNERSHIP_OR_INTEGRITY_FAILED', message: 'One or more verification documents are missing, altered, or do not belong to the authenticated Pioneer.' });
     }
 
     // Normalize into canonical internal VendorApplicationDoc representation
@@ -1834,7 +1859,7 @@ app.post(['/api/vendor/apply', '/api/v1/vendor/apply'], authenticate, async (req
     const applicationRecord = {
       id: appId,
       pioneerUsername: effectiveUsername,
-      pioneerUid: pioneerUid || `UID_${effectiveUsername.toUpperCase()}`,
+      pioneerUid: authUser.piUid || undefined,
       storeName,
       sellerType: (sellerType as any) || 'individual',
       country: country || 'Global',
@@ -1880,10 +1905,17 @@ app.post(['/api/vendor/apply', '/api/v1/vendor/apply'], authenticate, async (req
       deviceInfo: (req.headers['user-agent'] as string) || 'Pi Browser'
     });
 
-    res.json({
+    res.status(201).json({
       success: true,
       message: 'Vendor application submitted for compliance review.',
-      application: applicationRecord
+      application: {
+        id: applicationRecord.id,
+        pioneerUsername: applicationRecord.pioneerUsername,
+        storeName: applicationRecord.storeName,
+        status: applicationRecord.status,
+        createdAt: applicationRecord.createdAt,
+        updatedAt: applicationRecord.updatedAt
+      }
     });
   } catch (err: any) {
     res.status(500).json({ success: false, error: 'VENDOR_APPLY_EXCEPTION', message: err.message });
