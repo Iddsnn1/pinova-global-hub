@@ -43,6 +43,7 @@ import { ProductRepository } from './src/server/db/repositories/ProductRepositor
 import { durableProductStorageEnabled, getDurableProduct, listDurableProducts, saveDurableProduct, updateDurableProductAvailability, reserveDurableProductStockBatch, softDeleteDurableProduct, deleteDurableProductBlob } from './src/server/services/DurableProductCatalog';
 import { durableOrderStorageEnabled, getDurableOrder, listDurableOrders, saveDurableOrder, markDurableOrderPaymentVerified, softDeleteDurableOrder } from './src/server/services/DurableOrderStore';
 import { get, list, put } from '@vercel/blob';
+import { validateCompletedPaymentReplay } from './src/server/services/PiPaymentReplayGuard';
 
 dotenv.config();
 
@@ -2711,11 +2712,23 @@ const handleCompletePayment = async (req: express.Request, res: express.Response
     // Idempotency: Return existing completion if already processed
     const existingCompletion = paymentLedgerRepo.findByPaymentId(cleanPaymentId);
     if (existingCompletion && existingCompletion.status === 'COMPLETED') {
+      const replay = validateCompletedPaymentReplay(existingCompletion.txid, cleanTxid);
+      if (replay.ok === false) {
+        console.warn(`[Pi Completion Replay Rejected] Payment ID: ${cleanPaymentId} | Error: ${replay.error}`);
+        res.status(409).json({
+          success: false,
+          error: replay.error,
+          message: replay.error === 'PI_COMPLETION_TXID_UNAVAILABLE'
+            ? 'The original completion transaction ID is unavailable; the replay cannot be verified.'
+            : 'The supplied transaction ID does not match the original completed payment.'
+        });
+        return;
+      }
       console.log(`[Pi Completion Idempotent Replay] Payment ID: ${cleanPaymentId} | Txid: ${cleanTxid}`);
       res.json({
         success: true,
         paymentId: cleanPaymentId,
-        txid: existingCompletion.txid || cleanTxid,
+        txid: replay.txid,
         status: 'completed',
         message: 'Payment already completed (idempotent replay)'
       });
