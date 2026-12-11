@@ -216,7 +216,7 @@ function normalizeVendorDocs(rawDocs: RawRequiredDoc[]): { valid: boolean; error
 
   for (const doc of rawDocs) {
     const ref = (doc.fileUrl || doc.url || '').trim();
-    if (!ref.startsWith('private://vendor-documents/')) {
+    if (!/^private:\/\/vendor-documents\/[a-f0-9]{32}$/i.test(ref)) {
       return { valid: false, error: 'VERIFICATION_DOCUMENT_REQUIRED: Reference must be private' };
     }
   }
@@ -269,6 +269,12 @@ const normResult3 = normalizeVendorDocs([
   }
 ]);
 assert(normResult3.valid === false, 'Public HTTPS URL is strictly rejected as verification document');
+
+const fakePrivateReference = normalizeVendorDocs([{ fileUrl: 'private://vendor-documents/not-a-real-id' }]);
+assert(fakePrivateReference.valid === false, 'Malformed private KYC references are rejected');
+
+const randomFormatReference = normalizeVendorDocs([{ fileUrl: `private://vendor-documents/${crypto.randomBytes(16).toString('hex')}` }]);
+assert(randomFormatReference.valid === true, 'Only canonical 128-bit private KYC reference format passes structural validation');
 
 // Test case 4: Base64 data URL
 const normResult4 = normalizeVendorDocs([
