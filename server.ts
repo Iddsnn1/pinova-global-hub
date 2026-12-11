@@ -1759,7 +1759,6 @@ app.post(['/api/vendor/apply', '/api/v1/vendor/apply'], authenticate, requireAut
     }
     const effectiveUsername = authUser.username.trim();
     const {
-      pioneerUid,
       storeName,
       sellerType,
       country,
