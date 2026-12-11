@@ -20,6 +20,7 @@ import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { verifyVendorDocumentIntegrity } from '../src/server/services/VendorDocumentIntegrity';
+import { createAuthMiddlewares } from '../src/server/auth/middleware';
 
 // Set up test environment
 const TEST_DATA_DIR = path.resolve(process.cwd(), 'tmp', 'test-kyc-data');
@@ -338,6 +339,25 @@ assert(adminView[0].documentNumber === 'SECRET_NIN_12345', 'Governance/Admin can
 
 const thirdPartyView = sanitizeDocsForViewer(sampleDocs, 'curious_bob', 'seller_alice', false);
 assert(thirdPartyView[0].documentNumber === undefined, 'Third party viewer cannot view documentNumber (masked/omitted)');
+
+// Exercise the same mandatory-auth middleware used by POST /api/vendor/apply.
+const authMiddleware = createAuthMiddlewares({} as any);
+function runRequiredAuth(user?: any) {
+  let statusCode = 200;
+  let responseBody: any;
+  let nextCalled = false;
+  const req: any = { authenticatedUser: user };
+  const res: any = {
+    status(code: number) { statusCode = code; return this; },
+    json(body: any) { responseBody = body; return this; }
+  };
+  authMiddleware.requireAuthenticatedUser(req, res, () => { nextCalled = true; });
+  return { statusCode, responseBody, nextCalled };
+}
+const anonymousAuth = runRequiredAuth();
+assert(anonymousAuth.statusCode === 401 && !anonymousAuth.nextCalled, 'Anonymous vendor application requests are stopped with 401');
+const validPioneerAuth = runRequiredAuth({ id: 'identity_1', username: 'seller_alice', roles: ['PIONEER'], permissions: new Set() });
+assert(validPioneerAuth.nextCalled, 'Authenticated Pioneer requests pass mandatory authentication middleware');
 
 console.log('\n================================================================');
 console.log(`VENDOR KYC DOCUMENT AUDIT: ${passedTests}/${totalTests} PASSED (0 failed)`);
