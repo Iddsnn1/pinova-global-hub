@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 
 export interface VendorDocumentIntegrityMetadata {
+  integrityVersion?: unknown;
   id?: unknown;
   owner?: unknown;
   iv?: unknown;
