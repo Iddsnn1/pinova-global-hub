@@ -188,11 +188,9 @@ export const PstpShieldCenter: React.FC<PstpShieldCenterProps> = ({
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         orderId: disputeForm.orderId,
-        buyerUsername: currentUser.username,
-        sellerUsername: orderObj?.items[0]?.product.sellerName || 'Verified Merchant',
+        sellerId: orderObj?.items[0]?.product.sellerId,
         reason: disputeForm.reason,
         description: disputeForm.description,
-        amountPi: orderObj?.totalPi || 50,
         evidenceFiles
       })
     });
