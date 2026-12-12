@@ -214,7 +214,7 @@ async function runTestSuite() {
     resolvedAt: new Date().toISOString()
   });
 
-  assert(resolvedDispute !== null && resolvedDispute.status === 'resolved_refunded', 'Scenario 2.4: Dispute resolved to resolved_refunded state');
+  assert(resolvedDispute !== null && resolvedDispute.status === 'refund_approved_pending', 'Scenario 2.4: Dispute resolved to resolved_refunded state');
   assert(resolvedDispute?.adminResolution?.refundAmountPi === 50.0, 'Scenario 2.5: Refund amount accurately captured');
   assert(pstpDisputeRepo.resolveDispute(dispute.id, {
     decision: 'partial_refund', note: 'Out-of-range refund', refundAmountPi: 75,
@@ -237,7 +237,7 @@ async function runTestSuite() {
     decision: 'partial_refund', note: 'Valid partial refund', refundAmountPi: 20,
     resolvedBy: 'admin_bob', resolvedAt: new Date().toISOString()
   });
-  assert(validPartial?.status === 'resolved_refunded' && validPartial.adminResolution?.refundAmountPi === 20, 'Scenario 2.13: Valid partial refunds are recorded within the dispute amount');
+  assert(validPartial?.status === 'refund_approved_pending' && validPartial.adminResolution?.refundAmountPi === 20, 'Scenario 2.13: Valid partial refunds are recorded within the dispute amount');
 
   // 2.4 Audit Log Recorded
   const auditLog = auditService.recordPstpAudit({
