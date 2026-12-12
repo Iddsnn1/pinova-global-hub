@@ -82,7 +82,7 @@ export class PaymentLedgerRepository {
           ${record.createdAt}, ${record.updatedAt}
         )
         ON CONFLICT (payment_id) DO UPDATE SET
-          order_id = COALESCE(EXCLUDED.order_id, payment_ledger.order_id),
+          order_id = COALESCE(payment_ledger.order_id, EXCLUDED.order_id),
           buyer_username = COALESCE(EXCLUDED.buyer_username, payment_ledger.buyer_username),
           seller_name = COALESCE(EXCLUDED.seller_name, payment_ledger.seller_name),
           amount_pi = COALESCE(EXCLUDED.amount_pi, payment_ledger.amount_pi),
@@ -106,10 +106,14 @@ export class PaymentLedgerRepository {
           updated_at = EXCLUDED.updated_at
         WHERE (
           payment_ledger.txid IS NULL OR EXCLUDED.txid IS NULL OR payment_ledger.txid = EXCLUDED.txid
-        ) AND payment_ledger.status <> 'CANCELLED'
+        )
+          AND (
+            payment_ledger.order_id IS NULL OR EXCLUDED.order_id IS NULL OR payment_ledger.order_id = EXCLUDED.order_id
+          )
+          AND payment_ledger.status <> 'CANCELLED'
         RETURNING *
       `;
-      if (!rows[0]) throw new Error('PAYMENT_LEDGER_TXID_MISMATCH_OR_TERMINAL_STATE');
+      if (!rows[0]) throw new Error('PAYMENT_LEDGER_CONFLICT');
       return mapLedger(rows[0]);
     } catch (error: any) {
       if (error?.code === '23505' && String(error?.constraint || '').includes('txid')) {
