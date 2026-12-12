@@ -1,0 +1,92 @@
+export type SellerIdentity = {
+  username?: unknown;
+  piUid?: unknown;
+  uid?: unknown;
+  id?: unknown;
+};
+
+export type MerchantApplication = {
+  status?: unknown;
+  verificationStatus?: unknown;
+  sellerStatus?: unknown;
+  pstpAgreementAccepted?: unknown;
+  pioneerUsername?: unknown;
+  pioneerUid?: unknown;
+};
+
+export function normalizeSellerUsername(value: unknown): string {
+  return String(value || '').trim().replace(/^@/, '').toLowerCase();
+}
+
+export function isApprovedActiveMerchantForUser(
+  application: MerchantApplication,
+  user: SellerIdentity
+): boolean {
+  if (
+    application?.status !== 'APPROVED' ||
+    application?.verificationStatus !== 'Verified' ||
+    application?.sellerStatus !== 'Active' ||
+    application?.pstpAgreementAccepted !== true
+  ) return false;
+
+  const usernames = new Set(
+    [user?.username].filter(Boolean).map(normalizeSellerUsername)
+  );
+  const uids = new Set(
+    [user?.piUid, user?.uid, user?.id]
+      .filter(Boolean)
+      .map((value) => String(value).trim())
+      .filter(Boolean)
+  );
+
+  return (
+    (!!application?.pioneerUsername &&
+      usernames.has(normalizeSellerUsername(application.pioneerUsername))) ||
+    (!!application?.pioneerUid &&
+      uids.has(String(application.pioneerUid).trim()))
+  );
+}
+
+export function getSellerOwnedItems<T extends { product?: { sellerId?: unknown } }>(
+  items: T[] | undefined,
+  sellerUsername: unknown
+): T[] {
+  const seller = normalizeSellerUsername(sellerUsername);
+  if (!seller || !Array.isArray(items)) return [];
+  return items.filter(
+    (item) => normalizeSellerUsername(item?.product?.sellerId) === seller
+  );
+}
+
+
+import type { Order } from '../../types';
+
+/** Build the redacted order projection shared by seller GET and fulfillment PATCH. */
+export function getSellerScopedOrderView(order: Order, sellerUsername: unknown): Order | null {
+  const seller = normalizeSellerUsername(sellerUsername);
+  if (!seller) return null;
+  const sellerItems = (Array.isArray(order.items) ? order.items : []).filter(
+    (item) => normalizeSellerUsername(item.product?.sellerId) === seller
+  );
+  if (!sellerItems.length) return null;
+
+  const sellerSubtotal = sellerItems.reduce((sum, item) => {
+    const discountPercent = Number(item.product?.discountPercent || 0);
+    const discountMultiplier = Number.isFinite(discountPercent) && discountPercent > 0
+      ? Math.max(0, 1 - discountPercent / 100)
+      : 1;
+    const unitPrice = (Number(item.product?.pricePi || 0) * discountMultiplier) +
+      Number(item.customDetails?.variant?.priceDeltaPi || 0);
+    return sum + (Number.isFinite(unitPrice) ? unitPrice : 0) * Math.max(0, Number(item.quantity) || 0);
+  }, 0);
+  const sellerTotalPi = Number(sellerSubtotal.toFixed(12));
+  return {
+    ...order,
+    items: sellerItems,
+    subtotalPi: sellerTotalPi,
+    discountPi: 0,
+    shippingPi: 0,
+    promoCode: undefined,
+    totalPi: sellerTotalPi
+  };
+}

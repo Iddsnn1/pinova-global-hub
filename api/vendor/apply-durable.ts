@@ -40,7 +40,7 @@ export default async function handler(req: any, res: any) {
 
   try {
     const user = await authenticateRequest(req);
-    if (!user?.username) return res.status(401).json({ success: false, error: 'UNAUTHORIZED', message: 'Authenticated Pioneer session required.' });
+    if (!user?.username || user.isMachineKey) return res.status(401).json({ success: false, error: 'PIONEER_SESSION_REQUIRED', message: 'An authenticated Pioneer user session is required.' });
 
     const body = req.body || {};
     const effectiveUsername = String(user.username).trim();
@@ -54,10 +54,13 @@ export default async function handler(req: any, res: any) {
     const categoriesToSell = Array.isArray(body.categoriesToSell)
       ? body.categoriesToSell.map((value: any) => String(value || '').trim()).filter(Boolean)
       : [];
+    // Keep the legacy marketplace modal compatible: its vendor flow represents
+    // marketplace goods and historically defaulted to the physical category.
+    if (!categoriesToSell.length) categoriesToSell.push('physical');
     const policies = body.policies && typeof body.policies === 'object' ? body.policies : {};
-    const returnRefundPolicy = String(policies.returnRefundPolicy || '').trim();
-    const deliveryShippingPolicy = String(policies.deliveryShippingPolicy || '').trim();
-    const pstpAgreementAccepted = body.pstpAgreementAccepted === true;
+    const returnRefundPolicy = String(policies.returnRefundPolicy || body.returnPolicy || '').trim();
+    const deliveryShippingPolicy = String(policies.deliveryShippingPolicy || body.deliveryTerms || '').trim();
+    const pstpAgreementAccepted = body.pstpAgreementAccepted === true || body.agreedTerms === true;
     const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail);
 
     const missingFields: string[] = [];
@@ -79,9 +82,17 @@ export default async function handler(req: any, res: any) {
       });
     }
 
-    const documents = Array.isArray(body.documents) ? body.documents : [];
+    const submittedDocuments = Array.isArray(body.documents)
+      ? body.documents
+      : Array.isArray(body.requiredDocuments)
+      ? body.requiredDocuments
+      : [];
+    const documents = submittedDocuments.map((document: any) => ({
+      ...document,
+      fileUrl: String(document?.fileUrl || document?.url || '').trim()
+    }));
     if (!documents.length) return res.status(400).json({ success: false, error: 'VERIFICATION_DOCUMENT_REQUIRED', message: 'A securely uploaded verification document is required.' });
-    const invalidDocumentReference = documents.some((d: any) => !/^private:\/\/vendor-documents\/[a-f0-9]{32}$/i.test(String(d?.fileUrl || '').trim()));
+    const invalidDocumentReference = documents.some((d: any) => !/^private:\/\/vendor-documents\/[a-f0-9]{32}$/i.test(d.fileUrl));
     if (invalidDocumentReference) {
       return res.status(400).json({ success: false, error: 'VERIFICATION_DOCUMENT_REQUIRED', message: 'A valid private KYC document reference is required. Public URLs and external references are prohibited.' });
     }

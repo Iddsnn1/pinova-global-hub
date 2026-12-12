@@ -20,6 +20,7 @@ import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { verifyVendorDocumentIntegrity } from '../src/server/services/VendorDocumentIntegrity';
+import { createAuthMiddlewares } from '../src/server/auth/middleware';
 
 // Set up test environment
 const TEST_DATA_DIR = path.resolve(process.cwd(), 'tmp', 'test-kyc-data');
@@ -139,9 +140,11 @@ const integrityOwner = 'seller_alice';
 const integrityIv = crypto.randomBytes(12);
 const integrityPayload = Buffer.from('AUTHENTICATED_KYC_DOCUMENT_PAYLOAD');
 const integrityCipher = crypto.createCipheriv('aes-256-gcm', testKey, integrityIv);
+integrityCipher.setAAD(Buffer.from(`pinova-vendor-document:${integrityId}:${integrityOwner}`));
 const integrityCiphertext = Buffer.concat([integrityCipher.update(integrityPayload), integrityCipher.final()]);
 const integrityMetadata = {
   id: integrityId,
+  integrityVersion: 2,
   owner: integrityOwner,
   iv: integrityIv.toString('hex'),
   authTag: integrityCipher.getAuthTag().toString('hex'),
@@ -171,6 +174,15 @@ assert(!verifyVendorDocumentIntegrity({
   ...integrityInput,
   metadata: { ...integrityMetadata, encryptedByteLength: integrityCiphertext.length + 1 }
 }), 'Incorrect encrypted object length is rejected');
+assert(!verifyVendorDocumentIntegrity({
+  ...integrityInput,
+  metadata: { ...integrityMetadata, owner: 'seller_bob' },
+  owner: 'seller_bob'
+}), 'Changing metadata owner without re-encrypting the document is rejected');
+assert(!verifyVendorDocumentIntegrity({
+  ...integrityInput,
+  metadata: { ...integrityMetadata, integrityVersion: 1 }
+}), 'Legacy unbound KYC metadata fails closed and requires re-upload');
 
 
 // --- SECTION 4: PRIVATE REFERENCE & RESTRICTED STORAGE AUDIT ---
@@ -205,7 +217,7 @@ function normalizeVendorDocs(rawDocs: RawRequiredDoc[]): { valid: boolean; error
 
   for (const doc of rawDocs) {
     const ref = (doc.fileUrl || doc.url || '').trim();
-    if (!ref.startsWith('private://vendor-documents/')) {
+    if (!/^private:\/\/vendor-documents\/[a-f0-9]{32}$/i.test(ref)) {
       return { valid: false, error: 'VERIFICATION_DOCUMENT_REQUIRED: Reference must be private' };
     }
   }
@@ -258,6 +270,12 @@ const normResult3 = normalizeVendorDocs([
   }
 ]);
 assert(normResult3.valid === false, 'Public HTTPS URL is strictly rejected as verification document');
+
+const fakePrivateReference = normalizeVendorDocs([{ fileUrl: 'private://vendor-documents/not-a-real-id' }]);
+assert(fakePrivateReference.valid === false, 'Malformed private KYC references are rejected');
+
+const randomFormatReference = normalizeVendorDocs([{ fileUrl: `private://vendor-documents/${crypto.randomBytes(16).toString('hex')}` }]);
+assert(randomFormatReference.valid === true, 'Only canonical 128-bit private KYC reference format passes structural validation');
 
 // Test case 4: Base64 data URL
 const normResult4 = normalizeVendorDocs([
@@ -321,6 +339,25 @@ assert(adminView[0].documentNumber === 'SECRET_NIN_12345', 'Governance/Admin can
 
 const thirdPartyView = sanitizeDocsForViewer(sampleDocs, 'curious_bob', 'seller_alice', false);
 assert(thirdPartyView[0].documentNumber === undefined, 'Third party viewer cannot view documentNumber (masked/omitted)');
+
+// Exercise the same mandatory-auth middleware used by POST /api/vendor/apply.
+const authMiddleware = createAuthMiddlewares({} as any);
+function runRequiredAuth(user?: any) {
+  let statusCode = 200;
+  let responseBody: any;
+  let nextCalled = false;
+  const req: any = { authenticatedUser: user };
+  const res: any = {
+    status(code: number) { statusCode = code; return this; },
+    json(body: any) { responseBody = body; return this; }
+  };
+  authMiddleware.requireAuthenticatedUser(req, res, () => { nextCalled = true; });
+  return { statusCode, responseBody, nextCalled };
+}
+const anonymousAuth = runRequiredAuth();
+assert(anonymousAuth.statusCode === 401 && !anonymousAuth.nextCalled, 'Anonymous vendor application requests are stopped with 401');
+const validPioneerAuth = runRequiredAuth({ id: 'identity_1', username: 'seller_alice', roles: ['PIONEER'], permissions: new Set() });
+assert(validPioneerAuth.nextCalled, 'Authenticated Pioneer requests pass mandatory authentication middleware');
 
 console.log('\n================================================================');
 console.log(`VENDOR KYC DOCUMENT AUDIT: ${passedTests}/${totalTests} PASSED (0 failed)`);

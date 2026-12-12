@@ -61,11 +61,18 @@ export class AuthorizationService {
     // Only a server-authorized admin flow may write roles. Browser-supplied
     // roles are ignored for every other session creation.
     if (input.isAuthorizedAdmin === true) {
-      const requestedRoles = Array.isArray(input.roles)
-        ? input.roles.filter((role): role is UserRole => PRIVILEGED_ROLES.includes(role) || identity!.roles.includes(role) || role === 'PIONEER' || role === 'BUYER' || role === 'SELLER' || role === 'STUDENT' || role === 'GUARDIAN' || role === 'TEACHER' || role === 'ADMISSIONS_OFFICER')
-        : identity.roles;
-      const safeRoles = requestedRoles.length ? requestedRoles : ['PIONEER' as UserRole];
-      identity = (await repository.setAuthoritativeRoles(identity.id, safeRoles)) || identity;
+      // Preserve every existing non-privileged entitlement. The server-authorized
+      // admin flow may update privileged roles, but it must not erase a user's
+      // SELLER/STUDENT/GUARDIAN/etc. roles when it grants compliance access.
+      const requestedPrivilegedRoles = Array.isArray(input.roles)
+        ? input.roles.filter((role): role is UserRole => PRIVILEGED_ROLES.includes(role))
+        : identity.roles.filter((role) => PRIVILEGED_ROLES.includes(role));
+      const preservedRoles = identity.roles.filter((role) => !PRIVILEGED_ROLES.includes(role));
+      const safeRoles = [...new Set<UserRole>([...preservedRoles, ...requestedPrivilegedRoles])];
+      identity = (await repository.setAuthoritativeRoles(
+        identity.id,
+        safeRoles.length ? safeRoles : ['PIONEER']
+      )) || identity;
     }
 
     const secret = this.getSecret();

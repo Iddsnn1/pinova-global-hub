@@ -1,4 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'http';
+import { applyPiNovaCors } from '../src/server/security/cors';
 import { createHash, randomBytes, createHmac, timingSafeEqual } from 'crypto';
 import { authService, paymentLedgerRepo, pstpAuditRepo, verifyPiPaymentAuthoritative, durableOrderStorageEnabled, getDurableOrder, listDurableOrders, saveDurableOrder, createDurableOrderWithIdempotency, softDeleteDurableOrder, markDurableOrderPaymentVerified } from '../dist/server.cjs';
 import { listDurableVendorApplications } from '../dist/server.cjs';
@@ -6,6 +7,7 @@ import { durableProductStorageEnabled, getDurableProduct } from '../dist/server.
 import type { Order, OrderItem, PstpOrderStatus } from '../src/types';
 import { isAllowedOrderTransition, isAllowedSellerTransition, expectedCarrierTransition } from '../src/modules/orders/lifecycle';
 import { getPiAuthoritativeTransactionId, matchesPiAmountAt12Decimals } from '../src/server/services/PiOrderPaymentContract';
+import { getSellerOwnedItems, getSellerScopedOrderView, isApprovedActiveMerchantForUser } from '../src/server/security/sellerOrderAccess';
 
 function json(res: ServerResponse, status: number, body: unknown) {
   res.statusCode = status;
@@ -59,65 +61,19 @@ function normalizeUsername(value: unknown): string {
 }
 
 
-function sellerOrderView(order: Order, username: string): Order | null {
-  const seller = normalizeUsername(username);
-  if (!seller) return null;
-  const sellerItems = (Array.isArray(order.items) ? order.items : []).filter(
-    (item) => normalizeUsername(item.product?.sellerId) === seller
-  );
-  if (!sellerItems.length) return null;
-
-  // A mixed-seller checkout is visible to each seller only as their own line items.
-  // Recalculate the seller subtotal so another merchant's catalog/value is not exposed.
-  const sellerSubtotal = sellerItems.reduce((sum, item) => {
-    const discountPercent = Number(item.product?.discountPercent || 0);
-    const discountMultiplier = Number.isFinite(discountPercent) && discountPercent > 0
-      ? Math.max(0, 1 - discountPercent / 100)
-      : 1;
-    const unitPrice = (Number(item.product?.pricePi || 0) * discountMultiplier) +
-      Number(item.customDetails?.variant?.priceDeltaPi || 0);
-    return sum + (Number.isFinite(unitPrice) ? unitPrice : 0) * Math.max(0, Number(item.quantity) || 0);
-  }, 0);
-  const sellerTotalPi = Number(sellerSubtotal.toFixed(12));
-  // Remove checkout-wide totals and promotion metadata: in a mixed-seller order
-  // those values can reveal another merchant's sales. Seller view exposes only
-  // this merchant's own item subtotal and item value.
-  return {
-    ...order,
-    items: sellerItems,
-    subtotalPi: sellerTotalPi,
-    discountPi: 0,
-    shippingPi: 0,
-    promoCode: undefined,
-    totalPi: sellerTotalPi
-  };
-}
+const sellerOrderView = getSellerScopedOrderView;
 
 async function getApprovedActiveMerchant(user: any): Promise<any | null> {
-  const usernames = new Set(
-    [user?.username].filter(Boolean).map((value: unknown) => normalizeUsername(value))
-  );
-  const uids = new Set(
-    [user?.piUid, user?.uid, user?.id].filter(Boolean).map((value: unknown) => String(value).trim()).filter(Boolean)
-  );
   const applications = await listDurableVendorApplications();
   return applications.find((application: any) =>
-    application?.status === 'APPROVED' &&
-    application?.verificationStatus === 'Verified' &&
-    application?.sellerStatus === 'Active' &&
-    application?.pstpAgreementAccepted === true &&
-    (
-      usernames.has(normalizeUsername(application?.pioneerUsername)) ||
-      (application?.pioneerUid && uids.has(String(application.pioneerUid).trim()))
-    )
+    isApprovedActiveMerchantForUser(application, user)
   ) || null;
 }
 
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type, Idempotency-Key');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, OPTIONS');
-  if (req.method === 'OPTIONS') return json(res, 204, {});
+  const corsAllowed = applyPiNovaCors(req, res, 'GET, POST, PATCH, OPTIONS');
+  if (req.method === 'OPTIONS') return json(res, corsAllowed ? 204 : 403, {});
+  if (!corsAllowed) return json(res, 403, { ok: false, error: 'CORS_ORIGIN_NOT_ALLOWED' });
 
   const url = new URL(req.url || '/', 'http://localhost');
   const path = url.pathname
@@ -723,12 +679,20 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
         deviceInfo: 'PiNova Seller Fulfillment API'
       });
 
+      // Keep the fulfillment response seller-scoped too. Returning the raw
+      // updated order here would bypass the redaction applied by sellerOrderView
+      // on GET and disclose other merchants' line items and checkout-wide totals.
+      const sellerScopedUpdatedOrder = sellerOrderView(updated, merchantUsername);
+      if (!sellerScopedUpdatedOrder) {
+        return json(res, 403, { ok: false, error: 'SELLER_ORDER_OWNERSHIP_REQUIRED' });
+      }
+
       return json(res, 200, {
         ok: true,
-        order: updated,
+        order: sellerScopedUpdatedOrder,
         serverAuthoritative: true,
-        escrowStatus: updated.escrowStatus,
-        pstpStatus: updated.pstpStatus
+        escrowStatus: sellerScopedUpdatedOrder.escrowStatus,
+        pstpStatus: sellerScopedUpdatedOrder.pstpStatus
       });
     }
 

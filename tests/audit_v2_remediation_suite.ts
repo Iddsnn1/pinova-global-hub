@@ -17,6 +17,7 @@ import { SecurityEventRepository, ALLOWED_SECURITY_EVENT_TYPES } from '../src/se
 import { PstpDisputeRepository } from '../src/server/db/repositories/PstpDisputeRepository';
 import { PstpAuditRepository } from '../src/server/db/repositories/PstpAuditRepository';
 import { AuditService } from '../src/server/services/AuditService';
+import { getAuthorizedDisputeOrderContext } from '../src/server/security/pstpDisputeAccess';
 
 let passedTests = 0;
 let failedTests = 0;
@@ -141,6 +142,20 @@ async function runTestSuite() {
   assert(serverSource.includes('requestedGuardianId') && serverSource.includes('scopedChildren'), 'Scenario 1.16: Guardian children endpoint enforces caller ownership/institution scope');
   assert(serverSource.includes('req.user.institutionId === admission.institutionId') && serverSource.includes('/api/education/admissions/:id/offer/accept'), 'Scenario 1.17: Admission offer acceptance enforces institution scope');
   assert(serverSource.includes('req.user.institutionId !== admissionForAuthorization.institutionId') && serverSource.includes('/api/education/admissions/:id/status'), 'Scenario 1.18: Admission status mutation enforces institution scope');
+  assert(serverSource.includes("String(req.authenticatedUser?.username || '').trim()"), 'Scenario 1.19: PSTP dispute comments derive sender only from authenticated session');
+  assert(serverSource.includes("requirePermission('pstp.dispute.resolve')"), 'Scenario 1.23: PSTP dispute resolution requires the explicit resolve permission');
+  assert(serverSource.includes('getAuthorizedDisputeOrderContext(order, buyerUsername, sellerId)'), 'Scenario 1.24: PSTP dispute creation validates authenticated buyer, paid order, and seller ownership');
+  assert(!serverSource.includes("req.user?.username || req.body.buyerUsername || 'Pioneer_User'"), 'Scenario 1.25: PSTP dispute creation cannot fall back to a fabricated buyer identity');
+  assert(serverSource.includes("reservation.status === 'CONFLICT'") && serverSource.includes("reservation.status === 'IN_PROGRESS'"), 'Scenario 1.26: PSTP dispute creation rejects idempotency conflicts and in-progress duplicates');
+  assert(serverSource.includes("crypto.createHash('sha256').update(JSON.stringify({"), 'Scenario 1.27: PSTP dispute idempotency keys are bound to a canonical request fingerprint');
+  assert(serverSource.includes("String(req.authenticatedUser?.username || '').trim()"), 'Scenario 1.24: PSTP dispute resolver identity is derived from the authenticated session');
+  assert(!serverSource.includes("req.user?.username || 'Platform_Admin'"), 'Scenario 1.25: PSTP dispute resolution cannot fall back to a fabricated admin identity');
+  assert(serverSource.includes('A valid authenticated session is required to comment on a dispute.'), 'Scenario 1.20: PSTP dispute comments reject unauthenticated callers');
+  assert(!serverSource.includes("req.user?.username || req.body.sender || 'User'"), 'Scenario 1.21: PSTP dispute comments cannot trust client-supplied sender identity');
+  assert(serverSource.includes("r === 'COMPLIANCE_ADMIN'") && serverSource.includes("normalizeSellerUsername(dispute.buyerUsername) === callerUsername") && serverSource.includes("normalizeSellerUsername(dispute.sellerUsername) === callerUsername"), 'Scenario 1.22: PSTP dispute comment authorization includes compliance admins and normalized party matching');
+  assert(serverSource.includes("Administrative privileges are required to post PSTP audit events.") && serverSource.includes("if (!auth.authorized)"), 'Scenario 1.26: PSTP audit-log ingestion rejects authenticated non-admin users');
+  assert(serverSource.includes("if (!isAdmin) {") && serverSource.includes("A verified user identity is required to view disputes."), 'Scenario 1.27: PSTP dispute lists are party-scoped in every environment');
+  assert(serverSource.includes("if (!isAdmin && !isParty)"), 'Scenario 1.28: Individual PSTP disputes are party/admin-only in every environment');
 
   // --- 2. PSTP DISPUTE RESOLUTION & SECURITY ---
   console.log('\n--- SECTION 2: PSTP DISPUTE SECURITY & STATE MACHINE AUDIT ---');
@@ -170,7 +185,27 @@ async function runTestSuite() {
   });
   assert(updatedWithComment !== null && updatedWithComment.comments.length === 1, 'Scenario 2.3: Authorized comment appended to dispute');
 
-  // 2.3 Resolve Dispute
+// --- 2.0 Verified order context for dispute creation ---
+  const verifiedOrder: any = {
+    id: 'ORD-DISPUTE-VERIFIED',
+    buyerUsername: 'buyer_one',
+    serverVerified: true,
+    piPaymentId: 'pi_payment_verified_001',
+    totalPi: 45,
+    items: [
+      { quantity: 2, product: { sellerId: 'seller_one', pricePi: 10, discountPercent: 0 } },
+      { quantity: 1, product: { sellerId: 'seller_two', pricePi: 25, discountPercent: 0 } }
+    ]
+  };
+  const sellerOneContext = getAuthorizedDisputeOrderContext(verifiedOrder, 'buyer_one', 'seller_one');
+  assert(sellerOneContext?.buyerUsername === 'buyer_one' && sellerOneContext.sellerUsername === 'seller_one' && sellerOneContext.amountPi === 20, 'Scenario 2.0: Dispute parties and amount are derived from the verified seller-owned order lines');
+  assert(getAuthorizedDisputeOrderContext(verifiedOrder, 'attacker', 'seller_one') === null, 'Scenario 2.0a: A non-buyer cannot file a dispute against another user order');
+  assert(getAuthorizedDisputeOrderContext(verifiedOrder, 'buyer_one', 'seller_outside_order') === null, 'Scenario 2.0b: A caller cannot nominate a seller absent from the order');
+  assert(getAuthorizedDisputeOrderContext({ ...verifiedOrder, serverVerified: false }, 'buyer_one', 'seller_one') === null, 'Scenario 2.0c: Unverified orders cannot be disputed');
+  assert(getAuthorizedDisputeOrderContext({ ...verifiedOrder, piPaymentId: '' }, 'buyer_one', 'seller_one') === null, 'Scenario 2.0d: Orders without a verified Pi payment cannot be disputed');
+  assert(getAuthorizedDisputeOrderContext(verifiedOrder, 'buyer_one', undefined) === null, 'Scenario 2.0e: Multi-seller orders require explicit seller selection');
+
+    // 2.3 Resolve Dispute
   const resolvedDispute = pstpDisputeRepo.resolveDispute(dispute.id, {
     decision: 'full_refund',
     note: 'Evidence confirmed item arrived shattered.',
@@ -179,8 +214,30 @@ async function runTestSuite() {
     resolvedAt: new Date().toISOString()
   });
 
-  assert(resolvedDispute !== null && resolvedDispute.status === 'resolved_refunded', 'Scenario 2.4: Dispute resolved to resolved_refunded state');
+  assert(resolvedDispute !== null && resolvedDispute.status === 'refund_approved_pending', 'Scenario 2.4: Dispute resolved to resolved_refunded state');
   assert(resolvedDispute?.adminResolution?.refundAmountPi === 50.0, 'Scenario 2.5: Refund amount accurately captured');
+  assert(pstpDisputeRepo.resolveDispute(dispute.id, {
+    decision: 'partial_refund', note: 'Out-of-range refund', refundAmountPi: 75,
+    resolvedBy: 'admin_bob', resolvedAt: new Date().toISOString()
+  }) === null, 'Scenario 2.10: Partial refunds above the disputed amount are rejected');
+  assert(pstpDisputeRepo.resolveDispute(dispute.id, {
+    decision: 'unknown_decision', note: 'Invalid decision', refundAmountPi: 0,
+    resolvedBy: 'admin_bob', resolvedAt: new Date().toISOString()
+  }) === null, 'Scenario 2.11: Unsupported dispute decisions are rejected');
+  const partialDispute = pstpDisputeRepo.createDispute({
+    orderId: 'ORD-PARTIAL-01', buyerUsername: 'buyer_two', sellerUsername: 'seller_two',
+    reason: 'Partial refund test', description: 'Validation fixture', amountPi: 50, status: 'open'
+  });
+  const invalidPartial = pstpDisputeRepo.resolveDispute(partialDispute.id, {
+    decision: 'partial_refund', note: 'Zero refund', refundAmountPi: 0,
+    resolvedBy: 'admin_bob', resolvedAt: new Date().toISOString()
+  });
+  assert(invalidPartial === null && partialDispute.status === 'open', 'Scenario 2.12: Zero-value partial refunds do not resolve a dispute');
+  const validPartial = pstpDisputeRepo.resolveDispute(partialDispute.id, {
+    decision: 'partial_refund', note: 'Valid partial refund', refundAmountPi: 20,
+    resolvedBy: 'admin_bob', resolvedAt: new Date().toISOString()
+  });
+  assert(validPartial?.status === 'refund_approved_pending' && validPartial.adminResolution?.refundAmountPi === 20, 'Scenario 2.13: Valid partial refunds are recorded within the dispute amount');
 
   // 2.4 Audit Log Recorded
   const auditLog = auditService.recordPstpAudit({
@@ -192,6 +249,22 @@ async function runTestSuite() {
   });
   assert(auditLog.action === 'DISPUTE_RESOLVED', 'Scenario 2.6: Audit log successfully generated');
   assert(auditLog.actor === 'admin_bob', 'Scenario 2.7: Audit actor matches authenticated admin');
+  const integrityLog = pstpAuditRepo.appendLog({
+    eventId: 'evt-integrity-test',
+    actor: 'admin_bob',
+    actorRole: 'PLATFORM_ADMIN',
+    action: 'INTEGRITY_TEST',
+    details: 'Audit metadata preservation test',
+    ipAddress: '127.0.0.1',
+    deviceInfo: 'test',
+    correlationId: 'corr-integrity-test',
+    result: 'SUCCESS',
+    metadata: { source: 'regression-test' },
+    previousStateHash: 'previous-hash',
+    newStateHash: 'new-hash'
+  });
+  assert(integrityLog.eventId === 'evt-integrity-test' && integrityLog.correlationId === 'corr-integrity-test', 'Scenario 2.8: Audit event and correlation identifiers survive repository persistence');
+  assert(integrityLog.metadata?.source === 'regression-test' && integrityLog.previousStateHash === 'previous-hash' && integrityLog.newStateHash === 'new-hash', 'Scenario 2.9: Audit metadata and state hashes survive repository persistence');
 
 
   // --- 3. SECURITY EVENTS REPOSITORY ---

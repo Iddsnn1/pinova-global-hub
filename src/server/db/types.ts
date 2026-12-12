@@ -71,7 +71,7 @@ export interface PstpDisputeEntity {
   reason: string;
   description: string;
   amountPi: number;
-  status: 'open' | 'seller_responded' | 'under_review' | 'resolved_refunded' | 'resolved_rejected' | 'closed';
+  status: 'open' | 'seller_responded' | 'under_review' | 'refund_approved_pending' | 'resolved_refunded' | 'resolved_rejected' | 'closed';
   evidenceFiles: DisputeEvidenceFile[];
   comments: DisputeComment[];
   adminResolution?: DisputeAdminResolution;

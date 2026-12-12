@@ -11,9 +11,8 @@ export class PstpAuditRepository {
 
   public appendLog(entry: Omit<PstpAuditLogEntity, 'id' | 'timestamp'> & { id?: string; timestamp?: string }): PstpAuditLogEntity {
     const log: PstpAuditLogEntity = {
+      ...entry,
       id: entry.id || `LOG-UUID-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
-      orderId: entry.orderId,
-      paymentId: entry.paymentId,
       actor: entry.actor || 'system',
       actorRole: entry.actorRole || 'system',
       action: entry.action || 'AUDIT_EVENT',
