@@ -93,12 +93,14 @@ async function run() {
     /PAYMENT_LEDGER_CONFLICT/
   );
 
-  const cancelled = await repository.recordCancellation('pay-1', 'test cancellation');
+  assert.equal((await repository.recordCancellation('pay-1'))?.status, 'COMPLETED', 'Cancellation cannot downgrade a completed payment');
+  await repository.recordApproval('pay-3');
+  const cancelled = await repository.recordCancellation('pay-3', 'test cancellation');
   assert.equal(cancelled?.status, 'CANCELLED');
-  assert.equal((await repository.recordApproval('pay-1')).status, 'CANCELLED', 'Approval replay cannot revive a cancelled payment');
-  await assert.rejects(() => repository.recordCompletion('pay-1', 'tx-1'), /PAYMENT_LEDGER_CANCELLED_CANNOT_COMPLETE/);
-  assert.equal((await repository.count()), 1);
-  assert.equal((await repository.getAll()).length, 1);
+  assert.equal((await repository.recordApproval('pay-3')).status, 'CANCELLED', 'Approval replay cannot revive a cancelled payment');
+  await assert.rejects(() => repository.recordCompletion('pay-3', 'tx-3'), /PAYMENT_LEDGER_CANCELLED_CANNOT_COMPLETE/);
+  assert.equal((await repository.count()), 2);
+  assert.equal((await repository.getAll()).length, 2);
 
   const oldNodeEnv = process.env.NODE_ENV;
   const oldDatabaseUrl = process.env.DATABASE_URL;
