@@ -144,6 +144,10 @@ async function runTestSuite() {
   assert(serverSource.includes('req.user.institutionId !== admissionForAuthorization.institutionId') && serverSource.includes('/api/education/admissions/:id/status'), 'Scenario 1.18: Admission status mutation enforces institution scope');
   assert(serverSource.includes("String(req.authenticatedUser?.username || '').trim()"), 'Scenario 1.19: PSTP dispute comments derive sender only from authenticated session');
   assert(serverSource.includes("requirePermission('pstp.dispute.resolve')"), 'Scenario 1.23: PSTP dispute resolution requires the explicit resolve permission');
+  assert(serverSource.includes('getAuthorizedDisputeOrderContext(order, buyerUsername, sellerId)'), 'Scenario 1.24: PSTP dispute creation validates authenticated buyer, paid order, and seller ownership');
+  assert(!serverSource.includes("req.user?.username || req.body.buyerUsername || 'Pioneer_User'"), 'Scenario 1.25: PSTP dispute creation cannot fall back to a fabricated buyer identity');
+  assert(serverSource.includes("reservation.status === 'CONFLICT'") && serverSource.includes("reservation.status === 'IN_PROGRESS'"), 'Scenario 1.26: PSTP dispute creation rejects idempotency conflicts and in-progress duplicates');
+  assert(serverSource.includes("crypto.createHash('sha256').update(JSON.stringify({"), 'Scenario 1.27: PSTP dispute idempotency keys are bound to a canonical request fingerprint');
   assert(serverSource.includes("String(req.authenticatedUser?.username || '').trim()"), 'Scenario 1.24: PSTP dispute resolver identity is derived from the authenticated session');
   assert(!serverSource.includes("req.user?.username || 'Platform_Admin'"), 'Scenario 1.25: PSTP dispute resolution cannot fall back to a fabricated admin identity');
   assert(serverSource.includes('A valid authenticated session is required to comment on a dispute.'), 'Scenario 1.20: PSTP dispute comments reject unauthenticated callers');
