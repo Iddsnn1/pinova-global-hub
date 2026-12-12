@@ -202,6 +202,22 @@ async function runTestSuite() {
   });
   assert(auditLog.action === 'DISPUTE_RESOLVED', 'Scenario 2.6: Audit log successfully generated');
   assert(auditLog.actor === 'admin_bob', 'Scenario 2.7: Audit actor matches authenticated admin');
+  const integrityLog = pstpAuditRepo.appendLog({
+    eventId: 'evt-integrity-test',
+    actor: 'admin_bob',
+    actorRole: 'PLATFORM_ADMIN',
+    action: 'INTEGRITY_TEST',
+    details: 'Audit metadata preservation test',
+    ipAddress: '127.0.0.1',
+    deviceInfo: 'test',
+    correlationId: 'corr-integrity-test',
+    result: 'SUCCESS',
+    metadata: { source: 'regression-test' },
+    previousStateHash: 'previous-hash',
+    newStateHash: 'new-hash'
+  });
+  assert(integrityLog.eventId === 'evt-integrity-test' && integrityLog.correlationId === 'corr-integrity-test', 'Scenario 2.8: Audit event and correlation identifiers survive repository persistence');
+  assert(integrityLog.metadata?.source === 'regression-test' && integrityLog.previousStateHash === 'previous-hash' && integrityLog.newStateHash === 'new-hash', 'Scenario 2.9: Audit metadata and state hashes survive repository persistence');
 
 
   // --- 3. SECURITY EVENTS REPOSITORY ---
