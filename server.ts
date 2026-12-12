@@ -34,6 +34,7 @@ import {
   Permission
 } from './src/server/auth';
 import { createRateLimiter } from './src/server/auth/rateLimit';
+import { getAuthorizedDisputeOrderContext } from './src/server/security/pstpDisputeAccess';
 import { getNeonSql } from './src/server/db/NeonDatabase';
 import { AuditService } from './src/server/services/AuditService';
 import { EducationClassificationEngine } from './src/server/services/EducationClassificationEngine';
@@ -743,17 +744,54 @@ app.get(['/api/pstp/disputes/:id', '/api/v1/pstp/disputes/:id'], authenticate, a
 
 app.post(['/api/pstp/disputes', '/api/v1/pstp/disputes'], disputeRateLimiter, authenticate, async (req: AuthenticatedRequest, res) => {
   try {
-    const { orderId, reason, description, amountPi, evidenceFiles } = req.body;
-    const idempotencyKey = (req.headers['idempotency-key'] as string) || (req.headers['x-idempotency-key'] as string) || req.body.idempotencyKey || `DISP-${orderId}-${Date.now()}`;
+    const { orderId, reason, description, evidenceFiles, sellerId } = req.body;
+    const buyerUsername = String(req.authenticatedUser?.username || '').trim();
+    if (!buyerUsername) {
+      res.status(401).json({ success: false, error: 'UNAUTHORIZED', message: 'A verified buyer identity is required to file a dispute.' });
+      return;
+    }
+    const cleanOrderId = typeof orderId === 'string' ? orderId.trim() : '';
+    if (!cleanOrderId) {
+      res.status(400).json({ success: false, error: 'ORDER_ID_REQUIRED', message: 'A valid order ID is required to file a dispute.' });
+      return;
+    }
 
-    // Derive buyer identity authoritatively from server authenticated user
-    const buyerUsername = req.user?.username || req.body.buyerUsername || 'Pioneer_User';
-    const sellerUsername = req.body.sellerUsername || 'Seller_Merchant';
+    const order = durableOrderStorageEnabled()
+      ? await getDurableOrder(cleanOrderId)
+      : (orderRepo.findById(cleanOrderId) || null);
+    if (!order) {
+      res.status(404).json({ success: false, error: 'ORDER_NOT_FOUND', message: 'The referenced order could not be found.' });
+      return;
+    }
 
-    // Atomic idempotency reservation to prevent race conditions & duplicate tickets
+    const disputeContext = getAuthorizedDisputeOrderContext(order, buyerUsername, sellerId);
+    if (!disputeContext) {
+      res.status(403).json({
+        success: false,
+        error: 'DISPUTE_ORDER_NOT_ELIGIBLE',
+        message: 'Only the authenticated buyer may dispute a server-verified paid order, and the selected seller must own items in that order.'
+      });
+      return;
+    }
+
+    const existingDispute = pstpDisputeRepo.findByOrderId(cleanOrderId).find((item) =>
+      item.sellerUsername.toLowerCase() === disputeContext.sellerUsername.toLowerCase() &&
+      !['resolved_refunded', 'resolved_rejected', 'closed'].includes(item.status)
+    );
+    if (existingDispute) {
+      res.status(409).json({ success: false, error: 'ACTIVE_DISPUTE_EXISTS', message: 'An active dispute already exists for this order and seller.', dispute: existingDispute });
+      return;
+    }
+
+    const idempotencyKey = (req.headers['idempotency-key'] as string) ||
+      (req.headers['x-idempotency-key'] as string) ||
+      req.body.idempotencyKey ||
+      `DISP-${cleanOrderId}-${disputeContext.sellerUsername}-${buyerUsername}`;
+
+    // Reserve only after server-side order ownership, payment and seller checks.
     const reservation = await idempotencyRepo.reserveIdempotencyKey(
       idempotencyKey,
-      req.user?.id || buyerUsername,
+      req.authenticatedUser?.id || buyerUsername,
       'PSTP_CREATE_DISPUTE'
     );
 
@@ -763,32 +801,31 @@ app.post(['/api/pstp/disputes', '/api/v1/pstp/disputes'], disputeRateLimiter, au
     }
 
     const newDispute = pstpDisputeRepo.createDispute({
-      orderId: orderId || `ORD-${Date.now()}`,
-      buyerUsername,
-      sellerUsername,
-      reason: reason || 'Item issue',
-      description: description || 'Buyer submitted a dispute',
-      amountPi: Number(amountPi) || 0,
+      orderId: cleanOrderId,
+      buyerUsername: disputeContext.buyerUsername,
+      sellerUsername: disputeContext.sellerUsername,
+      reason: typeof reason === 'string' && reason.trim() ? reason.trim().slice(0, 160) : 'Item issue',
+      description: typeof description === 'string' && description.trim() ? description.trim().slice(0, 4000) : 'Buyer submitted a dispute',
+      amountPi: disputeContext.amountPi,
       status: 'open',
-      evidenceFiles: evidenceFiles || [],
+      evidenceFiles: Array.isArray(evidenceFiles) ? evidenceFiles : [],
       comments: [
         {
           id: `CMT-${Date.now()}`,
-          sender: buyerUsername,
+          sender: disputeContext.buyerUsername,
           role: 'buyer',
-          text: description || 'Opened dispute ticket.',
+          text: typeof description === 'string' && description.trim() ? description.trim().slice(0, 4000) : 'Opened dispute ticket.',
           timestamp: new Date().toISOString()
         }
       ]
     });
 
-    // Authoritative audit log
     auditService.recordPstpAudit({
       orderId: newDispute.orderId,
-      actor: buyerUsername,
+      actor: disputeContext.buyerUsername,
       actorRole: 'buyer',
       action: 'DISPUTE_FILED',
-      details: `Dispute filed for order ${newDispute.orderId}. Reason: ${reason}`,
+      details: `Dispute filed for order ${newDispute.orderId}. Reason: ${newDispute.reason}`,
       ipAddress: req.ip || '127.0.0.1',
       deviceInfo: (req.headers['user-agent'] as string) || 'Pi Browser'
     });
