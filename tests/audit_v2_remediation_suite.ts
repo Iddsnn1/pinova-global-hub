@@ -17,6 +17,7 @@ import { SecurityEventRepository, ALLOWED_SECURITY_EVENT_TYPES } from '../src/se
 import { PstpDisputeRepository } from '../src/server/db/repositories/PstpDisputeRepository';
 import { PstpAuditRepository } from '../src/server/db/repositories/PstpAuditRepository';
 import { AuditService } from '../src/server/services/AuditService';
+import { getAuthorizedDisputeOrderContext } from '../src/server/security/pstpDisputeAccess';
 
 let passedTests = 0;
 let failedTests = 0;
@@ -180,7 +181,27 @@ async function runTestSuite() {
   });
   assert(updatedWithComment !== null && updatedWithComment.comments.length === 1, 'Scenario 2.3: Authorized comment appended to dispute');
 
-  // 2.3 Resolve Dispute
+// --- 2.0 Verified order context for dispute creation ---
+  const verifiedOrder: any = {
+    id: 'ORD-DISPUTE-VERIFIED',
+    buyerUsername: 'buyer_one',
+    serverVerified: true,
+    piPaymentId: 'pi_payment_verified_001',
+    totalPi: 45,
+    items: [
+      { quantity: 2, product: { sellerId: 'seller_one', pricePi: 10, discountPercent: 0 } },
+      { quantity: 1, product: { sellerId: 'seller_two', pricePi: 25, discountPercent: 0 } }
+    ]
+  };
+  const sellerOneContext = getAuthorizedDisputeOrderContext(verifiedOrder, 'buyer_one', 'seller_one');
+  assert(sellerOneContext?.buyerUsername === 'buyer_one' && sellerOneContext.sellerUsername === 'seller_one' && sellerOneContext.amountPi === 20, 'Scenario 2.0: Dispute parties and amount are derived from the verified seller-owned order lines');
+  assert(getAuthorizedDisputeOrderContext(verifiedOrder, 'attacker', 'seller_one') === null, 'Scenario 2.0a: A non-buyer cannot file a dispute against another user order');
+  assert(getAuthorizedDisputeOrderContext(verifiedOrder, 'buyer_one', 'seller_outside_order') === null, 'Scenario 2.0b: A caller cannot nominate a seller absent from the order');
+  assert(getAuthorizedDisputeOrderContext({ ...verifiedOrder, serverVerified: false }, 'buyer_one', 'seller_one') === null, 'Scenario 2.0c: Unverified orders cannot be disputed');
+  assert(getAuthorizedDisputeOrderContext({ ...verifiedOrder, piPaymentId: '' }, 'buyer_one', 'seller_one') === null, 'Scenario 2.0d: Orders without a verified Pi payment cannot be disputed');
+  assert(getAuthorizedDisputeOrderContext(verifiedOrder, 'buyer_one', undefined) === null, 'Scenario 2.0e: Multi-seller orders require explicit seller selection');
+
+    // 2.3 Resolve Dispute
   const resolvedDispute = pstpDisputeRepo.resolveDispute(dispute.id, {
     decision: 'full_refund',
     note: 'Evidence confirmed item arrived shattered.',
