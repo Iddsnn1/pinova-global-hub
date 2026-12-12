@@ -140,7 +140,7 @@ export class PaymentLedgerRepository {
       sellerName: metadata?.sellerName || existing?.sellerName,
       amountPi: metadata?.amountPi ?? existing?.amountPi,
       txid: existing?.txid,
-      status: existing?.status === 'COMPLETED' || existing?.status === 'CANCELLED' ? existing.status : 'APPROVED',
+      status: existing?.status === 'COMPLETED' ? 'COMPLETED' : 'APPROVED',
       approvalStatus: 'APPROVED',
       completionStatus: existing?.completionStatus || 'PENDING',
       idempotencyKey: metadata?.idempotencyKey || existing?.idempotencyKey,
@@ -220,7 +220,7 @@ export class PaymentLedgerRepository {
   public async getAll(): Promise<PaymentLedgerEntity[]> {
     const sql = await this.database();
     if (!sql) return this.localEngine().getAll();
-    const rows = await sql`SELECT * FROM payment_ledger ORDER BY updated_at DESC`;
+    const rows = (await sql`SELECT * FROM payment_ledger ORDER BY updated_at DESC`) as unknown as any[];
     return rows.map(mapLedger);
   }
 
