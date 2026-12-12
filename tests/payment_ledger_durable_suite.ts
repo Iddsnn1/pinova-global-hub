@@ -20,6 +20,7 @@ function fakeNeon() {
       const row = [...rows.values()].find((value) => value.order_id === values[0]);
       return row ? [{ ...row }] : [];
     }
+    if (query.startsWith('select * from payment_ledger order by updated_at desc')) return [...rows.values()].map((row) => ({ ...row }));
     if (query.startsWith('select count(*)')) return [{ count: rows.size }];
     if (query.startsWith('insert into payment_ledger')) {
       const [payment_id, order_id, buyer_username, seller_name, amount_pi, txid, status,
