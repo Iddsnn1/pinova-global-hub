@@ -35,6 +35,7 @@ import {
 } from './src/server/auth';
 import { createRateLimiter } from './src/server/auth/rateLimit';
 import { getAuthorizedDisputeOrderContext } from './src/server/security/pstpDisputeAccess';
+import { normalizeSellerUsername } from './src/server/security/sellerOrderAccess';
 import { getNeonSql } from './src/server/db/NeonDatabase';
 import { AuditService } from './src/server/services/AuditService';
 import { EducationClassificationEngine } from './src/server/services/EducationClassificationEngine';
@@ -700,7 +701,7 @@ app.post(['/api/pstp/audit-logs', '/api/v1/pstp/audit-logs'], authenticate, asyn
 app.get(['/api/pstp/disputes', '/api/v1/pstp/disputes'], authenticate, async (req: AuthenticatedRequest, res) => {
   const adminAuth = await checkAdminAuth(req);
   const isAdmin = adminAuth.authenticated && adminAuth.authorized;
-  const currentUser = req.user?.username;
+  const currentUser = req.authenticatedUser?.username;
 
   let disputes = pstpDisputeRepo.getAll();
   if (!isAdmin) {
@@ -708,7 +709,7 @@ app.get(['/api/pstp/disputes', '/api/v1/pstp/disputes'], authenticate, async (re
       res.status(401).json({ success: false, error: 'UNAUTHORIZED', message: 'A verified user identity is required to view disputes.' });
       return;
     }
-    const normalizedUser = String(currentUser).trim().replace(/^@/, '').toLowerCase();
+    const normalizedUser = normalizeSellerUsername(currentUser);
     disputes = disputes.filter(
       (d) =>
         String(d.buyerUsername || '').trim().replace(/^@/, '').toLowerCase() === normalizedUser ||
@@ -728,10 +729,11 @@ app.get(['/api/pstp/disputes/:id', '/api/v1/pstp/disputes/:id'], authenticate, a
 
   const adminAuth = await checkAdminAuth(req);
   const isAdmin = adminAuth.authenticated && adminAuth.authorized;
-  const currentUser = req.user?.username;
-  const isParty = currentUser && (
-    dispute.buyerUsername.toLowerCase() === currentUser.toLowerCase() ||
-    dispute.sellerUsername.toLowerCase() === currentUser.toLowerCase()
+  const currentUser = req.authenticatedUser?.username;
+  const normalizedUser = normalizeSellerUsername(currentUser);
+  const isParty = !!normalizedUser && (
+    normalizeSellerUsername(dispute.buyerUsername) === normalizedUser ||
+    normalizeSellerUsername(dispute.sellerUsername) === normalizedUser
   );
 
   if (!isAdmin && !isParty) {
@@ -887,12 +889,12 @@ app.post(['/api/pstp/disputes/:id/comment', '/api/v1/pstp/disputes/:id/comment']
     return;
   }
 
-  const callerUsername = currentUser.toLowerCase();
+  const callerUsername = normalizeSellerUsername(currentUser);
   const isAdmin = (req.authenticatedUser?.roles || []).some((r) =>
     r === 'PLATFORM_ADMIN' || r === 'COMPLIANCE_OFFICER' || r === 'COMPLIANCE_ADMIN'
   );
-  const isSeller = String(dispute.sellerUsername || '').trim().toLowerCase() === callerUsername;
-  const isBuyer = String(dispute.buyerUsername || '').trim().toLowerCase() === callerUsername;
+  const isSeller = normalizeSellerUsername(dispute.sellerUsername) === callerUsername;
+  const isBuyer = normalizeSellerUsername(dispute.buyerUsername) === callerUsername;
 
   if (!isAdmin && !isSeller && !isBuyer) {
     res.status(403).json({
