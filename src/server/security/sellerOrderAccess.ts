@@ -57,3 +57,36 @@ export function getSellerOwnedItems<T extends { product?: { sellerId?: unknown }
     (item) => normalizeSellerUsername(item?.product?.sellerId) === seller
   );
 }
+
+
+import type { Order } from '../../types';
+
+/** Build the redacted order projection shared by seller GET and fulfillment PATCH. */
+export function getSellerScopedOrderView(order: Order, sellerUsername: unknown): Order | null {
+  const seller = normalizeSellerUsername(sellerUsername);
+  if (!seller) return null;
+  const sellerItems = (Array.isArray(order.items) ? order.items : []).filter(
+    (item) => normalizeSellerUsername(item.product?.sellerId) === seller
+  );
+  if (!sellerItems.length) return null;
+
+  const sellerSubtotal = sellerItems.reduce((sum, item) => {
+    const discountPercent = Number(item.product?.discountPercent || 0);
+    const discountMultiplier = Number.isFinite(discountPercent) && discountPercent > 0
+      ? Math.max(0, 1 - discountPercent / 100)
+      : 1;
+    const unitPrice = (Number(item.product?.pricePi || 0) * discountMultiplier) +
+      Number(item.customDetails?.variant?.priceDeltaPi || 0);
+    return sum + (Number.isFinite(unitPrice) ? unitPrice : 0) * Math.max(0, Number(item.quantity) || 0);
+  }, 0);
+  const sellerTotalPi = Number(sellerSubtotal.toFixed(12));
+  return {
+    ...order,
+    items: sellerItems,
+    subtotalPi: sellerTotalPi,
+    discountPi: 0,
+    shippingPi: 0,
+    promoCode: undefined,
+    totalPi: sellerTotalPi
+  };
+}
