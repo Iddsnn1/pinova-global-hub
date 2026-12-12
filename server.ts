@@ -873,6 +873,11 @@ app.post(['/api/pstp/disputes/:id/comment', '/api/v1/pstp/disputes/:id/comment']
 app.post(['/api/pstp/disputes/:id/resolve', '/api/v1/pstp/disputes/:id/resolve'], disputeRateLimiter, authenticate, requirePermission('pstp.dispute.resolve'), (req: AuthenticatedRequest, res) => {
   const { id } = req.params;
   const { decision, note, refundAmountPi } = req.body;
+  const allowedDecisions = ['full_refund', 'partial_refund', 'release_seller', 'dismiss'] as const;
+  if (!allowedDecisions.includes(decision)) {
+    res.status(400).json({ success: false, error: 'INVALID_DISPUTE_DECISION', message: 'A supported PSTP dispute decision is required.' });
+    return;
+  }
   const dispute = pstpDisputeRepo.findById(id);
 
   if (!dispute) {
@@ -890,6 +895,30 @@ app.post(['/api/pstp/disputes/:id/resolve', '/api/v1/pstp/disputes/:id/resolve']
     return;
   }
 
+  // Validate the financial decision before recording any resolution.
+  const parsedRefundAmount = refundAmountPi === undefined || refundAmountPi === null || refundAmountPi === ''
+    ? (decision === 'full_refund' ? Number(dispute.amountPi) : 0)
+    : Number(refundAmountPi);
+  const validDisputeAmount = Number.isFinite(dispute.amountPi) && dispute.amountPi > 0;
+  const validRefundAmount = Number.isFinite(parsedRefundAmount) && parsedRefundAmount >= 0 && parsedRefundAmount <= dispute.amountPi;
+  const isRefundDecision = decision === 'full_refund' || decision === 'partial_refund';
+  const validDecisionAmount =
+    decision === 'full_refund'
+      ? parsedRefundAmount === dispute.amountPi
+      : decision === 'partial_refund'
+        ? parsedRefundAmount > 0 && parsedRefundAmount < dispute.amountPi
+        : parsedRefundAmount === 0;
+  if (!validDisputeAmount || !validRefundAmount || !validDecisionAmount) {
+    res.status(400).json({
+      success: false,
+      error: 'INVALID_REFUND_AMOUNT',
+      message: isRefundDecision
+        ? 'Refund amount must be positive and cannot exceed the disputed amount; full refunds must equal the disputed amount.'
+        : 'Non-refund decisions must have a zero refund amount.'
+    });
+    return;
+  }
+
   // Authoritatively derive resolver identity from authenticated user
   const resolvedBy = String(req.authenticatedUser?.username || '').trim();
   if (!resolvedBy) {
@@ -900,7 +929,7 @@ app.post(['/api/pstp/disputes/:id/resolve', '/api/v1/pstp/disputes/:id/resolve']
   const updatedDispute = pstpDisputeRepo.resolveDispute(id, {
     decision,
     note: note || 'Admin resolved dispute according to PSTP guidelines',
-    refundAmountPi: refundAmountPi ? Number(refundAmountPi) : (decision === 'full_refund' ? dispute.amountPi : 0),
+    refundAmountPi: parsedRefundAmount,
     resolvedBy,
     resolvedAt: new Date().toISOString()
   });
