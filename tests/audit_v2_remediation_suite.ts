@@ -148,6 +148,9 @@ async function runTestSuite() {
   assert(serverSource.includes('A valid authenticated session is required to comment on a dispute.'), 'Scenario 1.20: PSTP dispute comments reject unauthenticated callers');
   assert(!serverSource.includes("req.user?.username || req.body.sender || 'User'"), 'Scenario 1.21: PSTP dispute comments cannot trust client-supplied sender identity');
   assert(serverSource.includes("r === 'COMPLIANCE_ADMIN'") && serverSource.includes("String(dispute.buyerUsername || '').trim().toLowerCase() === callerUsername"), 'Scenario 1.22: PSTP dispute comment authorization includes compliance admins and normalized party matching');
+  assert(serverSource.includes("Administrative privileges are required to post PSTP audit events.") && serverSource.includes("if (!auth.authorized)"), 'Scenario 1.26: PSTP audit-log ingestion rejects authenticated non-admin users');
+  assert(serverSource.includes("if (!isAdmin) {") && serverSource.includes("A verified user identity is required to view disputes."), 'Scenario 1.27: PSTP dispute lists are party-scoped in every environment');
+  assert(serverSource.includes("if (!isAdmin && !isParty)"), 'Scenario 1.28: Individual PSTP disputes are party/admin-only in every environment');
 
   // --- 2. PSTP DISPUTE RESOLUTION & SECURITY ---
   console.log('\n--- SECTION 2: PSTP DISPUTE SECURITY & STATE MACHINE AUDIT ---');
