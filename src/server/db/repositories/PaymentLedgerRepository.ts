@@ -1,6 +1,7 @@
 import { StorageEngine } from '../StorageEngine';
 import { neonDatabaseEnabled, getNeonSql } from '../NeonDatabase';
 import { PaymentLedgerEntity } from '../types';
+import { piDecimalForStorage } from '../../services/piDecimal';
 
 type Sql = ReturnType<typeof getNeonSql>;
 
@@ -74,7 +75,7 @@ export class PaymentLedgerRepository {
           verified_at, timestamp_ms, metadata, created_at, updated_at
         ) VALUES (
           ${record.paymentId}, ${record.orderId || null}, ${record.buyerUsername || null},
-          ${record.sellerName || null}, ${record.amountPi ?? null}, ${record.txid || null},
+          ${record.sellerName || null}, ${record.amountPi === undefined ? null : piDecimalForStorage(record.amountPi)}, ${record.txid || null},
           ${record.status}, ${record.approvalStatus}, ${record.completionStatus},
           ${record.idempotencyKey || null}, ${record.verifiedAt || null},
           ${record.timestamp}, ${JSON.stringify(record.metadata || {})}::jsonb,
@@ -105,7 +106,7 @@ export class PaymentLedgerRepository {
           updated_at = EXCLUDED.updated_at
         WHERE (
           payment_ledger.txid IS NULL OR EXCLUDED.txid IS NULL OR payment_ledger.txid = EXCLUDED.txid
-        )
+        ) AND payment_ledger.status <> 'CANCELLED'
         RETURNING *
       `;
       if (!rows[0]) throw new Error('PAYMENT_LEDGER_TXID_MISMATCH_OR_TERMINAL_STATE');
