@@ -134,7 +134,7 @@ export class PaymentLedgerRepository {
       sellerName: metadata?.sellerName || existing?.sellerName,
       amountPi: metadata?.amountPi ?? existing?.amountPi,
       txid: existing?.txid,
-      status: existing?.status === 'COMPLETED' ? 'COMPLETED' : 'APPROVED',
+      status: existing?.status === 'COMPLETED' || existing?.status === 'CANCELLED' ? existing.status : 'APPROVED',
       approvalStatus: 'APPROVED',
       completionStatus: existing?.completionStatus || 'PENDING',
       idempotencyKey: metadata?.idempotencyKey || existing?.idempotencyKey,
