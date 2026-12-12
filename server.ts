@@ -803,10 +803,24 @@ app.post(['/api/pstp/disputes/:id/comment', '/api/v1/pstp/disputes/:id/comment']
     return;
   }
 
-  const currentUser = req.user?.username || req.body.sender || 'User';
-  const isAdmin = req.user?.roles.some((r) => r === 'PLATFORM_ADMIN' || r === 'COMPLIANCE_OFFICER');
-  const isSeller = dispute.sellerUsername === currentUser;
-  const isBuyer = dispute.buyerUsername === currentUser;
+  // A valid server-authenticated identity is mandatory. Never accept the
+  // sender identity from the request body, which would permit party spoofing.
+  const currentUser = String(req.authenticatedUser?.username || '').trim();
+  if (!currentUser) {
+    res.status(401).json({
+      success: false,
+      error: 'UNAUTHORIZED',
+      message: 'A valid authenticated session is required to comment on a dispute.'
+    });
+    return;
+  }
+
+  const callerUsername = currentUser.toLowerCase();
+  const isAdmin = (req.authenticatedUser?.roles || []).some((r) =>
+    r === 'PLATFORM_ADMIN' || r === 'COMPLIANCE_OFFICER' || r === 'COMPLIANCE_ADMIN'
+  );
+  const isSeller = String(dispute.sellerUsername || '').trim().toLowerCase() === callerUsername;
+  const isBuyer = String(dispute.buyerUsername || '').trim().toLowerCase() === callerUsername;
 
   if (!isAdmin && !isSeller && !isBuyer) {
     res.status(403).json({
