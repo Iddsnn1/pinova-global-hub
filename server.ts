@@ -669,10 +669,18 @@ app.post(['/api/pstp/audit-logs', '/api/v1/pstp/audit-logs'], authenticate, asyn
     res.status(401).json({ success: false, error: 'UNAUTHORIZED', message: 'Authentication required to post audit log' });
     return;
   }
+  if (!auth.authorized) {
+    res.status(403).json({ success: false, error: 'FORBIDDEN', message: 'Administrative privileges are required to post PSTP audit events.' });
+    return;
+  }
 
   const { orderId, paymentId, action, details, ipAddress, deviceInfo } = req.body;
-  const actor = req.user?.username || auth.user?.username || 'system';
-  const actorRole = req.user?.roles[0] || auth.user?.roles[0] || 'system';
+  const actor = auth.user?.username || req.authenticatedUser?.username;
+  const actorRole = auth.user?.roles?.[0] || req.authenticatedUser?.roles?.[0] || 'PLATFORM_ADMIN';
+  if (!actor) {
+    res.status(401).json({ success: false, error: 'UNAUTHORIZED', message: 'A verified administrator identity is required to post audit events.' });
+    return;
+  }
 
   const newLog = auditService.recordPstpAudit({
     orderId,
@@ -694,15 +702,16 @@ app.get(['/api/pstp/disputes', '/api/v1/pstp/disputes'], authenticate, async (re
   const currentUser = req.user?.username;
 
   let disputes = pstpDisputeRepo.getAll();
-  if (isProduction && !isAdmin) {
+  if (!isAdmin) {
     if (!currentUser) {
-      res.status(401).json({ success: false, error: 'UNAUTHORIZED', message: 'Authentication required to view disputes.' });
+      res.status(401).json({ success: false, error: 'UNAUTHORIZED', message: 'A verified user identity is required to view disputes.' });
       return;
     }
+    const normalizedUser = String(currentUser).trim().replace(/^@/, '').toLowerCase();
     disputes = disputes.filter(
       (d) =>
-        d.buyerUsername.toLowerCase() === currentUser.toLowerCase() ||
-        d.sellerUsername.toLowerCase() === currentUser.toLowerCase()
+        String(d.buyerUsername || '').trim().replace(/^@/, '').toLowerCase() === normalizedUser ||
+        String(d.sellerUsername || '').trim().replace(/^@/, '').toLowerCase() === normalizedUser
     );
   }
   res.json({ success: true, count: disputes.length, disputes });
@@ -724,7 +733,7 @@ app.get(['/api/pstp/disputes/:id', '/api/v1/pstp/disputes/:id'], authenticate, a
     dispute.sellerUsername.toLowerCase() === currentUser.toLowerCase()
   );
 
-  if (isProduction && !isAdmin && !isParty) {
+  if (!isAdmin && !isParty) {
     res.status(403).json({ success: false, error: 'FORBIDDEN', message: 'Access denied: You are not authorized to view this dispute.' });
     return;
   }
