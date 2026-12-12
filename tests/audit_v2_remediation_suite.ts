@@ -141,6 +141,10 @@ async function runTestSuite() {
   assert(serverSource.includes('requestedGuardianId') && serverSource.includes('scopedChildren'), 'Scenario 1.16: Guardian children endpoint enforces caller ownership/institution scope');
   assert(serverSource.includes('req.user.institutionId === admission.institutionId') && serverSource.includes('/api/education/admissions/:id/offer/accept'), 'Scenario 1.17: Admission offer acceptance enforces institution scope');
   assert(serverSource.includes('req.user.institutionId !== admissionForAuthorization.institutionId') && serverSource.includes('/api/education/admissions/:id/status'), 'Scenario 1.18: Admission status mutation enforces institution scope');
+  assert(serverSource.includes("String(req.authenticatedUser?.username || '').trim()"), 'Scenario 1.19: PSTP dispute comments derive sender only from authenticated session');
+  assert(serverSource.includes('A valid authenticated session is required to comment on a dispute.'), 'Scenario 1.20: PSTP dispute comments reject unauthenticated callers');
+  assert(!serverSource.includes("req.user?.username || req.body.sender || 'User'"), 'Scenario 1.21: PSTP dispute comments cannot trust client-supplied sender identity');
+  assert(serverSource.includes("r === 'COMPLIANCE_ADMIN'") && serverSource.includes("String(dispute.buyerUsername || '').trim().toLowerCase() === callerUsername"), 'Scenario 1.22: PSTP dispute comment authorization includes compliance admins and normalized party matching');
 
   // --- 2. PSTP DISPUTE RESOLUTION & SECURITY ---
   console.log('\n--- SECTION 2: PSTP DISPUTE SECURITY & STATE MACHINE AUDIT ---');
