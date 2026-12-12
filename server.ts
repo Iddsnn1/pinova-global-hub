@@ -774,20 +774,45 @@ app.post(['/api/pstp/disputes', '/api/v1/pstp/disputes'], disputeRateLimiter, au
       return;
     }
 
-    const idempotencyKey = (req.headers['idempotency-key'] as string) ||
-      (req.headers['x-idempotency-key'] as string) ||
-      req.body.idempotencyKey ||
-      `DISP-${cleanOrderId}-${disputeContext.sellerUsername}-${buyerUsername}`;
+    const suppliedIdempotencyKey = req.headers['idempotency-key'] || req.headers['x-idempotency-key'] || req.body.idempotencyKey;
+    const idempotencyKey = typeof suppliedIdempotencyKey === 'string' && suppliedIdempotencyKey.trim()
+      ? suppliedIdempotencyKey.trim()
+      : `DISP-${cleanOrderId}-${disputeContext.sellerUsername}-${buyerUsername}`;
+    if (idempotencyKey.length > 200) {
+      res.status(400).json({ success: false, error: 'INVALID_IDEMPOTENCY_KEY', message: 'The idempotency key is too long.' });
+      return;
+    }
+
+    const requestHash = crypto.createHash('sha256').update(JSON.stringify({
+      orderId: cleanOrderId,
+      buyerUsername: disputeContext.buyerUsername,
+      sellerUsername: disputeContext.sellerUsername,
+      reason: typeof reason === 'string' ? reason.trim().slice(0, 160) : '',
+      description: typeof description === 'string' ? description.trim().slice(0, 4000) : '',
+      evidenceFiles: Array.isArray(evidenceFiles) ? evidenceFiles : []
+    })).digest('hex');
 
     // Reserve only after server-side order ownership, payment and seller checks.
     const reservation = await idempotencyRepo.reserveIdempotencyKey(
       idempotencyKey,
-      req.authenticatedUser?.id || buyerUsername,
-      'PSTP_CREATE_DISPUTE'
+      'PSTP_CREATE_DISPUTE',
+      requestHash
     );
 
     if (reservation.status === 'RESOLVED' && reservation.cachedResult) {
       res.json(reservation.cachedResult);
+      return;
+    }
+    if (reservation.status === 'CONFLICT') {
+      res.status(409).json({ success: false, error: 'IDEMPOTENCY_KEY_CONFLICT', message: reservation.message || 'This idempotency key was already used for a different dispute request.' });
+      return;
+    }
+    if (reservation.status === 'IN_PROGRESS') {
+      res.status(409).json({ success: false, error: 'DISPUTE_REQUEST_IN_PROGRESS', message: reservation.message || 'A dispute request with this key is already processing.' });
+      return;
+    }
+    if (reservation.status !== 'RESERVED') {
+      res.status(409).json({ success: false, error: 'DISPUTE_RESERVATION_FAILED', message: 'The dispute request could not reserve an idempotency key.' });
       return;
     }
 
