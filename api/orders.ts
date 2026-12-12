@@ -711,12 +711,20 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
         deviceInfo: 'PiNova Seller Fulfillment API'
       });
 
+      // Keep the fulfillment response seller-scoped too. Returning the raw
+      // updated order here would bypass the redaction applied by sellerOrderView
+      // on GET and disclose other merchants' line items and checkout-wide totals.
+      const sellerScopedUpdatedOrder = sellerOrderView(updated, merchantUsername);
+      if (!sellerScopedUpdatedOrder) {
+        return json(res, 403, { ok: false, error: 'SELLER_ORDER_OWNERSHIP_REQUIRED' });
+      }
+
       return json(res, 200, {
         ok: true,
-        order: updated,
+        order: sellerScopedUpdatedOrder,
         serverAuthoritative: true,
-        escrowStatus: updated.escrowStatus,
-        pstpStatus: updated.pstpStatus
+        escrowStatus: sellerScopedUpdatedOrder.escrowStatus,
+        pstpStatus: sellerScopedUpdatedOrder.pstpStatus
       });
     }
 
