@@ -55,11 +55,11 @@ assert(
   'Seller without accepted PSTP agreement is denied'
 );
 assert(
-  getSellerOwnedItems(mixedItems, sellerA).map((item) => item.id).join(',') === 'item-a1,item-a2',
+  getSellerOwnedItems(mixedItems, sellerA.username).map((item) => item.id).join(',') === 'item-a1,item-a2',
   'Seller A receives only Seller A line items in a mixed-seller order'
 );
 assert(
-  getSellerOwnedItems(mixedItems, sellerB).map((item) => item.id).join(',') === 'item-b1',
+  getSellerOwnedItems(mixedItems, sellerB.username).map((item) => item.id).join(',') === 'item-b1',
   'Seller B receives only Seller B line items in a mixed-seller order'
 );
 assert(getSellerOwnedItems(mixedItems, '').length === 0, 'Missing seller identity returns no order items');
