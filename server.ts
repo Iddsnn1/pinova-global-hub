@@ -820,7 +820,7 @@ app.post(['/api/pstp/disputes', '/api/v1/pstp/disputes'], disputeRateLimiter, au
 
     const existingDispute = pstpDisputeRepo.findByOrderId(cleanOrderId).find((item) =>
       item.sellerUsername.toLowerCase() === disputeContext.sellerUsername.toLowerCase() &&
-      !['resolved_refunded', 'resolved_rejected', 'closed'].includes(item.status)
+      !['refund_approved_pending', 'resolved_refunded', 'resolved_rejected', 'closed'].includes(item.status)
     );
     if (existingDispute) {
       await idempotencyRepo.releaseIdempotencyKey(idempotencyKey);
@@ -951,7 +951,7 @@ app.post(['/api/pstp/disputes/:id/resolve', '/api/v1/pstp/disputes/:id/resolve']
   }
 
   // Prevent invalid re-resolution on already resolved/closed disputes
-  if (dispute.status === 'resolved_refunded' || dispute.status === 'resolved_rejected' || dispute.status === 'closed') {
+  if (dispute.status === 'refund_approved_pending' || dispute.status === 'resolved_refunded' || dispute.status === 'resolved_rejected' || dispute.status === 'closed') {
     res.status(400).json({
       success: false,
       error: 'INVALID_STATUS_TRANSITION',
@@ -999,18 +999,30 @@ app.post(['/api/pstp/disputes/:id/resolve', '/api/v1/pstp/disputes/:id/resolve']
     resolvedAt: new Date().toISOString()
   });
 
-  // Record immutable audit log
+  if (!updatedDispute) {
+    res.status(409).json({ success: false, error: 'DISPUTE_RESOLUTION_REJECTED', message: 'The dispute state changed or the resolution failed validation.' });
+    return;
+  }
+
+  // A refund decision is an approval only; this route does not execute a Pi refund.
+  const refundApprovedPending = decision === 'full_refund' || decision === 'partial_refund';
   auditService.recordPstpAudit({
     orderId: dispute.orderId,
     actor: resolvedBy,
     actorRole: 'admin',
-    action: 'DISPUTE_RESOLVED',
-    details: `Admin decision: ${decision}. Note: ${note || 'None'}. Refund Pi: ${refundAmountPi || 0}`,
+    action: refundApprovedPending ? 'DISPUTE_REFUND_APPROVED_PENDING' : 'DISPUTE_RESOLVED',
+    details: refundApprovedPending
+      ? `Refund approved pending execution. Decision: ${decision}. Note: ${note || 'None'}. Approved Pi: ${parsedRefundAmount}`
+      : `Admin decision: ${decision}. Note: ${note || 'None'}.`,
     ipAddress: req.ip || '127.0.0.1',
     deviceInfo: (req.headers['user-agent'] as string) || 'Admin Console'
   });
 
-  res.json({ success: true, dispute: updatedDispute });
+  res.json({
+    success: true,
+    dispute: updatedDispute,
+    refundExecutionStatus: refundApprovedPending ? 'PENDING' : 'NOT_APPLICABLE'
+  });
 });
 
 // 3. Vendor Application System Endpoints (Secure KYC Storage & AES-256-GCM Encryption)
