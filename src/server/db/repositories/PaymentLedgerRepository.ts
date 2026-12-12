@@ -32,18 +32,23 @@ function mapLedger(row: any): PaymentLedgerEntity {
  * back to an ephemeral filesystem.
  */
 export class PaymentLedgerRepository {
-  private engine: StorageEngine<PaymentLedgerEntity>;
+  private engine: StorageEngine<PaymentLedgerEntity> | null = null;
   private sql: Sql | null = null;
   private schemaReady: Promise<void> | null = null;
 
   constructor(sql?: Sql) {
-    this.engine = new StorageEngine<PaymentLedgerEntity>('payment_ledger', 'paymentId');
     if (sql) this.sql = sql;
+  }
+
+  private localEngine(): StorageEngine<PaymentLedgerEntity> {
+    if (!this.engine) this.engine = new StorageEngine<PaymentLedgerEntity>('payment_ledger', 'paymentId');
+    return this.engine;
   }
 
   private async database(): Promise<Sql | null> {
     if (!this.sql && neonDatabaseEnabled()) this.sql = getNeonSql();
-    if (!this.sql && process.env.NODE_ENV === 'production') {
+    const isServerless = Boolean(process.env.VERCEL || process.env.VERCEL_ENV || process.env.AWS_LAMBDA_FUNCTION_NAME);
+    if (!this.sql && (process.env.NODE_ENV === 'production' || isServerless)) {
       throw new Error('PAYMENT_LEDGER_DURABLE_DATABASE_REQUIRED');
     }
     const sql = this.sql;
@@ -64,7 +69,7 @@ export class PaymentLedgerRepository {
   private async persist(record: PaymentLedgerEntity): Promise<PaymentLedgerEntity> {
     const sql = await this.database();
     if (!sql) {
-      this.engine.set(record.paymentId, record);
+      this.localEngine().set(record.paymentId, record);
       return record;
     }
     try {
@@ -193,35 +198,35 @@ export class PaymentLedgerRepository {
 
   public async findByPaymentId(paymentId: string): Promise<PaymentLedgerEntity | null> {
     const sql = await this.database();
-    if (!sql) return this.engine.get(paymentId);
+    if (!sql) return this.localEngine().get(paymentId);
     const rows = await sql`SELECT * FROM payment_ledger WHERE payment_id = ${paymentId} LIMIT 1`;
     return rows[0] ? mapLedger(rows[0]) : null;
   }
 
   public async findByTxid(txid: string): Promise<PaymentLedgerEntity | null> {
     const sql = await this.database();
-    if (!sql) return this.engine.find((payment) => payment.txid === txid);
+    if (!sql) return this.localEngine().find((payment) => payment.txid === txid);
     const rows = await sql`SELECT * FROM payment_ledger WHERE txid = ${txid} LIMIT 1`;
     return rows[0] ? mapLedger(rows[0]) : null;
   }
 
   public async findByOrderId(orderId: string): Promise<PaymentLedgerEntity | null> {
     const sql = await this.database();
-    if (!sql) return this.engine.find((payment) => payment.orderId === orderId);
+    if (!sql) return this.localEngine().find((payment) => payment.orderId === orderId);
     const rows = await sql`SELECT * FROM payment_ledger WHERE order_id = ${orderId} ORDER BY updated_at DESC LIMIT 1`;
     return rows[0] ? mapLedger(rows[0]) : null;
   }
 
   public async getAll(): Promise<PaymentLedgerEntity[]> {
     const sql = await this.database();
-    if (!sql) return this.engine.getAll();
+    if (!sql) return this.localEngine().getAll();
     const rows = await sql`SELECT * FROM payment_ledger ORDER BY updated_at DESC`;
     return rows.map(mapLedger);
   }
 
   public async count(): Promise<number> {
     const sql = await this.database();
-    if (!sql) return this.engine.count();
+    if (!sql) return this.localEngine().count();
     const rows = await sql`SELECT COUNT(*)::int AS count FROM payment_ledger`;
     return Number(rows[0]?.count || 0);
   }
