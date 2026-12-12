@@ -45,10 +45,11 @@ export class PaymentLedgerRepository {
     if (!this.sql && process.env.NODE_ENV === 'production') {
       throw new Error('PAYMENT_LEDGER_DURABLE_DATABASE_REQUIRED');
     }
-    if (!this.sql) return null;
+    const sql = this.sql;
+    if (!sql) return null;
     if (!this.schemaReady) {
       this.schemaReady = (async () => {
-        const rows = await this.sql`SELECT to_regclass('public.payment_ledger') AS ledger`;
+        const rows = await sql`SELECT to_regclass('public.payment_ledger') AS ledger`;
         if (!rows[0]?.ledger) throw new Error('PAYMENT_LEDGER_SCHEMA_NOT_READY');
       })().catch((error) => {
         this.schemaReady = null;
@@ -56,7 +57,7 @@ export class PaymentLedgerRepository {
       });
     }
     await this.schemaReady;
-    return this.sql;
+    return sql;
   }
 
   private async persist(record: PaymentLedgerEntity): Promise<PaymentLedgerEntity> {
@@ -84,10 +85,9 @@ export class PaymentLedgerRepository {
           buyer_username = COALESCE(EXCLUDED.buyer_username, payment_ledger.buyer_username),
           seller_name = COALESCE(EXCLUDED.seller_name, payment_ledger.seller_name),
           amount_pi = COALESCE(EXCLUDED.amount_pi, payment_ledger.amount_pi),
-          txid = COALESCE(EXCLUDED.txid, payment_ledger.txid),
+          txid = COALESCE(payment_ledger.txid, EXCLUDED.txid),
           status = CASE
-            WHEN payment_ledger.status = 'COMPLETED' AND EXCLUDED.status = 'APPROVED'
-              THEN payment_ledger.status
+            WHEN payment_ledger.status IN ('COMPLETED', 'CANCELLED') THEN payment_ledger.status
             ELSE EXCLUDED.status
           END,
           approval_status = CASE
@@ -103,9 +103,12 @@ export class PaymentLedgerRepository {
           timestamp_ms = GREATEST(payment_ledger.timestamp_ms, EXCLUDED.timestamp_ms),
           metadata = payment_ledger.metadata || EXCLUDED.metadata,
           updated_at = EXCLUDED.updated_at
+        WHERE (
+          payment_ledger.txid IS NULL OR EXCLUDED.txid IS NULL OR payment_ledger.txid = EXCLUDED.txid
+        )
         RETURNING *
       `;
-      if (!rows[0]) throw new Error('PAYMENT_LEDGER_WRITE_FAILED');
+      if (!rows[0]) throw new Error('PAYMENT_LEDGER_TXID_MISMATCH_OR_TERMINAL_STATE');
       return mapLedger(rows[0]);
     } catch (error: any) {
       if (error?.code === '23505' && String(error?.constraint || '').includes('txid')) {
@@ -140,6 +143,8 @@ export class PaymentLedgerRepository {
 
   public async recordCompletion(paymentId: string, txid: string, metadata?: Record<string, any>): Promise<PaymentLedgerEntity> {
     const existing = await this.findByPaymentId(paymentId);
+    if (existing?.status === 'CANCELLED') throw new Error('PAYMENT_LEDGER_CANCELLED_CANNOT_COMPLETE');
+    if (existing?.txid && txid && existing.txid !== txid) throw new Error('PAYMENT_LEDGER_TXID_MISMATCH');
     const now = Date.now();
     const isoDate = new Date(now).toISOString();
     const record: PaymentLedgerEntity = {
@@ -165,6 +170,7 @@ export class PaymentLedgerRepository {
   public async recordCancellation(paymentId: string, reason?: string): Promise<PaymentLedgerEntity | null> {
     const existing = await this.findByPaymentId(paymentId);
     if (!existing) return null;
+    if (existing.status === 'COMPLETED' || existing.status === 'CANCELLED') return existing;
     const now = Date.now();
     const isoDate = new Date(now).toISOString();
     const updated: PaymentLedgerEntity = {
