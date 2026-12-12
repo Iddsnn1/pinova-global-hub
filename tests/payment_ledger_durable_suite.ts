@@ -42,7 +42,7 @@ function fakeNeon() {
         seller_name: seller_name ?? existing?.seller_name ?? null,
         amount_pi: amount_pi ?? existing?.amount_pi ?? null,
         txid: txid ?? existing?.txid ?? null,
-        status: existing?.status === 'COMPLETED' && status === 'APPROVED' ? 'COMPLETED' : status,
+        status: existing?.status === 'COMPLETED' || existing?.status === 'CANCELLED' ? existing.status : status,
         approval_status: existing?.approval_status === 'APPROVED' ? 'APPROVED' : approval_status,
         completion_status: existing?.completion_status === 'COMPLETED' ? 'COMPLETED' : completion_status,
         idempotency_key: idempotency_key ?? existing?.idempotency_key ?? null,
@@ -95,6 +95,8 @@ async function run() {
 
   const cancelled = await repository.recordCancellation('pay-1', 'test cancellation');
   assert.equal(cancelled?.status, 'CANCELLED');
+  assert.equal((await repository.recordApproval('pay-1')).status, 'CANCELLED', 'Approval replay cannot revive a cancelled payment');
+  await assert.rejects(() => repository.recordCompletion('pay-1', 'tx-1'), /PAYMENT_LEDGER_CANCELLED_CANNOT_COMPLETE/);
   assert.equal((await repository.count()), 1);
   assert.equal((await repository.getAll()).length, 1);
 
