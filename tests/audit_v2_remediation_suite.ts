@@ -191,6 +191,28 @@ async function runTestSuite() {
 
   assert(resolvedDispute !== null && resolvedDispute.status === 'resolved_refunded', 'Scenario 2.4: Dispute resolved to resolved_refunded state');
   assert(resolvedDispute?.adminResolution?.refundAmountPi === 50.0, 'Scenario 2.5: Refund amount accurately captured');
+  assert(pstpDisputeRepo.resolveDispute(dispute.id, {
+    decision: 'partial_refund', note: 'Out-of-range refund', refundAmountPi: 75,
+    resolvedBy: 'admin_bob', resolvedAt: new Date().toISOString()
+  }) === null, 'Scenario 2.10: Partial refunds above the disputed amount are rejected');
+  assert(pstpDisputeRepo.resolveDispute(dispute.id, {
+    decision: 'unknown_decision', note: 'Invalid decision', refundAmountPi: 0,
+    resolvedBy: 'admin_bob', resolvedAt: new Date().toISOString()
+  }) === null, 'Scenario 2.11: Unsupported dispute decisions are rejected');
+  const partialDispute = pstpDisputeRepo.createDispute({
+    orderId: 'ORD-PARTIAL-01', buyerUsername: 'buyer_two', sellerUsername: 'seller_two',
+    reason: 'Partial refund test', description: 'Validation fixture', amountPi: 50, status: 'open'
+  });
+  const invalidPartial = pstpDisputeRepo.resolveDispute(partialDispute.id, {
+    decision: 'partial_refund', note: 'Zero refund', refundAmountPi: 0,
+    resolvedBy: 'admin_bob', resolvedAt: new Date().toISOString()
+  });
+  assert(invalidPartial === null && partialDispute.status === 'open', 'Scenario 2.12: Zero-value partial refunds do not resolve a dispute');
+  const validPartial = pstpDisputeRepo.resolveDispute(partialDispute.id, {
+    decision: 'partial_refund', note: 'Valid partial refund', refundAmountPi: 20,
+    resolvedBy: 'admin_bob', resolvedAt: new Date().toISOString()
+  });
+  assert(validPartial?.status === 'resolved_refunded' && validPartial.adminResolution?.refundAmountPi === 20, 'Scenario 2.13: Valid partial refunds are recorded within the dispute amount');
 
   // 2.4 Audit Log Recorded
   const auditLog = auditService.recordPstpAudit({
