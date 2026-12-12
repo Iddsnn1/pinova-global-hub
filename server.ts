@@ -861,7 +861,7 @@ app.post(['/api/pstp/disputes/:id/comment', '/api/v1/pstp/disputes/:id/comment']
 });
 
 // Protected Dispute Resolution (Restricted to Server-Verified Admins with State Machine Validation)
-app.post(['/api/pstp/disputes/:id/resolve', '/api/v1/pstp/disputes/:id/resolve'], disputeRateLimiter, authenticate, requireRole(['PLATFORM_ADMIN', 'COMPLIANCE_OFFICER']), (req: AuthenticatedRequest, res) => {
+app.post(['/api/pstp/disputes/:id/resolve', '/api/v1/pstp/disputes/:id/resolve'], disputeRateLimiter, authenticate, requirePermission('pstp.dispute.resolve'), (req: AuthenticatedRequest, res) => {
   const { id } = req.params;
   const { decision, note, refundAmountPi } = req.body;
   const dispute = pstpDisputeRepo.findById(id);
@@ -882,7 +882,11 @@ app.post(['/api/pstp/disputes/:id/resolve', '/api/v1/pstp/disputes/:id/resolve']
   }
 
   // Authoritatively derive resolver identity from authenticated user
-  const resolvedBy = req.user?.username || 'Platform_Admin';
+  const resolvedBy = String(req.authenticatedUser?.username || '').trim();
+  if (!resolvedBy) {
+    res.status(401).json({ success: false, error: 'UNAUTHORIZED', message: 'Authenticated resolver identity is required.' });
+    return;
+  }
 
   const updatedDispute = pstpDisputeRepo.resolveDispute(id, {
     decision,
