@@ -125,6 +125,7 @@ export class PaymentLedgerRepository {
 
   public async recordApproval(paymentId: string, metadata?: Record<string, any>): Promise<PaymentLedgerEntity> {
     const existing = await this.findByPaymentId(paymentId);
+    if (existing?.status === 'CANCELLED') return existing;
     const now = Date.now();
     const isoDate = new Date(now).toISOString();
     const record: PaymentLedgerEntity = {
