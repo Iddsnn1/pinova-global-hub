@@ -505,7 +505,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       const body = await readJson(req);
       const paymentId = String(body.paymentId || '').trim();
       if (!paymentId) return json(res, 400, { ok: false, error: 'PI_PAYMENT_ID_REQUIRED' });
-      const existingPayment = paymentLedgerRepo.findByPaymentId(paymentId);
+      const existingPayment = await paymentLedgerRepo.findByPaymentId(paymentId);
       if (existingPayment?.orderId && existingPayment.orderId !== order.id) return json(res, 409, { ok: false, verified: false, error: 'PI_PAYMENT_ALREADY_BOUND_TO_ORDER' });
 
       const verification = await verifyPiPaymentAuthoritative(paymentId);
@@ -521,7 +521,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       const txid = getPiAuthoritativeTransactionId(paymentData);
       if (process.env.NODE_ENV === 'production' && !txid) return json(res, 409, { ok: false, verified: false, error: 'PI_TRANSACTION_ID_REQUIRED' });
       if (txid) {
-        const existingTx = paymentLedgerRepo.findByTxid(txid);
+        const existingTx = await paymentLedgerRepo.findByTxid(txid);
         if (existingTx?.paymentId && existingTx.paymentId !== paymentId) return json(res, 409, { ok: false, verified: false, error: 'PI_TRANSACTION_ALREADY_USED' });
       }
 
@@ -549,7 +549,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
               serverAuthoritative: true,
               escrowStatus: latest.escrowStatus,
               pstpStatus: latest.pstpStatus,
-              paymentLedger: paymentLedgerRepo.findByPaymentId(paymentId)
+              paymentLedger: await paymentLedgerRepo.findByPaymentId(paymentId)
             });
           }
           return json(res, 409, { ok: false, verified: false, error: 'PI_PAYMENT_ALREADY_USED' });
@@ -569,7 +569,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
               serverAuthoritative: true,
               escrowStatus: latest.escrowStatus,
               pstpStatus: latest.pstpStatus,
-              paymentLedger: paymentLedgerRepo.findByPaymentId(paymentId)
+              paymentLedger: await paymentLedgerRepo.findByPaymentId(paymentId)
             });
           }
           return json(res, 409, {
@@ -584,8 +584,8 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       }
       if (!updated) return json(res, 404, { ok: false, verified: false, error: 'ORDER_NOT_FOUND' });
       const ledger = txid
-        ? paymentLedgerRepo.recordCompletion(paymentId, txid, { orderId: order.id, buyerUsername: order.buyerUsername, amountPi: order.totalPi, piUserUid })
-        : paymentLedgerRepo.recordApproval(paymentId, { orderId: order.id, buyerUsername: order.buyerUsername, amountPi: order.totalPi, piUserUid });
+        ? await paymentLedgerRepo.recordCompletion(paymentId, txid, { orderId: order.id, buyerUsername: order.buyerUsername, amountPi: order.totalPi, piUserUid })
+        : await paymentLedgerRepo.recordApproval(paymentId, { orderId: order.id, buyerUsername: order.buyerUsername, amountPi: order.totalPi, piUserUid });
       pstpAuditRepo.appendLog({ orderId: order.id, paymentId, actor: 'system', actorRole: 'system', action: 'PAYMENT_SERVER_VERIFIED', details: `Pi payment server-verified (${verification.source}); PSTP escrow protection activated.`, ipAddress: 'server', deviceInfo: 'PiNova PSTP Payment Verification Service' });
       return json(res, 200, { ok: true, verified: true, escrowStatus: updated?.escrowStatus, pstpStatus: updated?.pstpStatus, order: updated, paymentLedger: ledger });
     }
