@@ -26,6 +26,9 @@ function fakeNeon() {
         approval_status, completion_status, idempotency_key, verified_at, timestamp_ms,
         metadata, created_at, updated_at] = values;
       const existing = rows.get(String(payment_id));
+      if (existing?.txid && txid && existing.txid !== txid) throw new Error('PAYMENT_LEDGER_CONFLICT');
+      if (existing?.order_id && order_id && existing.order_id !== order_id) throw new Error('PAYMENT_LEDGER_CONFLICT');
+      if (existing?.status === 'CANCELLED') throw new Error('PAYMENT_LEDGER_CONFLICT');
       if (txid && [...rows.values()].some((row) => row.txid === txid && row.payment_id !== payment_id)) {
         const error: any = new Error('duplicate txid');
         error.code = '23505';
@@ -80,6 +83,14 @@ async function run() {
   await assert.rejects(
     () => repository.recordCompletion('pay-2', 'tx-1'),
     /PAYMENT_LEDGER_TXID_ALREADY_BOUND/
+  );
+  await assert.rejects(
+    () => repository.recordCompletion('pay-1', 'different-tx'),
+    /PAYMENT_LEDGER_TXID_MISMATCH/
+  );
+  await assert.rejects(
+    () => repository.recordApproval('pay-1', { orderId: 'another-order' }),
+    /PAYMENT_LEDGER_CONFLICT/
   );
 
   const cancelled = await repository.recordCancellation('pay-1', 'test cancellation');
