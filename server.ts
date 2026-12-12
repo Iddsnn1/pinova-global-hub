@@ -774,15 +774,6 @@ app.post(['/api/pstp/disputes', '/api/v1/pstp/disputes'], disputeRateLimiter, au
       return;
     }
 
-    const existingDispute = pstpDisputeRepo.findByOrderId(cleanOrderId).find((item) =>
-      item.sellerUsername.toLowerCase() === disputeContext.sellerUsername.toLowerCase() &&
-      !['resolved_refunded', 'resolved_rejected', 'closed'].includes(item.status)
-    );
-    if (existingDispute) {
-      res.status(409).json({ success: false, error: 'ACTIVE_DISPUTE_EXISTS', message: 'An active dispute already exists for this order and seller.', dispute: existingDispute });
-      return;
-    }
-
     const idempotencyKey = (req.headers['idempotency-key'] as string) ||
       (req.headers['x-idempotency-key'] as string) ||
       req.body.idempotencyKey ||
@@ -797,6 +788,16 @@ app.post(['/api/pstp/disputes', '/api/v1/pstp/disputes'], disputeRateLimiter, au
 
     if (reservation.status === 'RESOLVED' && reservation.cachedResult) {
       res.json(reservation.cachedResult);
+      return;
+    }
+
+    const existingDispute = pstpDisputeRepo.findByOrderId(cleanOrderId).find((item) =>
+      item.sellerUsername.toLowerCase() === disputeContext.sellerUsername.toLowerCase() &&
+      !['resolved_refunded', 'resolved_rejected', 'closed'].includes(item.status)
+    );
+    if (existingDispute) {
+      await idempotencyRepo.releaseIdempotencyKey(idempotencyKey);
+      res.status(409).json({ success: false, error: 'ACTIVE_DISPUTE_EXISTS', message: 'An active dispute already exists for this order and seller.', dispute: existingDispute });
       return;
     }
 
