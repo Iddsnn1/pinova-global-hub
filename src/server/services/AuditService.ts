@@ -65,7 +65,7 @@ export class AuditService {
    * Authoritatively records an immutable audit event generated server-side.
    * Server derives actor role and actor identity strictly from verified credentials.
    */
-  public async recordEvent(params: RecordAuditParams): PstpAuditLogEntity {
+  public async recordEvent(params: RecordAuditParams): Promise<PstpAuditLogEntity> {
     const eventId = `EVT-AUDIT-${Date.now()}-${crypto.randomBytes(4).toString('hex')}`;
     const timestamp = new Date().toISOString();
 
@@ -136,7 +136,7 @@ export class AuditService {
     authenticatedUser?: AuthenticatedUser,
     ip?: string,
     userAgent?: string
-  ): PstpAuditLogEntity {
+  ): Promise<PstpAuditLogEntity> {
     return this.recordEvent({
       actor: authenticatedUser ? {
         id: authenticatedUser.id,
