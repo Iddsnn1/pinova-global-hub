@@ -58,6 +58,13 @@ export function getSellerOwnedItems<T extends { product?: { sellerId?: unknown }
   );
 }
 
+/** Shared order-level fulfillment is safe only when every line belongs to one seller. */
+export function isSingleSellerOrder(order: { items?: Array<{ product?: { sellerId?: unknown } }> }): boolean {
+  if (!Array.isArray(order?.items) || order.items.length === 0) return false;
+  const sellers = order.items.map((item) => normalizeSellerUsername(item?.product?.sellerId));
+  return sellers.every(Boolean) && new Set(sellers).size === 1;
+}
+
 
 import type { Order } from '../../types';
 
