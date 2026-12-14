@@ -650,7 +650,7 @@ app.get(['/api/pstp/audit-logs', '/api/v1/pstp/audit-logs'], async (req, res) =>
   const page = Math.max(1, Number.parseInt(String(req.query.page || '1'), 10) || 1);
   const limit = Math.min(100, Math.max(1, Number.parseInt(String(req.query.limit || '50'), 10) || 50));
   const startIndex = (page - 1) * limit;
-  let paginatedLogs;
+  let paginatedLogs: Awaited<ReturnType<typeof pstpAuditRepo.getPage>>;
   let total: number;
   try {
     [paginatedLogs, total] = await Promise.all([
