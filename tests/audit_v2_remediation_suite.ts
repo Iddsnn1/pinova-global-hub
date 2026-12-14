@@ -279,10 +279,13 @@ async function runTestSuite() {
     actor: 'admin_bob',
     actorRole: 'admin',
     action: 'DISPUTE_RESOLVED',
-    details: 'Full refund granted to buyer'
+    details: 'Full refund granted to buyer',
+    metadata: { nested: { apiKey: 'should-not-persist', safe: 'visible' }, list: [{ password: 'hidden' }] }
   });
   assert(auditLog.action === 'DISPUTE_RESOLVED', 'Scenario 2.6: Audit log successfully generated');
   assert(auditLog.actor === 'admin_bob', 'Scenario 2.7: Audit actor matches authenticated admin');
+  assert(auditLog.ipAddress === 'not-captured' && auditLog.deviceInfo === 'not-captured', 'Scenario 2.7a: Missing request provenance is not fabricated as loopback or Pi server metadata');
+  assert((auditLog.metadata?.nested as any)?.apiKey === '[REDACTED]' && (auditLog.metadata?.nested as any)?.safe === 'visible' && (auditLog.metadata?.list as any)?.[0]?.password === '[REDACTED]', 'Scenario 2.7b: Nested audit credentials are recursively redacted');
   const integrityLog = await pstpAuditRepo.appendLog({
     eventId: 'evt-integrity-test',
     actor: 'admin_bob',
