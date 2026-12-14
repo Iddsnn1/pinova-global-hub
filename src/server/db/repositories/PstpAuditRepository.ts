@@ -89,7 +89,7 @@ export class PstpAuditRepository {
     catch (error) { this.schemaPromise = null; throw error; }
   }
 
-  public async appendLog(entry: Omit<PstpAuditLogEntity, 'id' | 'timestamp'> & { id?: string; timestamp?: string }): Promise<PstpAuditLogEntity> {
+  public async appendLog(entry: Omit<PstpAuditLogEntity, 'id' | 'timestamp' | 'ipAddress' | 'deviceInfo'> & Partial<Pick<PstpAuditLogEntity, 'ipAddress' | 'deviceInfo'>> & { id?: string; timestamp?: string }): Promise<PstpAuditLogEntity> {
     await this.ensureSchema();
     const id = entry.id || `EVT-AUDIT-${randomUUID()}`;
     const log: PstpAuditLogEntity = {
