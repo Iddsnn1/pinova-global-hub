@@ -120,7 +120,7 @@ export class AuditService {
       ipAddress: params.ipAddress || 'not-captured',
       deviceInfo: params.deviceInfo || 'not-captured',
       timestamp,
-      metadata: Object.keys(sanitizedMetadata).length > 0 ? sanitizedMetadata : undefined,
+      metadata: sanitizedMetadata && typeof sanitizedMetadata === 'object' && Object.keys(sanitizedMetadata).length > 0 ? sanitizedMetadata : undefined,
       previousStateHash: params.previousStateHash,
       newStateHash: params.newStateHash
     };
