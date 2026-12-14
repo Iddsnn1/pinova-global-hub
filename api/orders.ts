@@ -812,11 +812,14 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
           if (!product || product.isActive !== true || product.isDeleted === true) throw new Error(`PRODUCT_NOT_AVAILABLE:${productId}`);
           if (product.fulfillmentType !== 'digital_download' && product.fulfillmentType !== 'instant_key') physicalReservations.set(productId, (physicalReservations.get(productId) || 0) + quantity);
           const requestedVariantId = input?.customDetails?.variant?.id || input?.selectedVariant;
+          let canonicalVariant: any = undefined;
           let variantDeltaPi = 0;
           if (requestedVariantId) {
-            const variant = Array.isArray(product.variants) ? product.variants.find((candidate) => candidate.id === requestedVariantId) : undefined;
-            if (!variant) throw new Error(`PRODUCT_VARIANT_NOT_AVAILABLE:${productId}`);
-            variantDeltaPi = Number(variant.priceDeltaPi || 0);
+            canonicalVariant = Array.isArray(product.variants)
+              ? product.variants.find((candidate) => candidate.id === requestedVariantId)
+              : undefined;
+            if (!canonicalVariant) throw new Error(`PRODUCT_VARIANT_NOT_AVAILABLE:${productId}`);
+            variantDeltaPi = Number(canonicalVariant.priceDeltaPi || 0);
           }
           const discountPercent = Number(product.discountPercent || 0);
           const discountMultiplier = Number.isFinite(discountPercent) && discountPercent > 0
@@ -824,7 +827,20 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
             : 1;
           const canonicalUnitPricePi = (product.pricePi * discountMultiplier) + variantDeltaPi;
           subtotalPi += canonicalUnitPricePi * quantity;
-          items.push({ product, quantity, selectedVariant: input.selectedVariant, customDetails: input.customDetails });
+          // Preserve buyer-entered fulfillment details, but replace the entire
+          // variant object with the canonical server product variant. If no
+          // variant was selected, discard any client-supplied variant pricing.
+          const safeCustomDetails = input?.customDetails && typeof input.customDetails === 'object'
+            ? { ...input.customDetails }
+            : {};
+          delete safeCustomDetails.variant;
+          if (canonicalVariant) safeCustomDetails.variant = canonicalVariant;
+          items.push({
+            product,
+            quantity,
+            ...(canonicalVariant ? { selectedVariant: canonicalVariant.id } : {}),
+            ...(Object.keys(safeCustomDetails).length ? { customDetails: safeCustomDetails } : {})
+          });
         }
 
         if (promoCode) {
@@ -847,7 +863,10 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
           const match = matches[0];
           const eligibleSubtotal = items.reduce((sum, item) => {
             if (item.product.sellerId !== match.sellerUsername) return sum;
-            const variantDelta = Number(item.customDetails?.variant?.priceDeltaPi || 0);
+            const canonicalVariant = Array.isArray(item.product.variants)
+              ? item.product.variants.find((variant) => variant.id === item.selectedVariant)
+              : undefined;
+            const variantDelta = Number(canonicalVariant?.priceDeltaPi || 0);
             const discountPercent = Number(item.product.discountPercent || 0);
             const discountMultiplier = Number.isFinite(discountPercent) && discountPercent > 0
               ? Math.max(0, 1 - discountPercent / 100)
