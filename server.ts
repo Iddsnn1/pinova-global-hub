@@ -650,10 +650,18 @@ app.get(['/api/pstp/audit-logs', '/api/v1/pstp/audit-logs'], async (req, res) =>
   const page = Math.max(1, Number.parseInt(String(req.query.page || '1'), 10) || 1);
   const limit = Math.min(100, Math.max(1, Number.parseInt(String(req.query.limit || '50'), 10) || 50));
   const startIndex = (page - 1) * limit;
-  const [paginatedLogs, total] = await Promise.all([
-    pstpAuditRepo.getPage(limit, startIndex),
-    pstpAuditRepo.count()
-  ]);
+  let paginatedLogs;
+  let total: number;
+  try {
+    [paginatedLogs, total] = await Promise.all([
+      pstpAuditRepo.getPage(limit, startIndex),
+      pstpAuditRepo.count()
+    ]);
+  } catch (error) {
+    console.error('[PSTP audit] durable read failed', error);
+    res.status(503).json({ success: false, error: 'AUDIT_STORAGE_UNAVAILABLE' });
+    return;
+  }
 
   res.json({
     success: true,
@@ -698,16 +706,23 @@ app.post(['/api/pstp/audit-logs', '/api/v1/pstp/audit-logs'], authenticate, asyn
   const action = cleanAuditText(req.body?.action, 96) || 'AUDIT_EVENT';
   const details = cleanAuditText(req.body?.details, 2000) || 'PSTP Security Audit Log Entry';
 
-  const newLog = await auditService.recordPstpAudit({
-    orderId,
-    paymentId,
-    actor,
-    actorRole,
-    action,
-    details,
-    ipAddress: cleanAuditText(req.ip, 128) || 'server',
-    deviceInfo: cleanAuditText(req.headers['user-agent'], 256) || 'Server Verified Session'
-  });
+  let newLog;
+  try {
+    newLog = await auditService.recordPstpAudit({
+      orderId,
+      paymentId,
+      actor,
+      actorRole,
+      action,
+      details,
+      ipAddress: cleanAuditText(req.ip, 128) || 'server',
+      deviceInfo: cleanAuditText(req.headers['user-agent'], 256) || 'Server Verified Session'
+    });
+  } catch (error) {
+    console.error('[PSTP audit] durable append failed', error);
+    res.status(503).json({ success: false, error: 'AUDIT_STORAGE_UNAVAILABLE' });
+    return;
+  }
   res.json({ success: true, log: newLog });
 });
 
@@ -935,15 +950,21 @@ app.post(['/api/pstp/disputes/:id/comment', '/api/v1/pstp/disputes/:id/comment']
     text: text || ''
   });
 
-  await auditService.recordPstpAudit({
-    orderId: dispute.orderId,
-    actor: currentUser,
-    actorRole: derivedRole,
-    action: 'DISPUTE_COMMENT_ADDED',
-    details: `Added ${derivedRole} comment to dispute ${id}`,
-    ipAddress: req.ip || '127.0.0.1',
-    deviceInfo: (req.headers['user-agent'] as string) || 'Pi Browser'
-  });
+  try {
+    await auditService.recordPstpAudit({
+      orderId: dispute.orderId,
+      actor: currentUser,
+      actorRole: derivedRole,
+      action: 'DISPUTE_COMMENT_ADDED',
+      details: `Added ${derivedRole} comment to dispute ${id}`,
+      ipAddress: req.ip || '127.0.0.1',
+      deviceInfo: (req.headers['user-agent'] as string) || 'Pi Browser'
+    });
+  } catch (error) {
+    console.error('[PSTP audit] dispute comment audit failed', error);
+    res.status(503).json({ success: false, error: 'AUDIT_STORAGE_UNAVAILABLE', mutationApplied: true });
+    return;
+  }
 
   res.json({ success: true, dispute: updatedDispute });
 });
@@ -1020,17 +1041,23 @@ app.post(['/api/pstp/disputes/:id/resolve', '/api/v1/pstp/disputes/:id/resolve']
 
   // A refund decision is an approval only; this route does not execute a Pi refund.
   const refundApprovedPending = decision === 'full_refund' || decision === 'partial_refund';
-  await auditService.recordPstpAudit({
-    orderId: dispute.orderId,
-    actor: resolvedBy,
-    actorRole: 'admin',
-    action: refundApprovedPending ? 'DISPUTE_REFUND_APPROVED_PENDING' : 'DISPUTE_RESOLVED',
-    details: refundApprovedPending
-      ? `Refund approved pending execution. Decision: ${decision}. Note: ${note || 'None'}. Approved Pi: ${parsedRefundAmount}`
-      : `Admin decision: ${decision}. Note: ${note || 'None'}.`,
-    ipAddress: req.ip || '127.0.0.1',
-    deviceInfo: (req.headers['user-agent'] as string) || 'Admin Console'
-  });
+  try {
+    await auditService.recordPstpAudit({
+      orderId: dispute.orderId,
+      actor: resolvedBy,
+      actorRole: 'admin',
+      action: refundApprovedPending ? 'DISPUTE_REFUND_APPROVED_PENDING' : 'DISPUTE_RESOLVED',
+      details: refundApprovedPending
+        ? `Refund approved pending execution. Decision: ${decision}. Note: ${note || 'None'}. Approved Pi: ${parsedRefundAmount}`
+        : `Admin decision: ${decision}. Note: ${note || 'None'}.`,
+      ipAddress: req.ip || '127.0.0.1',
+      deviceInfo: (req.headers['user-agent'] as string) || 'Admin Console'
+    });
+  } catch (error) {
+    console.error('[PSTP audit] dispute resolution audit failed', error);
+    res.status(503).json({ success: false, error: 'AUDIT_STORAGE_UNAVAILABLE', mutationApplied: true });
+    return;
+  }
 
   res.json({
     success: true,
@@ -2164,15 +2191,21 @@ app.post(['/api/admin/vendor-application/:id/review', '/api/v1/admin/vendor-appl
     updatedAt: new Date().toISOString()
   });
 
-  await auditService.recordPstpAudit({
-    orderId: id,
-    actor: reviewedBy,
-    actorRole: 'admin',
-    action: `VENDOR_APPLICATION_${status}`,
-    details: `Application ${id} (${updated.storeName || ''}) status updated to ${status}.`,
-    ipAddress: req.ip || '127.0.0.1',
-    deviceInfo: (req.headers['user-agent'] as string) || 'Admin Console'
-  });
+  try {
+    await auditService.recordPstpAudit({
+      orderId: id,
+      actor: reviewedBy,
+      actorRole: 'admin',
+      action: `VENDOR_APPLICATION_${status}`,
+      details: `Application ${id} (${updated.storeName || ''}) status updated to ${status}.`,
+      ipAddress: req.ip || '127.0.0.1',
+      deviceInfo: (req.headers['user-agent'] as string) || 'Admin Console'
+    });
+  } catch (error) {
+    console.error('[PSTP audit] vendor review audit failed', error);
+    res.status(503).json({ success: false, error: 'AUDIT_STORAGE_UNAVAILABLE', mutationApplied: true });
+    return;
+  }
 
   res.json({ success: true, application: updated });
 });
