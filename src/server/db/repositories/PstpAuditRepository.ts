@@ -35,59 +35,13 @@ function mapAuditRow(row: any): PstpAuditLogEntity {
 
 /** Neon-backed append-only PSTP audit repository. No local-file fallback is permitted. */
 export class PstpAuditRepository {
-  private schemaPromise: Promise<void> | null = null;
-
-  constructor(
-    private readonly sqlProvider: SqlProvider = getNeonSql,
-    private readonly enabledProvider: EnabledProvider = neonDatabaseEnabled
-  ) {}
-
-  private async ensureSchema(): Promise<void> {
+  /**
+   * Runtime application credentials must never own or mutate the audit schema.
+   * Apply scripts/neon-pstp-audit-schema.sql through a migration/admin connection.
+   * The app role needs only SELECT and INSERT on public.pstp_audit_logs.
+   */
+  private async assertStorageEnabled(): Promise<void> {
     if (!this.enabledProvider()) throw new Error('PSTP_AUDIT_STORAGE_UNAVAILABLE');
-    if (!this.schemaPromise) {
-      this.schemaPromise = (async () => {
-        const sql = this.sqlProvider();
-        await sql`CREATE TABLE IF NOT EXISTS public.pstp_audit_logs (
-          id text PRIMARY KEY, event_id text, order_id text, payment_id text,
-          actor text NOT NULL, actor_id text, actor_role text NOT NULL, action text NOT NULL,
-          resource_type text, resource_id text, correlation_id text, result text,
-          details text NOT NULL, ip_address text NOT NULL, device_info text NOT NULL,
-          event_timestamp timestamptz NOT NULL, metadata jsonb, previous_state_hash text,
-          new_state_hash text, created_at timestamptz NOT NULL DEFAULT now()
-        )`;
-        await sql`CREATE UNIQUE INDEX IF NOT EXISTS pstp_audit_logs_event_id_uq
-          ON public.pstp_audit_logs (event_id) WHERE event_id IS NOT NULL`;
-        await sql`CREATE INDEX IF NOT EXISTS pstp_audit_logs_timestamp_idx
-          ON public.pstp_audit_logs (event_timestamp DESC, id DESC)`;
-        await sql`CREATE INDEX IF NOT EXISTS pstp_audit_logs_order_idx
-          ON public.pstp_audit_logs (order_id, event_timestamp DESC) WHERE order_id IS NOT NULL`;
-        await sql`CREATE INDEX IF NOT EXISTS pstp_audit_logs_payment_idx
-          ON public.pstp_audit_logs (payment_id, event_timestamp DESC) WHERE payment_id IS NOT NULL`;
-        await sql`CREATE OR REPLACE FUNCTION public.reject_pstp_audit_mutation()
-          RETURNS trigger LANGUAGE plpgsql AS $$
-          BEGIN RAISE EXCEPTION 'PSTP_AUDIT_LOGS_ARE_APPEND_ONLY'; END;
-          $$`;
-        await sql`DO $pstp$
-          BEGIN
-            PERFORM pg_advisory_xact_lock(81427351);
-            IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'pstp_audit_logs_append_only'
-              AND tgrelid = 'public.pstp_audit_logs'::regclass) THEN
-              CREATE TRIGGER pstp_audit_logs_append_only
-              BEFORE UPDATE OR DELETE ON public.pstp_audit_logs
-              FOR EACH ROW EXECUTE FUNCTION public.reject_pstp_audit_mutation();
-            END IF;
-            IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'pstp_audit_logs_no_truncate'
-              AND tgrelid = 'public.pstp_audit_logs'::regclass) THEN
-              CREATE TRIGGER pstp_audit_logs_no_truncate
-              BEFORE TRUNCATE ON public.pstp_audit_logs
-              FOR EACH STATEMENT EXECUTE FUNCTION public.reject_pstp_audit_mutation();
-            END IF;
-          END;
-          $pstp$`;
-      })();
-    }
-    try { await this.schemaPromise; }
-    catch (error) { this.schemaPromise = null; throw error; }
   }
 
   public async appendLog(entry: Omit<PstpAuditLogEntity, 'id' | 'timestamp' | 'ipAddress' | 'deviceInfo'> & Partial<Pick<PstpAuditLogEntity, 'ipAddress' | 'deviceInfo'>> & { id?: string; timestamp?: string }): Promise<PstpAuditLogEntity> {
