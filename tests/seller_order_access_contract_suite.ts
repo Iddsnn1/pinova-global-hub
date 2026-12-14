@@ -85,7 +85,19 @@ const mixedOrder = {
   pstpStatus: 'Shipped',
   createdAt: '2026-12-12T00:00:00.000Z',
   updatedAt: '2026-12-12T00:00:00.000Z',
-  timeline: [],
+  timeline: [{ status: 'Shipped', timestamp: '2026-12-12T01:00:00.000Z', actor: 'sellerB', actorRole: 'seller', note: 'private seller B event' }],
+  piPaymentId: 'payment-secret',
+  piTxid: 'transaction-secret',
+  shippingAddress: { fullName: 'Buyer Name', street: 'Private Street', city: 'Kano', country: 'Nigeria', postalCode: '00000', phone: '+234000000000' },
+  trackingNumber: 'GLOBAL-TRACKING',
+  carrier: 'DHL',
+  disputeReason: 'private dispute details',
+  serverVerified: true,
+  securityFlag: true,
+  digitalDeliveries: [
+    { productId: 'a-1', codeOrUrl: 'seller-a-secret', title: 'A delivery' },
+    { productId: 'b-1', codeOrUrl: 'seller-b-secret', title: 'B delivery' }
+  ]
 } as any;
 
 const sellerAView = getSellerScopedOrderView(mixedOrder, '@SellerA');
@@ -101,6 +113,20 @@ assert(
 assert(
   sellerAView?.discountPi === 0 && sellerAView?.shippingPi === 0 && sellerAView?.promoCode === undefined,
   'Seller-scoped projection removes checkout-wide discount, shipping, and promotion metadata'
+);
+assert(
+  !('piPaymentId' in (sellerAView || {})) && !('piTxid' in (sellerAView || {})) &&
+  !('shippingAddress' in (sellerAView || {})) && !('disputeReason' in (sellerAView || {})) &&
+  !('securityFlag' in (sellerAView || {})) && !('serverVerified' in (sellerAView || {})),
+  'Seller projection redacts payment identifiers, buyer PII, dispute details, and security flags'
+);
+assert(
+  sellerAView?.digitalDeliveries?.length === 1 && sellerAView.digitalDeliveries[0].codeOrUrl === 'seller-a-secret',
+  'Seller projection exposes only digital delivery credentials for its own product IDs'
+);
+assert(
+  sellerAView?.timeline.length === 0 && !('trackingNumber' in (sellerAView || {})) && !('carrier' in (sellerAView || {})),
+  'Global timeline and shared tracking metadata are not exposed to an individual seller'
 );
 assert(
   getSellerScopedOrderView(mixedOrder, 'SellerC') === null,
