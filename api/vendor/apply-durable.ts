@@ -91,7 +91,7 @@ return {
   id: existing?.id || `VAPP-${(submittedCountryCode || 'GL').slice(0, 2)}-${Date.now().toString().slice(-8)}`,
   pioneerUsername: effectiveUsername,
   // Persist only the identity returned by the authenticated server session.
-  pioneerUid: user.piUid || user.id,
+  pioneerUid: user.piUid || undefined,
   storeName,
   sellerType: ['individual', 'business'].includes(cleanText(body.sellerType, 32))
     ? cleanText(body.sellerType, 32)
@@ -138,9 +138,9 @@ export default async function handler(req: any, res: any) {
       return res.status(403).json({ success: false, error: 'VENDOR_IDENTITY_MISMATCH' });
     }
 
-    const storeName = String(body.storeName || '').trim();
-    const contactEmail = String(body.contactEmail || '').trim();
-    const country = String(body.country || '').trim();
+    const storeName = String(body.storeName || '').trim().slice(0, 160);
+    const contactEmail = String(body.contactEmail || '').trim().slice(0, 254);
+    const country = String(body.country || '').trim().slice(0, 120);
     const categoriesToSell = Array.isArray(body.categoriesToSell)
       ? body.categoriesToSell.map((value: any) => String(value || '').trim()).filter(Boolean)
       : [];
@@ -148,8 +148,8 @@ export default async function handler(req: any, res: any) {
     // marketplace goods and historically defaulted to the physical category.
     if (!categoriesToSell.length) categoriesToSell.push('physical');
     const policies = body.policies && typeof body.policies === 'object' ? body.policies : {};
-    const returnRefundPolicy = String(policies.returnRefundPolicy || body.returnPolicy || '').trim();
-    const deliveryShippingPolicy = String(policies.deliveryShippingPolicy || body.deliveryTerms || '').trim();
+    const returnRefundPolicy = String(policies.returnRefundPolicy || body.returnPolicy || '').trim().slice(0, 2000);
+    const deliveryShippingPolicy = String(policies.deliveryShippingPolicy || body.deliveryTerms || '').trim().slice(0, 2000);
     const pstpAgreementAccepted = body.pstpAgreementAccepted === true || body.agreedTerms === true;
     const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail);
 
