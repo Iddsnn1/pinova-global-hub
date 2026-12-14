@@ -75,6 +75,12 @@ export class PstpAuditRepository {
               BEFORE UPDATE OR DELETE ON public.pstp_audit_logs
               FOR EACH ROW EXECUTE FUNCTION public.reject_pstp_audit_mutation();
             END IF;
+            IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'pstp_audit_logs_no_truncate'
+              AND tgrelid = 'public.pstp_audit_logs'::regclass) THEN
+              CREATE TRIGGER pstp_audit_logs_no_truncate
+              BEFORE TRUNCATE ON public.pstp_audit_logs
+              FOR EACH STATEMENT EXECUTE FUNCTION public.reject_pstp_audit_mutation();
+            END IF;
           END;
           $$`;
       })();
