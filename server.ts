@@ -676,7 +676,6 @@ app.post(['/api/pstp/audit-logs', '/api/v1/pstp/audit-logs'], authenticate, asyn
     return;
   }
 
-  const { orderId, paymentId, action, details, ipAddress, deviceInfo } = req.body;
   const actor = auth.user?.username || req.authenticatedUser?.username;
   const actorRole = auth.user?.roles?.[0] || req.authenticatedUser?.roles?.[0] || 'PLATFORM_ADMIN';
   if (!actor) {
@@ -684,15 +683,28 @@ app.post(['/api/pstp/audit-logs', '/api/v1/pstp/audit-logs'], authenticate, asyn
     return;
   }
 
+  // Treat audit payload values as untrusted annotations, never as identity or
+  // request provenance. Actor/role come from the verified session; IP and
+  // device are derived exclusively from the server-observed request.
+  const cleanAuditText = (value: unknown, maxLength: number): string | undefined => {
+    if (typeof value !== 'string') return undefined;
+    const normalized = value.replace(/[\\u0000-\\u001f\\u007f]/g, ' ').trim();
+    return normalized ? normalized.slice(0, maxLength) : undefined;
+  };
+  const orderId = cleanAuditText(req.body?.orderId, 128);
+  const paymentId = cleanAuditText(req.body?.paymentId, 128);
+  const action = cleanAuditText(req.body?.action, 96) || 'AUDIT_EVENT';
+  const details = cleanAuditText(req.body?.details, 2000) || 'PSTP Security Audit Log Entry';
+
   const newLog = auditService.recordPstpAudit({
     orderId,
     paymentId,
     actor,
     actorRole,
-    action: action || 'AUDIT_EVENT',
-    details: details || 'PSTP Security Audit Log Entry',
-    ipAddress: ipAddress || req.ip || '127.0.0.1',
-    deviceInfo: deviceInfo || (req.headers['user-agent'] as string) || 'Server Verified Session'
+    action,
+    details,
+    ipAddress: cleanAuditText(req.ip, 128) || 'server',
+    deviceInfo: cleanAuditText(req.headers['user-agent'], 256) || 'Server Verified Session'
   });
   res.json({ success: true, log: newLog });
 });
