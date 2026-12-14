@@ -1049,7 +1049,16 @@ function getVendorDocumentEncryptionKey(): Buffer | null {
  * whose metadata is bound to the authenticated Pioneer. A URL prefix alone is
  * never proof that a document was uploaded or belongs to the applicant.
  */
-export async function verifyVendorDocumentReference(reference: string, username: string): Promise<boolean> {
+function normalizeVendorDocumentType(value: unknown): string {
+  const type = String(value || '').trim().toLowerCase();
+  if (type === 'business_cert' || type === 'business_registration') return 'business_registration';
+  if (type === 'utility_bill' || type === 'address_proof') return 'address_proof';
+  if (type === 'tax_cert') return 'tax_cert';
+  if (type === 'store_license') return 'store_license';
+  return 'identity_proof';
+}
+
+export async function verifyVendorDocumentReference(reference: string, username: string, expectedDocumentType?: string): Promise<boolean> {
   const match = /^private:\/\/vendor-documents\/([a-f0-9]{32})$/i.exec(String(reference || '').trim());
   const owner = String(username || '').trim().toLowerCase();
   const encryptionKey = getVendorDocumentEncryptionKey();
@@ -1063,6 +1072,7 @@ export async function verifyVendorDocumentReference(reference: string, username:
     ]);
     if (!metadataObject || !encryptedObject) return false;
     const metadata = JSON.parse(Buffer.from(metadataObject.body).toString('utf8'));
+    if (expectedDocumentType && normalizeVendorDocumentType(metadata.documentType) !== normalizeVendorDocumentType(expectedDocumentType)) return false;
     return verifyVendorDocumentIntegrity({
       id,
       owner,
@@ -1963,7 +1973,7 @@ app.post(['/api/vendor/apply', '/api/v1/vendor/apply'], authenticate, requireAut
     }
 
     // Every submitted reference must resolve to a stored, intact document owned by this authenticated Pioneer.
-    const verifiedReferences = await Promise.all(documentReferences.map((ref: string) => verifyVendorDocumentReference(ref, effectiveUsername)));
+    const verifiedReferences = await Promise.all(documentReferences.map((ref: string, index: number) => verifyVendorDocumentReference(ref, effectiveUsername, rawSubmittedDocs[index]?.type || rawSubmittedDocs[index]?.docType)));
     if (verifiedReferences.some((verified: boolean) => !verified)) {
       return res.status(403).json({ success: false, error: 'KYC_DOCUMENT_OWNERSHIP_OR_INTEGRITY_FAILED', message: 'One or more verification documents are missing, altered, or do not belong to the authenticated Pioneer.' });
     }
@@ -2116,7 +2126,7 @@ app.post(['/api/admin/vendor-application/:id/review', '/api/v1/admin/vendor-appl
       res.status(409).json({ success: false, error: 'KYC_DOCUMENTS_REQUIRED_FOR_APPROVAL' });
       return;
     }
-    const verified = await Promise.all(references.map((document: any) => verifyVendorDocumentReference(String(document?.fileUrl || ''), String(existing.pioneerUsername || ''))));
+    const verified = await Promise.all(references.map((document: any) => verifyVendorDocumentReference(String(document?.fileUrl || ''), String(existing.pioneerUsername || ''), String(document?.docType || ''))));
     if (verified.some((valid: boolean) => !valid)) {
       res.status(409).json({ success: false, error: 'KYC_DOCUMENT_INTEGRITY_CHECK_FAILED' });
       return;
