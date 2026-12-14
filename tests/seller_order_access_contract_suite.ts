@@ -87,7 +87,7 @@ const mixedOrder = {
   items: [
     { product: { id: 'a-1', sellerId: '@SellerA', pricePi: 10, discountPercent: 10 }, quantity: 2 },
     { product: { id: 'b-1', sellerId: 'SellerB', pricePi: 100 }, quantity: 3 },
-    { product: { id: 'a-2', sellerId: 'sellera', pricePi: 5 }, quantity: 1, customDetails: { variant: { priceDeltaPi: 2 } } },
+    { product: { id: 'a-2', sellerId: 'sellera', pricePi: 5, variants: [{ id: 'canonical-v1', priceDeltaPi: 2 }] }, quantity: 1, selectedVariant: 'canonical-v1', customDetails: { variant: { id: 'canonical-v1', priceDeltaPi: 999 } } },
   ],
   subtotalPi: 320,
   discountPi: 15,
@@ -122,6 +122,19 @@ assert(
 assert(
   sellerAView?.subtotalPi === 25 && sellerAView?.totalPi === 25,
   'Seller-scoped projection recalculates subtotal and total from own discounted/variant-priced items'
+);
+const forgedVariantOrder = {
+  ...mixedOrder,
+  items: [{
+    product: { id: 'a-forged', sellerId: 'SellerA', pricePi: 10, variants: [] },
+    quantity: 1,
+    customDetails: { variant: { id: 'forged', priceDeltaPi: 9999 } }
+  }]
+} as any;
+const forgedVariantView = getSellerScopedOrderView(forgedVariantOrder, 'SellerA');
+assert(
+  forgedVariantView?.subtotalPi === 10,
+  'Seller subtotal ignores buyer-supplied variant price deltas without a canonical product variant'
 );
 assert(
   sellerAView?.discountPi === 0 && sellerAView?.shippingPi === 0 && sellerAView?.promoCode === undefined,
