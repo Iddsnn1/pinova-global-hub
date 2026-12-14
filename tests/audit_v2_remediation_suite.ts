@@ -160,6 +160,7 @@ async function runTestSuite() {
   assert(!serverSource.includes("const { orderId, paymentId, action, details, ipAddress, deviceInfo } = req.body;"), 'Scenario 1.26c: PSTP audit ingestion does not trust client-supplied IP/device provenance');
   assert(auditRepositorySource.includes("from '../NeonDatabase'") && !auditRepositorySource.includes("from '../StorageEngine'"), 'Scenario 1.29: PSTP audit repository uses Neon rather than ephemeral local files');
   assert(auditRepositorySource.includes('BEFORE UPDATE OR DELETE') && auditRepositorySource.includes('BEFORE TRUNCATE'), 'Scenario 1.30: PSTP audit records reject update, delete, and truncate operations');
+  assert(!auditRepositorySource.includes('CREATE TABLE') && !auditRepositorySource.includes('CREATE TRIGGER') && auditRepositorySource.includes('Apply scripts/neon-pstp-audit-schema.sql'), 'Scenario 1.30a: Runtime audit repository never creates or mutates database schema');
   assert(serverSource.includes("if (!isAdmin) {") && serverSource.includes("A verified user identity is required to view disputes."), 'Scenario 1.27: PSTP dispute lists are party-scoped in every environment');
   assert(serverSource.includes("if (!isAdmin && !isParty)"), 'Scenario 1.28: Individual PSTP disputes are party/admin-only in every environment');
 
@@ -309,7 +310,7 @@ async function runTestSuite() {
   assert(integrityLog.metadata?.source === 'regression-test' && integrityLog.previousStateHash === 'previous-hash' && integrityLog.newStateHash === 'new-hash', 'Scenario 2.9: Audit metadata and state hashes survive repository persistence');
   const auditPage = await pstpAuditRepo.getPage(10, 0);
   assert(auditPage.length === 3 && await pstpAuditRepo.count() === 3, 'Scenario 2.14: Neon repository supports ordered pagination and durable record counts');
-  assert(fakeAuditQueries.some((query) => query.includes('CREATE TRIGGER pstp_audit_logs_no_truncate')), 'Scenario 2.15: Repository installs a database-level truncate guard');
+  assert(fakeAuditQueries.every((query) => !/^\\s*(CREATE|ALTER|DROP|GRANT|REVOKE)\\b/i.test(query)), 'Scenario 2.15: Runtime audit repository issues no schema or privilege DDL; it uses application-level DML only');
   let duplicateAuditRejected = false;
   try {
     await pstpAuditRepo.appendLog({ eventId: 'evt-integrity-test', actor: 'admin_bob', actorRole: 'PLATFORM_ADMIN', action: 'DUPLICATE', details: 'Duplicate event ID must fail' });
