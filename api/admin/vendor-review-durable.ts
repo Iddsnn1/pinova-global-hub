@@ -15,7 +15,7 @@ export default async function handler(req: any, res: any) {
   if (status === 'APPROVED') {
     const documents = Array.isArray(existing.documents) ? existing.documents : [];
     if (!documents.length) return res.status(409).json({ success: false, error: 'KYC_DOCUMENTS_REQUIRED_FOR_APPROVAL' });
-    const verified = await Promise.all(documents.map((document: any) => verifyVendorDocumentReference(String(document?.fileUrl || ''), String(existing.pioneerUsername || ''))));
+    const verified = await Promise.all(documents.map((document: any) => verifyVendorDocumentReference(String(document?.fileUrl || ''), String(existing.pioneerUsername || ''), String(document?.type || document?.docType || ''))));
     if (verified.some((valid: boolean) => !valid)) return res.status(409).json({ success: false, error: 'KYC_DOCUMENT_INTEGRITY_CHECK_FAILED' });
   }
   const safeAdminNotes = typeof body.adminNotes === 'string' ? body.adminNotes.trim().slice(0, 2000) : undefined;
