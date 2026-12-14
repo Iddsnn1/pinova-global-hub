@@ -62,6 +62,14 @@ assert(result.verificationStatus === 'Pending Verification', 'client cannot forg
 assert(result.sellerStatus === 'Probation', 'client cannot activate seller status');
 assert(result.pioneerUsername === 'seller_one', 'authenticated username is authoritative');
 assert(result.pioneerUid === 'verified-pi-uid', 'verified Pi UID is authoritative');
+const withoutPiUid = buildDurableVendorApplicationRecord({
+  existing: null, body: {}, user: { username: 'seller_two', id: 'internal-only-id' },
+  effectiveUsername: 'seller_two', documents: [], categoriesToSell: [],
+  storeName: 'Store', contactEmail: 'two@example.com', country: 'Nigeria',
+  returnRefundPolicy: 'Returns accepted', deliveryShippingPolicy: 'Ships in 2 days',
+  pstpAgreementAccepted: true, now
+});
+assert(withoutPiUid.pioneerUid === undefined, 'internal user ID is never misrepresented as a Pi UID');
 assert(!('role' in result) && !('roles' in result) && !('isAuthorizedAdmin' in result), 'privilege fields are not copied from request');
 assert(!('merchantId' in result), 'unknown top-level fields are discarded');
 assert(result.id === 'VAPP-OLD' && result.createdAt === '2026-01-01T00:00:00.000Z', 'server-owned existing identity and creation timestamp are preserved');
