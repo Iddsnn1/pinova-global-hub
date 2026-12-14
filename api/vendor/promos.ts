@@ -62,7 +62,7 @@ export default async function handler(req:any,res:any) {
       usageCount: 0, active: true, createdAt: new Date().toISOString()
     };
     const saved = await saveDurableVendorApplication({...app,promos:[...existingPromos,promo],updatedAt:new Date().toISOString()});
-    pstpAuditRepo.appendLog({
+    await pstpAuditRepo.appendLog({
       orderId:saved.id, actor:username, actorRole:'seller',
       action:'MERCHANT_PROMO_CREATED',
       details:`Promotion ${code} created at ${discountPercent}% with minimum ${minPurchasePi} Pi.`,
