@@ -55,7 +55,7 @@ export default async function handler(req: any, res: any) {
       const next = await updateDurableProductAvailability(productId, stock > 0 ? 'in_stock' : 'out_of_stock', stock);
       if (next) updated.push(next); else errors.push(`Row ${i + 1}: inventory update failed.`);
     }
-    try { pstpAuditRepo.appendLog({ actor: user.username, actorRole: 'merchant', action: 'MERCHANT_BULK_INVENTORY_UPDATE', details: JSON.stringify({ resourceType: 'merchant_catalog', resourceId: user.username, updatedCount: updated.length, errorCount: errors.length }) }); } catch {}
+    try { await pstpAuditRepo.appendLog({ actor: user.username, actorRole: 'merchant', action: 'MERCHANT_BULK_INVENTORY_UPDATE', details: JSON.stringify({ resourceType: 'merchant_catalog', resourceId: user.username, updatedCount: updated.length, errorCount: errors.length }) }); } catch (error) { console.error('[bulk-inventory] audit persistence failed', error); return res.status(503).json({ ok: false, error: 'AUDIT_PERSISTENCE_FAILED', mutationApplied: true }); }
     return res.status(201).json({ ok: true, importedCount: updated.length, errorCount: errors.length, errors, products: updated });
   }
   const titleIndex = headers.indexOf('title');
@@ -90,12 +90,12 @@ export default async function handler(req: any, res: any) {
     imported.push(await saveDurableProduct(product as any));
   }
   try {
-    pstpAuditRepo.appendLog({
+    await pstpAuditRepo.appendLog({
       actor: user.username,
       actorRole: 'merchant',
       action: 'MERCHANT_BULK_PRODUCT_IMPORT',
       details: JSON.stringify({ resourceType: 'merchant_catalog', resourceId: user.username, importedCount: imported.length, errorCount: errors.length })
     });
-  } catch {}
+  } catch (error) { console.error('[bulk-products] audit persistence failed', error); return res.status(503).json({ ok: false, error: 'AUDIT_PERSISTENCE_FAILED', mutationApplied: true }); }
   return res.status(201).json({ ok: true, importedCount: imported.length, errorCount: errors.length, errors, products: imported });
 }
