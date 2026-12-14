@@ -80,13 +80,28 @@ export function getSellerScopedOrderView(order: Order, sellerUsername: unknown):
     return sum + (Number.isFinite(unitPrice) ? unitPrice : 0) * Math.max(0, Number(item.quantity) || 0);
   }, 0);
   const sellerTotalPi = Number(sellerSubtotal.toFixed(12));
+  // Never spread the checkout-wide order: it contains other sellers' data,
+  // buyer PII, payment identifiers, digital delivery secrets, and global audit data.
+  const sellerProductIds = new Set(
+    sellerItems.map((item) => String(item.product?.id || '')).filter(Boolean)
+  );
+  const sellerDeliveries = (Array.isArray(order.digitalDeliveries) ? order.digitalDeliveries : [])
+    .filter((delivery) => sellerProductIds.has(String(delivery.productId || '')));
   return {
-    ...order,
+    id: order.id,
+    buyerUsername: order.buyerUsername,
     items: sellerItems,
     subtotalPi: sellerTotalPi,
     discountPi: 0,
     shippingPi: 0,
-    promoCode: undefined,
-    totalPi: sellerTotalPi
-  };
+    totalPi: sellerTotalPi,
+    escrowStatus: order.escrowStatus,
+    pstpStatus: order.pstpStatus,
+    createdAt: order.createdAt,
+    updatedAt: order.updatedAt,
+    // Delivery credentials are scoped to this seller's product IDs only.
+    ...(sellerDeliveries.length ? { digitalDeliveries: sellerDeliveries } : {}),
+    // A global timeline cannot safely be attributed to one seller.
+    timeline: []
+  } as Order;
 }
