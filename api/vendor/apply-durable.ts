@@ -72,7 +72,7 @@ const safeDocuments = documents.map((document: any, index: number) => {
     ? 'store_license'
     : 'identity_proof';
   const rawFileName = cleanText(document?.name || document?.fileName, 160)
-    .replaceAll('/', '_').replaceAll('\\\\', '_').replace(/[\\u0000-\\u001f]/g, '_');
+    .replaceAll('/', '_').replaceAll(String.fromCharCode(92), '_').replace(/[\x00-\x1f]/g, '_');
   return {
     id: `doc_${now.replace(/[^0-9]/g, '')}_${index}`,
     docType,
