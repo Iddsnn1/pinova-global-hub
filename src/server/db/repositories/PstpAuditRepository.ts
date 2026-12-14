@@ -123,7 +123,13 @@ export class PstpAuditRepository {
     return (rows as any[]).map(mapAuditRow);
   }
 
-  public async getAll(): Promise<PstpAuditLogEntity[]> { return this.getPage(100, 0); }
+  public async getAll(): Promise<PstpAuditLogEntity[]> {
+    await this.ensureSchema();
+    const sql = this.sqlProvider();
+    const rows = await sql`SELECT * FROM public.pstp_audit_logs
+      ORDER BY event_timestamp DESC, id DESC`;
+    return (rows as any[]).map(mapAuditRow);
+  }
 
   public async findByOrderId(orderId: string): Promise<PstpAuditLogEntity[]> {
     await this.ensureSchema();
