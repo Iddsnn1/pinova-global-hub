@@ -286,6 +286,11 @@ async function runTestSuite() {
   assert(auditLog.actor === 'admin_bob', 'Scenario 2.7: Audit actor matches authenticated admin');
   assert(auditLog.ipAddress === 'not-captured' && auditLog.deviceInfo === 'not-captured', 'Scenario 2.7a: Missing request provenance is not fabricated as loopback or Pi server metadata');
   assert((auditLog.metadata?.nested as any)?.apiKey === '[REDACTED]' && (auditLog.metadata?.nested as any)?.safe === 'visible' && (auditLog.metadata?.list as any)?.[0]?.password === '[REDACTED]', 'Scenario 2.7b: Nested audit credentials are recursively redacted');
+  const auditWithoutMetadata = await auditService.recordPstpAudit({
+    actor: 'admin_bob', actorRole: 'admin', action: 'AUDIT_WITHOUT_METADATA',
+    details: 'Audit events without optional metadata must persist safely'
+  });
+  assert(auditWithoutMetadata.action === 'AUDIT_WITHOUT_METADATA' && auditWithoutMetadata.metadata === undefined, 'Scenario 2.7c: Audit events without optional metadata persist without throwing');
   const integrityLog = await pstpAuditRepo.appendLog({
     eventId: 'evt-integrity-test',
     actor: 'admin_bob',
@@ -303,7 +308,7 @@ async function runTestSuite() {
   assert(integrityLog.eventId === 'evt-integrity-test' && integrityLog.correlationId === 'corr-integrity-test', 'Scenario 2.8: Audit event and correlation identifiers survive repository persistence');
   assert(integrityLog.metadata?.source === 'regression-test' && integrityLog.previousStateHash === 'previous-hash' && integrityLog.newStateHash === 'new-hash', 'Scenario 2.9: Audit metadata and state hashes survive repository persistence');
   const auditPage = await pstpAuditRepo.getPage(10, 0);
-  assert(auditPage.length === 2 && await pstpAuditRepo.count() === 2, 'Scenario 2.14: Neon repository supports ordered pagination and durable record counts');
+  assert(auditPage.length === 3 && await pstpAuditRepo.count() === 3, 'Scenario 2.14: Neon repository supports ordered pagination and durable record counts');
   assert(fakeAuditQueries.some((query) => query.includes('CREATE TRIGGER pstp_audit_logs_no_truncate')), 'Scenario 2.15: Repository installs a database-level truncate guard');
   let duplicateAuditRejected = false;
   try {
