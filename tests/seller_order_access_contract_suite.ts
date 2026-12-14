@@ -2,6 +2,7 @@ import {
   getSellerOwnedItems,
   getSellerScopedOrderView,
   isApprovedActiveMerchantForUser,
+  isSingleSellerOrder,
   normalizeSellerUsername,
 } from '../src/server/security/sellerOrderAccess';
 
@@ -65,6 +66,18 @@ assert(
 );
 assert(getSellerOwnedItems(mixedItems, '').length === 0, 'Missing seller identity returns no order items');
 assert(getSellerOwnedItems(undefined, sellerA).length === 0, 'Missing item collection returns no order items');
+assert(
+  isSingleSellerOrder({ items: [{ product: { sellerId: 'SellerA' } }, { product: { sellerId: '@sellera' } }] }),
+  'Order-level fulfillment is permitted when all items belong to the same seller'
+);
+assert(
+  !isSingleSellerOrder({ items: [{ product: { sellerId: 'SellerA' } }, { product: { sellerId: 'SellerB' } }] }),
+  'Mixed-seller orders are rejected for shared order-level fulfillment'
+);
+assert(
+  !isSingleSellerOrder({ items: [{ product: { sellerId: 'SellerA' } }, { product: {} }] }),
+  'Orders with missing seller identity fail closed for shared fulfillment'
+);
 
 
 
