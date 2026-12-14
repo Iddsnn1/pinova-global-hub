@@ -140,11 +140,12 @@ const integrityOwner = 'seller_alice';
 const integrityIv = crypto.randomBytes(12);
 const integrityPayload = Buffer.from('AUTHENTICATED_KYC_DOCUMENT_PAYLOAD');
 const integrityCipher = crypto.createCipheriv('aes-256-gcm', testKey, integrityIv);
-integrityCipher.setAAD(Buffer.from(`pinova-vendor-document:${integrityId}:${integrityOwner}`));
+integrityCipher.setAAD(Buffer.from(`pinova-vendor-document:${integrityId}:${integrityOwner}:national_id`));
 const integrityCiphertext = Buffer.concat([integrityCipher.update(integrityPayload), integrityCipher.final()]);
 const integrityMetadata = {
   id: integrityId,
-  integrityVersion: 2,
+  integrityVersion: 3,
+  documentType: 'national_id',
   owner: integrityOwner,
   iv: integrityIv.toString('hex'),
   authTag: integrityCipher.getAuthTag().toString('hex'),
@@ -161,6 +162,7 @@ const integrityInput = {
 
 assert(verifyVendorDocumentIntegrity(integrityInput), 'Valid encrypted document and owner metadata are accepted');
 assert(!verifyVendorDocumentIntegrity({ ...integrityInput, owner: 'seller_bob' }), 'Cross-owner KYC reference is rejected');
+assert(!verifyVendorDocumentIntegrity({ ...integrityInput, metadata: { ...integrityMetadata, documentType: 'business_cert' } }), 'Changing KYC document type without re-encrypting is rejected');
 assert(!verifyVendorDocumentIntegrity({ ...integrityInput, id: crypto.randomBytes(16).toString('hex') }), 'Mismatched document ID is rejected');
 
 const modifiedCiphertext = Buffer.from(integrityCiphertext);
@@ -181,7 +183,7 @@ assert(!verifyVendorDocumentIntegrity({
 }), 'Changing metadata owner without re-encrypting the document is rejected');
 assert(!verifyVendorDocumentIntegrity({
   ...integrityInput,
-  metadata: { ...integrityMetadata, integrityVersion: 1 }
+  metadata: { ...integrityMetadata, integrityVersion: 2 }
 }), 'Legacy unbound KYC metadata fails closed and requires re-upload');
 
 
