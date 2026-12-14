@@ -67,8 +67,9 @@ export class PstpAuditRepository {
           RETURNS trigger LANGUAGE plpgsql AS $$
           BEGIN RAISE EXCEPTION 'PSTP_AUDIT_LOGS_ARE_APPEND_ONLY'; END;
           $$`;
-        await sql`DO $$
+        await sql`DO $
           BEGIN
+            PERFORM pg_advisory_xact_lock(81427351);
             IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'pstp_audit_logs_append_only'
               AND tgrelid = 'public.pstp_audit_logs'::regclass) THEN
               CREATE TRIGGER pstp_audit_logs_append_only
