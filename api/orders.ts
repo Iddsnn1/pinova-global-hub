@@ -7,7 +7,7 @@ import { durableProductStorageEnabled, getDurableProduct } from '../dist/server.
 import type { Order, OrderItem, PstpOrderStatus } from '../src/types';
 import { isAllowedOrderTransition, isAllowedSellerTransition, expectedCarrierTransition } from '../src/modules/orders/lifecycle';
 import { getPiAuthoritativeTransactionId, matchesPiAmountAt12Decimals } from '../src/server/services/PiOrderPaymentContract';
-import { getSellerOwnedItems, getSellerScopedOrderView, isApprovedActiveMerchantForUser } from '../src/server/security/sellerOrderAccess';
+import { getSellerOwnedItems, getSellerScopedOrderView, isApprovedActiveMerchantForUser, isSingleSellerOrder } from '../src/server/security/sellerOrderAccess';
 
 function json(res: ServerResponse, status: number, body: unknown) {
   res.statusCode = status;
@@ -175,6 +175,10 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
         }
 
         const order = matchingOrders[0];
+        if (!isSingleSellerOrder(order)) {
+          results.push({ orderId: order.id, trackingNumber, status: 'ignored', reason: 'MIXED_SELLER_ORDER_REQUIRES_SPLIT_FULFILLMENT' });
+          continue;
+        }
         const expected = expectedCarrierTransition(order.pstpStatus);
 
         if (expected !== nextStatus) {
@@ -293,6 +297,9 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
 
       const order = await getDurableOrder(orderId);
       if (!order) return json(res, 404, { ok: false, error: 'ORDER_NOT_FOUND' });
+      if (!isSingleSellerOrder(order)) {
+        return json(res, 409, { ok: false, error: 'MIXED_SELLER_ORDER_REQUIRES_SPLIT_FULFILLMENT' });
+      }
       if (!order.trackingNumber || order.trackingNumber !== trackingNumber) {
         return json(res, 409, { ok: false, error: 'TRACKING_NUMBER_MISMATCH' });
       }
@@ -603,6 +610,13 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       const merchantUsername = normalizeUsername(merchant.pioneerUsername);
       if (!sellerOrderView(order, merchantUsername)) {
         return json(res, 403, { ok: false, error: 'SELLER_ORDER_OWNERSHIP_REQUIRED' });
+      }
+      if (!isSingleSellerOrder(order)) {
+        return json(res, 409, {
+          ok: false,
+          error: 'MIXED_SELLER_ORDER_REQUIRES_SPLIT_FULFILLMENT',
+          message: 'Shared order-level fulfillment is disabled for mixed-seller checkouts until per-seller shipment tracking is supported.'
+        });
       }
       if (order.serverVerified !== true) {
         return json(res, 409, { ok: false, error: 'ORDER_PAYMENT_NOT_SERVER_VERIFIED' });
