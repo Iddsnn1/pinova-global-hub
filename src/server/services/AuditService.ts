@@ -38,7 +38,7 @@ export class AuditService {
   /**
    * Helper for recording PSTP and Education audit entries
    */
-  public recordPstpAudit(params: {
+  public async recordPstpAudit(params: {
     orderId?: string;
     paymentId?: string;
     actor: string;
@@ -48,7 +48,7 @@ export class AuditService {
     ipAddress?: string;
     deviceInfo?: string;
     metadata?: Record<string, any>;
-  }): PstpAuditLogEntity {
+  }): Promise<PstpAuditLogEntity> {
     return this.recordEvent({
       orderId: params.orderId,
       paymentId: params.paymentId,
@@ -65,7 +65,7 @@ export class AuditService {
    * Authoritatively records an immutable audit event generated server-side.
    * Server derives actor role and actor identity strictly from verified credentials.
    */
-  public recordEvent(params: RecordAuditParams): PstpAuditLogEntity {
+  public async recordEvent(params: RecordAuditParams): PstpAuditLogEntity {
     const eventId = `EVT-AUDIT-${Date.now()}-${crypto.randomBytes(4).toString('hex')}`;
     const timestamp = new Date().toISOString();
 
@@ -125,7 +125,7 @@ export class AuditService {
    * Sanitized recording for client telemetry.
    * Client-supplied actorRole is ALWAYS overridden to 'CLIENT_TELEMETRY' to prevent spoofing.
    */
-  public recordClientTelemetry(
+  public async recordClientTelemetry(
     body: {
       action?: string;
       details?: string;
@@ -157,7 +157,7 @@ export class AuditService {
     });
   }
 
-  public getLogs(): PstpAuditLogEntity[] {
+  public getLogs(): Promise<PstpAuditLogEntity[]> {
     return this.auditRepo.getAll();
   }
 }
