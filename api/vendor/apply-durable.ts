@@ -216,7 +216,20 @@ export default async function handler(req: any, res: any) {
       deviceInfo: req.headers?.['user-agent'] || 'Pi Browser'
     });
 
-    return res.status(200).json({ success: true, message: 'Vendor application submitted for compliance review.', application: saved });
+    return res.status(200).json({
+      success: true,
+      message: 'Vendor application submitted for compliance review.',
+      application: {
+        id: saved.id,
+        pioneerUsername: saved.pioneerUsername,
+        storeName: saved.storeName,
+        status: saved.status,
+        verificationStatus: saved.verificationStatus,
+        sellerStatus: saved.sellerStatus,
+        createdAt: saved.createdAt,
+        updatedAt: saved.updatedAt
+      }
+    });
   } catch (error: any) {
     console.error('[durable-vendor-apply]', error);
     return res.status(500).json({ success: false, error: 'VENDOR_APPLY_EXCEPTION', message: error?.message || 'Vendor application failed.' });
