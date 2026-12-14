@@ -647,19 +647,21 @@ app.get(['/api/pstp/audit-logs', '/api/v1/pstp/audit-logs'], async (req, res) =>
     return;
   }
 
-  const allLogs = pstpAuditRepo.getAll();
-  const page = Math.max(1, parseInt(req.query.page as string || '1', 10));
-  const limit = Math.min(100, Math.max(1, parseInt(req.query.limit as string || '50', 10)));
+  const page = Math.max(1, Number.parseInt(String(req.query.page || '1'), 10) || 1);
+  const limit = Math.min(100, Math.max(1, Number.parseInt(String(req.query.limit || '50'), 10) || 50));
   const startIndex = (page - 1) * limit;
-  const paginatedLogs = allLogs.slice(startIndex, startIndex + limit);
+  const [paginatedLogs, total] = await Promise.all([
+    pstpAuditRepo.getPage(limit, startIndex),
+    pstpAuditRepo.count()
+  ]);
 
   res.json({
     success: true,
     count: paginatedLogs.length,
-    total: allLogs.length,
+    total,
     page,
     limit,
-    totalPages: Math.ceil(allLogs.length / limit),
+    totalPages: Math.ceil(total / limit),
     logs: paginatedLogs
   });
 });
@@ -696,7 +698,7 @@ app.post(['/api/pstp/audit-logs', '/api/v1/pstp/audit-logs'], authenticate, asyn
   const action = cleanAuditText(req.body?.action, 96) || 'AUDIT_EVENT';
   const details = cleanAuditText(req.body?.details, 2000) || 'PSTP Security Audit Log Entry';
 
-  const newLog = auditService.recordPstpAudit({
+  const newLog = await auditService.recordPstpAudit({
     orderId,
     paymentId,
     actor,
@@ -860,7 +862,7 @@ app.post(['/api/pstp/disputes', '/api/v1/pstp/disputes'], disputeRateLimiter, au
       ]
     });
 
-    auditService.recordPstpAudit({
+    await auditService.recordPstpAudit({
       orderId: newDispute.orderId,
       actor: disputeContext.buyerUsername,
       actorRole: 'buyer',
@@ -879,7 +881,7 @@ app.post(['/api/pstp/disputes', '/api/v1/pstp/disputes'], disputeRateLimiter, au
 });
 
 // Protected Dispute Comments (Restricted to Buyer, Seller, or Compliance Admin)
-app.post(['/api/pstp/disputes/:id/comment', '/api/v1/pstp/disputes/:id/comment'], disputeRateLimiter, authenticate, (req: AuthenticatedRequest, res) => {
+app.post(['/api/pstp/disputes/:id/comment', '/api/v1/pstp/disputes/:id/comment'], disputeRateLimiter, authenticate, async (req: AuthenticatedRequest, res) => {
   const { id } = req.params;
   const { text } = req.body;
   const dispute = pstpDisputeRepo.findById(id);
@@ -933,7 +935,7 @@ app.post(['/api/pstp/disputes/:id/comment', '/api/v1/pstp/disputes/:id/comment']
     text: text || ''
   });
 
-  auditService.recordPstpAudit({
+  await auditService.recordPstpAudit({
     orderId: dispute.orderId,
     actor: currentUser,
     actorRole: derivedRole,
@@ -947,7 +949,7 @@ app.post(['/api/pstp/disputes/:id/comment', '/api/v1/pstp/disputes/:id/comment']
 });
 
 // Protected Dispute Resolution (Restricted to Server-Verified Admins with State Machine Validation)
-app.post(['/api/pstp/disputes/:id/resolve', '/api/v1/pstp/disputes/:id/resolve'], disputeRateLimiter, authenticate, requirePermission('pstp.dispute.resolve'), (req: AuthenticatedRequest, res) => {
+app.post(['/api/pstp/disputes/:id/resolve', '/api/v1/pstp/disputes/:id/resolve'], disputeRateLimiter, authenticate, requirePermission('pstp.dispute.resolve'), async (req: AuthenticatedRequest, res) => {
   const { id } = req.params;
   const { decision, note, refundAmountPi } = req.body;
   const allowedDecisions = ['full_refund', 'partial_refund', 'release_seller', 'dismiss'] as const;
@@ -2052,7 +2054,7 @@ app.post(['/api/vendor/apply', '/api/v1/vendor/apply'], authenticate, requireAut
 
     await saveDurableVendorApplication(applicationRecord);
 
-    pstpAuditRepo.appendLog({
+    await pstpAuditRepo.appendLog({
       orderId: appId,
       actor: effectiveUsername,
       actorRole: 'seller',
