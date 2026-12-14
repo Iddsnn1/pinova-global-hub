@@ -82,8 +82,11 @@ export function getSellerScopedOrderView(order: Order, sellerUsername: unknown):
     const discountMultiplier = Number.isFinite(discountPercent) && discountPercent > 0
       ? Math.max(0, 1 - discountPercent / 100)
       : 1;
+    const canonicalVariant = Array.isArray(item.product?.variants)
+      ? item.product.variants.find((variant) => variant.id === item.selectedVariant)
+      : undefined;
     const unitPrice = (Number(item.product?.pricePi || 0) * discountMultiplier) +
-      Number(item.customDetails?.variant?.priceDeltaPi || 0);
+      Number(canonicalVariant?.priceDeltaPi || 0);
     return sum + (Number.isFinite(unitPrice) ? unitPrice : 0) * Math.max(0, Number(item.quantity) || 0);
   }, 0);
   const sellerTotalPi = Number(sellerSubtotal.toFixed(12));
