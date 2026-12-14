@@ -34,6 +34,96 @@ const pstpAuditRepo = {
   appendLog: (entry: any) => getServerModule().pstpAuditRepo.appendLog(entry)
 };
 
+export function buildDurableVendorApplicationRecord(input: {
+  existing: any;
+  body: any;
+  user: any;
+  effectiveUsername: string;
+  documents: any[];
+  categoriesToSell: string[];
+  storeName: string;
+  contactEmail: string;
+  country: string;
+  returnRefundPolicy: string;
+  deliveryShippingPolicy: string;
+  pstpAgreementAccepted: boolean;
+  now: string;
+}) {
+  const { existing, body, user, effectiveUsername, documents, categoriesToSell,
+    storeName, contactEmail, country, returnRefundPolicy, deliveryShippingPolicy,
+    pstpAgreementAccepted, now } = input;
+  const status = 'PENDING_REVIEW';
+// Explicitly project client-controlled fields. Never spread request body or
+// nested document/policy objects into the durable compliance record.
+const cleanText = (value: unknown, maxLength = 500): string =>
+  typeof value === 'string' ? value.trim().slice(0, maxLength) : '';
+const submittedCountryCode = cleanText(body.countryCode, 8).toUpperCase();
+const allowedCategories = new Set(['physical', 'digital', 'services']);
+const safeCategories = categoriesToSell.filter((value: string) => allowedCategories.has(value));
+const safeDocuments = documents.map((document: any, index: number) => {
+  const rawType = cleanText(document?.type || document?.docType, 40);
+  const docType = rawType === 'business_cert' || rawType === 'business_registration'
+    ? 'business_registration'
+    : rawType === 'utility_bill' || rawType === 'address_proof'
+    ? 'address_proof'
+    : rawType === 'tax_cert'
+    ? 'tax_cert'
+    : rawType === 'store_license'
+    ? 'store_license'
+    : 'identity_proof';
+  const rawFileName = cleanText(document?.name || document?.fileName, 160)
+    .replace(/[\\/\\\\\\x00-\\x1f]/g, '_');
+  return {
+    id: `doc_${now.replace(/[^0-9]/g, '')}_${index}`,
+    docType,
+    fileName: rawFileName || 'KYC_Verification_Document',
+    fileUrl: document.fileUrl,
+    uploadedAt: now,
+    documentNumber: cleanText(document?.documentNumber, 100) || undefined
+  };
+});
+const safePolicies = {
+  returnRefundPolicy,
+  deliveryShippingPolicy
+};
+return {
+  ...(existing || {}),
+  id: existing?.id || `VAPP-${(submittedCountryCode || 'GL').slice(0, 2)}-${Date.now().toString().slice(-8)}`,
+  pioneerUsername: effectiveUsername,
+  // Persist only the identity returned by the authenticated server session.
+  pioneerUid: user.piUid || user.id,
+  storeName,
+  sellerType: ['individual', 'business'].includes(cleanText(body.sellerType, 32))
+    ? cleanText(body.sellerType, 32)
+    : 'individual',
+  country,
+  countryCode: submittedCountryCode || 'GLOBAL',
+  stateRegion: cleanText(body.stateRegion, 120),
+  city: cleanText(body.city, 120),
+  contactEmail,
+  contactPhone: cleanText(body.contactPhone, 40),
+  contactTelegram: cleanText(body.contactTelegram, 120),
+  storeDescription: cleanText(body.storeDescription, 2000),
+  storeTagline: cleanText(body.storeTagline, 160),
+  logoUrl: cleanText(body.storeLogo || body.logoUrl, 2048),
+  bannerUrl: cleanText(body.storeBanner || body.bannerUrl, 2048),
+  storeLogo: cleanText(body.storeLogo || body.logoUrl, 2048),
+  storeBanner: cleanText(body.storeBanner || body.bannerUrl, 2048),
+  businessRegistrationNumber: cleanText(body.businessRegistrationNumber, 120),
+  taxId: cleanText(body.taxId, 120),
+  websiteUrl: cleanText(body.websiteUrl, 2048),
+  categoriesToSell: safeCategories.length ? safeCategories : ['physical'],
+  documents: safeDocuments,
+  policies: safePolicies,
+  pstpAgreementAccepted,
+  status,
+  verificationStatus: 'Pending Verification',
+  sellerStatus: 'Probation',
+  createdAt: existing?.createdAt || now,
+  updatedAt: now
+};
+}
+
 export default async function handler(req: any, res: any) {
   if (req.method !== 'POST') return res.status(405).json({ success: false, error: 'METHOD_NOT_ALLOWED' });
   if (!durableVendorStorageEnabled()) return res.status(503).json({ success: false, error: 'DURABLE_VENDOR_STORAGE_UNAVAILABLE', message: 'Merchant storage is not configured.' });
@@ -109,75 +199,11 @@ export default async function handler(req: any, res: any) {
     // privileged compliance review endpoint may transition a merchant to APPROVED.
     const status = 'PENDING_REVIEW';
     const now = new Date().toISOString();
-    // Explicitly project client-controlled fields. Never spread request body or
-    // nested document/policy objects into the durable compliance record.
-    const cleanText = (value: unknown, maxLength = 500): string =>
-      typeof value === 'string' ? value.trim().slice(0, maxLength) : '';
-    const submittedCountryCode = cleanText(body.countryCode, 8).toUpperCase();
-    const allowedCategories = new Set(['physical', 'digital', 'services']);
-    const safeCategories = categoriesToSell.filter((value: string) => allowedCategories.has(value));
-    const safeDocuments = documents.map((document: any, index: number) => {
-      const rawType = cleanText(document?.type || document?.docType, 40);
-      const docType = rawType === 'business_cert' || rawType === 'business_registration'
-        ? 'business_registration'
-        : rawType === 'utility_bill' || rawType === 'address_proof'
-        ? 'address_proof'
-        : rawType === 'tax_cert'
-        ? 'tax_cert'
-        : rawType === 'store_license'
-        ? 'store_license'
-        : 'identity_proof';
-      const rawFileName = cleanText(document?.name || document?.fileName, 160)
-        .replace(/[\\/\\\\\\x00-\\x1f]/g, '_');
-      return {
-        id: `doc_${now.replace(/[^0-9]/g, '')}_${index}`,
-        docType,
-        fileName: rawFileName || 'KYC_Verification_Document',
-        fileUrl: document.fileUrl,
-        uploadedAt: now,
-        documentNumber: cleanText(document?.documentNumber, 100) || undefined
-      };
+    const application = buildDurableVendorApplicationRecord({
+      existing, body, user, effectiveUsername, documents, categoriesToSell,
+      storeName, contactEmail, country, returnRefundPolicy, deliveryShippingPolicy,
+      pstpAgreementAccepted, now
     });
-    const safePolicies = {
-      returnRefundPolicy,
-      deliveryShippingPolicy
-    };
-    const application = {
-      ...(existing || {}),
-      id: existing?.id || `VAPP-${(submittedCountryCode || 'GL').slice(0, 2)}-${Date.now().toString().slice(-8)}`,
-      pioneerUsername: effectiveUsername,
-      // Persist only the identity returned by the authenticated server session.
-      pioneerUid: user.piUid || user.id,
-      storeName,
-      sellerType: ['individual', 'business'].includes(cleanText(body.sellerType, 32))
-        ? cleanText(body.sellerType, 32)
-        : 'individual',
-      country,
-      countryCode: submittedCountryCode || 'GLOBAL',
-      stateRegion: cleanText(body.stateRegion, 120),
-      city: cleanText(body.city, 120),
-      contactEmail,
-      contactPhone: cleanText(body.contactPhone, 40),
-      contactTelegram: cleanText(body.contactTelegram, 120),
-      storeDescription: cleanText(body.storeDescription, 2000),
-      storeTagline: cleanText(body.storeTagline, 160),
-      logoUrl: cleanText(body.storeLogo || body.logoUrl, 2048),
-      bannerUrl: cleanText(body.storeBanner || body.bannerUrl, 2048),
-      storeLogo: cleanText(body.storeLogo || body.logoUrl, 2048),
-      storeBanner: cleanText(body.storeBanner || body.bannerUrl, 2048),
-      businessRegistrationNumber: cleanText(body.businessRegistrationNumber, 120),
-      taxId: cleanText(body.taxId, 120),
-      websiteUrl: cleanText(body.websiteUrl, 2048),
-      categoriesToSell: safeCategories.length ? safeCategories : ['physical'],
-      documents: safeDocuments,
-      policies: safePolicies,
-      pstpAgreementAccepted,
-      status,
-      verificationStatus: 'Pending Verification',
-      sellerStatus: 'Probation',
-      createdAt: existing?.createdAt || now,
-      updatedAt: now
-    };
 
     const saved = await saveDurableVendorApplication(application);
     await pstpAuditRepo.appendLog({
