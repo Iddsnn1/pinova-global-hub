@@ -20,7 +20,7 @@ CREATE INDEX IF NOT EXISTS pstp_audit_logs_payment_idx
 CREATE OR REPLACE FUNCTION public.reject_pstp_audit_mutation()
 RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN RAISE EXCEPTION 'PSTP_AUDIT_LOGS_ARE_APPEND_ONLY'; END;
-$pstp$;
+$$;
 DO $pstp$
 BEGIN
   PERFORM pg_advisory_xact_lock(81427351);
@@ -35,4 +35,4 @@ BEGIN
     FOR EACH STATEMENT EXECUTE FUNCTION public.reject_pstp_audit_mutation();
   END IF;
 END;
-$$;
+$pstp$;
