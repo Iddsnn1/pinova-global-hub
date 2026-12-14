@@ -154,6 +154,9 @@ async function runTestSuite() {
   assert(!serverSource.includes("req.user?.username || req.body.sender || 'User'"), 'Scenario 1.21: PSTP dispute comments cannot trust client-supplied sender identity');
   assert(serverSource.includes("r === 'COMPLIANCE_ADMIN'") && serverSource.includes("normalizeSellerUsername(dispute.buyerUsername) === callerUsername") && serverSource.includes("normalizeSellerUsername(dispute.sellerUsername) === callerUsername"), 'Scenario 1.22: PSTP dispute comment authorization includes compliance admins and normalized party matching');
   assert(serverSource.includes("Administrative privileges are required to post PSTP audit events.") && serverSource.includes("if (!auth.authorized)"), 'Scenario 1.26: PSTP audit-log ingestion rejects authenticated non-admin users');
+  assert(serverSource.includes("ipAddress: cleanAuditText(req.ip, 128) || 'server'") && serverSource.includes("deviceInfo: cleanAuditText(req.headers['user-agent'], 256)"), 'Scenario 1.26a: PSTP audit provenance is derived from server-observed request metadata');
+  assert(serverSource.includes("cleanAuditText(req.body?.details, 2000)") && serverSource.includes("cleanAuditText(req.body?.action, 96)"), 'Scenario 1.26b: PSTP audit action/details are bounded and control-character sanitized');
+  assert(!serverSource.includes("const { orderId, paymentId, action, details, ipAddress, deviceInfo } = req.body;"), 'Scenario 1.26c: PSTP audit ingestion does not trust client-supplied IP/device provenance');
   assert(serverSource.includes("if (!isAdmin) {") && serverSource.includes("A verified user identity is required to view disputes."), 'Scenario 1.27: PSTP dispute lists are party-scoped in every environment');
   assert(serverSource.includes("if (!isAdmin && !isParty)"), 'Scenario 1.28: Individual PSTP disputes are party/admin-only in every environment');
 
