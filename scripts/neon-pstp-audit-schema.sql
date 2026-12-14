@@ -21,8 +21,9 @@ CREATE OR REPLACE FUNCTION public.reject_pstp_audit_mutation()
 RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN RAISE EXCEPTION 'PSTP_AUDIT_LOGS_ARE_APPEND_ONLY'; END;
 $$;
-DO $$
+DO $
 BEGIN
+  PERFORM pg_advisory_xact_lock(81427351);
   IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'pstp_audit_logs_append_only'
     AND tgrelid = 'public.pstp_audit_logs'::regclass) THEN
     CREATE TRIGGER pstp_audit_logs_append_only BEFORE UPDATE OR DELETE ON public.pstp_audit_logs
