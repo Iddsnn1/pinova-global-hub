@@ -249,7 +249,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
           throw error;
         }
 
-        pstpAuditRepo.appendLog({
+        await pstpAuditRepo.appendLog({
           orderId: order.id,
           paymentId: order.piPaymentId,
           actor: 'DHL',
@@ -353,7 +353,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
         throw error;
       }
 
-      pstpAuditRepo.appendLog({
+      await pstpAuditRepo.appendLog({
         orderId: order.id,
         paymentId: order.piPaymentId,
         actor: carrier,
@@ -425,7 +425,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
         if (updated?.isDeleted === true) deleted.push(order.id);
       }
 
-      pstpAuditRepo.appendLog({
+      await pstpAuditRepo.appendLog({
         orderId: 'ORDER_CLEANUP',
         paymentId: undefined,
         actor: user.username,
@@ -593,7 +593,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       const ledger = txid
         ? paymentLedgerRepo.recordCompletion(paymentId, txid, { orderId: order.id, buyerUsername: order.buyerUsername, amountPi: order.totalPi, piUserUid })
         : paymentLedgerRepo.recordApproval(paymentId, { orderId: order.id, buyerUsername: order.buyerUsername, amountPi: order.totalPi, piUserUid });
-      pstpAuditRepo.appendLog({ orderId: order.id, paymentId, actor: 'system', actorRole: 'system', action: 'PAYMENT_SERVER_VERIFIED', details: `Pi payment server-verified (${verification.source}); PSTP escrow protection activated.`, ipAddress: 'server', deviceInfo: 'PiNova PSTP Payment Verification Service' });
+      await pstpAuditRepo.appendLog({ orderId: order.id, paymentId, actor: 'system', actorRole: 'system', action: 'PAYMENT_SERVER_VERIFIED', details: `Pi payment server-verified (${verification.source}); PSTP escrow protection activated.`, ipAddress: 'server', deviceInfo: 'PiNova PSTP Payment Verification Service' });
       return json(res, 200, { ok: true, verified: true, escrowStatus: updated?.escrowStatus, pstpStatus: updated?.pstpStatus, order: updated, paymentLedger: ledger });
     }
 
@@ -682,7 +682,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
         throw error;
       }
 
-      pstpAuditRepo.appendLog({
+      await pstpAuditRepo.appendLog({
         orderId: order.id,
         paymentId: order.piPaymentId,
         actor: user.username,
@@ -770,7 +770,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
         throw error;
       }
 
-      pstpAuditRepo.appendLog({
+      await pstpAuditRepo.appendLog({
         orderId: order.id,
         paymentId: order.piPaymentId,
         actor: user.username,
