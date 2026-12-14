@@ -1,4 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'http';
+import { applyPiNovaCors } from '../src/server/security/cors';
 import { createHash, randomBytes, createHmac, timingSafeEqual } from 'crypto';
 import { authService, paymentLedgerRepo, pstpAuditRepo, verifyPiPaymentAuthoritative, durableOrderStorageEnabled, getDurableOrder, listDurableOrders, saveDurableOrder, createDurableOrderWithIdempotency, softDeleteDurableOrder, markDurableOrderPaymentVerified } from '../dist/server.cjs';
 import { listDurableVendorApplications } from '../dist/server.cjs';
@@ -6,6 +7,7 @@ import { durableProductStorageEnabled, getDurableProduct } from '../dist/server.
 import type { Order, OrderItem, PstpOrderStatus } from '../src/types';
 import { isAllowedOrderTransition, isAllowedSellerTransition, expectedCarrierTransition } from '../src/modules/orders/lifecycle';
 import { getPiAuthoritativeTransactionId, matchesPiAmountAt12Decimals } from '../src/server/services/PiOrderPaymentContract';
+import { getSellerOwnedItems, getSellerScopedOrderView, isApprovedActiveMerchantForUser, isSingleSellerOrder } from '../src/server/security/sellerOrderAccess';
 
 function json(res: ServerResponse, status: number, body: unknown) {
   res.statusCode = status;
@@ -59,65 +61,19 @@ function normalizeUsername(value: unknown): string {
 }
 
 
-function sellerOrderView(order: Order, username: string): Order | null {
-  const seller = normalizeUsername(username);
-  if (!seller) return null;
-  const sellerItems = (Array.isArray(order.items) ? order.items : []).filter(
-    (item) => normalizeUsername(item.product?.sellerId) === seller
-  );
-  if (!sellerItems.length) return null;
-
-  // A mixed-seller checkout is visible to each seller only as their own line items.
-  // Recalculate the seller subtotal so another merchant's catalog/value is not exposed.
-  const sellerSubtotal = sellerItems.reduce((sum, item) => {
-    const discountPercent = Number(item.product?.discountPercent || 0);
-    const discountMultiplier = Number.isFinite(discountPercent) && discountPercent > 0
-      ? Math.max(0, 1 - discountPercent / 100)
-      : 1;
-    const unitPrice = (Number(item.product?.pricePi || 0) * discountMultiplier) +
-      Number(item.customDetails?.variant?.priceDeltaPi || 0);
-    return sum + (Number.isFinite(unitPrice) ? unitPrice : 0) * Math.max(0, Number(item.quantity) || 0);
-  }, 0);
-  const sellerTotalPi = Number(sellerSubtotal.toFixed(12));
-  // Remove checkout-wide totals and promotion metadata: in a mixed-seller order
-  // those values can reveal another merchant's sales. Seller view exposes only
-  // this merchant's own item subtotal and item value.
-  return {
-    ...order,
-    items: sellerItems,
-    subtotalPi: sellerTotalPi,
-    discountPi: 0,
-    shippingPi: 0,
-    promoCode: undefined,
-    totalPi: sellerTotalPi
-  };
-}
+const sellerOrderView = getSellerScopedOrderView;
 
 async function getApprovedActiveMerchant(user: any): Promise<any | null> {
-  const usernames = new Set(
-    [user?.username].filter(Boolean).map((value: unknown) => normalizeUsername(value))
-  );
-  const uids = new Set(
-    [user?.piUid, user?.uid, user?.id].filter(Boolean).map((value: unknown) => String(value).trim()).filter(Boolean)
-  );
   const applications = await listDurableVendorApplications();
   return applications.find((application: any) =>
-    application?.status === 'APPROVED' &&
-    application?.verificationStatus === 'Verified' &&
-    application?.sellerStatus === 'Active' &&
-    application?.pstpAgreementAccepted === true &&
-    (
-      usernames.has(normalizeUsername(application?.pioneerUsername)) ||
-      (application?.pioneerUid && uids.has(String(application.pioneerUid).trim()))
-    )
+    isApprovedActiveMerchantForUser(application, user)
   ) || null;
 }
 
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type, Idempotency-Key');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, OPTIONS');
-  if (req.method === 'OPTIONS') return json(res, 204, {});
+  const corsAllowed = applyPiNovaCors(req, res, 'GET, POST, PATCH, OPTIONS');
+  if (req.method === 'OPTIONS') return json(res, corsAllowed ? 204 : 403, {});
+  if (!corsAllowed) return json(res, 403, { ok: false, error: 'CORS_ORIGIN_NOT_ALLOWED' });
 
   const url = new URL(req.url || '/', 'http://localhost');
   const path = url.pathname
@@ -219,6 +175,10 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
         }
 
         const order = matchingOrders[0];
+        if (!isSingleSellerOrder(order)) {
+          results.push({ orderId: order.id, trackingNumber, status: 'ignored', reason: 'MIXED_SELLER_ORDER_REQUIRES_SPLIT_FULFILLMENT' });
+          continue;
+        }
         const expected = expectedCarrierTransition(order.pstpStatus);
 
         if (expected !== nextStatus) {
@@ -289,7 +249,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
           throw error;
         }
 
-        pstpAuditRepo.appendLog({
+        await pstpAuditRepo.appendLog({
           orderId: order.id,
           paymentId: order.piPaymentId,
           actor: 'DHL',
@@ -337,6 +297,9 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
 
       const order = await getDurableOrder(orderId);
       if (!order) return json(res, 404, { ok: false, error: 'ORDER_NOT_FOUND' });
+      if (!isSingleSellerOrder(order)) {
+        return json(res, 409, { ok: false, error: 'MIXED_SELLER_ORDER_REQUIRES_SPLIT_FULFILLMENT' });
+      }
       if (!order.trackingNumber || order.trackingNumber !== trackingNumber) {
         return json(res, 409, { ok: false, error: 'TRACKING_NUMBER_MISMATCH' });
       }
@@ -390,7 +353,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
         throw error;
       }
 
-      pstpAuditRepo.appendLog({
+      await pstpAuditRepo.appendLog({
         orderId: order.id,
         paymentId: order.piPaymentId,
         actor: carrier,
@@ -462,7 +425,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
         if (updated?.isDeleted === true) deleted.push(order.id);
       }
 
-      pstpAuditRepo.appendLog({
+      await pstpAuditRepo.appendLog({
         orderId: 'ORDER_CLEANUP',
         paymentId: undefined,
         actor: user.username,
@@ -630,7 +593,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       const ledger = txid
         ? paymentLedgerRepo.recordCompletion(paymentId, txid, { orderId: order.id, buyerUsername: order.buyerUsername, amountPi: order.totalPi, piUserUid })
         : paymentLedgerRepo.recordApproval(paymentId, { orderId: order.id, buyerUsername: order.buyerUsername, amountPi: order.totalPi, piUserUid });
-      pstpAuditRepo.appendLog({ orderId: order.id, paymentId, actor: 'system', actorRole: 'system', action: 'PAYMENT_SERVER_VERIFIED', details: `Pi payment server-verified (${verification.source}); PSTP escrow protection activated.`, ipAddress: 'server', deviceInfo: 'PiNova PSTP Payment Verification Service' });
+      await pstpAuditRepo.appendLog({ orderId: order.id, paymentId, actor: 'system', actorRole: 'system', action: 'PAYMENT_SERVER_VERIFIED', details: `Pi payment server-verified (${verification.source}); PSTP escrow protection activated.`, ipAddress: 'server', deviceInfo: 'PiNova PSTP Payment Verification Service' });
       return json(res, 200, { ok: true, verified: true, escrowStatus: updated?.escrowStatus, pstpStatus: updated?.pstpStatus, order: updated, paymentLedger: ledger });
     }
 
@@ -647,6 +610,13 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       const merchantUsername = normalizeUsername(merchant.pioneerUsername);
       if (!sellerOrderView(order, merchantUsername)) {
         return json(res, 403, { ok: false, error: 'SELLER_ORDER_OWNERSHIP_REQUIRED' });
+      }
+      if (!isSingleSellerOrder(order)) {
+        return json(res, 409, {
+          ok: false,
+          error: 'MIXED_SELLER_ORDER_REQUIRES_SPLIT_FULFILLMENT',
+          message: 'Shared order-level fulfillment is disabled for mixed-seller checkouts until per-seller shipment tracking is supported.'
+        });
       }
       if (order.serverVerified !== true) {
         return json(res, 409, { ok: false, error: 'ORDER_PAYMENT_NOT_SERVER_VERIFIED' });
@@ -712,7 +682,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
         throw error;
       }
 
-      pstpAuditRepo.appendLog({
+      await pstpAuditRepo.appendLog({
         orderId: order.id,
         paymentId: order.piPaymentId,
         actor: user.username,
@@ -723,12 +693,20 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
         deviceInfo: 'PiNova Seller Fulfillment API'
       });
 
+      // Keep the fulfillment response seller-scoped too. Returning the raw
+      // updated order here would bypass the redaction applied by sellerOrderView
+      // on GET and disclose other merchants' line items and checkout-wide totals.
+      const sellerScopedUpdatedOrder = sellerOrderView(updated, merchantUsername);
+      if (!sellerScopedUpdatedOrder) {
+        return json(res, 403, { ok: false, error: 'SELLER_ORDER_OWNERSHIP_REQUIRED' });
+      }
+
       return json(res, 200, {
         ok: true,
-        order: updated,
+        order: sellerScopedUpdatedOrder,
         serverAuthoritative: true,
-        escrowStatus: updated.escrowStatus,
-        pstpStatus: updated.pstpStatus
+        escrowStatus: sellerScopedUpdatedOrder.escrowStatus,
+        pstpStatus: sellerScopedUpdatedOrder.pstpStatus
       });
     }
 
@@ -792,7 +770,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
         throw error;
       }
 
-      pstpAuditRepo.appendLog({
+      await pstpAuditRepo.appendLog({
         orderId: order.id,
         paymentId: order.piPaymentId,
         actor: user.username,
@@ -834,11 +812,14 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
           if (!product || product.isActive !== true || product.isDeleted === true) throw new Error(`PRODUCT_NOT_AVAILABLE:${productId}`);
           if (product.fulfillmentType !== 'digital_download' && product.fulfillmentType !== 'instant_key') physicalReservations.set(productId, (physicalReservations.get(productId) || 0) + quantity);
           const requestedVariantId = input?.customDetails?.variant?.id || input?.selectedVariant;
+          let canonicalVariant: any = undefined;
           let variantDeltaPi = 0;
           if (requestedVariantId) {
-            const variant = Array.isArray(product.variants) ? product.variants.find((candidate) => candidate.id === requestedVariantId) : undefined;
-            if (!variant) throw new Error(`PRODUCT_VARIANT_NOT_AVAILABLE:${productId}`);
-            variantDeltaPi = Number(variant.priceDeltaPi || 0);
+            canonicalVariant = Array.isArray(product.variants)
+              ? product.variants.find((candidate) => candidate.id === requestedVariantId)
+              : undefined;
+            if (!canonicalVariant) throw new Error(`PRODUCT_VARIANT_NOT_AVAILABLE:${productId}`);
+            variantDeltaPi = Number(canonicalVariant.priceDeltaPi || 0);
           }
           const discountPercent = Number(product.discountPercent || 0);
           const discountMultiplier = Number.isFinite(discountPercent) && discountPercent > 0
@@ -846,7 +827,20 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
             : 1;
           const canonicalUnitPricePi = (product.pricePi * discountMultiplier) + variantDeltaPi;
           subtotalPi += canonicalUnitPricePi * quantity;
-          items.push({ product, quantity, selectedVariant: input.selectedVariant, customDetails: input.customDetails });
+          // Preserve buyer-entered fulfillment details, but replace the entire
+          // variant object with the canonical server product variant. If no
+          // variant was selected, discard any client-supplied variant pricing.
+          const safeCustomDetails = input?.customDetails && typeof input.customDetails === 'object'
+            ? { ...input.customDetails }
+            : {};
+          delete safeCustomDetails.variant;
+          if (canonicalVariant) safeCustomDetails.variant = canonicalVariant;
+          items.push({
+            product,
+            quantity,
+            ...(canonicalVariant ? { selectedVariant: canonicalVariant.id } : {}),
+            ...(Object.keys(safeCustomDetails).length ? { customDetails: safeCustomDetails } : {})
+          });
         }
 
         if (promoCode) {
@@ -869,7 +863,10 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
           const match = matches[0];
           const eligibleSubtotal = items.reduce((sum, item) => {
             if (item.product.sellerId !== match.sellerUsername) return sum;
-            const variantDelta = Number(item.customDetails?.variant?.priceDeltaPi || 0);
+            const canonicalVariant = Array.isArray(item.product.variants)
+              ? item.product.variants.find((variant) => variant.id === item.selectedVariant)
+              : undefined;
+            const variantDelta = Number(canonicalVariant?.priceDeltaPi || 0);
             const discountPercent = Number(item.product.discountPercent || 0);
             const discountMultiplier = Number.isFinite(discountPercent) && discountPercent > 0
               ? Math.max(0, 1 - discountPercent / 100)

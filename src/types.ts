@@ -282,7 +282,7 @@ export interface Dispute {
   reason: string;
   description: string;
   amountPi: number;
-  status: 'open' | 'seller_responded' | 'under_review' | 'resolved_refunded' | 'resolved_rejected';
+  status: 'open' | 'seller_responded' | 'under_review' | 'refund_approved_pending' | 'resolved_refunded' | 'resolved_rejected';
   evidenceFiles: EvidenceFile[];
   comments: DisputeComment[];
   adminResolution?: {

@@ -1917,6 +1917,19 @@ export class PiSdkManagerService {
     );
   }
 
+  /**
+   * True only when the SDK is initialized for the currently selected network.
+   * This lets a click handler invoke Pi.authenticate synchronously when the
+   * SDK was pre-initialized during app startup, preserving native user gesture.
+   */
+  public isReadyForCurrentEnvironment(): boolean {
+    if (!this.isReady()) return false;
+    const environment = getPiNetworkConfig();
+    return environment.environmentConsistency === 'CONSISTENT' &&
+      !environment.hasConflict &&
+      this.sdkInitSandbox === environment.effectiveSandbox;
+  }
+
   public isPaymentScopeReady(): boolean {
     return (
       this.paymentScopeGranted &&
@@ -2664,7 +2677,11 @@ export class PiSdkManagerService {
          * STEP 5 — Initialize SDK
          * --------------------------------------------------------
          */
-        const hasSdk = await this.initialize();
+        // Do not introduce an async boundary between a user click and
+        // Pi.authenticate when Pi.init has already completed for this network.
+        const hasSdk = this.isReadyForCurrentEnvironment()
+          ? true
+          : await this.initialize();
 
         if (
           !hasSdk ||
@@ -4129,7 +4146,9 @@ export async function authenticatePiUser(
     );
   }
 
-  const ready = await PiSdkManager.initialize();
+  const ready = PiSdkManager.isReadyForCurrentEnvironment()
+    ? true
+    : await PiSdkManager.initialize();
   if (!ready) {
     throw new Error(
       'Pi Network SDK could not be initialized. Please verify the Pi App domain configuration.'
@@ -4298,7 +4317,9 @@ export async function ensurePaymentScopeReady(
     throw new Error('Please open PiNova Global Hub in the official Pi Browser to authenticate and pay with Pi.');
   }
 
-  const ready = await PiSdkManager.initialize();
+  const ready = PiSdkManager.isReadyForCurrentEnvironment()
+    ? true
+    : await PiSdkManager.initialize();
   if (!ready) {
     throw new Error('Pi Network SDK could not be initialized. Please verify the Pi App domain configuration.');
   }

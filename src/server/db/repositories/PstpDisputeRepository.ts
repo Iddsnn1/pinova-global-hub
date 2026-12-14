@@ -107,9 +107,18 @@ export class PstpDisputeRepository {
   public resolveDispute(disputeId: string, resolution: DisputeAdminResolution): PstpDisputeEntity | null {
     const dispute = this.engine.get(disputeId);
     if (!dispute) return null;
+    if (['refund_approved_pending', 'resolved_refunded', 'resolved_rejected', 'closed'].includes(dispute.status)) return null;
+
+    const allowedDecisions = ['full_refund', 'partial_refund', 'release_seller', 'dismiss'];
+    if (!allowedDecisions.includes(resolution.decision)) return null;
+    if (!Number.isFinite(dispute.amountPi) || dispute.amountPi <= 0) return null;
+    if (!Number.isFinite(resolution.refundAmountPi) || resolution.refundAmountPi < 0 || resolution.refundAmountPi > dispute.amountPi) return null;
+    if (resolution.decision === 'full_refund' && resolution.refundAmountPi !== dispute.amountPi) return null;
+    if (resolution.decision === 'partial_refund' && (resolution.refundAmountPi <= 0 || resolution.refundAmountPi >= dispute.amountPi)) return null;
+    if (!['full_refund', 'partial_refund'].includes(resolution.decision) && resolution.refundAmountPi !== 0) return null;
 
     dispute.adminResolution = resolution;
-    dispute.status = resolution.decision.includes('refund') ? 'resolved_refunded' : 'resolved_rejected';
+    dispute.status = ['full_refund', 'partial_refund'].includes(resolution.decision) ? 'refund_approved_pending' : 'resolved_rejected';
     dispute.updatedAt = new Date().toISOString();
 
     this.engine.set(disputeId, dispute);

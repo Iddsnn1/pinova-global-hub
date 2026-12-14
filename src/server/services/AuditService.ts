@@ -38,7 +38,7 @@ export class AuditService {
   /**
    * Helper for recording PSTP and Education audit entries
    */
-  public recordPstpAudit(params: {
+  public async recordPstpAudit(params: {
     orderId?: string;
     paymentId?: string;
     actor: string;
@@ -48,7 +48,7 @@ export class AuditService {
     ipAddress?: string;
     deviceInfo?: string;
     metadata?: Record<string, any>;
-  }): PstpAuditLogEntity {
+  }): Promise<PstpAuditLogEntity> {
     return this.recordEvent({
       orderId: params.orderId,
       paymentId: params.paymentId,
@@ -65,7 +65,7 @@ export class AuditService {
    * Authoritatively records an immutable audit event generated server-side.
    * Server derives actor role and actor identity strictly from verified credentials.
    */
-  public recordEvent(params: RecordAuditParams): PstpAuditLogEntity {
+  public async recordEvent(params: RecordAuditParams): Promise<PstpAuditLogEntity> {
     const eventId = `EVT-AUDIT-${Date.now()}-${crypto.randomBytes(4).toString('hex')}`;
     const timestamp = new Date().toISOString();
 
@@ -84,17 +84,24 @@ export class AuditService {
       }
     }
 
-    // Sanitize metadata to remove sensitive credentials (e.g. secret keys or raw passwords)
-    const sanitizedMetadata: Record<string, any> = {};
-    if (params.metadata && typeof params.metadata === 'object') {
-      for (const [key, value] of Object.entries(params.metadata)) {
-        if (/secret|token|password|key|private/i.test(key) && typeof value === 'string') {
-          sanitizedMetadata[key] = '[REDACTED]';
-        } else {
-          sanitizedMetadata[key] = value;
+    // Recursively redact sensitive fields and bound untrusted metadata before persistence.
+    const sanitizeMetadata = (value: unknown, depth = 0): any => {
+      if (depth > 5) return '[MAX_DEPTH]';
+      if (value === null || typeof value === 'boolean' || typeof value === 'number') return value;
+      if (typeof value === 'string') return value.slice(0, 2000);
+      if (Array.isArray(value)) return value.slice(0, 50).map((item) => sanitizeMetadata(item, depth + 1));
+      if (typeof value === 'object') {
+        const sanitized: Record<string, any> = {};
+        for (const [key, nested] of Object.entries(value as Record<string, unknown>).slice(0, 100)) {
+          sanitized[key.slice(0, 128)] = /secret|token|password|api[_-]?key|private|authorization|credential/i.test(key)
+            ? '[REDACTED]'
+            : sanitizeMetadata(nested, depth + 1);
         }
+        return sanitized;
       }
-    }
+      return String(value).slice(0, 2000);
+    };
+    const sanitizedMetadata = params.metadata ? sanitizeMetadata(params.metadata) : undefined;
 
     const logEntry: PstpAuditLogEntity = {
       id: eventId,
@@ -110,10 +117,10 @@ export class AuditService {
       correlationId: params.correlationId || `CORR-${Date.now()}`,
       result: params.result || 'SUCCESS',
       details: params.details,
-      ipAddress: params.ipAddress || '127.0.0.1',
-      deviceInfo: params.deviceInfo || 'Pi Server / Automated Engine',
+      ipAddress: params.ipAddress || 'not-captured',
+      deviceInfo: params.deviceInfo || 'not-captured',
       timestamp,
-      metadata: Object.keys(sanitizedMetadata).length > 0 ? sanitizedMetadata : undefined,
+      metadata: sanitizedMetadata && typeof sanitizedMetadata === 'object' && Object.keys(sanitizedMetadata).length > 0 ? sanitizedMetadata : undefined,
       previousStateHash: params.previousStateHash,
       newStateHash: params.newStateHash
     };
@@ -125,7 +132,7 @@ export class AuditService {
    * Sanitized recording for client telemetry.
    * Client-supplied actorRole is ALWAYS overridden to 'CLIENT_TELEMETRY' to prevent spoofing.
    */
-  public recordClientTelemetry(
+  public async recordClientTelemetry(
     body: {
       action?: string;
       details?: string;
@@ -136,7 +143,7 @@ export class AuditService {
     authenticatedUser?: AuthenticatedUser,
     ip?: string,
     userAgent?: string
-  ): PstpAuditLogEntity {
+  ): Promise<PstpAuditLogEntity> {
     return this.recordEvent({
       actor: authenticatedUser ? {
         id: authenticatedUser.id,
@@ -157,7 +164,7 @@ export class AuditService {
     });
   }
 
-  public getLogs(): PstpAuditLogEntity[] {
+  public getLogs(): Promise<PstpAuditLogEntity[]> {
     return this.auditRepo.getAll();
   }
 }

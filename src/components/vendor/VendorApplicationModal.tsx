@@ -514,6 +514,7 @@ export const VendorApplicationModal: React.FC<VendorApplicationModalProps> = ({
       bannerUrl: storeBanner.trim() || DEFAULT_STORE_BANNER,
       businessRegNumber: businessRegNumber.trim(),
       taxId: taxId.trim(),
+      categoriesToSell: ['physical'],
       requiredDocuments: [
         {
           type: docType,
@@ -522,6 +523,11 @@ export const VendorApplicationModal: React.FC<VendorApplicationModalProps> = ({
           documentNumber: docNumber.trim()
         }
       ],
+      policies: {
+        returnRefundPolicy: returnPolicy.trim(),
+        deliveryShippingPolicy: deliveryTerms.trim()
+      },
+      pstpAgreementAccepted: agreedTerms,
       returnPolicy: returnPolicy.trim(),
       deliveryTerms: deliveryTerms.trim()
     };

@@ -17,6 +17,7 @@ import { SecurityEventRepository, ALLOWED_SECURITY_EVENT_TYPES } from '../src/se
 import { PstpDisputeRepository } from '../src/server/db/repositories/PstpDisputeRepository';
 import { PstpAuditRepository } from '../src/server/db/repositories/PstpAuditRepository';
 import { AuditService } from '../src/server/services/AuditService';
+import { getAuthorizedDisputeOrderContext } from '../src/server/security/pstpDisputeAccess';
 
 let passedTests = 0;
 let failedTests = 0;
@@ -128,6 +129,7 @@ async function runTestSuite() {
   const serverSource = await import('fs/promises').then((fs) => fs.readFile(path.join(process.cwd(), 'server.ts'), 'utf8'));
   const authTypeSource = await import('fs/promises').then((fs) => fs.readFile(path.join(process.cwd(), 'src/server/auth/types.ts'), 'utf8'));
   const authorizationServiceSource = await import('fs/promises').then((fs) => fs.readFile(path.join(process.cwd(), 'src/server/auth/AuthorizationService.ts'), 'utf8'));
+  const auditRepositorySource = await import('fs/promises').then((fs) => fs.readFile(path.join(process.cwd(), 'src/server/db/repositories/PstpAuditRepository.ts'), 'utf8'));
   assert(serverSource.includes("const adminSecret = String(process.env.ADMIN_API_KEY || '').trim();"), 'Scenario 1.10a: Admin machine authentication uses ADMIN_API_KEY only');
   assert(!serverSource.includes('process.env.ADMIN_API_KEY || process.env.PI_API_KEY || process.env.PI_SERVER_KEY'), 'Scenario 1.10b: Pi platform credentials cannot fall back into server admin authentication');
   assert(serverSource.includes("const piApiKey = (process.env.PI_API_KEY || process.env.PI_SERVER_KEY || '').trim();"), 'Scenario 1.10c: Pi platform credentials remain available for Pi payment verification only');
@@ -141,13 +143,61 @@ async function runTestSuite() {
   assert(serverSource.includes('requestedGuardianId') && serverSource.includes('scopedChildren'), 'Scenario 1.16: Guardian children endpoint enforces caller ownership/institution scope');
   assert(serverSource.includes('req.user.institutionId === admission.institutionId') && serverSource.includes('/api/education/admissions/:id/offer/accept'), 'Scenario 1.17: Admission offer acceptance enforces institution scope');
   assert(serverSource.includes('req.user.institutionId !== admissionForAuthorization.institutionId') && serverSource.includes('/api/education/admissions/:id/status'), 'Scenario 1.18: Admission status mutation enforces institution scope');
+  assert(serverSource.includes("String(req.authenticatedUser?.username || '').trim()"), 'Scenario 1.19: PSTP dispute comments derive sender only from authenticated session');
+  assert(serverSource.includes("requirePermission('pstp.dispute.resolve')"), 'Scenario 1.23: PSTP dispute resolution requires the explicit resolve permission');
+  assert(serverSource.includes('getAuthorizedDisputeOrderContext(order, buyerUsername, sellerId)'), 'Scenario 1.24: PSTP dispute creation validates authenticated buyer, paid order, and seller ownership');
+  assert(!serverSource.includes("req.user?.username || req.body.buyerUsername || 'Pioneer_User'"), 'Scenario 1.25: PSTP dispute creation cannot fall back to a fabricated buyer identity');
+  assert(serverSource.includes("reservation.status === 'CONFLICT'") && serverSource.includes("reservation.status === 'IN_PROGRESS'"), 'Scenario 1.26: PSTP dispute creation rejects idempotency conflicts and in-progress duplicates');
+  assert(serverSource.includes("crypto.createHash('sha256').update(JSON.stringify({"), 'Scenario 1.27: PSTP dispute idempotency keys are bound to a canonical request fingerprint');
+  assert(serverSource.includes("String(req.authenticatedUser?.username || '').trim()"), 'Scenario 1.24: PSTP dispute resolver identity is derived from the authenticated session');
+  assert(!serverSource.includes("req.user?.username || 'Platform_Admin'"), 'Scenario 1.25: PSTP dispute resolution cannot fall back to a fabricated admin identity');
+  assert(serverSource.includes('A valid authenticated session is required to comment on a dispute.'), 'Scenario 1.20: PSTP dispute comments reject unauthenticated callers');
+  assert(!serverSource.includes("req.user?.username || req.body.sender || 'User'"), 'Scenario 1.21: PSTP dispute comments cannot trust client-supplied sender identity');
+  assert(serverSource.includes("r === 'COMPLIANCE_ADMIN'") && serverSource.includes("normalizeSellerUsername(dispute.buyerUsername) === callerUsername") && serverSource.includes("normalizeSellerUsername(dispute.sellerUsername) === callerUsername"), 'Scenario 1.22: PSTP dispute comment authorization includes compliance admins and normalized party matching');
+  assert(serverSource.includes("Administrative privileges are required to post PSTP audit events.") && serverSource.includes("if (!auth.authorized)"), 'Scenario 1.26: PSTP audit-log ingestion rejects authenticated non-admin users');
+  assert(serverSource.includes("ipAddress: cleanAuditText(req.ip, 128) || 'server'") && serverSource.includes("deviceInfo: cleanAuditText(req.headers['user-agent'], 256)"), 'Scenario 1.26a: PSTP audit provenance is derived from server-observed request metadata');
+  assert(serverSource.includes("cleanAuditText(req.body?.details, 2000)") && serverSource.includes("cleanAuditText(req.body?.action, 96)"), 'Scenario 1.26b: PSTP audit action/details are bounded and control-character sanitized');
+  assert(!serverSource.includes("const { orderId, paymentId, action, details, ipAddress, deviceInfo } = req.body;"), 'Scenario 1.26c: PSTP audit ingestion does not trust client-supplied IP/device provenance');
+  assert(auditRepositorySource.includes("from '../NeonDatabase'") && !auditRepositorySource.includes("from '../StorageEngine'"), 'Scenario 1.29: PSTP audit repository uses Neon rather than ephemeral local files');
+  assert(auditRepositorySource.includes('BEFORE UPDATE OR DELETE') && auditRepositorySource.includes('BEFORE TRUNCATE'), 'Scenario 1.30: PSTP audit records reject update, delete, and truncate operations');
+  assert(!auditRepositorySource.includes('CREATE TABLE') && !auditRepositorySource.includes('CREATE TRIGGER') && auditRepositorySource.includes('Apply scripts/neon-pstp-audit-schema.sql'), 'Scenario 1.30a: Runtime audit repository never creates or mutates database schema');
+  assert(serverSource.includes("if (!isAdmin) {") && serverSource.includes("A verified user identity is required to view disputes."), 'Scenario 1.27: PSTP dispute lists are party-scoped in every environment');
+  assert(serverSource.includes("if (!isAdmin && !isParty)"), 'Scenario 1.28: Individual PSTP disputes are party/admin-only in every environment');
 
   // --- 2. PSTP DISPUTE RESOLUTION & SECURITY ---
   console.log('\n--- SECTION 2: PSTP DISPUTE SECURITY & STATE MACHINE AUDIT ---');
 
   const pstpDisputeRepo = new PstpDisputeRepository();
-  const pstpAuditRepo = new PstpAuditRepository();
-  const auditService = AuditService.getInstance(pstpAuditRepo);
+  const fakeAuditRows: any[] = [];
+  const fakeAuditQueries: string[] = [];
+  const fakeAuditSql = async (parts: TemplateStringsArray, ...values: any[]) => {
+    const query = parts.join(' ? ').replace(/\\s+/g, ' ').trim();
+    fakeAuditQueries.push(query);
+    if (query.startsWith('INSERT INTO public.pstp_audit_logs')) {
+      if (fakeAuditRows.some((row) => row.event_id && row.event_id === values[1])) {
+        throw new Error('DUPLICATE_AUDIT_EVENT_ID');
+      }
+      fakeAuditRows.push({
+        id: values[0], event_id: values[1], order_id: values[2], payment_id: values[3],
+        actor: values[4], actor_id: values[5], actor_role: values[6], action: values[7],
+        resource_type: values[8], resource_id: values[9], correlation_id: values[10],
+        result: values[11], details: values[12], ip_address: values[13], device_info: values[14],
+        event_timestamp: values[15], metadata: values[16] ? JSON.parse(values[16]) : null,
+        previous_state_hash: values[17], new_state_hash: values[18]
+      });
+      return [{ id: values[0] }];
+    }
+    if (query.includes('SELECT COUNT(*)')) return [{ total: fakeAuditRows.length }];
+    if (query.includes('SELECT * FROM public.pstp_audit_logs')) {
+      let rows = [...fakeAuditRows];
+      if (query.includes('WHERE order_id')) rows = rows.filter((row) => row.order_id === values[0]);
+      if (query.includes('WHERE payment_id')) rows = rows.filter((row) => row.payment_id === values[0]);
+      return rows.sort((a, b) => String(b.event_timestamp).localeCompare(String(a.event_timestamp)));
+    }
+    return [];
+  };
+  const pstpAuditRepo = new PstpAuditRepository(() => fakeAuditSql as any, () => true);
+  const auditService = new AuditService(pstpAuditRepo);
 
   const dispute = pstpDisputeRepo.createDispute({
     orderId: 'ORD-TEST-9001',
@@ -170,7 +220,27 @@ async function runTestSuite() {
   });
   assert(updatedWithComment !== null && updatedWithComment.comments.length === 1, 'Scenario 2.3: Authorized comment appended to dispute');
 
-  // 2.3 Resolve Dispute
+// --- 2.0 Verified order context for dispute creation ---
+  const verifiedOrder: any = {
+    id: 'ORD-DISPUTE-VERIFIED',
+    buyerUsername: 'buyer_one',
+    serverVerified: true,
+    piPaymentId: 'pi_payment_verified_001',
+    totalPi: 45,
+    items: [
+      { quantity: 2, product: { sellerId: 'seller_one', pricePi: 10, discountPercent: 0 } },
+      { quantity: 1, product: { sellerId: 'seller_two', pricePi: 25, discountPercent: 0 } }
+    ]
+  };
+  const sellerOneContext = getAuthorizedDisputeOrderContext(verifiedOrder, 'buyer_one', 'seller_one');
+  assert(sellerOneContext?.buyerUsername === 'buyer_one' && sellerOneContext.sellerUsername === 'seller_one' && sellerOneContext.amountPi === 20, 'Scenario 2.0: Dispute parties and amount are derived from the verified seller-owned order lines');
+  assert(getAuthorizedDisputeOrderContext(verifiedOrder, 'attacker', 'seller_one') === null, 'Scenario 2.0a: A non-buyer cannot file a dispute against another user order');
+  assert(getAuthorizedDisputeOrderContext(verifiedOrder, 'buyer_one', 'seller_outside_order') === null, 'Scenario 2.0b: A caller cannot nominate a seller absent from the order');
+  assert(getAuthorizedDisputeOrderContext({ ...verifiedOrder, serverVerified: false }, 'buyer_one', 'seller_one') === null, 'Scenario 2.0c: Unverified orders cannot be disputed');
+  assert(getAuthorizedDisputeOrderContext({ ...verifiedOrder, piPaymentId: '' }, 'buyer_one', 'seller_one') === null, 'Scenario 2.0d: Orders without a verified Pi payment cannot be disputed');
+  assert(getAuthorizedDisputeOrderContext(verifiedOrder, 'buyer_one', undefined) === null, 'Scenario 2.0e: Multi-seller orders require explicit seller selection');
+
+    // 2.3 Resolve Dispute
   const resolvedDispute = pstpDisputeRepo.resolveDispute(dispute.id, {
     decision: 'full_refund',
     note: 'Evidence confirmed item arrived shattered.',
@@ -179,19 +249,80 @@ async function runTestSuite() {
     resolvedAt: new Date().toISOString()
   });
 
-  assert(resolvedDispute !== null && resolvedDispute.status === 'resolved_refunded', 'Scenario 2.4: Dispute resolved to resolved_refunded state');
+  assert(resolvedDispute !== null && resolvedDispute.status === 'refund_approved_pending', 'Scenario 2.4: Dispute resolved to resolved_refunded state');
   assert(resolvedDispute?.adminResolution?.refundAmountPi === 50.0, 'Scenario 2.5: Refund amount accurately captured');
+  assert(pstpDisputeRepo.resolveDispute(dispute.id, {
+    decision: 'partial_refund', note: 'Out-of-range refund', refundAmountPi: 75,
+    resolvedBy: 'admin_bob', resolvedAt: new Date().toISOString()
+  }) === null, 'Scenario 2.10: Partial refunds above the disputed amount are rejected');
+  assert(pstpDisputeRepo.resolveDispute(dispute.id, {
+    decision: 'unknown_decision', note: 'Invalid decision', refundAmountPi: 0,
+    resolvedBy: 'admin_bob', resolvedAt: new Date().toISOString()
+  }) === null, 'Scenario 2.11: Unsupported dispute decisions are rejected');
+  const partialDispute = pstpDisputeRepo.createDispute({
+    orderId: 'ORD-PARTIAL-01', buyerUsername: 'buyer_two', sellerUsername: 'seller_two',
+    reason: 'Partial refund test', description: 'Validation fixture', amountPi: 50, status: 'open'
+  });
+  const invalidPartial = pstpDisputeRepo.resolveDispute(partialDispute.id, {
+    decision: 'partial_refund', note: 'Zero refund', refundAmountPi: 0,
+    resolvedBy: 'admin_bob', resolvedAt: new Date().toISOString()
+  });
+  assert(invalidPartial === null && partialDispute.status === 'open', 'Scenario 2.12: Zero-value partial refunds do not resolve a dispute');
+  const validPartial = pstpDisputeRepo.resolveDispute(partialDispute.id, {
+    decision: 'partial_refund', note: 'Valid partial refund', refundAmountPi: 20,
+    resolvedBy: 'admin_bob', resolvedAt: new Date().toISOString()
+  });
+  assert(validPartial?.status === 'refund_approved_pending' && validPartial.adminResolution?.refundAmountPi === 20, 'Scenario 2.13: Valid partial refunds are recorded within the dispute amount');
 
   // 2.4 Audit Log Recorded
-  const auditLog = auditService.recordPstpAudit({
+  const auditLog = await auditService.recordPstpAudit({
     orderId: dispute.orderId,
     actor: 'admin_bob',
     actorRole: 'admin',
     action: 'DISPUTE_RESOLVED',
-    details: 'Full refund granted to buyer'
+    details: 'Full refund granted to buyer',
+    metadata: { nested: { apiKey: 'should-not-persist', safe: 'visible' }, list: [{ password: 'hidden' }] }
   });
   assert(auditLog.action === 'DISPUTE_RESOLVED', 'Scenario 2.6: Audit log successfully generated');
   assert(auditLog.actor === 'admin_bob', 'Scenario 2.7: Audit actor matches authenticated admin');
+  assert(auditLog.ipAddress === 'not-captured' && auditLog.deviceInfo === 'not-captured', 'Scenario 2.7a: Missing request provenance is not fabricated as loopback or Pi server metadata');
+  assert((auditLog.metadata?.nested as any)?.apiKey === '[REDACTED]' && (auditLog.metadata?.nested as any)?.safe === 'visible' && (auditLog.metadata?.list as any)?.[0]?.password === '[REDACTED]', 'Scenario 2.7b: Nested audit credentials are recursively redacted');
+  const auditWithoutMetadata = await auditService.recordPstpAudit({
+    actor: 'admin_bob', actorRole: 'admin', action: 'AUDIT_WITHOUT_METADATA',
+    details: 'Audit events without optional metadata must persist safely'
+  });
+  assert(auditWithoutMetadata.action === 'AUDIT_WITHOUT_METADATA' && auditWithoutMetadata.metadata === undefined, 'Scenario 2.7c: Audit events without optional metadata persist without throwing');
+  const integrityLog = await pstpAuditRepo.appendLog({
+    eventId: 'evt-integrity-test',
+    actor: 'admin_bob',
+    actorRole: 'PLATFORM_ADMIN',
+    action: 'INTEGRITY_TEST',
+    details: 'Audit metadata preservation test',
+    ipAddress: '127.0.0.1',
+    deviceInfo: 'test',
+    correlationId: 'corr-integrity-test',
+    result: 'SUCCESS',
+    metadata: { source: 'regression-test' },
+    previousStateHash: 'previous-hash',
+    newStateHash: 'new-hash'
+  });
+  assert(integrityLog.eventId === 'evt-integrity-test' && integrityLog.correlationId === 'corr-integrity-test', 'Scenario 2.8: Audit event and correlation identifiers survive repository persistence');
+  assert(integrityLog.metadata?.source === 'regression-test' && integrityLog.previousStateHash === 'previous-hash' && integrityLog.newStateHash === 'new-hash', 'Scenario 2.9: Audit metadata and state hashes survive repository persistence');
+  const auditPage = await pstpAuditRepo.getPage(10, 0);
+  assert(auditPage.length === 3 && await pstpAuditRepo.count() === 3, 'Scenario 2.14: Neon repository supports ordered pagination and durable record counts');
+  assert(fakeAuditQueries.every((query) => !/^\\s*(CREATE|ALTER|DROP|GRANT|REVOKE)\\b/i.test(query)), 'Scenario 2.15: Runtime audit repository issues no schema or privilege DDL; it uses application-level DML only');
+  let duplicateAuditRejected = false;
+  try {
+    await pstpAuditRepo.appendLog({ eventId: 'evt-integrity-test', actor: 'admin_bob', actorRole: 'PLATFORM_ADMIN', action: 'DUPLICATE', details: 'Duplicate event ID must fail' });
+  } catch { duplicateAuditRejected = true; }
+  assert(duplicateAuditRejected, 'Scenario 2.16: Duplicate audit event IDs fail instead of overwriting history');
+  let missingDatabaseRejected = false;
+  try {
+    await new PstpAuditRepository(() => fakeAuditSql as any, () => false).appendLog({
+      actor: 'system', actorRole: 'system', action: 'MUST_FAIL', details: 'No database configured'
+    });
+  } catch (error: any) { missingDatabaseRejected = error?.message === 'PSTP_AUDIT_STORAGE_UNAVAILABLE'; }
+  assert(missingDatabaseRejected, 'Scenario 2.17: Audit writes fail closed when Neon is unavailable');
 
 
   // --- 3. SECURITY EVENTS REPOSITORY ---

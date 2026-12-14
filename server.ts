@@ -1,4 +1,5 @@
 import express from 'express';
+import { applyPiNovaCors } from './src/server/security/cors';
 import path from 'path';
 import fs from 'fs';
 import dotenv from 'dotenv';
@@ -33,6 +34,8 @@ import {
   Permission
 } from './src/server/auth';
 import { createRateLimiter } from './src/server/auth/rateLimit';
+import { getAuthorizedDisputeOrderContext } from './src/server/security/pstpDisputeAccess';
+import { normalizeSellerUsername } from './src/server/security/sellerOrderAccess';
 import { getNeonSql } from './src/server/db/NeonDatabase';
 import { AuditService } from './src/server/services/AuditService';
 import { EducationClassificationEngine } from './src/server/services/EducationClassificationEngine';
@@ -171,43 +174,19 @@ app.use((req, res, next) => {
 
 const isProduction = process.env.NODE_ENV === 'production';
 
-// Phase 16 & 17: Production CORS & Restricted Frame Ancestors
-const ALLOWED_CORS_ORIGINS = [
-  'http://localhost:3000',
-  'http://127.0.0.1:3000',
-  'https://app-cdn.minepi.com',
-  'https://iddsnn.com',
-  'https://www.iddsnn.com'
-];
-
+// Strict CORS: allow only PiNova domains, Pi Browser origins, and explicitly configured origins.
 app.use((req, res, next) => {
-  const origin = req.headers.origin as string | undefined;
-  if (origin) {
-    const isAllowedDomain =
-      origin.endsWith('.minepi.com') ||
-      origin === 'https://iddsnn.com' ||
-      origin === 'https://www.iddsnn.com' ||
-      origin.endsWith('.vercel.app') ||
-      ALLOWED_CORS_ORIGINS.includes(origin) ||
-      origin.startsWith('http://localhost:') ||
-      origin.startsWith('http://127.0.0.1:');
-    if (isAllowedDomain || !isProduction) {
-      res.setHeader('Access-Control-Allow-Origin', origin);
-      res.setHeader('Vary', 'Origin');
-    }
-  } else {
-    // Non-browser or local client requests
-    res.setHeader('Access-Control-Allow-Origin', isProduction ? 'https://app-cdn.minepi.com' : '*');
-  }
-
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization, X-Admin-Key, X-Idempotency-Key, Idempotency-Key, X-Branding-Type, X-Filename, X-Pioneer-Username, X-Username, Range');
-  // Allow Pi Browser & Google AI Studio iframe embedding strictly without wildcard leak
+  const corsAllowed = applyPiNovaCors(req, res, 'GET, POST, PUT, DELETE, OPTIONS');
+  // Allow Pi Browser & Google AI Studio iframe embedding without a wildcard CORS policy.
   res.removeHeader('X-Frame-Options');
   res.setHeader('Content-Security-Policy', "frame-ancestors 'self' https://*.minepi.com https://app-cdn.minepi.com pi: https://ai.studio https://*.google.com https://*.run.app https://localhost.corp.google.com:26001;");
 
   if (req.method === 'OPTIONS') {
-    res.sendStatus(200);
+    res.sendStatus(corsAllowed ? 204 : 403);
+    return;
+  }
+  if (!corsAllowed) {
+    res.status(403).json({ ok: false, error: 'CORS_ORIGIN_NOT_ALLOWED' });
     return;
   }
   next();
@@ -668,19 +647,29 @@ app.get(['/api/pstp/audit-logs', '/api/v1/pstp/audit-logs'], async (req, res) =>
     return;
   }
 
-  const allLogs = pstpAuditRepo.getAll();
-  const page = Math.max(1, parseInt(req.query.page as string || '1', 10));
-  const limit = Math.min(100, Math.max(1, parseInt(req.query.limit as string || '50', 10)));
+  const page = Math.max(1, Number.parseInt(String(req.query.page || '1'), 10) || 1);
+  const limit = Math.min(100, Math.max(1, Number.parseInt(String(req.query.limit || '50'), 10) || 50));
   const startIndex = (page - 1) * limit;
-  const paginatedLogs = allLogs.slice(startIndex, startIndex + limit);
+  let paginatedLogs: Awaited<ReturnType<typeof pstpAuditRepo.getPage>>;
+  let total: number;
+  try {
+    [paginatedLogs, total] = await Promise.all([
+      pstpAuditRepo.getPage(limit, startIndex),
+      pstpAuditRepo.count()
+    ]);
+  } catch (error) {
+    console.error('[PSTP audit] durable read failed', error);
+    res.status(503).json({ success: false, error: 'AUDIT_STORAGE_UNAVAILABLE' });
+    return;
+  }
 
   res.json({
     success: true,
     count: paginatedLogs.length,
-    total: allLogs.length,
+    total,
     page,
     limit,
-    totalPages: Math.ceil(allLogs.length / limit),
+    totalPages: Math.ceil(total / limit),
     logs: paginatedLogs
   });
 });
@@ -692,21 +681,48 @@ app.post(['/api/pstp/audit-logs', '/api/v1/pstp/audit-logs'], authenticate, asyn
     res.status(401).json({ success: false, error: 'UNAUTHORIZED', message: 'Authentication required to post audit log' });
     return;
   }
+  if (!auth.authorized) {
+    res.status(403).json({ success: false, error: 'FORBIDDEN', message: 'Administrative privileges are required to post PSTP audit events.' });
+    return;
+  }
 
-  const { orderId, paymentId, action, details, ipAddress, deviceInfo } = req.body;
-  const actor = req.user?.username || auth.user?.username || 'system';
-  const actorRole = req.user?.roles[0] || auth.user?.roles[0] || 'system';
+  const actor = auth.user?.username || req.authenticatedUser?.username;
+  const actorRole = auth.user?.roles?.[0] || req.authenticatedUser?.roles?.[0] || 'PLATFORM_ADMIN';
+  if (!actor) {
+    res.status(401).json({ success: false, error: 'UNAUTHORIZED', message: 'A verified administrator identity is required to post audit events.' });
+    return;
+  }
 
-  const newLog = auditService.recordPstpAudit({
-    orderId,
-    paymentId,
-    actor,
-    actorRole,
-    action: action || 'AUDIT_EVENT',
-    details: details || 'PSTP Security Audit Log Entry',
-    ipAddress: ipAddress || req.ip || '127.0.0.1',
-    deviceInfo: deviceInfo || (req.headers['user-agent'] as string) || 'Server Verified Session'
-  });
+  // Treat audit payload values as untrusted annotations, never as identity or
+  // request provenance. Actor/role come from the verified session; IP and
+  // device are derived exclusively from the server-observed request.
+  const cleanAuditText = (value: unknown, maxLength: number): string | undefined => {
+    if (typeof value !== 'string') return undefined;
+    const normalized = value.replace(/[\\u0000-\\u001f\\u007f]/g, ' ').trim();
+    return normalized ? normalized.slice(0, maxLength) : undefined;
+  };
+  const orderId = cleanAuditText(req.body?.orderId, 128);
+  const paymentId = cleanAuditText(req.body?.paymentId, 128);
+  const action = cleanAuditText(req.body?.action, 96) || 'AUDIT_EVENT';
+  const details = cleanAuditText(req.body?.details, 2000) || 'PSTP Security Audit Log Entry';
+
+  let newLog;
+  try {
+    newLog = await auditService.recordPstpAudit({
+      orderId,
+      paymentId,
+      actor,
+      actorRole,
+      action,
+      details,
+      ipAddress: cleanAuditText(req.ip, 128) || 'server',
+      deviceInfo: cleanAuditText(req.headers['user-agent'], 256) || 'Server Verified Session'
+    });
+  } catch (error) {
+    console.error('[PSTP audit] durable append failed', error);
+    res.status(503).json({ success: false, error: 'AUDIT_STORAGE_UNAVAILABLE' });
+    return;
+  }
   res.json({ success: true, log: newLog });
 });
 
@@ -714,18 +730,19 @@ app.post(['/api/pstp/audit-logs', '/api/v1/pstp/audit-logs'], authenticate, asyn
 app.get(['/api/pstp/disputes', '/api/v1/pstp/disputes'], authenticate, async (req: AuthenticatedRequest, res) => {
   const adminAuth = await checkAdminAuth(req);
   const isAdmin = adminAuth.authenticated && adminAuth.authorized;
-  const currentUser = req.user?.username;
+  const currentUser = req.authenticatedUser?.username;
 
   let disputes = pstpDisputeRepo.getAll();
-  if (isProduction && !isAdmin) {
+  if (!isAdmin) {
     if (!currentUser) {
-      res.status(401).json({ success: false, error: 'UNAUTHORIZED', message: 'Authentication required to view disputes.' });
+      res.status(401).json({ success: false, error: 'UNAUTHORIZED', message: 'A verified user identity is required to view disputes.' });
       return;
     }
+    const normalizedUser = normalizeSellerUsername(currentUser);
     disputes = disputes.filter(
       (d) =>
-        d.buyerUsername.toLowerCase() === currentUser.toLowerCase() ||
-        d.sellerUsername.toLowerCase() === currentUser.toLowerCase()
+        String(d.buyerUsername || '').trim().replace(/^@/, '').toLowerCase() === normalizedUser ||
+        String(d.sellerUsername || '').trim().replace(/^@/, '').toLowerCase() === normalizedUser
     );
   }
   res.json({ success: true, count: disputes.length, disputes });
@@ -741,13 +758,14 @@ app.get(['/api/pstp/disputes/:id', '/api/v1/pstp/disputes/:id'], authenticate, a
 
   const adminAuth = await checkAdminAuth(req);
   const isAdmin = adminAuth.authenticated && adminAuth.authorized;
-  const currentUser = req.user?.username;
-  const isParty = currentUser && (
-    dispute.buyerUsername.toLowerCase() === currentUser.toLowerCase() ||
-    dispute.sellerUsername.toLowerCase() === currentUser.toLowerCase()
+  const currentUser = req.authenticatedUser?.username;
+  const normalizedUser = normalizeSellerUsername(currentUser);
+  const isParty = !!normalizedUser && (
+    normalizeSellerUsername(dispute.buyerUsername) === normalizedUser ||
+    normalizeSellerUsername(dispute.sellerUsername) === normalizedUser
   );
 
-  if (isProduction && !isAdmin && !isParty) {
+  if (!isAdmin && !isParty) {
     res.status(403).json({ success: false, error: 'FORBIDDEN', message: 'Access denied: You are not authorized to view this dispute.' });
     return;
   }
@@ -757,52 +775,114 @@ app.get(['/api/pstp/disputes/:id', '/api/v1/pstp/disputes/:id'], authenticate, a
 
 app.post(['/api/pstp/disputes', '/api/v1/pstp/disputes'], disputeRateLimiter, authenticate, async (req: AuthenticatedRequest, res) => {
   try {
-    const { orderId, reason, description, amountPi, evidenceFiles } = req.body;
-    const idempotencyKey = (req.headers['idempotency-key'] as string) || (req.headers['x-idempotency-key'] as string) || req.body.idempotencyKey || `DISP-${orderId}-${Date.now()}`;
+    const { orderId, reason, description, evidenceFiles, sellerId } = req.body;
+    const buyerUsername = String(req.authenticatedUser?.username || '').trim();
+    if (!buyerUsername) {
+      res.status(401).json({ success: false, error: 'UNAUTHORIZED', message: 'A verified buyer identity is required to file a dispute.' });
+      return;
+    }
+    const cleanOrderId = typeof orderId === 'string' ? orderId.trim() : '';
+    if (!cleanOrderId) {
+      res.status(400).json({ success: false, error: 'ORDER_ID_REQUIRED', message: 'A valid order ID is required to file a dispute.' });
+      return;
+    }
 
-    // Derive buyer identity authoritatively from server authenticated user
-    const buyerUsername = req.user?.username || req.body.buyerUsername || 'Pioneer_User';
-    const sellerUsername = req.body.sellerUsername || 'Seller_Merchant';
+    const order = durableOrderStorageEnabled()
+      ? await getDurableOrder(cleanOrderId)
+      : (orderRepo.findById(cleanOrderId) || null);
+    if (!order) {
+      res.status(404).json({ success: false, error: 'ORDER_NOT_FOUND', message: 'The referenced order could not be found.' });
+      return;
+    }
 
-    // Atomic idempotency reservation to prevent race conditions & duplicate tickets
+    const disputeContext = getAuthorizedDisputeOrderContext(order, buyerUsername, sellerId);
+    if (!disputeContext) {
+      res.status(403).json({
+        success: false,
+        error: 'DISPUTE_ORDER_NOT_ELIGIBLE',
+        message: 'Only the authenticated buyer may dispute a server-verified paid order, and the selected seller must own items in that order.'
+      });
+      return;
+    }
+
+    const suppliedIdempotencyKey = req.headers['idempotency-key'] || req.headers['x-idempotency-key'] || req.body.idempotencyKey;
+    const idempotencyKey = typeof suppliedIdempotencyKey === 'string' && suppliedIdempotencyKey.trim()
+      ? suppliedIdempotencyKey.trim()
+      : `DISP-${cleanOrderId}-${disputeContext.sellerUsername}-${buyerUsername}`;
+    if (idempotencyKey.length > 200) {
+      res.status(400).json({ success: false, error: 'INVALID_IDEMPOTENCY_KEY', message: 'The idempotency key is too long.' });
+      return;
+    }
+
+    const requestHash = crypto.createHash('sha256').update(JSON.stringify({
+      orderId: cleanOrderId,
+      buyerUsername: disputeContext.buyerUsername,
+      sellerUsername: disputeContext.sellerUsername,
+      reason: typeof reason === 'string' ? reason.trim().slice(0, 160) : '',
+      description: typeof description === 'string' ? description.trim().slice(0, 4000) : '',
+      evidenceFiles: Array.isArray(evidenceFiles) ? evidenceFiles : []
+    })).digest('hex');
+
+    // Reserve only after server-side order ownership, payment and seller checks.
     const reservation = await idempotencyRepo.reserveIdempotencyKey(
       idempotencyKey,
-      req.user?.id || buyerUsername,
-      'PSTP_CREATE_DISPUTE'
+      'PSTP_CREATE_DISPUTE',
+      requestHash
     );
 
     if (reservation.status === 'RESOLVED' && reservation.cachedResult) {
       res.json(reservation.cachedResult);
       return;
     }
+    if (reservation.status === 'CONFLICT') {
+      res.status(409).json({ success: false, error: 'IDEMPOTENCY_KEY_CONFLICT', message: reservation.message || 'This idempotency key was already used for a different dispute request.' });
+      return;
+    }
+    if (reservation.status === 'IN_PROGRESS') {
+      res.status(409).json({ success: false, error: 'DISPUTE_REQUEST_IN_PROGRESS', message: reservation.message || 'A dispute request with this key is already processing.' });
+      return;
+    }
+    if (reservation.status !== 'RESERVED') {
+      res.status(409).json({ success: false, error: 'DISPUTE_RESERVATION_FAILED', message: 'The dispute request could not reserve an idempotency key.' });
+      return;
+    }
+
+    const existingDispute = pstpDisputeRepo.findByOrderId(cleanOrderId).find((item) =>
+      item.sellerUsername.toLowerCase() === disputeContext.sellerUsername.toLowerCase() &&
+      !['refund_approved_pending', 'resolved_refunded', 'resolved_rejected', 'closed'].includes(item.status)
+    );
+    if (existingDispute) {
+      await idempotencyRepo.releaseIdempotencyKey(idempotencyKey);
+      res.status(409).json({ success: false, error: 'ACTIVE_DISPUTE_EXISTS', message: 'An active dispute already exists for this order and seller.', dispute: existingDispute });
+      return;
+    }
 
     const newDispute = pstpDisputeRepo.createDispute({
-      orderId: orderId || `ORD-${Date.now()}`,
-      buyerUsername,
-      sellerUsername,
-      reason: reason || 'Item issue',
-      description: description || 'Buyer submitted a dispute',
-      amountPi: Number(amountPi) || 0,
+      orderId: cleanOrderId,
+      buyerUsername: disputeContext.buyerUsername,
+      sellerUsername: disputeContext.sellerUsername,
+      reason: typeof reason === 'string' && reason.trim() ? reason.trim().slice(0, 160) : 'Item issue',
+      description: typeof description === 'string' && description.trim() ? description.trim().slice(0, 4000) : 'Buyer submitted a dispute',
+      amountPi: disputeContext.amountPi,
       status: 'open',
-      evidenceFiles: evidenceFiles || [],
+      evidenceFiles: Array.isArray(evidenceFiles) ? evidenceFiles : [],
       comments: [
         {
           id: `CMT-${Date.now()}`,
-          sender: buyerUsername,
+          sender: disputeContext.buyerUsername,
           role: 'buyer',
-          text: description || 'Opened dispute ticket.',
+          text: typeof description === 'string' && description.trim() ? description.trim().slice(0, 4000) : 'Opened dispute ticket.',
           timestamp: new Date().toISOString()
         }
       ]
     });
 
-    // Authoritative audit log
-    auditService.recordPstpAudit({
+    await auditService.recordPstpAudit({
       orderId: newDispute.orderId,
-      actor: buyerUsername,
+      actor: disputeContext.buyerUsername,
       actorRole: 'buyer',
       action: 'DISPUTE_FILED',
-      details: `Dispute filed for order ${newDispute.orderId}. Reason: ${reason}`,
+      details: `Dispute filed for order ${newDispute.orderId}. Reason: ${newDispute.reason}`,
       ipAddress: req.ip || '127.0.0.1',
       deviceInfo: (req.headers['user-agent'] as string) || 'Pi Browser'
     });
@@ -816,7 +896,7 @@ app.post(['/api/pstp/disputes', '/api/v1/pstp/disputes'], disputeRateLimiter, au
 });
 
 // Protected Dispute Comments (Restricted to Buyer, Seller, or Compliance Admin)
-app.post(['/api/pstp/disputes/:id/comment', '/api/v1/pstp/disputes/:id/comment'], disputeRateLimiter, authenticate, (req: AuthenticatedRequest, res) => {
+app.post(['/api/pstp/disputes/:id/comment', '/api/v1/pstp/disputes/:id/comment'], disputeRateLimiter, authenticate, async (req: AuthenticatedRequest, res) => {
   const { id } = req.params;
   const { text } = req.body;
   const dispute = pstpDisputeRepo.findById(id);
@@ -826,10 +906,24 @@ app.post(['/api/pstp/disputes/:id/comment', '/api/v1/pstp/disputes/:id/comment']
     return;
   }
 
-  const currentUser = req.user?.username || req.body.sender || 'User';
-  const isAdmin = req.user?.roles.some((r) => r === 'PLATFORM_ADMIN' || r === 'COMPLIANCE_OFFICER');
-  const isSeller = dispute.sellerUsername === currentUser;
-  const isBuyer = dispute.buyerUsername === currentUser;
+  // A valid server-authenticated identity is mandatory. Never accept the
+  // sender identity from the request body, which would permit party spoofing.
+  const currentUser = String(req.authenticatedUser?.username || '').trim();
+  if (!currentUser) {
+    res.status(401).json({
+      success: false,
+      error: 'UNAUTHORIZED',
+      message: 'A valid authenticated session is required to comment on a dispute.'
+    });
+    return;
+  }
+
+  const callerUsername = normalizeSellerUsername(currentUser);
+  const isAdmin = (req.authenticatedUser?.roles || []).some((r) =>
+    r === 'PLATFORM_ADMIN' || r === 'COMPLIANCE_OFFICER' || r === 'COMPLIANCE_ADMIN'
+  );
+  const isSeller = normalizeSellerUsername(dispute.sellerUsername) === callerUsername;
+  const isBuyer = normalizeSellerUsername(dispute.buyerUsername) === callerUsername;
 
   if (!isAdmin && !isSeller && !isBuyer) {
     res.status(403).json({
@@ -856,23 +950,34 @@ app.post(['/api/pstp/disputes/:id/comment', '/api/v1/pstp/disputes/:id/comment']
     text: text || ''
   });
 
-  auditService.recordPstpAudit({
-    orderId: dispute.orderId,
-    actor: currentUser,
-    actorRole: derivedRole,
-    action: 'DISPUTE_COMMENT_ADDED',
-    details: `Added ${derivedRole} comment to dispute ${id}`,
-    ipAddress: req.ip || '127.0.0.1',
-    deviceInfo: (req.headers['user-agent'] as string) || 'Pi Browser'
-  });
+  try {
+    await auditService.recordPstpAudit({
+      orderId: dispute.orderId,
+      actor: currentUser,
+      actorRole: derivedRole,
+      action: 'DISPUTE_COMMENT_ADDED',
+      details: `Added ${derivedRole} comment to dispute ${id}`,
+      ipAddress: req.ip || '127.0.0.1',
+      deviceInfo: (req.headers['user-agent'] as string) || 'Pi Browser'
+    });
+  } catch (error) {
+    console.error('[PSTP audit] dispute comment audit failed', error);
+    res.status(503).json({ success: false, error: 'AUDIT_STORAGE_UNAVAILABLE', mutationApplied: true });
+    return;
+  }
 
   res.json({ success: true, dispute: updatedDispute });
 });
 
 // Protected Dispute Resolution (Restricted to Server-Verified Admins with State Machine Validation)
-app.post(['/api/pstp/disputes/:id/resolve', '/api/v1/pstp/disputes/:id/resolve'], disputeRateLimiter, authenticate, requireRole(['PLATFORM_ADMIN', 'COMPLIANCE_OFFICER']), (req: AuthenticatedRequest, res) => {
+app.post(['/api/pstp/disputes/:id/resolve', '/api/v1/pstp/disputes/:id/resolve'], disputeRateLimiter, authenticate, requirePermission('pstp.dispute.resolve'), async (req: AuthenticatedRequest, res) => {
   const { id } = req.params;
   const { decision, note, refundAmountPi } = req.body;
+  const allowedDecisions = ['full_refund', 'partial_refund', 'release_seller', 'dismiss'] as const;
+  if (!allowedDecisions.includes(decision)) {
+    res.status(400).json({ success: false, error: 'INVALID_DISPUTE_DECISION', message: 'A supported PSTP dispute decision is required.' });
+    return;
+  }
   const dispute = pstpDisputeRepo.findById(id);
 
   if (!dispute) {
@@ -881,7 +986,7 @@ app.post(['/api/pstp/disputes/:id/resolve', '/api/v1/pstp/disputes/:id/resolve']
   }
 
   // Prevent invalid re-resolution on already resolved/closed disputes
-  if (dispute.status === 'resolved_refunded' || dispute.status === 'resolved_rejected' || dispute.status === 'closed') {
+  if (dispute.status === 'refund_approved_pending' || dispute.status === 'resolved_refunded' || dispute.status === 'resolved_rejected' || dispute.status === 'closed') {
     res.status(400).json({
       success: false,
       error: 'INVALID_STATUS_TRANSITION',
@@ -890,29 +995,75 @@ app.post(['/api/pstp/disputes/:id/resolve', '/api/v1/pstp/disputes/:id/resolve']
     return;
   }
 
+  // Validate the financial decision before recording any resolution.
+  const parsedRefundAmount = refundAmountPi === undefined || refundAmountPi === null || refundAmountPi === ''
+    ? (decision === 'full_refund' ? Number(dispute.amountPi) : 0)
+    : Number(refundAmountPi);
+  const validDisputeAmount = Number.isFinite(dispute.amountPi) && dispute.amountPi > 0;
+  const validRefundAmount = Number.isFinite(parsedRefundAmount) && parsedRefundAmount >= 0 && parsedRefundAmount <= dispute.amountPi;
+  const isRefundDecision = decision === 'full_refund' || decision === 'partial_refund';
+  const validDecisionAmount =
+    decision === 'full_refund'
+      ? parsedRefundAmount === dispute.amountPi
+      : decision === 'partial_refund'
+        ? parsedRefundAmount > 0 && parsedRefundAmount < dispute.amountPi
+        : parsedRefundAmount === 0;
+  if (!validDisputeAmount || !validRefundAmount || !validDecisionAmount) {
+    res.status(400).json({
+      success: false,
+      error: 'INVALID_REFUND_AMOUNT',
+      message: isRefundDecision
+        ? 'Refund amount must be positive and cannot exceed the disputed amount; full refunds must equal the disputed amount.'
+        : 'Non-refund decisions must have a zero refund amount.'
+    });
+    return;
+  }
+
   // Authoritatively derive resolver identity from authenticated user
-  const resolvedBy = req.user?.username || 'Platform_Admin';
+  const resolvedBy = String(req.authenticatedUser?.username || '').trim();
+  if (!resolvedBy) {
+    res.status(401).json({ success: false, error: 'UNAUTHORIZED', message: 'Authenticated resolver identity is required.' });
+    return;
+  }
 
   const updatedDispute = pstpDisputeRepo.resolveDispute(id, {
     decision,
     note: note || 'Admin resolved dispute according to PSTP guidelines',
-    refundAmountPi: refundAmountPi ? Number(refundAmountPi) : (decision === 'full_refund' ? dispute.amountPi : 0),
+    refundAmountPi: parsedRefundAmount,
     resolvedBy,
     resolvedAt: new Date().toISOString()
   });
 
-  // Record immutable audit log
-  auditService.recordPstpAudit({
-    orderId: dispute.orderId,
-    actor: resolvedBy,
-    actorRole: 'admin',
-    action: 'DISPUTE_RESOLVED',
-    details: `Admin decision: ${decision}. Note: ${note || 'None'}. Refund Pi: ${refundAmountPi || 0}`,
-    ipAddress: req.ip || '127.0.0.1',
-    deviceInfo: (req.headers['user-agent'] as string) || 'Admin Console'
-  });
+  if (!updatedDispute) {
+    res.status(409).json({ success: false, error: 'DISPUTE_RESOLUTION_REJECTED', message: 'The dispute state changed or the resolution failed validation.' });
+    return;
+  }
 
-  res.json({ success: true, dispute: updatedDispute });
+  // A refund decision is an approval only; this route does not execute a Pi refund.
+  const refundApprovedPending = decision === 'full_refund' || decision === 'partial_refund';
+  try {
+    await auditService.recordPstpAudit({
+      orderId: dispute.orderId,
+      actor: resolvedBy,
+      actorRole: 'admin',
+      action: refundApprovedPending ? 'DISPUTE_REFUND_APPROVED_PENDING' : 'DISPUTE_RESOLVED',
+      details: refundApprovedPending
+        ? `Refund approved pending execution. Decision: ${decision}. Note: ${note || 'None'}. Approved Pi: ${parsedRefundAmount}`
+        : `Admin decision: ${decision}. Note: ${note || 'None'}.`,
+      ipAddress: req.ip || '127.0.0.1',
+      deviceInfo: (req.headers['user-agent'] as string) || 'Admin Console'
+    });
+  } catch (error) {
+    console.error('[PSTP audit] dispute resolution audit failed', error);
+    res.status(503).json({ success: false, error: 'AUDIT_STORAGE_UNAVAILABLE', mutationApplied: true });
+    return;
+  }
+
+  res.json({
+    success: true,
+    dispute: updatedDispute,
+    refundExecutionStatus: refundApprovedPending ? 'PENDING' : 'NOT_APPLICABLE'
+  });
 });
 
 // 3. Vendor Application System Endpoints (Secure KYC Storage & AES-256-GCM Encryption)
@@ -939,7 +1090,16 @@ function getVendorDocumentEncryptionKey(): Buffer | null {
  * whose metadata is bound to the authenticated Pioneer. A URL prefix alone is
  * never proof that a document was uploaded or belongs to the applicant.
  */
-export async function verifyVendorDocumentReference(reference: string, username: string): Promise<boolean> {
+function normalizeVendorDocumentType(value: unknown): string {
+  const type = String(value || '').trim().toLowerCase();
+  if (type === 'business_cert' || type === 'business_registration') return 'business_registration';
+  if (type === 'utility_bill' || type === 'address_proof') return 'address_proof';
+  if (type === 'tax_cert') return 'tax_cert';
+  if (type === 'store_license') return 'store_license';
+  return 'identity_proof';
+}
+
+export async function verifyVendorDocumentReference(reference: string, username: string, expectedDocumentType?: string): Promise<boolean> {
   const match = /^private:\/\/vendor-documents\/([a-f0-9]{32})$/i.exec(String(reference || '').trim());
   const owner = String(username || '').trim().toLowerCase();
   const encryptionKey = getVendorDocumentEncryptionKey();
@@ -953,6 +1113,7 @@ export async function verifyVendorDocumentReference(reference: string, username:
     ]);
     if (!metadataObject || !encryptedObject) return false;
     const metadata = JSON.parse(Buffer.from(metadataObject.body).toString('utf8'));
+    if (expectedDocumentType && normalizeVendorDocumentType(metadata.documentType) !== normalizeVendorDocumentType(expectedDocumentType)) return false;
     return verifyVendorDocumentIntegrity({
       id,
       owner,
@@ -1254,14 +1415,15 @@ app.post(
       ];
       const docType = allowedDocTypes.includes(rawDocType) ? rawDocType : 'national_id';
 
-      // 7. AES-256-GCM encryption (12-byte nonce, 16-byte auth tag)
+      // 7. Generate the document ID before encryption so it can be authenticated as GCM AAD.
+      const randomDocId = crypto.randomBytes(16).toString('hex');
+
+      // 8. AES-256-GCM encryption (12-byte nonce, 16-byte auth tag)
       const iv = crypto.randomBytes(12);
       const cipher = crypto.createCipheriv('aes-256-gcm', encryptionKey, iv);
+      cipher.setAAD(Buffer.from(`pinova-vendor-document:${randomDocId}:${ownerUsername.toLowerCase()}:${docType}`));
       const encryptedBytes = Buffer.concat([cipher.update(fileBuffer), cipher.final()]);
       const authTag = cipher.getAuthTag();
-
-      // 8. Generate cryptographically random document ID
-      const randomDocId = crypto.randomBytes(16).toString('hex');
 
       // 9. Store encrypted ciphertext and metadata in durable object storage.
       if (!vendorDocumentStorageEnabled()) {
@@ -1269,7 +1431,7 @@ app.post(
       }
       await putVendorDocument(`vendor-documents/${randomDocId}.enc`, encryptedBytes, 'application/octet-stream');
       const metadata = {
-        id: randomDocId, originalFilename: sanitizedFilename, mimeType, documentType: docType,
+        id: randomDocId, integrityVersion: 3, originalFilename: sanitizedFilename, mimeType, documentType: docType,
         owner: ownerUsername.toLowerCase(), uploadedAt: new Date().toISOString(),
         iv: iv.toString('hex'), authTag: authTag.toString('hex'),
         encryptedByteLength: encryptedBytes.length, originalSize: fileBuffer.length
@@ -1639,7 +1801,7 @@ app.get(
       }
 
       const { id } = req.params;
-      if (!id || !/^[a-zA-Z0-9_-]{10,64}$/.test(id)) {
+      if (!id || !/^[a-f0-9]{32}$/i.test(id)) {
         res.status(400).json({
           success: false,
           error: 'INVALID_DOCUMENT_ID',
@@ -1697,15 +1859,28 @@ app.get(
         return;
       }
 
+      const encryptedBytes = Buffer.from(encryptedObject.body);
+      if (!verifyVendorDocumentIntegrity({
+        id: id.toLowerCase(),
+        owner: String(meta.owner || '').trim().toLowerCase(),
+        metadata: meta,
+        encryptedBytes,
+        encryptionKey
+      })) {
+        return res.status(409).json({ success: false, error: 'DOCUMENT_INTEGRITY_CHECK_FAILED', message: 'The stored verification document failed its integrity check. Please re-upload it.' });
+      }
+
       const iv = Buffer.from(meta.iv, 'hex');
       const authTag = Buffer.from(meta.authTag, 'hex');
-      const encryptedBytes = Buffer.from(encryptedObject.body);
-
       const decipher = crypto.createDecipheriv('aes-256-gcm', encryptionKey, iv);
+      decipher.setAAD(Buffer.from(`pinova-vendor-document:${id.toLowerCase()}:${String(meta.owner).trim().toLowerCase()}:${String(meta.documentType || '').trim().toLowerCase()}`));
       decipher.setAuthTag(authTag);
       const decryptedBytes = Buffer.concat([decipher.update(encryptedBytes), decipher.final()]);
 
-      res.setHeader('Content-Type', meta.mimeType || 'application/octet-stream');
+      const safeMimeType = ['application/pdf', 'image/jpeg', 'image/png'].includes(String(meta.mimeType || '').toLowerCase())
+        ? String(meta.mimeType).toLowerCase()
+        : 'application/octet-stream';
+      res.setHeader('Content-Type', safeMimeType);
       res.setHeader('Cache-Control', 'private, no-store');
       const dispositionFilename = (meta.originalFilename || 'verification-document').replace(/[^a-zA-Z0-9._-]/g, '_');
       res.setHeader('Content-Disposition', `inline; filename="${dispositionFilename}"`);
@@ -1728,9 +1903,13 @@ app.get(
     const { username } = req.params;
     const adminAuth = await checkAdminAuth(req);
     const isAdmin = adminAuth.authenticated && adminAuth.authorized;
-    const isOwner = req.user?.username && req.user.username.toLowerCase() === username.toLowerCase();
+    const authUser = req.authenticatedUser || req.user;
+    if (!authUser && !isAdmin) {
+      return res.status(401).json({ success: false, error: 'UNAUTHORIZED', message: 'A valid Pioneer session is required.' });
+    }
+    const isOwner = Boolean(authUser?.username && authUser.username.toLowerCase() === username.toLowerCase());
 
-    if (isProduction && !isAdmin && !isOwner) {
+    if (!isAdmin && !isOwner) {
       res.status(403).json({
         success: false,
         error: 'FORBIDDEN',
@@ -1759,11 +1938,14 @@ app.get(
 );
 
 // POST /api/vendor/apply & /api/v1/vendor/apply
-app.post(['/api/vendor/apply', '/api/v1/vendor/apply'], authenticate, async (req: AuthenticatedRequest, res) => {
+app.post(['/api/vendor/apply', '/api/v1/vendor/apply'], authenticate, requireAuthenticatedUser, async (req: AuthenticatedRequest, res) => {
   try {
-    const effectiveUsername = req.user?.username || req.body?.pioneerUsername;
+    const authUser = req.authenticatedUser;
+    if (!authUser?.username || authUser.isMachineKey) {
+      return res.status(401).json({ success: false, error: 'PIONEER_SESSION_REQUIRED', message: 'A verified Pioneer user session is required to submit a merchant application.' });
+    }
+    const effectiveUsername = authUser.username.trim();
     const {
-      pioneerUid,
       storeName,
       sellerType,
       country,
@@ -1817,11 +1999,11 @@ app.post(['/api/vendor/apply', '/api/v1/vendor/apply'], authenticate, async (req
 
     // Validate that every document reference starts with private://vendor-documents/
     // Rejects http://, https://, arbitrary external URLs, base64 data URLs, or fake references
-    const hasInvalidDoc = rawSubmittedDocs.some((doc: any) => {
-      const ref = (doc?.fileUrl || doc?.url || '').trim();
-      return !ref.startsWith('private://vendor-documents/');
+    const documentReferences = rawSubmittedDocs.map((doc: any) => {
+      const candidate = doc?.fileUrl || doc?.url;
+      return typeof candidate === 'string' ? candidate.trim() : '';
     });
-
+    const hasInvalidDoc = documentReferences.some((ref: string) => !/^private:\/\/vendor-documents\/[a-f0-9]{32}$/i.test(ref));
     if (hasInvalidDoc) {
       res.status(400).json({
         success: false,
@@ -1829,6 +2011,12 @@ app.post(['/api/vendor/apply', '/api/v1/vendor/apply'], authenticate, async (req
         message: 'A securely uploaded verification document is required. Public URLs and external references are strictly prohibited.'
       });
       return;
+    }
+
+    // Every submitted reference must resolve to a stored, intact document owned by this authenticated Pioneer.
+    const verifiedReferences = await Promise.all(documentReferences.map((ref: string, index: number) => verifyVendorDocumentReference(ref, effectiveUsername, rawSubmittedDocs[index]?.type || rawSubmittedDocs[index]?.docType)));
+    if (verifiedReferences.some((verified: boolean) => !verified)) {
+      return res.status(403).json({ success: false, error: 'KYC_DOCUMENT_OWNERSHIP_OR_INTEGRITY_FAILED', message: 'One or more verification documents are missing, altered, or do not belong to the authenticated Pioneer.' });
     }
 
     // Normalize into canonical internal VendorApplicationDoc representation
@@ -1857,7 +2045,7 @@ app.post(['/api/vendor/apply', '/api/v1/vendor/apply'], authenticate, async (req
     const applicationRecord = {
       id: appId,
       pioneerUsername: effectiveUsername,
-      pioneerUid: pioneerUid || `UID_${effectiveUsername.toUpperCase()}`,
+      pioneerUid: authUser.piUid || undefined,
       storeName,
       sellerType: (sellerType as any) || 'individual',
       country: country || 'Global',
@@ -1893,7 +2081,7 @@ app.post(['/api/vendor/apply', '/api/v1/vendor/apply'], authenticate, async (req
 
     await saveDurableVendorApplication(applicationRecord);
 
-    pstpAuditRepo.appendLog({
+    await pstpAuditRepo.appendLog({
       orderId: appId,
       actor: effectiveUsername,
       actorRole: 'seller',
@@ -1903,10 +2091,17 @@ app.post(['/api/vendor/apply', '/api/v1/vendor/apply'], authenticate, async (req
       deviceInfo: (req.headers['user-agent'] as string) || 'Pi Browser'
     });
 
-    res.json({
+    res.status(201).json({
       success: true,
       message: 'Vendor application submitted for compliance review.',
-      application: applicationRecord
+      application: {
+        id: applicationRecord.id,
+        pioneerUsername: applicationRecord.pioneerUsername,
+        storeName: applicationRecord.storeName,
+        status: applicationRecord.status,
+        createdAt: applicationRecord.createdAt,
+        updatedAt: applicationRecord.updatedAt
+      }
     });
   } catch (err: any) {
     res.status(500).json({ success: false, error: 'VENDOR_APPLY_EXCEPTION', message: err.message });
@@ -1966,6 +2161,20 @@ app.post(['/api/admin/vendor-application/:id/review', '/api/v1/admin/vendor-appl
     return;
   }
 
+  if (status === 'APPROVED') {
+    const references = Array.isArray(existing.documents) ? existing.documents : [];
+    if (!references.length) {
+      res.status(409).json({ success: false, error: 'KYC_DOCUMENTS_REQUIRED_FOR_APPROVAL' });
+      return;
+    }
+    const verified = await Promise.all(references.map((document: any) => verifyVendorDocumentReference(String(document?.fileUrl || ''), String(existing.pioneerUsername || ''), String(document?.docType || ''))));
+    if (verified.some((valid: boolean) => !valid)) {
+      res.status(409).json({ success: false, error: 'KYC_DOCUMENT_INTEGRITY_CHECK_FAILED' });
+      return;
+    }
+  }
+  const safeAdminNotes = typeof adminNotes === 'string' ? adminNotes.trim().slice(0, 2000) : undefined;
+
   const lifecycle = status === 'APPROVED'
     ? { verificationStatus: 'Verified', sellerStatus: 'Active' }
     : status === 'REJECTED'
@@ -1976,21 +2185,27 @@ app.post(['/api/admin/vendor-application/:id/review', '/api/v1/admin/vendor-appl
     ...existing,
     status,
     ...lifecycle,
-    adminReviewNotes: adminNotes ?? existing.adminReviewNotes,
+    adminReviewNotes: safeAdminNotes ?? existing.adminReviewNotes,
     reviewedBy,
     reviewedAt: new Date().toISOString(),
     updatedAt: new Date().toISOString()
   });
 
-  auditService.recordPstpAudit({
-    orderId: id,
-    actor: reviewedBy,
-    actorRole: 'admin',
-    action: `VENDOR_APPLICATION_${status}`,
-    details: `Application ${id} (${updated.storeName || ''}) status updated to ${status}.`,
-    ipAddress: req.ip || '127.0.0.1',
-    deviceInfo: (req.headers['user-agent'] as string) || 'Admin Console'
-  });
+  try {
+    await auditService.recordPstpAudit({
+      orderId: id,
+      actor: reviewedBy,
+      actorRole: 'admin',
+      action: `VENDOR_APPLICATION_${status}`,
+      details: `Application ${id} (${updated.storeName || ''}) status updated to ${status}.`,
+      ipAddress: req.ip || '127.0.0.1',
+      deviceInfo: (req.headers['user-agent'] as string) || 'Admin Console'
+    });
+  } catch (error) {
+    console.error('[PSTP audit] vendor review audit failed', error);
+    res.status(503).json({ success: false, error: 'AUDIT_STORAGE_UNAVAILABLE', mutationApplied: true });
+    return;
+  }
 
   res.json({ success: true, application: updated });
 });
@@ -2012,7 +2227,7 @@ app.get(
       }
 
       const application = await getDurableVendorApplication(username);
-      const isApproved = application?.status === 'APPROVED';
+      const isApproved = application?.status === 'APPROVED' && application?.verificationStatus === 'Verified' && application?.sellerStatus === 'Active';
       const access = vendorApplicationRepo.getMerchantAccess(username);
 
       res.json({
@@ -2053,7 +2268,7 @@ app.post(
       }
 
       const application = await getDurableVendorApplication(username);
-      if (!application || application.status !== 'APPROVED') {
+      if (!application || application.status !== 'APPROVED' || application.verificationStatus !== 'Verified' || application.sellerStatus !== 'Active') {
         res.status(403).json({
           success: false,
           authorized: false,
@@ -2101,7 +2316,7 @@ app.post(
       }
 
       const application = await getDurableVendorApplication(username);
-      if (!application || application.status !== 'APPROVED') {
+      if (!application || application.status !== 'APPROVED' || application.verificationStatus !== 'Verified' || application.sellerStatus !== 'Active') {
         res.status(403).json({
           success: false,
           authorized: false,
@@ -3871,7 +4086,7 @@ app.post('/api/education/invoices/pay', paymentRateLimiter, authenticate, async 
     });
 
     // Record immutable audit log
-    auditService.recordPstpAudit({
+    await auditService.recordPstpAudit({
       orderId: invoiceId,
       paymentId: piPaymentId,
       actor: payerUsername,

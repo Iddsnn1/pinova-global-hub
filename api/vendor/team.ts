@@ -123,7 +123,7 @@ export default async function handler(req: any, res: any) {
       updatedAt: now
     });
 
-    pstpAuditRepo.appendLog({
+    await pstpAuditRepo.appendLog({
       orderId: savedApplication.id,
       actor: username,
       actorRole: 'seller',

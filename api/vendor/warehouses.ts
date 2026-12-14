@@ -63,13 +63,16 @@ export default async function handler(req:any,res:any) {
     });
 
     try {
-      pstpAuditRepo.appendLog({
+      await pstpAuditRepo.appendLog({
         actor: username,
         actorRole: 'merchant',
         action: 'MERCHANT_WAREHOUSE_CREATED',
         details: JSON.stringify({ resourceType: 'merchant_inventory', resourceId: warehouse.id, name, location, country })
       });
-    } catch {}
+    } catch (error:any) {
+      console.error('[vendor-warehouses] audit persistence failed', error);
+      return res.status(503).json({ ok:false, error:'AUDIT_PERSISTENCE_FAILED', mutationApplied:true });
+    }
 
     return res.status(201).json({ ok:true, warehouse, warehouses:saved.warehouses || [] });
   } catch (error:any) {
