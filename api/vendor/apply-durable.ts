@@ -6,7 +6,7 @@ type ServerModule = {
   getDurableVendorApplication: (username: string) => Promise<any>;
   saveDurableVendorApplication: (application: any) => Promise<any>;
   durableVendorStorageEnabled: () => boolean;
-  verifyVendorDocumentReference: (reference: string, username: string) => Promise<boolean>;
+  verifyVendorDocumentReference: (reference: string, username: string, expectedDocumentType?: string) => Promise<boolean>;
   pstpAuditRepo: { appendLog: (entry: any) => Promise<any> | any };
 };
 
@@ -29,7 +29,7 @@ const authenticateRequest = (req: any) => getServerModule().authenticateVendorRe
 const getDurableVendorApplication = (username: string) => getServerModule().getDurableVendorApplication(username);
 const saveDurableVendorApplication = (application: any) => getServerModule().saveDurableVendorApplication(application);
 const durableVendorStorageEnabled = () => getServerModule().durableVendorStorageEnabled();
-const verifyVendorDocumentReference = (reference: string, username: string) => getServerModule().verifyVendorDocumentReference(reference, username);
+const verifyVendorDocumentReference = (reference: string, username: string, expectedDocumentType?: string) => getServerModule().verifyVendorDocumentReference(reference, username, expectedDocumentType);
 const pstpAuditRepo = {
   appendLog: (entry: any) => getServerModule().pstpAuditRepo.appendLog(entry)
 };
@@ -187,7 +187,7 @@ export default async function handler(req: any, res: any) {
       return res.status(400).json({ success: false, error: 'VERIFICATION_DOCUMENT_REQUIRED', message: 'A valid private KYC document reference is required. Public URLs and external references are prohibited.' });
     }
     const verifiedDocuments = await Promise.all(
-      documents.map((d: any) => verifyVendorDocumentReference(String(d.fileUrl).trim(), effectiveUsername))
+      documents.map((d: any) => verifyVendorDocumentReference(String(d.fileUrl).trim(), effectiveUsername, d?.type || d?.docType))
     );
     if (verifiedDocuments.some((valid: boolean) => !valid)) {
       return res.status(400).json({ success: false, error: 'VERIFICATION_DOCUMENT_NOT_VERIFIED', message: 'Each KYC document must exist in encrypted storage and belong to the authenticated Pioneer.' });
