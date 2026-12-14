@@ -1380,7 +1380,7 @@ app.post(
       // 8. AES-256-GCM encryption (12-byte nonce, 16-byte auth tag)
       const iv = crypto.randomBytes(12);
       const cipher = crypto.createCipheriv('aes-256-gcm', encryptionKey, iv);
-      cipher.setAAD(Buffer.from(`pinova-vendor-document:${randomDocId}:${ownerUsername.toLowerCase()}`));
+      cipher.setAAD(Buffer.from(`pinova-vendor-document:${randomDocId}:${ownerUsername.toLowerCase()}:${docType}`));
       const encryptedBytes = Buffer.concat([cipher.update(fileBuffer), cipher.final()]);
       const authTag = cipher.getAuthTag();
 
@@ -1390,7 +1390,7 @@ app.post(
       }
       await putVendorDocument(`vendor-documents/${randomDocId}.enc`, encryptedBytes, 'application/octet-stream');
       const metadata = {
-        id: randomDocId, integrityVersion: 2, originalFilename: sanitizedFilename, mimeType, documentType: docType,
+        id: randomDocId, integrityVersion: 3, originalFilename: sanitizedFilename, mimeType, documentType: docType,
         owner: ownerUsername.toLowerCase(), uploadedAt: new Date().toISOString(),
         iv: iv.toString('hex'), authTag: authTag.toString('hex'),
         encryptedByteLength: encryptedBytes.length, originalSize: fileBuffer.length
@@ -1832,7 +1832,7 @@ app.get(
       const iv = Buffer.from(meta.iv, 'hex');
       const authTag = Buffer.from(meta.authTag, 'hex');
       const decipher = crypto.createDecipheriv('aes-256-gcm', encryptionKey, iv);
-      decipher.setAAD(Buffer.from(`pinova-vendor-document:${id.toLowerCase()}:${String(meta.owner).trim().toLowerCase()}`));
+      decipher.setAAD(Buffer.from(`pinova-vendor-document:${id.toLowerCase()}:${String(meta.owner).trim().toLowerCase()}:${String(meta.documentType || '').trim().toLowerCase()}`));
       decipher.setAuthTag(authTag);
       const decryptedBytes = Buffer.concat([decipher.update(encryptedBytes), decipher.final()]);
 
