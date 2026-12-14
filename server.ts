@@ -1020,7 +1020,7 @@ app.post(['/api/pstp/disputes/:id/resolve', '/api/v1/pstp/disputes/:id/resolve']
 
   // A refund decision is an approval only; this route does not execute a Pi refund.
   const refundApprovedPending = decision === 'full_refund' || decision === 'partial_refund';
-  auditService.recordPstpAudit({
+  await auditService.recordPstpAudit({
     orderId: dispute.orderId,
     actor: resolvedBy,
     actorRole: 'admin',
@@ -2164,7 +2164,7 @@ app.post(['/api/admin/vendor-application/:id/review', '/api/v1/admin/vendor-appl
     updatedAt: new Date().toISOString()
   });
 
-  auditService.recordPstpAudit({
+  await auditService.recordPstpAudit({
     orderId: id,
     actor: reviewedBy,
     actorRole: 'admin',
@@ -4053,7 +4053,7 @@ app.post('/api/education/invoices/pay', paymentRateLimiter, authenticate, async 
     });
 
     // Record immutable audit log
-    auditService.recordPstpAudit({
+    await auditService.recordPstpAudit({
       orderId: invoiceId,
       paymentId: piPaymentId,
       actor: payerUsername,
