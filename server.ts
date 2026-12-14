@@ -2110,6 +2110,20 @@ app.post(['/api/admin/vendor-application/:id/review', '/api/v1/admin/vendor-appl
     return;
   }
 
+  if (status === 'APPROVED') {
+    const references = Array.isArray(existing.documents) ? existing.documents : [];
+    if (!references.length) {
+      res.status(409).json({ success: false, error: 'KYC_DOCUMENTS_REQUIRED_FOR_APPROVAL' });
+      return;
+    }
+    const verified = await Promise.all(references.map((document: any) => verifyVendorDocumentReference(String(document?.fileUrl || ''), String(existing.pioneerUsername || ''))));
+    if (verified.some((valid: boolean) => !valid)) {
+      res.status(409).json({ success: false, error: 'KYC_DOCUMENT_INTEGRITY_CHECK_FAILED' });
+      return;
+    }
+  }
+  const safeAdminNotes = typeof adminNotes === 'string' ? adminNotes.trim().slice(0, 2000) : undefined;
+
   const lifecycle = status === 'APPROVED'
     ? { verificationStatus: 'Verified', sellerStatus: 'Active' }
     : status === 'REJECTED'
@@ -2120,7 +2134,7 @@ app.post(['/api/admin/vendor-application/:id/review', '/api/v1/admin/vendor-appl
     ...existing,
     status,
     ...lifecycle,
-    adminReviewNotes: adminNotes ?? existing.adminReviewNotes,
+    adminReviewNotes: safeAdminNotes ?? existing.adminReviewNotes,
     reviewedBy,
     reviewedAt: new Date().toISOString(),
     updatedAt: new Date().toISOString()
@@ -2156,7 +2170,7 @@ app.get(
       }
 
       const application = await getDurableVendorApplication(username);
-      const isApproved = application?.status === 'APPROVED';
+      const isApproved = application?.status === 'APPROVED' && application?.verificationStatus === 'Verified' && application?.sellerStatus === 'Active';
       const access = vendorApplicationRepo.getMerchantAccess(username);
 
       res.json({
@@ -2197,7 +2211,7 @@ app.post(
       }
 
       const application = await getDurableVendorApplication(username);
-      if (!application || application.status !== 'APPROVED') {
+      if (!application || application.status !== 'APPROVED' || application.verificationStatus !== 'Verified' || application.sellerStatus !== 'Active') {
         res.status(403).json({
           success: false,
           authorized: false,
@@ -2245,7 +2259,7 @@ app.post(
       }
 
       const application = await getDurableVendorApplication(username);
-      if (!application || application.status !== 'APPROVED') {
+      if (!application || application.status !== 'APPROVED' || application.verificationStatus !== 'Verified' || application.sellerStatus !== 'Active') {
         res.status(403).json({
           success: false,
           authorized: false,
