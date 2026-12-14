@@ -21,6 +21,6 @@ export default async function handler(req: any, res: any) {
   const safeAdminNotes = typeof body.adminNotes === 'string' ? body.adminNotes.trim().slice(0, 2000) : undefined;
   const lifecycle = status === 'APPROVED' ? { verificationStatus: 'Verified', sellerStatus: 'Active' } : status === 'REJECTED' ? { verificationStatus: 'Unverified', sellerStatus: 'Suspended' } : { verificationStatus: 'Pending Verification', sellerStatus: 'Probation' };
   const updated = await saveDurableVendorApplication({ ...existing, status, ...lifecycle, adminReviewNotes: safeAdminNotes ?? existing.adminReviewNotes, reviewedBy: user.username, reviewedAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
-  pstpAuditRepo.appendLog({ orderId: id, actor: user.username, actorRole: 'admin', action: `VENDOR_APPLICATION_${status}`, details: `Application ${id} status updated to ${status}.`, ipAddress: req.ip || '127.0.0.1', deviceInfo: req.headers?.['user-agent'] || 'Admin Console' });
+  await pstpAuditRepo.appendLog({ orderId: id, actor: user.username, actorRole: 'admin', action: `VENDOR_APPLICATION_${status}`, details: `Application ${id} status updated to ${status}.`, ipAddress: req.ip || '127.0.0.1', deviceInfo: req.headers?.['user-agent'] || 'Admin Console' });
   return res.json({ success: true, application: updated });
 }
