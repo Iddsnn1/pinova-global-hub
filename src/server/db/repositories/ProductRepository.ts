@@ -59,7 +59,7 @@ export class ProductRepository {
     if (!normalized.id || !normalized.sellerId || !normalized.title) throw new Error('PRODUCT_ID_SELLER_ID_AND_TITLE_REQUIRED');
     if (!Number.isFinite(normalized.pricePi) || normalized.pricePi < 0) throw new Error('INVALID_PRODUCT_PRICE');
     if (!Number.isInteger(normalized.stock) || normalized.stock < 0) throw new Error('INVALID_PRODUCT_STOCK');
-    this.engine.set(normalized.id, normalized);
+    if (!this.engine.set(normalized.id, normalized)) throw new Error('PRODUCT_PERSISTENCE_FAILED');
     return normalized;
   }
 
@@ -90,6 +90,7 @@ export class ProductRepository {
         if (product.stock < quantity) return undefined;
       }
       const updated: Product[] = [];
+      const persistenceEntries: Array<[string, Product]> = [];
       for (let i = 0; i < ids.length; i++) {
         const product = products[i]!;
         const quantity = merged.get(ids[i])!;
@@ -105,9 +106,10 @@ export class ProductRepository {
           isActive: nextStock > 0,
           updatedAt: new Date().toISOString()
         };
-        this.engine.set(ids[i], next);
+        persistenceEntries.push([ids[i], next]);
         updated.push(next);
       }
+      if (!this.engine.setMany(persistenceEntries)) throw new Error('STOCK_RESERVATION_PERSISTENCE_FAILED');
       return updated;
     } finally {
       for (let i = releases.length - 1; i >= 0; i--) releases[i]();
@@ -123,14 +125,16 @@ export class ProductRepository {
       isActive: availabilityStatus !== 'out_of_stock' && existing.isActive !== false,
       updatedAt: new Date().toISOString()
     };
-    this.engine.set(id, updated);
+    if (!this.engine.set(id, updated)) throw new Error('PRODUCT_PERSISTENCE_FAILED');
     return updated;
   }
 
   public softDelete(id: string): boolean {
     const existing = this.engine.get(id);
     if (!existing) return false;
-    this.engine.set(id, { ...existing, isDeleted: true, isActive: false, updatedAt: new Date().toISOString() });
+    if (!this.engine.set(id, { ...existing, isDeleted: true, isActive: false, updatedAt: new Date().toISOString() })) {
+      throw new Error('PRODUCT_PERSISTENCE_FAILED');
+    }
     return true;
   }
 }
