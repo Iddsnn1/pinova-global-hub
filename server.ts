@@ -881,7 +881,7 @@ app.post(['/api/pstp/disputes/:id/resolve', '/api/v1/pstp/disputes/:id/resolve']
   }
 
   // Prevent invalid re-resolution on already resolved/closed disputes
-  if (dispute.status === 'resolved_refunded' || dispute.status === 'resolved_rejected' || dispute.status === 'closed') {
+  if (dispute.status === 'refund_pending' || dispute.status === 'resolved_refunded' || dispute.status === 'resolved_rejected' || dispute.status === 'closed') {
     res.status(400).json({
       success: false,
       error: 'INVALID_STATUS_TRANSITION',
@@ -890,29 +890,63 @@ app.post(['/api/pstp/disputes/:id/resolve', '/api/v1/pstp/disputes/:id/resolve']
     return;
   }
 
-  // Authoritatively derive resolver identity from authenticated user
-  const resolvedBy = req.user?.username || 'Platform_Admin';
+  // Validate the ruling and derive refund amounts from the stored dispute, never from truthy coercion.
+  const allowedDecisions = ['full_refund', 'partial_refund', 'release_seller', 'dismiss'];
+  if (!allowedDecisions.includes(decision)) {
+    res.status(400).json({ success: false, error: 'INVALID_DISPUTE_DECISION' });
+    return;
+  }
+  const amountWasProvided = refundAmountPi !== undefined && refundAmountPi !== null && refundAmountPi !== '';
+  const requestedRefund = amountWasProvided ? Number(refundAmountPi) : (decision === 'full_refund' ? dispute.amountPi : 0);
+  if (!Number.isFinite(dispute.amountPi) || dispute.amountPi <= 0 || !Number.isFinite(requestedRefund) || requestedRefund < 0 || requestedRefund > dispute.amountPi) {
+    res.status(400).json({ success: false, error: 'INVALID_REFUND_AMOUNT' });
+    return;
+  }
+  if (decision === 'full_refund' && requestedRefund !== dispute.amountPi) {
+    res.status(400).json({ success: false, error: 'FULL_REFUND_AMOUNT_MISMATCH' });
+    return;
+  }
+  if (decision === 'partial_refund' && (requestedRefund <= 0 || requestedRefund >= dispute.amountPi)) {
+    res.status(400).json({ success: false, error: 'INVALID_PARTIAL_REFUND_AMOUNT' });
+    return;
+  }
+  if ((decision === 'release_seller' || decision === 'dismiss') && requestedRefund !== 0) {
+    res.status(400).json({ success: false, error: 'REFUND_NOT_ALLOWED_FOR_DECISION' });
+    return;
+  }
+  const resolvedBy = req.user?.username;
+  if (!resolvedBy) {
+    res.status(401).json({ success: false, error: 'RESOLVER_IDENTITY_REQUIRED' });
+    return;
+  }
 
   const updatedDispute = pstpDisputeRepo.resolveDispute(id, {
     decision,
-    note: note || 'Admin resolved dispute according to PSTP guidelines',
-    refundAmountPi: refundAmountPi ? Number(refundAmountPi) : (decision === 'full_refund' ? dispute.amountPi : 0),
+    note: typeof note === 'string' ? note.trim().slice(0, 1000) : 'Admin resolved dispute according to PSTP guidelines',
+    refundAmountPi: requestedRefund,
     resolvedBy,
     resolvedAt: new Date().toISOString()
   });
 
-  // Record immutable audit log
+  // Record immutable audit log. A refund ruling is explicitly not a completed Pi transfer.
   auditService.recordPstpAudit({
     orderId: dispute.orderId,
     actor: resolvedBy,
     actorRole: 'admin',
     action: 'DISPUTE_RESOLVED',
-    details: `Admin decision: ${decision}. Note: ${note || 'None'}. Refund Pi: ${refundAmountPi || 0}`,
+    details: `Admin decision: ${decision}. Note: ${note || 'None'}. Refund Pi: ${requestedRefund}. Refund execution remains pending external Pi verification when applicable.`,
     ipAddress: req.ip || '127.0.0.1',
     deviceInfo: (req.headers['user-agent'] as string) || 'Admin Console'
   });
 
-  res.json({ success: true, dispute: updatedDispute });
+  res.json({
+    success: true,
+    dispute: updatedDispute,
+    refundStatus: decision === 'full_refund' || decision === 'partial_refund' ? 'pending_external_execution' : 'not_applicable',
+    message: decision === 'full_refund' || decision === 'partial_refund'
+      ? 'Dispute ruling recorded. No Pi refund has been executed or verified; refund remains pending.'
+      : 'Dispute ruling recorded.'
+  });
 });
 
 // 3. Vendor Application System Endpoints (Secure KYC Storage & AES-256-GCM Encryption)
@@ -2794,16 +2828,23 @@ const handleIncompletePayment = async (req: express.Request, res: express.Respon
 
 const handleCancelPayment = async (req: express.Request, res: express.Response) => {
   try {
-    const { paymentId } = req.body;
-    console.log(`[Pi Server API] Payment cancellation request for ID: ${paymentId}`);
-    if (paymentId) {
-      paymentLedgerRepo.recordCancellation(paymentId);
+    const paymentId = typeof req.body?.paymentId === 'string' ? req.body.paymentId.trim() : '';
+    if (!paymentId || paymentId.length > 256) {
+      res.status(400).json({ success: false, error: 'INVALID_PAYMENT_ID' });
+      return;
+    }
+    console.log(`[Pi Server API] Payment cancellation callback received for ID: ${paymentId}`);
+    const updated = paymentLedgerRepo.recordCancellation(paymentId, 'Pi SDK cancellation callback received');
+    if (!updated) {
+      res.status(404).json({ success: false, error: 'PAYMENT_NOT_FOUND', paymentId });
+      return;
     }
     res.json({
       success: true,
       paymentId,
-      status: 'cancelled',
-      message: 'Payment cancelled successfully'
+      status: 'cancellation_recorded',
+      piPlatformStatusVerified: false,
+      message: 'Cancellation callback recorded in the local payment ledger; Pi Platform cancellation status was not independently verified.'
     });
   } catch (err: any) {
     res.status(500).json({ success: false, error: 'CANCEL_PAYMENT_EXCEPTION', message: 'Error handling payment cancellation' });
