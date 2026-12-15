@@ -228,6 +228,13 @@ async function runTestSuite() {
   assert(failedUnshift === false && failureEngine.get('new-front') === null,
     'Scenario 2.9: Failed unshift rolls back the in-memory mutation');
 
+  const failedBatch = failureEngine.setMany([
+    ['batch-one', { id: 'batch-one', value: 'not-persisted' }],
+    ['batch-two', { id: 'batch-two', value: 'not-persisted' }]
+  ]);
+  assert(failedBatch === false && failureEngine.get('batch-one') === null && failureEngine.get('batch-two') === null,
+    'Scenario 2.9a: Failed multi-record write rolls back the entire batch');
+
   const restoreDir = path.join(os.tmpdir(), `pinova_storage_restore_${Date.now()}`);
   fs.mkdirSync(restoreDir, { recursive: true });
   process.env.PINOVA_DATA_DIR = restoreDir;
