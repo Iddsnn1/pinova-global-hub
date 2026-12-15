@@ -128,6 +128,18 @@ export class StorageEngine<T extends { id?: string; [key: string]: any }> {
     return false;
   }
 
+  /** Persist a group of records with one disk write; either all cache changes stick or none do. */
+  public setMany(entries: Array<[string, T]>): boolean {
+    if (!entries.length) return true;
+    const previousMap = this.cache;
+    const nextMap = new Map(previousMap);
+    for (const [key, value] of entries) nextMap.set(key, value);
+    this.cache = nextMap;
+    if (this.saveSync()) return true;
+    this.cache = previousMap;
+    return false;
+  }
+
   public unshift(value: T): boolean {
     const key = String(value[this.primaryKey] || value.id || `key-${Date.now()}-${Math.random()}`);
     // In Map, to maintain reverse chrono order for arrays:
