@@ -63,7 +63,7 @@ export class PaymentLedgerRepository {
       metadata: { ...(existing?.metadata || {}), ...(metadata || {}) }
     };
 
-    this.engine.set(paymentId, record);
+    this.persistOrThrow(paymentId, record);
     return record;
   }
 
