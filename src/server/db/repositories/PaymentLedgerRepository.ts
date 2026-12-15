@@ -8,6 +8,12 @@ export class PaymentLedgerRepository {
     this.engine = new StorageEngine<PaymentLedgerEntity>('payment_ledger', 'paymentId');
   }
 
+  private persistOrThrow(paymentId: string, record: PaymentLedgerEntity): void {
+    if (!this.engine.set(paymentId, record)) {
+      throw new Error('PAYMENT_LEDGER_PERSISTENCE_FAILED');
+    }
+  }
+
   public recordApproval(paymentId: string, metadata?: Record<string, any>): PaymentLedgerEntity {
     const existing = this.engine.get(paymentId);
     const now = Date.now();
@@ -30,7 +36,7 @@ export class PaymentLedgerRepository {
       metadata: { ...(existing?.metadata || {}), ...(metadata || {}) }
     };
 
-    this.engine.set(paymentId, record);
+    this.persistOrThrow(paymentId, record);
     return record;
   }
 
@@ -77,7 +83,7 @@ export class PaymentLedgerRepository {
         cancelReason: reason || 'Cancelled by user/system'
       }
     };
-    this.engine.set(paymentId, updated);
+    this.persistOrThrow(paymentId, updated);
     return updated;
   }
 
