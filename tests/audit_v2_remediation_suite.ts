@@ -273,7 +273,10 @@ async function runTestSuite() {
 
   let auditPersistenceRejected = false;
   try {
-    failingAuditRepo.appendLog({ action: 'TEST_WRITE_FAILURE', details: 'must not be acknowledged' });
+    failingAuditRepo.appendLog({
+      actor: 'test-system', actorRole: 'system', action: 'TEST_WRITE_FAILURE',
+      details: 'must not be acknowledged', ipAddress: '127.0.0.1', deviceInfo: 'CI test'
+    });
   } catch (error: any) {
     auditPersistenceRejected = error?.message === 'PSTP_AUDIT_PERSISTENCE_FAILED';
   }
