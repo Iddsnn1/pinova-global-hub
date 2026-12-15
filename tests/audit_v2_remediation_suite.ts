@@ -238,6 +238,41 @@ async function runTestSuite() {
   const failedDelete = deleteEngine.delete('keep-me');
   assert(failedDelete === false && deleteEngine.get('keep-me')?.value === 'persisted',
     'Scenario 2.10: Failed delete restores the in-memory record');
+  // Repository layers must not report success when the underlying write fails.
+  const repositoryFailureDir = path.join(os.tmpdir(), `pinova_repository_failure_${Date.now()}`);
+  fs.mkdirSync(repositoryFailureDir, { recursive: true });
+  process.env.PINOVA_DATA_DIR = repositoryFailureDir;
+  const failingLedgerRepo = new PaymentLedgerRepository();
+  const failingAuditRepo = new PstpAuditRepository();
+  fs.rmSync(repositoryFailureDir, { recursive: true, force: true });
+
+  let approvalPersistenceRejected = false;
+  try {
+    failingLedgerRepo.recordApproval('payment-write-failure');
+  } catch (error: any) {
+    approvalPersistenceRejected = error?.message === 'PAYMENT_LEDGER_PERSISTENCE_FAILED';
+  }
+  assert(approvalPersistenceRejected && failingLedgerRepo.findByPaymentId('payment-write-failure') === null,
+    'Scenario 2.11: Payment approval fails closed when ledger persistence fails');
+
+  let completionPersistenceRejected = false;
+  try {
+    failingLedgerRepo.recordCompletion('payment-completion-failure', 'tx-write-failure');
+  } catch (error: any) {
+    completionPersistenceRejected = error?.message === 'PAYMENT_LEDGER_PERSISTENCE_FAILED';
+  }
+  assert(completionPersistenceRejected && failingLedgerRepo.findByPaymentId('payment-completion-failure') === null,
+    'Scenario 2.12: Payment completion fails closed when ledger persistence fails');
+
+  let auditPersistenceRejected = false;
+  try {
+    failingAuditRepo.appendLog({ action: 'TEST_WRITE_FAILURE', details: 'must not be acknowledged' });
+  } catch (error: any) {
+    auditPersistenceRejected = error?.message === 'PSTP_AUDIT_PERSISTENCE_FAILED';
+  }
+  assert(auditPersistenceRejected && failingAuditRepo.count() === 0,
+    'Scenario 2.13: PSTP audit append fails closed when persistence fails');
+
   if (previousDataDir === undefined) delete process.env.PINOVA_DATA_DIR;
   else process.env.PINOVA_DATA_DIR = previousDataDir;
 
