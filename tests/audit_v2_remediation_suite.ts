@@ -215,7 +215,7 @@ async function runTestSuite() {
   // --- 2.6 STORAGE ENGINE WRITE-FAILURE SAFETY ---
   const storageFailureDir = path.join(os.tmpdir(), `pinova_storage_failure_${Date.now()}`);
   const previousDataDir = process.env.PINOVA_DATA_DIR;
-  fs.mkdirSync(storageFailureDir, { recursive: true });
+  fs.writeFileSync(storageFailureDir, 'not-a-directory');
   process.env.PINOVA_DATA_DIR = storageFailureDir;
   const failureEngine = new StorageEngine<{ id: string; value: string }>('write_failure_test', 'id');
   fs.rmSync(storageFailureDir, { recursive: true, force: true });
@@ -240,7 +240,7 @@ async function runTestSuite() {
     'Scenario 2.10: Failed delete restores the in-memory record');
   // Repository layers must not report success when the underlying write fails.
   const repositoryFailureDir = path.join(os.tmpdir(), `pinova_repository_failure_${Date.now()}`);
-  fs.mkdirSync(repositoryFailureDir, { recursive: true });
+  fs.writeFileSync(repositoryFailureDir, 'not-a-directory');
   process.env.PINOVA_DATA_DIR = repositoryFailureDir;
   const failingLedgerRepo = new PaymentLedgerRepository();
   const failingAuditRepo = new PstpAuditRepository();
