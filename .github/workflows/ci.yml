@@ -2,9 +2,14 @@ name: PiNova Global Hub CI
 
 on:
   push:
-    branches: ["main"]
+    branches:
+      - "main"
+      - "design/premium-landing-preview"
+      - "migration/neon-durable-storage"
   pull_request:
-    branches: ["main"]
+    branches:
+      - "main"
+      - "migration/neon-durable-storage"
 
 permissions:
   contents: read
