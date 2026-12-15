@@ -15,6 +15,7 @@ import { EducationClassificationEngine } from '../src/server/services/EducationC
 import { StudentVerificationService } from '../src/server/services/StudentVerificationService';
 import { SecurityEventRepository, ALLOWED_SECURITY_EVENT_TYPES } from '../src/server/db/repositories/SecurityEventRepository';
 import { PstpDisputeRepository } from '../src/server/db/repositories/PstpDisputeRepository';
+import { PaymentLedgerRepository } from '../src/server/db/repositories/PaymentLedgerRepository';
 import { PstpAuditRepository } from '../src/server/db/repositories/PstpAuditRepository';
 import { AuditService } from '../src/server/services/AuditService';
 
@@ -179,8 +180,23 @@ async function runTestSuite() {
     resolvedAt: new Date().toISOString()
   });
 
-  assert(resolvedDispute !== null && resolvedDispute.status === 'resolved_refunded', 'Scenario 2.4: Dispute resolved to resolved_refunded state');
+  assert(resolvedDispute !== null && resolvedDispute.status === 'refund_pending', 'Scenario 2.4: Refund ruling remains pending until Pi transfer is verified');
   assert(resolvedDispute?.adminResolution?.refundAmountPi === 50.0, 'Scenario 2.5: Refund amount accurately captured');
+
+  let invalidRefundRejected = false;
+  try {
+    pstpDisputeRepo.resolveDispute(dispute.id, {
+      decision: 'partial_refund', note: 'Invalid over-refund', refundAmountPi: 51,
+      resolvedBy: 'admin_bob', resolvedAt: new Date().toISOString()
+    });
+  } catch {
+    invalidRefundRejected = true;
+  }
+  assert(invalidRefundRejected, 'Scenario 2.5a: Refund greater than dispute amount is rejected');
+
+  const paymentLedger = new PaymentLedgerRepository();
+  const absentCancellation = paymentLedger.recordCancellation('missing-payment');
+  assert(absentCancellation === null, 'Scenario 2.5b: Cancellation of unknown payment is not reported as recorded');
 
   // 2.4 Audit Log Recorded
   const auditLog = auditService.recordPstpAudit({
