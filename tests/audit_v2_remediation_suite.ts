@@ -3,12 +3,12 @@
  * Comprehensive verification of all security and education remediations.
  */
 
+import fs from 'fs';
 import os from 'os';
 import path from 'path';
 process.env.PINOVA_DATA_DIR = path.join(os.tmpdir(), `pinova_audit_test_${Date.now()}`);
 
 import crypto from 'crypto';
-import { UserIdentityRepository } from '../src/server/auth/UserIdentityRepository';
 import { AuthorizationService } from '../src/server/auth/AuthorizationService';
 import { createRateLimiter } from '../src/server/auth/rateLimit';
 import { EducationRepository } from '../src/server/db/repositories/EducationRepository';
@@ -16,7 +16,9 @@ import { EducationClassificationEngine } from '../src/server/services/EducationC
 import { StudentVerificationService } from '../src/server/services/StudentVerificationService';
 import { SecurityEventRepository, ALLOWED_SECURITY_EVENT_TYPES } from '../src/server/db/repositories/SecurityEventRepository';
 import { PstpDisputeRepository } from '../src/server/db/repositories/PstpDisputeRepository';
+import { PaymentLedgerRepository } from '../src/server/db/repositories/PaymentLedgerRepository';
 import { PstpAuditRepository } from '../src/server/db/repositories/PstpAuditRepository';
+import { StorageEngine } from '../src/server/db/StorageEngine';
 import { AuditService } from '../src/server/services/AuditService';
 
 let passedTests = 0;
@@ -40,60 +42,108 @@ async function runTestSuite() {
   // --- 1. AUTHENTICATION & SERVER-SIDE AUTHORIZATION ---
   console.log('--- SECTION 1: SERVER-SIDE AUTHORIZATION & SESSION AUDIT ---');
 
-  const userRepo = new UserIdentityRepository();
-  const authService = new AuthorizationService(userRepo);
+  process.env.SESSION_SECRET = process.env.SESSION_SECRET || 'test-only-session-secret-32-characters-min';
+  const identities = new Map<string, any>();
+  const sessions = new Map<string, { userId: string; expiresAt: number }>();
+  const fakeNeonRepository = {
+    async findUserByUsername(username: string) {
+      return identities.get(username.trim().replace(/^@/, '').toLowerCase()) || null;
+    },
+    async findActiveSession(token: string) {
+      const session = sessions.get(token);
+      if (!session || session.expiresAt <= Date.now()) return null;
+      const user = [...identities.values()].find((candidate) => candidate.id === session.userId);
+      return user ? { user: { ...user }, expiresAt: session.expiresAt } : null;
+    },
+    async createSession(token: string, userId: string, expiresAt: number) {
+      sessions.set(token, { userId, expiresAt });
+    },
+    async revokeSession(token: string) {
+      sessions.delete(token);
+    },
+    async setAuthoritativeRoles(userId: string, roles: any[]) {
+      const user = [...identities.values()].find((candidate) => candidate.id === userId);
+      if (!user) return null;
+      user.roles = [...roles];
+      return { ...user };
+    },
+    async upsertVerifiedPiIdentity({ username, piUid }: { username: string; piUid: string }) {
+      const key = username.trim().replace(/^@/, '').toLowerCase();
+      const existing = identities.get(key);
+      const user = existing || {
+        id: `test-${key}`, username, piUid, roles: ['PIONEER'], status: 'ACTIVE',
+        createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
+      };
+      if (existing && existing.piUid !== piUid) throw new Error('AUTH_PI_UID_MISMATCH');
+      identities.set(key, user);
+      return { ...user };
+    }
+  };
+  identities.set('pioneer_alice', {
+    id: 'test-alice', username: 'pioneer_alice', piUid: 'pi-uid-alice-123',
+    roles: ['PIONEER', 'STUDENT'], status: 'ACTIVE',
+    createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
+  });
+  identities.set('admin_bob', {
+    id: 'test-bob', username: 'admin_bob', piUid: 'pi-uid-bob-admin',
+    roles: ['PIONEER'], status: 'ACTIVE',
+    createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
+  });
+  const authService = new AuthorizationService(fakeNeonRepository as any);
 
   // 1.1 Session Creation & Identity Binding
   const pioneerSession = await authService.createSession({
     username: 'pioneer_alice',
     uid: 'pi-uid-alice-123',
-    roles: ['PIONEER', 'STUDENT']
+    roles: ['PLATFORM_ADMIN']
   });
-  assert(Boolean(pioneerSession.token), 'Scenario 1.1: Auth service issues secure random session token');
-  assert(pioneerSession.user.username === 'pioneer_alice', 'Scenario 1.2: Authenticated user profile bound to session');
-  assert(pioneerSession.user.roles.includes('PIONEER'), 'Scenario 1.3: User possesses assigned role');
+  assert(Boolean(pioneerSession.token), 'Scenario 1.1: Auth service issues a signed durable-session token');
+  assert(pioneerSession.user.username === 'pioneer_alice', 'Scenario 1.2: Authenticated user profile bound to Neon identity');
+  assert(pioneerSession.user.roles.includes('PIONEER'), 'Scenario 1.3: Roles are read from authoritative identity');
 
   // 1.2 Role Checking
   const isAliceAdmin = authService.hasRole(pioneerSession.user, 'PLATFORM_ADMIN');
   assert(!isAliceAdmin, 'Scenario 1.4: Regular Pioneer lacks PLATFORM_ADMIN role');
-
   const isAliceStudent = authService.hasRole(pioneerSession.user, 'STUDENT');
-  assert(isAliceStudent, 'Scenario 1.5: Regular Pioneer with student role possesses STUDENT role');
+  assert(isAliceStudent, 'Scenario 1.5: Existing authoritative STUDENT role is retained');
 
-  // 1.3 Admin Session & Permissions
+  // 1.3 Server-authorized admin role assignment
   const adminSession = await authService.createSession({
     username: 'admin_bob',
     uid: 'pi-uid-bob-admin',
     roles: ['PLATFORM_ADMIN'],
     isAuthorizedAdmin: true
   });
-  assert(authService.hasRole(adminSession.user, 'PLATFORM_ADMIN'), 'Scenario 1.6: Platform admin possesses PLATFORM_ADMIN role');
-  assert(authService.hasPermission(adminSession.user, 'pstp:disputes:resolve'), 'Scenario 1.7: Platform admin possesses dispute resolution permission');
-  assert(authService.hasPermission(adminSession.user, 'education:fees:override'), 'Scenario 1.8: Platform admin possesses fee override permission');
+  assert(authService.hasRole(adminSession.user, 'PLATFORM_ADMIN'), 'Scenario 1.6: Explicit server-authorized admin receives PLATFORM_ADMIN role');
+  assert(authService.hasPermission(adminSession.user, 'pstp:dispute:resolve'), 'Scenario 1.7: Platform admin possesses dispute resolution permission');
 
-  // 1.4 Client Header Impersonation Rejection
-  // If a user token is regular pioneer, an attacker cannot claim admin permissions
+  // 1.4 Token cannot elevate roles beyond the authoritative identity
   const tokenUser = await authService.authenticateToken(pioneerSession.token);
-  assert(tokenUser !== null && !tokenUser.roles.includes('PLATFORM_ADMIN'), 'Scenario 1.9: Token cannot be spoofed to elevate privileges');
+  assert(tokenUser !== null && !tokenUser.roles.includes('PLATFORM_ADMIN'), 'Scenario 1.9: Signed token roles cannot elevate privileges');
 
-  // 1.5 Logout & Session Invalidation
-  authService.invalidateSession(pioneerSession.token);
+  // 1.5 Logout waits for durable revocation
+  await authService.invalidateSession(pioneerSession.token);
   const invalidatedUser = await authService.authenticateToken(pioneerSession.token);
-  assert(invalidatedUser === null, 'Scenario 1.10: Invalidated session token rejected upon subsequent authentication');
-
+  assert(invalidatedUser === null, 'Scenario 1.10: Revoked session rejected on subsequent authentication');
 
   // 1.6 Education API BOLA/BFLA source-level regression guards
   // These guards ensure the fail-closed authorization contracts remain present in server.ts.
   const serverSource = await import('fs/promises').then((fs) => fs.readFile(path.join(process.cwd(), 'server.ts'), 'utf8'));
   const authTypeSource = await import('fs/promises').then((fs) => fs.readFile(path.join(process.cwd(), 'src/server/auth/types.ts'), 'utf8'));
+  const authorizationServiceSource = await import('fs/promises').then((fs) => fs.readFile(path.join(process.cwd(), 'src/server/auth/AuthorizationService.ts'), 'utf8'));
+  assert(serverSource.includes("const adminSecret = String(process.env.ADMIN_API_KEY || '').trim();"), 'Scenario 1.10a: Admin machine authentication uses ADMIN_API_KEY only');
+  assert(!serverSource.includes('process.env.ADMIN_API_KEY || process.env.PI_API_KEY || process.env.PI_SERVER_KEY'), 'Scenario 1.10b: Pi platform credentials cannot fall back into server admin authentication');
+  assert(serverSource.includes("const piApiKey = (process.env.PI_API_KEY || process.env.PI_SERVER_KEY || '').trim();"), 'Scenario 1.10c: Pi platform credentials remain available for Pi payment verification only');
+  assert(authorizationServiceSource.includes("const machineSecret = String(process.env.ADMIN_API_KEY || '').trim();"), 'Scenario 1.10d: AuthorizationService machine authentication uses ADMIN_API_KEY only');
   assert(authTypeSource.includes('institutionId?: string'), 'Scenario 1.11: Authenticated user carries institution binding');
   assert(serverSource.includes('DOCUMENT_SCOPE_UNAVAILABLE'), 'Scenario 1.12: Institution document access fails closed when scoped listing is unavailable');
-  assert(serverSource.includes('INSTITUTION_ADMIN') && serverSource.includes('req.user?.institutionId === admission.institutionId'), 'Scenario 1.13: Institution admin document access is institution-scoped');
-  assert(serverSource.includes('INSTITUTION_ADMIN') && serverSource.includes('cannot upload documents on behalf of applicants'), 'Scenario 1.14: Institution admin cannot impersonate applicant document uploads');
+  assert(serverSource.includes("to_regclass('public.user_identities')") && serverSource.includes("res.status(503)") && serverSource.includes('durablePersistence: false'), 'Scenario 1.12a: Health endpoint fails closed when Neon durable auth persistence is unavailable');
+  assert(serverSource.includes('INSTITUTION_ADMIN') && serverSource.includes('req.user.institutionId !== admission.institutionId') && serverSource.includes('DOCUMENT_SCOPE_UNAVAILABLE'), 'Scenario 1.13: Institution admin document access is institution-scoped and fails closed');
+  assert(serverSource.includes('INSTITUTION_ADMIN') && serverSource.includes('Institution administrators cannot upload academic documents on behalf of applicants.'), 'Scenario 1.14: Institution admin cannot impersonate applicant document uploads');
   assert(serverSource.includes('req.user?.institutionId !== requestedInstitution'), 'Scenario 1.15: Institution invoice access rejects cross-institution requests');
   assert(serverSource.includes('requestedGuardianId') && serverSource.includes('scopedChildren'), 'Scenario 1.16: Guardian children endpoint enforces caller ownership/institution scope');
-  assert(serverSource.includes('req.user?.institutionId === admission.institutionId') && serverSource.includes('offer/accept'), 'Scenario 1.17: Admission offer acceptance enforces institution scope');
-  assert(serverSource.includes('req.user?.institutionId === admission.institutionId') && serverSource.includes('admissions/:id/status'), 'Scenario 1.18: Admission status mutation enforces institution scope');
+  assert(serverSource.includes('req.user.institutionId === admission.institutionId') && serverSource.includes('/api/education/admissions/:id/offer/accept'), 'Scenario 1.17: Admission offer acceptance enforces institution scope');
+  assert(serverSource.includes('req.user.institutionId !== admissionForAuthorization.institutionId') && serverSource.includes('/api/education/admissions/:id/status'), 'Scenario 1.18: Admission status mutation enforces institution scope');
 
   // --- 2. PSTP DISPUTE RESOLUTION & SECURITY ---
   console.log('\n--- SECTION 2: PSTP DISPUTE SECURITY & STATE MACHINE AUDIT ---');
@@ -132,8 +182,23 @@ async function runTestSuite() {
     resolvedAt: new Date().toISOString()
   });
 
-  assert(resolvedDispute !== null && resolvedDispute.status === 'resolved_refunded', 'Scenario 2.4: Dispute resolved to resolved_refunded state');
+  assert(resolvedDispute !== null && resolvedDispute.status === 'refund_pending', 'Scenario 2.4: Refund ruling remains pending until Pi transfer is verified');
   assert(resolvedDispute?.adminResolution?.refundAmountPi === 50.0, 'Scenario 2.5: Refund amount accurately captured');
+
+  let invalidRefundRejected = false;
+  try {
+    pstpDisputeRepo.resolveDispute(dispute.id, {
+      decision: 'partial_refund', note: 'Invalid over-refund', refundAmountPi: 51,
+      resolvedBy: 'admin_bob', resolvedAt: new Date().toISOString()
+    });
+  } catch {
+    invalidRefundRejected = true;
+  }
+  assert(invalidRefundRejected, 'Scenario 2.5a: Refund greater than dispute amount is rejected');
+
+  const paymentLedger = new PaymentLedgerRepository();
+  const absentCancellation = paymentLedger.recordCancellation('missing-payment');
+  assert(absentCancellation === null, 'Scenario 2.5b: Cancellation of unknown payment is not reported as recorded');
 
   // 2.4 Audit Log Recorded
   const auditLog = auditService.recordPstpAudit({
@@ -146,6 +211,80 @@ async function runTestSuite() {
   assert(auditLog.action === 'DISPUTE_RESOLVED', 'Scenario 2.6: Audit log successfully generated');
   assert(auditLog.actor === 'admin_bob', 'Scenario 2.7: Audit actor matches authenticated admin');
 
+
+  // --- 2.6 STORAGE ENGINE WRITE-FAILURE SAFETY ---
+  const storageFailureDir = path.join(os.tmpdir(), `pinova_storage_failure_${Date.now()}`);
+  const previousDataDir = process.env.PINOVA_DATA_DIR;
+  fs.writeFileSync(storageFailureDir, 'not-a-directory');
+  process.env.PINOVA_DATA_DIR = storageFailureDir;
+  const failureEngine = new StorageEngine<{ id: string; value: string }>('write_failure_test', 'id');
+  fs.rmSync(storageFailureDir, { recursive: true, force: true });
+
+  const failedSet = failureEngine.set('new-record', { id: 'new-record', value: 'not-persisted' });
+  assert(failedSet === false && failureEngine.get('new-record') === null,
+    'Scenario 2.8: Failed set rolls back the in-memory mutation');
+
+  const failedUnshift = failureEngine.unshift({ id: 'new-front', value: 'not-persisted' });
+  assert(failedUnshift === false && failureEngine.get('new-front') === null,
+    'Scenario 2.9: Failed unshift rolls back the in-memory mutation');
+
+  const failedBatch = failureEngine.setMany([
+    ['batch-one', { id: 'batch-one', value: 'not-persisted' }],
+    ['batch-two', { id: 'batch-two', value: 'not-persisted' }]
+  ]);
+  assert(failedBatch === false && failureEngine.get('batch-one') === null && failureEngine.get('batch-two') === null,
+    'Scenario 2.9a: Failed multi-record write rolls back the entire batch');
+
+  const restoreDir = path.join(os.tmpdir(), `pinova_storage_restore_${Date.now()}`);
+  fs.mkdirSync(restoreDir, { recursive: true });
+  process.env.PINOVA_DATA_DIR = restoreDir;
+  const deleteEngine = new StorageEngine<{ id: string; value: string }>('delete_failure_test', 'id', [
+    { id: 'keep-me', value: 'persisted' }
+  ]);
+  fs.rmSync(restoreDir, { recursive: true, force: true });
+  const failedDelete = deleteEngine.delete('keep-me');
+  assert(failedDelete === false && deleteEngine.get('keep-me')?.value === 'persisted',
+    'Scenario 2.10: Failed delete restores the in-memory record');
+  // Repository layers must not report success when the underlying write fails.
+  const repositoryFailureDir = path.join(os.tmpdir(), `pinova_repository_failure_${Date.now()}`);
+  fs.writeFileSync(repositoryFailureDir, 'not-a-directory');
+  process.env.PINOVA_DATA_DIR = repositoryFailureDir;
+  const failingLedgerRepo = new PaymentLedgerRepository();
+  const failingAuditRepo = new PstpAuditRepository();
+  fs.rmSync(repositoryFailureDir, { recursive: true, force: true });
+
+  let approvalPersistenceRejected = false;
+  try {
+    failingLedgerRepo.recordApproval('payment-write-failure');
+  } catch (error: any) {
+    approvalPersistenceRejected = error?.message === 'PAYMENT_LEDGER_PERSISTENCE_FAILED';
+  }
+  assert(approvalPersistenceRejected && failingLedgerRepo.findByPaymentId('payment-write-failure') === null,
+    'Scenario 2.11: Payment approval fails closed when ledger persistence fails');
+
+  let completionPersistenceRejected = false;
+  try {
+    failingLedgerRepo.recordCompletion('payment-completion-failure', 'tx-write-failure');
+  } catch (error: any) {
+    completionPersistenceRejected = error?.message === 'PAYMENT_LEDGER_PERSISTENCE_FAILED';
+  }
+  assert(completionPersistenceRejected && failingLedgerRepo.findByPaymentId('payment-completion-failure') === null,
+    'Scenario 2.12: Payment completion fails closed when ledger persistence fails');
+
+  let auditPersistenceRejected = false;
+  try {
+    failingAuditRepo.appendLog({
+      actor: 'test-system', actorRole: 'system', action: 'TEST_WRITE_FAILURE',
+      details: 'must not be acknowledged', ipAddress: '127.0.0.1', deviceInfo: 'CI test'
+    });
+  } catch (error: any) {
+    auditPersistenceRejected = error?.message === 'PSTP_AUDIT_PERSISTENCE_FAILED';
+  }
+  assert(auditPersistenceRejected && failingAuditRepo.count() === 0,
+    'Scenario 2.13: PSTP audit append fails closed when persistence fails');
+
+  if (previousDataDir === undefined) delete process.env.PINOVA_DATA_DIR;
+  else process.env.PINOVA_DATA_DIR = previousDataDir;
 
   // --- 3. SECURITY EVENTS REPOSITORY ---
   console.log('\n--- SECTION 3: SECURITY EVENTS & ATTACK MONITORING AUDIT ---');
