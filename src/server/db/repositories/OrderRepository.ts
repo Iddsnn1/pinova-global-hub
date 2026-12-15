@@ -57,7 +57,7 @@ export class OrderRepository {
       throw new Error('ORDER_ITEMS_REQUIRED');
     }
 
-    this.engine.set(normalized.id, normalized);
+    if (!this.engine.set(normalized.id, normalized)) throw new Error('ORDER_PERSISTENCE_FAILED');
     return normalized;
   }
 
@@ -83,7 +83,7 @@ export class OrderRepository {
         { status: pstpStatus, timestamp, actor, actorRole, note },
       ],
     };
-    this.engine.set(id, updated);
+    if (!this.engine.set(id, updated)) throw new Error('ORDER_PERSISTENCE_FAILED');
     return updated;
   }
 
@@ -112,14 +112,16 @@ export class OrderRepository {
         },
       ],
     };
-    this.engine.set(id, updated);
+    if (!this.engine.set(id, updated)) throw new Error('ORDER_PERSISTENCE_FAILED');
     return updated;
   }
 
   public softDelete(id: string): boolean {
     const existing = this.engine.get(id);
     if (!existing) return false;
-    this.engine.set(id, { ...existing, isDeleted: true, updatedAt: new Date().toISOString() });
+    if (!this.engine.set(id, { ...existing, isDeleted: true, updatedAt: new Date().toISOString() })) {
+      throw new Error('ORDER_PERSISTENCE_FAILED');
+    }
     return true;
   }
 }
