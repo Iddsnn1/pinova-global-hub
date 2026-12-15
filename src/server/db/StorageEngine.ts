@@ -117,8 +117,15 @@ export class StorageEngine<T extends { id?: string; [key: string]: any }> {
   }
 
   public set(key: string, value: T): boolean {
+    const hadPrevious = this.cache.has(key);
+    const previous = this.cache.get(key);
     this.cache.set(key, value);
-    return this.saveSync();
+    if (this.saveSync()) return true;
+
+    // Do not expose an unpersisted mutation through the in-memory cache.
+    if (hadPrevious && previous !== undefined) this.cache.set(key, previous);
+    else this.cache.delete(key);
+    return false;
   }
 
   public unshift(value: T): boolean {
@@ -131,16 +138,24 @@ export class StorageEngine<T extends { id?: string; [key: string]: any }> {
         newMap.set(k, v);
       }
     }
+    const previousMap = this.cache;
     this.cache = newMap;
-    return this.saveSync();
+    if (this.saveSync()) return true;
+
+    this.cache = previousMap;
+    return false;
   }
 
   public delete(key: string): boolean {
-    const deleted = this.cache.delete(key);
-    if (deleted) {
-      this.saveSync();
-    }
-    return deleted;
+    const previous = this.cache.get(key);
+    if (previous === undefined) return false;
+
+    this.cache.delete(key);
+    if (this.saveSync()) return true;
+
+    // Restore the deleted value when the disk write fails.
+    this.cache.set(key, previous);
+    return false;
   }
 
   public count(): number {
