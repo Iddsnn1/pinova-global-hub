@@ -78,7 +78,7 @@ export class PstpDisputeRepository {
       updatedAt: now
     };
 
-    this.engine.unshift(dispute);
+    if (!this.engine.unshift(dispute)) throw new Error('DISPUTE_PERSISTENCE_FAILED');
     return dispute;
   }
 
@@ -94,14 +94,14 @@ export class PstpDisputeRepository {
       timestamp: comment.timestamp || new Date().toISOString()
     };
 
-    dispute.comments.push(newComment);
-    dispute.updatedAt = new Date().toISOString();
-    if (comment.role === 'seller' && dispute.status === 'open') {
-      dispute.status = 'seller_responded';
-    }
-
-    this.engine.set(disputeId, dispute);
-    return dispute;
+    const updated: PstpDisputeEntity = {
+      ...dispute,
+      comments: [...dispute.comments, newComment],
+      updatedAt: new Date().toISOString(),
+      status: comment.role === 'seller' && dispute.status === 'open' ? 'seller_responded' : dispute.status
+    };
+    if (!this.engine.set(disputeId, updated)) throw new Error('DISPUTE_PERSISTENCE_FAILED');
+    return updated;
   }
 
   public resolveDispute(disputeId: string, resolution: DisputeAdminResolution): PstpDisputeEntity | null {
@@ -134,14 +134,16 @@ export class PstpDisputeRepository {
       throw new Error('DISPUTE_ALREADY_RESOLVED');
     }
 
-    dispute.adminResolution = resolution;
     // A ruling is not proof that Pi has transferred funds. Keep refunds pending
     // until a separately verified refund operation is integrated and recorded.
-    dispute.status = resolution.decision.includes('refund') ? 'refund_pending' : 'resolved_rejected';
-    dispute.updatedAt = new Date().toISOString();
-
-    this.engine.set(disputeId, dispute);
-    return dispute;
+    const updated: PstpDisputeEntity = {
+      ...dispute,
+      adminResolution: resolution,
+      status: resolution.decision.includes('refund') ? 'refund_pending' : 'resolved_rejected',
+      updatedAt: new Date().toISOString()
+    };
+    if (!this.engine.set(disputeId, updated)) throw new Error('DISPUTE_PERSISTENCE_FAILED');
+    return updated;
   }
 
   public findById(id: string): PstpDisputeEntity | null {
