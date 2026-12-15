@@ -3,6 +3,7 @@
  * Comprehensive verification of all security and education remediations.
  */
 
+import fs from 'fs';
 import os from 'os';
 import path from 'path';
 process.env.PINOVA_DATA_DIR = path.join(os.tmpdir(), `pinova_audit_test_${Date.now()}`);
@@ -17,6 +18,7 @@ import { SecurityEventRepository, ALLOWED_SECURITY_EVENT_TYPES } from '../src/se
 import { PstpDisputeRepository } from '../src/server/db/repositories/PstpDisputeRepository';
 import { PaymentLedgerRepository } from '../src/server/db/repositories/PaymentLedgerRepository';
 import { PstpAuditRepository } from '../src/server/db/repositories/PstpAuditRepository';
+import { StorageEngine } from '../src/server/db/StorageEngine';
 import { AuditService } from '../src/server/services/AuditService';
 
 let passedTests = 0;
@@ -209,6 +211,35 @@ async function runTestSuite() {
   assert(auditLog.action === 'DISPUTE_RESOLVED', 'Scenario 2.6: Audit log successfully generated');
   assert(auditLog.actor === 'admin_bob', 'Scenario 2.7: Audit actor matches authenticated admin');
 
+
+  // --- 2.6 STORAGE ENGINE WRITE-FAILURE SAFETY ---
+  const storageFailureDir = path.join(os.tmpdir(), `pinova_storage_failure_${Date.now()}`);
+  const previousDataDir = process.env.PINOVA_DATA_DIR;
+  fs.mkdirSync(storageFailureDir, { recursive: true });
+  process.env.PINOVA_DATA_DIR = storageFailureDir;
+  const failureEngine = new StorageEngine<{ id: string; value: string }>('write_failure_test', 'id');
+  fs.rmSync(storageFailureDir, { recursive: true, force: true });
+
+  const failedSet = failureEngine.set('new-record', { id: 'new-record', value: 'not-persisted' });
+  assert(failedSet === false && failureEngine.get('new-record') === null,
+    'Scenario 2.8: Failed set rolls back the in-memory mutation');
+
+  const failedUnshift = failureEngine.unshift({ id: 'new-front', value: 'not-persisted' });
+  assert(failedUnshift === false && failureEngine.get('new-front') === null,
+    'Scenario 2.9: Failed unshift rolls back the in-memory mutation');
+
+  const restoreDir = path.join(os.tmpdir(), `pinova_storage_restore_${Date.now()}`);
+  fs.mkdirSync(restoreDir, { recursive: true });
+  process.env.PINOVA_DATA_DIR = restoreDir;
+  const deleteEngine = new StorageEngine<{ id: string; value: string }>('delete_failure_test', 'id', [
+    { id: 'keep-me', value: 'persisted' }
+  ]);
+  fs.rmSync(restoreDir, { recursive: true, force: true });
+  const failedDelete = deleteEngine.delete('keep-me');
+  assert(failedDelete === false && deleteEngine.get('keep-me')?.value === 'persisted',
+    'Scenario 2.10: Failed delete restores the in-memory record');
+  if (previousDataDir === undefined) delete process.env.PINOVA_DATA_DIR;
+  else process.env.PINOVA_DATA_DIR = previousDataDir;
 
   // --- 3. SECURITY EVENTS REPOSITORY ---
   console.log('\n--- SECTION 3: SECURITY EVENTS & ATTACK MONITORING AUDIT ---');
