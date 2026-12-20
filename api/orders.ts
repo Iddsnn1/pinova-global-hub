@@ -870,23 +870,36 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
         if (promoCode) {
           const apps = await listDurableVendorApplications();
           const nowMs = Date.now();
-          const promoOwners = apps.filter((app:any) =>
-            app?.status === 'APPROVED' &&
-            app?.verificationStatus === 'Verified' &&
-            app?.sellerStatus === 'Active' &&
-            Array.isArray(app?.promos)
-          );
-          const matches = promoOwners.flatMap((app:any) =>
-            app.promos.filter((promo:any) =>
-              promo?.active === true &&
-              String(promo.code || '').toUpperCase() === promoCode &&
-              Date.parse(promo.expiresAt) > nowMs
-            ).map((promo:any) => ({ promo, sellerUsername: String(app.pioneerUsername) }))
-          );
+          const cartSellers = new Set(items.map((item) => normalizeUsername(item.product.sellerId)).filter(Boolean));
+          const matches = apps.flatMap((app: any) => {
+            const sellerUsername = normalizeUsername(app?.pioneerUsername);
+            if (
+              app?.status !== 'APPROVED' ||
+              app?.verificationStatus !== 'Verified' ||
+              app?.sellerStatus !== 'Active' ||
+              !sellerUsername ||
+              !cartSellers.has(sellerUsername) ||
+              !Array.isArray(app?.promos)
+            ) return [];
+
+            return app.promos
+              .filter((promo: any) => {
+                const discountPercent = Number(promo?.discountPercent);
+                const minPurchasePi = Number(promo?.minPurchasePi);
+                const expiresAtMs = Date.parse(String(promo?.expiresAt || ''));
+                return promo?.active === true &&
+                  String(promo.code || '').trim().toUpperCase() === promoCode &&
+                  Number.isFinite(discountPercent) && discountPercent >= 1 && discountPercent <= 100 &&
+                  Number.isFinite(minPurchasePi) && minPurchasePi >= 0 &&
+                  Number.isFinite(expiresAtMs) && expiresAtMs > nowMs;
+              })
+              .map((promo: any) => ({ promo, sellerUsername }));
+          });
           if (matches.length === 0) throw new Error('INVALID_OR_EXPIRED_PROMO');
+          if (matches.length > 1) throw new Error('AMBIGUOUS_PROMO_CODE');
           const match = matches[0];
           const eligibleSubtotal = items.reduce((sum, item) => {
-            if (item.product.sellerId !== match.sellerUsername) return sum;
+            if (normalizeUsername(item.product.sellerId) !== match.sellerUsername) return sum;
             const variantDelta = Number(item.customDetails?.variant?.priceDeltaPi || 0);
             const discountPercent = Number(item.product.discountPercent || 0);
             const discountMultiplier = Number.isFinite(discountPercent) && discountPercent > 0
