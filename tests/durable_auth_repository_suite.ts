@@ -68,6 +68,27 @@ async function run() {
 
   const verified = await auth.verifyToken(session.token);
   assert.deepEqual(verified?.roles, ['PIONEER'], 'Client/session input cannot grant roles');
+
+  // A configured compliance-admin login must add its governed roles without
+  // erasing the user's existing seller/education roles.
+  const complianceIdentity = harness.addIdentity('compliance');
+  complianceIdentity.roles = ['PIONEER', 'SELLER'];
+  const complianceSession = await auth.createSession({
+    username: 'compliance',
+    uid: 'pi-compliance',
+    roles: ['COMPLIANCE_ADMIN'],
+    isAuthorizedAdmin: true
+  });
+  assert.deepEqual(
+    new Set(complianceSession.user.roles),
+    new Set(['PIONEER', 'SELLER', 'COMPLIANCE_ADMIN']),
+    'Admin role elevation preserves existing roles'
+  );
+  assert.deepEqual(
+    new Set(harness.identities.get('compliance')!.roles),
+    new Set(['PIONEER', 'SELLER', 'COMPLIANCE_ADMIN']),
+    'Preserved roles are persisted to the authoritative identity'
+  );
   const secondInstance = new AuthorizationService(harness.repository as any);
   assert.deepEqual((await secondInstance.verifyToken(session.token))?.roles, ['PIONEER'], 'A second server instance validates the shared Neon session');
 
