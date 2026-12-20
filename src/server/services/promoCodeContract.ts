@@ -11,6 +11,7 @@ export interface PromoResolution {
   sellerUsername: string;
   eligibleSubtotal: number;
   discountPi: number;
+  error?: never;
 }
 
 export interface PromoRejection {
