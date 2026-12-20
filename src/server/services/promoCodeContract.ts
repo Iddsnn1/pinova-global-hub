@@ -41,6 +41,7 @@ export function resolveCartPromo(
       app?.status !== 'APPROVED' ||
       app?.verificationStatus !== 'Verified' ||
       app?.sellerStatus !== 'Active' ||
+      app?.pstpAgreementAccepted !== true ||
       !sellerUsername ||
       !cartSellers.has(sellerUsername) ||
       !Array.isArray(app?.promos)
