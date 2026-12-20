@@ -26,6 +26,7 @@ const merchantA = {
   status: 'APPROVED',
   verificationStatus: 'Verified',
   sellerStatus: 'Active',
+  pstpAgreementAccepted: true,
   promos: [activePromo]
 };
 const merchantB = {
@@ -59,6 +60,11 @@ const invalidDiscount = resolveCartPromo([
   { sellerId: 'merchant-a', pricePi: 20, quantity: 1 }
 ], [{ ...merchantA, promos: [{ ...activePromo, discountPercent: 101 }] }], 'SAVE10', now);
 assert(!invalidDiscount.ok && invalidDiscount.error === 'INVALID_OR_EXPIRED_PROMO', 'Discount above 100 percent is rejected');
+
+const missingAgreement = resolveCartPromo([
+  { sellerId: 'merchant-a', pricePi: 20, quantity: 1 }
+], [{ ...merchantA, pstpAgreementAccepted: false }], 'SAVE10', now);
+assert(!missingAgreement.ok && missingAgreement.error === 'INVALID_OR_EXPIRED_PROMO', 'Merchant without accepted PSTP agreement cannot apply a promo');
 
 const belowMinimum = resolveCartPromo([
   { sellerId: 'merchant-a', pricePi: 5, quantity: 1 }
