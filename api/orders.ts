@@ -835,19 +835,36 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
           if (!product || product.isActive !== true || product.isDeleted === true) throw new Error(`PRODUCT_NOT_AVAILABLE:${productId}`);
           if (product.fulfillmentType !== 'digital_download' && product.fulfillmentType !== 'instant_key') physicalReservations.set(productId, (physicalReservations.get(productId) || 0) + quantity);
           const requestedVariantId = input?.customDetails?.variant?.id || input?.selectedVariant;
-          let variantDeltaPi = 0;
-          if (requestedVariantId) {
-            const variant = Array.isArray(product.variants) ? product.variants.find((candidate) => candidate.id === requestedVariantId) : undefined;
-            if (!variant) throw new Error(`PRODUCT_VARIANT_NOT_AVAILABLE:${productId}`);
-            variantDeltaPi = Number(variant.priceDeltaPi || 0);
-          }
+          const canonicalVariant = requestedVariantId
+            ? (Array.isArray(product.variants) ? product.variants.find((candidate) => candidate.id === requestedVariantId) : undefined)
+            : undefined;
+          if (requestedVariantId && !canonicalVariant) throw new Error(`PRODUCT_VARIANT_NOT_AVAILABLE:${productId}`);
+          const variantDeltaPi = Number(canonicalVariant?.priceDeltaPi || 0);
           const discountPercent = Number(product.discountPercent || 0);
           const discountMultiplier = Number.isFinite(discountPercent) && discountPercent > 0
             ? Math.max(0, 1 - discountPercent / 100)
             : 1;
           const canonicalUnitPricePi = (product.pricePi * discountMultiplier) + variantDeltaPi;
           subtotalPi += canonicalUnitPricePi * quantity;
-          items.push({ product, quantity, selectedVariant: input.selectedVariant, customDetails: input.customDetails });
+
+          // Never persist buyer-supplied variant pricing or catalog metadata.
+          // Retain only supported fulfillment details and the database variant.
+          const suppliedDetails = input?.customDetails && typeof input.customDetails === 'object'
+            ? input.customDetails
+            : {};
+          const customDetails: OrderItem['customDetails'] = {
+            ...(canonicalVariant ? { variant: canonicalVariant } : {}),
+            ...(typeof suppliedDetails.phoneNumber === 'string' ? { phoneNumber: suppliedDetails.phoneNumber.slice(0, 80) } : {}),
+            ...(typeof suppliedDetails.accountNumber === 'string' ? { accountNumber: suppliedDetails.accountNumber.slice(0, 80) } : {}),
+            ...(typeof suppliedDetails.recipientEmail === 'string' ? { recipientEmail: suppliedDetails.recipientEmail.slice(0, 254) } : {}),
+            ...(typeof suppliedDetails.serviceBrief === 'string' ? { serviceBrief: suppliedDetails.serviceBrief.slice(0, 2000) } : {})
+          };
+          items.push({
+            product,
+            quantity,
+            ...(requestedVariantId ? { selectedVariant: requestedVariantId } : {}),
+            ...(Object.keys(customDetails).length ? { customDetails } : {})
+          });
         }
 
         if (promoCode) {
