@@ -49,33 +49,33 @@ assert(matched.ok && matched.eligibleSubtotal === 20 && matched.discountPi === 2
 const outsider = resolveCartPromo([
   { sellerId: 'merchant-c', pricePi: 50, quantity: 1 }
 ], [merchantA], 'SAVE10', now);
-assert(!outsider.ok && outsider.error === 'INVALID_OR_EXPIRED_PROMO', 'Promo from a merchant outside the cart is rejected');
+assert(outsider.ok === false && outsider.error === 'INVALID_OR_EXPIRED_PROMO', 'Promo from a merchant outside the cart is rejected');
 
 const expired = resolveCartPromo([
   { sellerId: 'merchant-a', pricePi: 20, quantity: 1 }
 ], [{ ...merchantA, promos: [{ ...activePromo, expiresAt: '2026-12-19T00:00:00.000Z' }] }], 'SAVE10', now);
-assert(!expired.ok && expired.error === 'INVALID_OR_EXPIRED_PROMO', 'Expired promo is rejected');
+assert(expired.ok === false && expired.error === 'INVALID_OR_EXPIRED_PROMO', 'Expired promo is rejected');
 
 const invalidDiscount = resolveCartPromo([
   { sellerId: 'merchant-a', pricePi: 20, quantity: 1 }
 ], [{ ...merchantA, promos: [{ ...activePromo, discountPercent: 101 }] }], 'SAVE10', now);
-assert(!invalidDiscount.ok && invalidDiscount.error === 'INVALID_OR_EXPIRED_PROMO', 'Discount above 100 percent is rejected');
+assert(invalidDiscount.ok === false && invalidDiscount.error === 'INVALID_OR_EXPIRED_PROMO', 'Discount above 100 percent is rejected');
 
 const missingAgreement = resolveCartPromo([
   { sellerId: 'merchant-a', pricePi: 20, quantity: 1 }
 ], [{ ...merchantA, pstpAgreementAccepted: false }], 'SAVE10', now);
-assert(!missingAgreement.ok && missingAgreement.error === 'INVALID_OR_EXPIRED_PROMO', 'Merchant without accepted PSTP agreement cannot apply a promo');
+assert(missingAgreement.ok === false && missingAgreement.error === 'INVALID_OR_EXPIRED_PROMO', 'Merchant without accepted PSTP agreement cannot apply a promo');
 
 const belowMinimum = resolveCartPromo([
   { sellerId: 'merchant-a', pricePi: 5, quantity: 1 }
 ], [merchantA], 'SAVE10', now);
-assert(!belowMinimum.ok && belowMinimum.error === 'PROMO_MINIMUM_SPEND_NOT_MET', 'Minimum purchase is calculated against matching seller items');
+assert(belowMinimum.ok === false && belowMinimum.error === 'PROMO_MINIMUM_SPEND_NOT_MET', 'Minimum purchase is calculated against matching seller items');
 
 const duplicateAcrossCart = resolveCartPromo([
   { sellerId: 'merchant-a', pricePi: 20, quantity: 1 },
   { sellerId: 'merchant-b', pricePi: 20, quantity: 1 }
 ], [merchantA, merchantB], 'SAVE10', now);
-assert(!duplicateAcrossCart.ok && duplicateAcrossCart.error === 'AMBIGUOUS_PROMO_CODE', 'Duplicate promo code across cart sellers fails safely');
+assert(duplicateAcrossCart.ok === false && duplicateAcrossCart.error === 'AMBIGUOUS_PROMO_CODE', 'Duplicate promo code across cart sellers fails safely');
 
 const variantAndDiscount = resolveCartPromo([
   { sellerId: 'merchant-a', pricePi: 20, discountPercent: 25, quantity: 2, variantPriceDeltaPi: 2 }
