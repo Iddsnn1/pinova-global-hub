@@ -65,7 +65,10 @@ export class AuthorizationService {
         ? input.roles.filter((role): role is UserRole => PRIVILEGED_ROLES.includes(role) || identity!.roles.includes(role) || role === 'PIONEER' || role === 'BUYER' || role === 'SELLER' || role === 'STUDENT' || role === 'GUARDIAN' || role === 'TEACHER' || role === 'ADMISSIONS_OFFICER')
         : identity.roles;
       const safeRoles = requestedRoles.length ? requestedRoles : ['PIONEER' as UserRole];
-      identity = (await repository.setAuthoritativeRoles(identity.id, safeRoles)) || identity;
+      // Login-time admin elevation is additive: preserve existing business and
+      // education roles. Explicit role removal remains a separate governed action.
+      const mergedRoles: UserRole[] = [...new Set<UserRole>([...identity.roles, ...safeRoles])];
+      identity = (await repository.setAuthoritativeRoles(identity.id, mergedRoles)) || identity;
     }
 
     const secret = this.getSecret();
