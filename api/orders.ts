@@ -6,6 +6,7 @@ import { durableProductStorageEnabled, getDurableProduct } from '../dist/server.
 import type { Order, OrderItem, PstpOrderStatus } from '../src/types';
 import { isAllowedOrderTransition, isAllowedSellerTransition, expectedCarrierTransition } from '../src/modules/orders/lifecycle';
 import { getPiAuthoritativeTransactionId, matchesPiAmountAt12Decimals } from '../src/server/services/PiOrderPaymentContract';
+import { resolveCartPromo } from '../src/server/services/promoCodeContract';
 
 function json(res: ServerResponse, status: number, body: unknown) {
   res.statusCode = status;
@@ -869,46 +870,15 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
 
         if (promoCode) {
           const apps = await listDurableVendorApplications();
-          const nowMs = Date.now();
-          const cartSellers = new Set(items.map((item) => normalizeUsername(item.product.sellerId)).filter(Boolean));
-          const matches = apps.flatMap((app: any) => {
-            const sellerUsername = normalizeUsername(app?.pioneerUsername);
-            if (
-              app?.status !== 'APPROVED' ||
-              app?.verificationStatus !== 'Verified' ||
-              app?.sellerStatus !== 'Active' ||
-              !sellerUsername ||
-              !cartSellers.has(sellerUsername) ||
-              !Array.isArray(app?.promos)
-            ) return [];
-
-            return app.promos
-              .filter((promo: any) => {
-                const discountPercent = Number(promo?.discountPercent);
-                const minPurchasePi = Number(promo?.minPurchasePi);
-                const expiresAtMs = Date.parse(String(promo?.expiresAt || ''));
-                return promo?.active === true &&
-                  String(promo.code || '').trim().toUpperCase() === promoCode &&
-                  Number.isFinite(discountPercent) && discountPercent >= 1 && discountPercent <= 100 &&
-                  Number.isFinite(minPurchasePi) && minPurchasePi >= 0 &&
-                  Number.isFinite(expiresAtMs) && expiresAtMs > nowMs;
-              })
-              .map((promo: any) => ({ promo, sellerUsername }));
-          });
-          if (matches.length === 0) throw new Error('INVALID_OR_EXPIRED_PROMO');
-          if (matches.length > 1) throw new Error('AMBIGUOUS_PROMO_CODE');
-          const match = matches[0];
-          const eligibleSubtotal = items.reduce((sum, item) => {
-            if (normalizeUsername(item.product.sellerId) !== match.sellerUsername) return sum;
-            const variantDelta = Number(item.customDetails?.variant?.priceDeltaPi || 0);
-            const discountPercent = Number(item.product.discountPercent || 0);
-            const discountMultiplier = Number.isFinite(discountPercent) && discountPercent > 0
-              ? Math.max(0, 1 - discountPercent / 100)
-              : 1;
-            return sum + ((item.product.pricePi * discountMultiplier) + variantDelta) * item.quantity;
-          }, 0);
-          if (eligibleSubtotal < Number(match.promo.minPurchasePi)) throw new Error('PROMO_MINIMUM_SPEND_NOT_MET');
-          discountPi = Math.min(eligibleSubtotal, eligibleSubtotal * (Number(match.promo.discountPercent) / 100));
+          const promoResult = resolveCartPromo(items.map((item) => ({
+            sellerId: item.product.sellerId,
+            pricePi: item.product.pricePi,
+            discountPercent: item.product.discountPercent,
+            quantity: item.quantity,
+            variantPriceDeltaPi: item.customDetails?.variant?.priceDeltaPi
+          })), apps, promoCode);
+          if (!promoResult.ok) throw new Error(promoResult.error);
+          discountPi = promoResult.discountPi;
         }
         const isPhysicalOrder = items.some((item) => item.product.category === 'physical');
         shippingPi = isPhysicalOrder ? 2.5 : 0;
