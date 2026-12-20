@@ -97,9 +97,10 @@ async function getApprovedActiveMerchant(user: any): Promise<any | null> {
   const usernames = new Set(
     [user?.username].filter(Boolean).map((value: unknown) => normalizeUsername(value))
   );
-  const uids = new Set(
-    [user?.piUid, user?.uid, user?.id].filter(Boolean).map((value: unknown) => String(value).trim()).filter(Boolean)
-  );
+  // Match application Pi UID only against the verified Pi UID. Internal
+  // PiNova identity IDs and unverified aliases are a different identifier
+  // namespace and must never grant merchant ownership.
+  const piUid = String(user?.piUid || '').trim();
   const applications = await listDurableVendorApplications();
   return applications.find((application: any) =>
     application?.status === 'APPROVED' &&
@@ -108,7 +109,7 @@ async function getApprovedActiveMerchant(user: any): Promise<any | null> {
     application?.pstpAgreementAccepted === true &&
     (
       usernames.has(normalizeUsername(application?.pioneerUsername)) ||
-      (application?.pioneerUid && uids.has(String(application.pioneerUid).trim()))
+      (application?.pioneerUid && piUid && String(application.pioneerUid).trim() === piUid)
     )
   ) || null;
 }
