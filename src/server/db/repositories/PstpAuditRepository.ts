@@ -22,7 +22,9 @@ export class PstpAuditRepository {
       deviceInfo: entry.deviceInfo || 'PiNova PSTP Server',
       timestamp: entry.timestamp || new Date().toISOString()
     };
-    this.engine.unshift(log);
+    if (!this.engine.unshift(log)) {
+      throw new Error('PSTP_AUDIT_PERSISTENCE_FAILED');
+    }
     return log;
   }
 

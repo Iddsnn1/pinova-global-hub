@@ -209,6 +209,11 @@ export interface Order {
   id: string; // UUID primary key
   buyerUsername: string;
   items: OrderItem[];
+  /** Optional seller-scoped totals returned by the merchant order view. */
+  subtotalPi?: number;
+  discountPi?: number;
+  shippingPi?: number;
+  promoCode?: string;
   totalPi: number;
   escrowStatus: EscrowStatus;
   pstpStatus: PstpOrderStatus;
@@ -277,7 +282,7 @@ export interface Dispute {
   reason: string;
   description: string;
   amountPi: number;
-  status: 'open' | 'seller_responded' | 'under_review' | 'resolved_refunded' | 'resolved_rejected';
+  status: 'open' | 'seller_responded' | 'under_review' | 'refund_pending' | 'resolved_refunded' | 'resolved_rejected';
   evidenceFiles: EvidenceFile[];
   comments: DisputeComment[];
   adminResolution?: {

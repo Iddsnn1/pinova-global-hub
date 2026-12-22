@@ -33,6 +33,7 @@ import {
   Permission
 } from './src/server/auth';
 import { createRateLimiter } from './src/server/auth/rateLimit';
+import { getNeonSql } from './src/server/db/NeonDatabase';
 import { AuditService } from './src/server/services/AuditService';
 import { EducationClassificationEngine } from './src/server/services/EducationClassificationEngine';
 import { StudentVerificationService } from './src/server/services/StudentVerificationService';
@@ -45,6 +46,7 @@ import { durableOrderStorageEnabled, getDurableOrder, listDurableOrders, saveDur
 import { durableVendorStorageEnabled, getDurableVendorApplication, getDurableVendorApplicationByIdentity, listDurableVendorApplications, saveDurableVendorApplication } from './src/server/services/DurableVendorApplicationStore';
 import { objectStorageEnabled, putObject, getObject, deleteObject, publicObjectUrl } from './src/server/services/ObjectStorage';
 import { vendorDocumentStorageEnabled, putVendorDocument, getVendorDocument } from './src/server/services/VendorDocumentStorage';
+import { verifyVendorDocumentIntegrity } from './src/server/services/VendorDocumentIntegrity';
 import { saveEducationAdmissionDocument, listEducationAdmissionDocuments, educationDocumentStorageEnabled, EDUCATION_DOCUMENT_MAX_BYTES, EDUCATION_DOCUMENT_TYPES } from './src/server/services/EducationDocumentStorage';
 import { quoteFiatToPiReference, signPiNovaFxQuote, verifyPiNovaFxQuoteToken, FxConfigurationError, FxProviderError } from './src/server/services/PiNovaFxService';
 
@@ -221,7 +223,7 @@ app.use((req, res, next) => {
 async function checkAdminAuth(req: express.Request): Promise<{ authenticated: boolean; authorized: boolean; user?: AuthenticatedUser }> {
   const authHeader = req.headers['authorization'] as string | undefined;
   const adminKeyHeader = req.headers['x-admin-key'] as string | undefined;
-  const adminSecret = process.env.ADMIN_API_KEY || process.env.PI_API_KEY || process.env.PI_SERVER_KEY;
+  const adminSecret = String(process.env.ADMIN_API_KEY || '').trim();
 
   // 1. Machine/Server Key Verification
   if (adminSecret && adminSecret !== 'YOUR_PI_PLATFORM_API_KEY' && adminSecret !== 'MY_PI_API_KEY') {
@@ -477,14 +479,41 @@ app.post('/api/fx/quote-to-pi', fxQuoteRateLimiter, async (req, res) => {
   }
 });
 
-// System health check - minimal, safe public response without internal metrics
-app.get(['/api/health', '/health'], (req, res) => {
+// System health check verifies the durable auth persistence dependency instead
+// of reporting success unconditionally. Never expose connection details or SQL errors.
+app.get(['/api/health', '/health'], async (req, res) => {
   res.setHeader('Content-Type', 'application/json');
-  res.status(200).json({
-    status: 'ok',
-    runtime: 'vercel',
-    durablePersistence: true
-  });
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    const sql = getNeonSql();
+    const rows = await sql`
+      SELECT
+        to_regclass('public.user_identities') AS identities,
+        to_regclass('public.user_sessions') AS sessions,
+        to_regclass('public.revoked_sessions') AS revocations
+    `;
+    const row = rows[0];
+    const ready = Boolean(row?.identities && row?.sessions && row?.revocations);
+    if (!ready) {
+      res.status(503).json({
+        status: 'degraded',
+        runtime: 'vercel',
+        durablePersistence: false
+      });
+      return;
+    }
+    res.status(200).json({
+      status: 'ok',
+      runtime: 'vercel',
+      durablePersistence: true
+    });
+  } catch {
+    res.status(503).json({
+      status: 'degraded',
+      runtime: 'vercel',
+      durablePersistence: false
+    });
+  }
 });
 
 // Pi Network Domain Ownership Validation Key
@@ -563,13 +592,27 @@ app.get(['/api/auth/me', '/api/v1/auth/me'], authenticate, requireAuthenticatedU
   });
 });
 
-app.post(['/api/auth/logout', '/api/v1/auth/logout'], authenticate, (req: AuthenticatedRequest, res) => {
+app.post(['/api/auth/logout', '/api/v1/auth/logout'], authenticate, async (req: AuthenticatedRequest, res) => {
   const authHeader = req.headers['authorization'];
   const token = authHeader?.startsWith('Bearer ') ? authHeader.substring(7).trim() : authHeader?.trim();
-  if (token) {
-    authService.invalidateSession(token);
+  if (!token) {
+    res.status(400).json({ success: false, error: 'SESSION_TOKEN_REQUIRED' });
+    return;
   }
-  res.json({ success: true, message: 'Session invalidated successfully' });
+  try {
+    const revoked = await authService.invalidateSession(token);
+    if (!revoked) {
+      res.status(401).json({ success: false, error: 'INVALID_SESSION_TOKEN' });
+      return;
+    }
+    res.json({ success: true, message: 'Session invalidated successfully' });
+  } catch {
+    res.status(503).json({
+      success: false,
+      error: 'SESSION_REVOCATION_UNAVAILABLE',
+      message: 'Session revocation could not be confirmed. Please retry.'
+    });
+  }
 });
 
 // Diagnostic API Endpoint (Protected in Production)
@@ -838,7 +881,7 @@ app.post(['/api/pstp/disputes/:id/resolve', '/api/v1/pstp/disputes/:id/resolve']
   }
 
   // Prevent invalid re-resolution on already resolved/closed disputes
-  if (dispute.status === 'resolved_refunded' || dispute.status === 'resolved_rejected' || dispute.status === 'closed') {
+  if (dispute.status === 'refund_pending' || dispute.status === 'resolved_refunded' || dispute.status === 'resolved_rejected' || dispute.status === 'closed') {
     res.status(400).json({
       success: false,
       error: 'INVALID_STATUS_TRANSITION',
@@ -847,29 +890,63 @@ app.post(['/api/pstp/disputes/:id/resolve', '/api/v1/pstp/disputes/:id/resolve']
     return;
   }
 
-  // Authoritatively derive resolver identity from authenticated user
-  const resolvedBy = req.user?.username || 'Platform_Admin';
+  // Validate the ruling and derive refund amounts from the stored dispute, never from truthy coercion.
+  const allowedDecisions = ['full_refund', 'partial_refund', 'release_seller', 'dismiss'];
+  if (!allowedDecisions.includes(decision)) {
+    res.status(400).json({ success: false, error: 'INVALID_DISPUTE_DECISION' });
+    return;
+  }
+  const amountWasProvided = refundAmountPi !== undefined && refundAmountPi !== null && refundAmountPi !== '';
+  const requestedRefund = amountWasProvided ? Number(refundAmountPi) : (decision === 'full_refund' ? dispute.amountPi : 0);
+  if (!Number.isFinite(dispute.amountPi) || dispute.amountPi <= 0 || !Number.isFinite(requestedRefund) || requestedRefund < 0 || requestedRefund > dispute.amountPi) {
+    res.status(400).json({ success: false, error: 'INVALID_REFUND_AMOUNT' });
+    return;
+  }
+  if (decision === 'full_refund' && requestedRefund !== dispute.amountPi) {
+    res.status(400).json({ success: false, error: 'FULL_REFUND_AMOUNT_MISMATCH' });
+    return;
+  }
+  if (decision === 'partial_refund' && (requestedRefund <= 0 || requestedRefund >= dispute.amountPi)) {
+    res.status(400).json({ success: false, error: 'INVALID_PARTIAL_REFUND_AMOUNT' });
+    return;
+  }
+  if ((decision === 'release_seller' || decision === 'dismiss') && requestedRefund !== 0) {
+    res.status(400).json({ success: false, error: 'REFUND_NOT_ALLOWED_FOR_DECISION' });
+    return;
+  }
+  const resolvedBy = req.user?.username;
+  if (!resolvedBy) {
+    res.status(401).json({ success: false, error: 'RESOLVER_IDENTITY_REQUIRED' });
+    return;
+  }
 
   const updatedDispute = pstpDisputeRepo.resolveDispute(id, {
     decision,
-    note: note || 'Admin resolved dispute according to PSTP guidelines',
-    refundAmountPi: refundAmountPi ? Number(refundAmountPi) : (decision === 'full_refund' ? dispute.amountPi : 0),
+    note: typeof note === 'string' ? note.trim().slice(0, 1000) : 'Admin resolved dispute according to PSTP guidelines',
+    refundAmountPi: requestedRefund,
     resolvedBy,
     resolvedAt: new Date().toISOString()
   });
 
-  // Record immutable audit log
+  // Record immutable audit log. A refund ruling is explicitly not a completed Pi transfer.
   auditService.recordPstpAudit({
     orderId: dispute.orderId,
     actor: resolvedBy,
     actorRole: 'admin',
     action: 'DISPUTE_RESOLVED',
-    details: `Admin decision: ${decision}. Note: ${note || 'None'}. Refund Pi: ${refundAmountPi || 0}`,
+    details: `Admin decision: ${decision}. Note: ${note || 'None'}. Refund Pi: ${requestedRefund}. Refund execution remains pending external Pi verification when applicable.`,
     ipAddress: req.ip || '127.0.0.1',
     deviceInfo: (req.headers['user-agent'] as string) || 'Admin Console'
   });
 
-  res.json({ success: true, dispute: updatedDispute });
+  res.json({
+    success: true,
+    dispute: updatedDispute,
+    refundStatus: decision === 'full_refund' || decision === 'partial_refund' ? 'pending_external_execution' : 'not_applicable',
+    message: decision === 'full_refund' || decision === 'partial_refund'
+      ? 'Dispute ruling recorded. No Pi refund has been executed or verified; refund remains pending.'
+      : 'Dispute ruling recorded.'
+  });
 });
 
 // 3. Vendor Application System Endpoints (Secure KYC Storage & AES-256-GCM Encryption)
@@ -889,6 +966,37 @@ function getVendorDocumentEncryptionKey(): Buffer | null {
     return null;
   }
   return Buffer.from(trimmed, 'hex');
+}
+
+/**
+ * Confirms a submitted KYC reference points to an existing encrypted object pair
+ * whose metadata is bound to the authenticated Pioneer. A URL prefix alone is
+ * never proof that a document was uploaded or belongs to the applicant.
+ */
+export async function verifyVendorDocumentReference(reference: string, username: string): Promise<boolean> {
+  const match = /^private:\/\/vendor-documents\/([a-f0-9]{32})$/i.exec(String(reference || '').trim());
+  const owner = String(username || '').trim().toLowerCase();
+  const encryptionKey = getVendorDocumentEncryptionKey();
+  if (!match || !owner || !encryptionKey || !vendorDocumentStorageEnabled()) return false;
+
+  const id = match[1].toLowerCase();
+  try {
+    const [metadataObject, encryptedObject] = await Promise.all([
+      getVendorDocument(`vendor-documents/${id}.meta.json`),
+      getVendorDocument(`vendor-documents/${id}.enc`)
+    ]);
+    if (!metadataObject || !encryptedObject) return false;
+    const metadata = JSON.parse(Buffer.from(metadataObject.body).toString('utf8'));
+    return verifyVendorDocumentIntegrity({
+      id,
+      owner,
+      metadata,
+      encryptedBytes: encryptedObject.body,
+      encryptionKey
+    });
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -2720,16 +2828,23 @@ const handleIncompletePayment = async (req: express.Request, res: express.Respon
 
 const handleCancelPayment = async (req: express.Request, res: express.Response) => {
   try {
-    const { paymentId } = req.body;
-    console.log(`[Pi Server API] Payment cancellation request for ID: ${paymentId}`);
-    if (paymentId) {
-      paymentLedgerRepo.recordCancellation(paymentId);
+    const paymentId = typeof req.body?.paymentId === 'string' ? req.body.paymentId.trim() : '';
+    if (!paymentId || paymentId.length > 256) {
+      res.status(400).json({ success: false, error: 'INVALID_PAYMENT_ID' });
+      return;
+    }
+    console.log(`[Pi Server API] Payment cancellation callback received for ID: ${paymentId}`);
+    const updated = paymentLedgerRepo.recordCancellation(paymentId, 'Pi SDK cancellation callback received');
+    if (!updated) {
+      res.status(404).json({ success: false, error: 'PAYMENT_NOT_FOUND', paymentId });
+      return;
     }
     res.json({
       success: true,
       paymentId,
-      status: 'cancelled',
-      message: 'Payment cancelled successfully'
+      status: 'cancellation_recorded',
+      piPlatformStatusVerified: false,
+      message: 'Cancellation callback recorded in the local payment ledger; Pi Platform cancellation status was not independently verified.'
     });
   } catch (err: any) {
     res.status(500).json({ success: false, error: 'CANCEL_PAYMENT_EXCEPTION', message: 'Error handling payment cancellation' });
