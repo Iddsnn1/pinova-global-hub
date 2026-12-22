@@ -34,6 +34,7 @@ const merchantB = {
   status: 'APPROVED',
   verificationStatus: 'Verified',
   sellerStatus: 'Active',
+  pstpAgreementAccepted: true,
   promos: [{ ...activePromo, discountPercent: 20 }]
 };
 
@@ -80,7 +81,12 @@ assert(duplicateAcrossCart.ok === false && duplicateAcrossCart.error === 'AMBIGU
 const variantAndDiscount = resolveCartPromo([
   { sellerId: 'merchant-a', pricePi: 20, discountPercent: 25, quantity: 2, variantPriceDeltaPi: 2 }
 ], [merchantA], 'SAVE10', now);
-assert(variantAndDiscount.ok && variantAndDiscount.eligibleSubtotal === 34 && variantAndDiscount.discountPi === 3.4, 'Eligible subtotal uses canonical discounted price and variant delta');
+assert(
+  variantAndDiscount.ok &&
+  Math.abs(variantAndDiscount.eligibleSubtotal - 34) < 1e-9 &&
+  Math.abs(variantAndDiscount.discountPi - 3.4) < 1e-9,
+  'Eligible subtotal uses canonical discounted price and variant delta'
+);
 
 console.log(`Promo code contract result: ${passed} passed, ${failed} failed`);
 if (failed > 0) process.exit(1);
