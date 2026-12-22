@@ -78,7 +78,7 @@ export class PstpDisputeRepository {
       updatedAt: now
     };
 
-    this.engine.unshift(dispute);
+    if (!this.engine.unshift(dispute)) throw new Error('DISPUTE_PERSISTENCE_FAILED');
     return dispute;
   }
 
@@ -94,26 +94,56 @@ export class PstpDisputeRepository {
       timestamp: comment.timestamp || new Date().toISOString()
     };
 
-    dispute.comments.push(newComment);
-    dispute.updatedAt = new Date().toISOString();
-    if (comment.role === 'seller' && dispute.status === 'open') {
-      dispute.status = 'seller_responded';
-    }
-
-    this.engine.set(disputeId, dispute);
-    return dispute;
+    const updated: PstpDisputeEntity = {
+      ...dispute,
+      comments: [...dispute.comments, newComment],
+      updatedAt: new Date().toISOString(),
+      status: comment.role === 'seller' && dispute.status === 'open' ? 'seller_responded' : dispute.status
+    };
+    if (!this.engine.set(disputeId, updated)) throw new Error('DISPUTE_PERSISTENCE_FAILED');
+    return updated;
   }
 
   public resolveDispute(disputeId: string, resolution: DisputeAdminResolution): PstpDisputeEntity | null {
     const dispute = this.engine.get(disputeId);
     if (!dispute) return null;
 
-    dispute.adminResolution = resolution;
-    dispute.status = resolution.decision.includes('refund') ? 'resolved_refunded' : 'resolved_rejected';
-    dispute.updatedAt = new Date().toISOString();
+    const allowedDecisions = ['full_refund', 'partial_refund', 'release_seller', 'dismiss'];
+    if (!allowedDecisions.includes(resolution.decision)) {
+      throw new TypeError('INVALID_DISPUTE_DECISION');
+    }
+    if (!Number.isFinite(dispute.amountPi) || dispute.amountPi <= 0) {
+      throw new RangeError('INVALID_DISPUTE_AMOUNT');
+    }
+    if (!Number.isFinite(resolution.refundAmountPi) || resolution.refundAmountPi < 0 || resolution.refundAmountPi > dispute.amountPi) {
+      throw new RangeError('INVALID_REFUND_AMOUNT');
+    }
+    if (resolution.decision === 'full_refund' && resolution.refundAmountPi !== dispute.amountPi) {
+      throw new RangeError('FULL_REFUND_AMOUNT_MISMATCH');
+    }
+    if (resolution.decision === 'partial_refund' && (resolution.refundAmountPi <= 0 || resolution.refundAmountPi >= dispute.amountPi)) {
+      throw new RangeError('INVALID_PARTIAL_REFUND_AMOUNT');
+    }
+    if ((resolution.decision === 'release_seller' || resolution.decision === 'dismiss') && resolution.refundAmountPi !== 0) {
+      throw new RangeError('REFUND_NOT_ALLOWED_FOR_DECISION');
+    }
+    if (!String(resolution.resolvedBy || '').trim()) {
+      throw new TypeError('RESOLVER_REQUIRED');
+    }
+    if (['refund_pending', 'resolved_refunded', 'resolved_rejected', 'closed'].includes(dispute.status)) {
+      throw new Error('DISPUTE_ALREADY_RESOLVED');
+    }
 
-    this.engine.set(disputeId, dispute);
-    return dispute;
+    // A ruling is not proof that Pi has transferred funds. Keep refunds pending
+    // until a separately verified refund operation is integrated and recorded.
+    const updated: PstpDisputeEntity = {
+      ...dispute,
+      adminResolution: resolution,
+      status: resolution.decision.includes('refund') ? 'refund_pending' : 'resolved_rejected',
+      updatedAt: new Date().toISOString()
+    };
+    if (!this.engine.set(disputeId, updated)) throw new Error('DISPUTE_PERSISTENCE_FAILED');
+    return updated;
   }
 
   public findById(id: string): PstpDisputeEntity | null {

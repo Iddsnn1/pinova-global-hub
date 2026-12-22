@@ -6,6 +6,7 @@ import { durableProductStorageEnabled, getDurableProduct } from '../dist/server.
 import type { Order, OrderItem, PstpOrderStatus } from '../src/types';
 import { isAllowedOrderTransition, isAllowedSellerTransition, expectedCarrierTransition } from '../src/modules/orders/lifecycle';
 import { getPiAuthoritativeTransactionId, matchesPiAmountAt12Decimals } from '../src/server/services/PiOrderPaymentContract';
+import { resolveCartPromo } from '../src/server/services/promoCodeContract';
 
 function json(res: ServerResponse, status: number, body: unknown) {
   res.statusCode = status;
@@ -97,9 +98,10 @@ async function getApprovedActiveMerchant(user: any): Promise<any | null> {
   const usernames = new Set(
     [user?.username].filter(Boolean).map((value: unknown) => normalizeUsername(value))
   );
-  const uids = new Set(
-    [user?.piUid, user?.uid, user?.id].filter(Boolean).map((value: unknown) => String(value).trim()).filter(Boolean)
-  );
+  // Match application Pi UID only against the verified Pi UID. Internal
+  // PiNova identity IDs and unverified aliases are a different identifier
+  // namespace and must never grant merchant ownership.
+  const piUid = String(user?.piUid || '').trim();
   const applications = await listDurableVendorApplications();
   return applications.find((application: any) =>
     application?.status === 'APPROVED' &&
@@ -108,7 +110,7 @@ async function getApprovedActiveMerchant(user: any): Promise<any | null> {
     application?.pstpAgreementAccepted === true &&
     (
       usernames.has(normalizeUsername(application?.pioneerUsername)) ||
-      (application?.pioneerUid && uids.has(String(application.pioneerUid).trim()))
+      (application?.pioneerUid && piUid && String(application.pioneerUid).trim() === piUid)
     )
   ) || null;
 }
@@ -501,8 +503,29 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       }
       const order = await getDurableOrder(path);
       if (!order) return json(res, 404, { ok: false, error: 'ORDER_NOT_FOUND' });
-      if (!canViewOrder(order, user.username, user.roles || [])) return json(res, 403, { ok: false, error: 'ORDER_ACCESS_DENIED' });
-      return json(res, 200, { ok: true, order });
+
+      if (canViewOrder(order, user.username, user.roles || [])) {
+        return json(res, 200, { ok: true, order });
+      }
+
+      // An approved seller may open an order containing their own items.
+      // Return the same seller-scoped projection as the seller order list so
+      // mixed-seller checkout details and totals are not exposed across merchants.
+      const merchant = await getApprovedActiveMerchant(user);
+      if (merchant) {
+        const merchantUsername = normalizeUsername(merchant.pioneerUsername);
+        const sellerOrder = sellerOrderView(order, merchantUsername);
+        if (sellerOrder) {
+          return json(res, 200, {
+            ok: true,
+            role: 'seller',
+            merchantUsername,
+            order: sellerOrder
+          });
+        }
+      }
+
+      return json(res, 403, { ok: false, error: 'ORDER_ACCESS_DENIED' });
     }
 
     if (req.method === 'POST' && path.endsWith('/payment-verify')) {
@@ -813,50 +836,49 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
           if (!product || product.isActive !== true || product.isDeleted === true) throw new Error(`PRODUCT_NOT_AVAILABLE:${productId}`);
           if (product.fulfillmentType !== 'digital_download' && product.fulfillmentType !== 'instant_key') physicalReservations.set(productId, (physicalReservations.get(productId) || 0) + quantity);
           const requestedVariantId = input?.customDetails?.variant?.id || input?.selectedVariant;
-          let variantDeltaPi = 0;
-          if (requestedVariantId) {
-            const variant = Array.isArray(product.variants) ? product.variants.find((candidate) => candidate.id === requestedVariantId) : undefined;
-            if (!variant) throw new Error(`PRODUCT_VARIANT_NOT_AVAILABLE:${productId}`);
-            variantDeltaPi = Number(variant.priceDeltaPi || 0);
-          }
+          const canonicalVariant = requestedVariantId
+            ? (Array.isArray(product.variants) ? product.variants.find((candidate) => candidate.id === requestedVariantId) : undefined)
+            : undefined;
+          if (requestedVariantId && !canonicalVariant) throw new Error(`PRODUCT_VARIANT_NOT_AVAILABLE:${productId}`);
+          const variantDeltaPi = Number(canonicalVariant?.priceDeltaPi || 0);
           const discountPercent = Number(product.discountPercent || 0);
           const discountMultiplier = Number.isFinite(discountPercent) && discountPercent > 0
             ? Math.max(0, 1 - discountPercent / 100)
             : 1;
           const canonicalUnitPricePi = (product.pricePi * discountMultiplier) + variantDeltaPi;
           subtotalPi += canonicalUnitPricePi * quantity;
-          items.push({ product, quantity, selectedVariant: input.selectedVariant, customDetails: input.customDetails });
+
+          // Never persist buyer-supplied variant pricing or catalog metadata.
+          // Retain only supported fulfillment details and the database variant.
+          const suppliedDetails = input?.customDetails && typeof input.customDetails === 'object'
+            ? input.customDetails
+            : {};
+          const customDetails: OrderItem['customDetails'] = {
+            ...(canonicalVariant ? { variant: canonicalVariant } : {}),
+            ...(typeof suppliedDetails.phoneNumber === 'string' ? { phoneNumber: suppliedDetails.phoneNumber.slice(0, 80) } : {}),
+            ...(typeof suppliedDetails.accountNumber === 'string' ? { accountNumber: suppliedDetails.accountNumber.slice(0, 80) } : {}),
+            ...(typeof suppliedDetails.recipientEmail === 'string' ? { recipientEmail: suppliedDetails.recipientEmail.slice(0, 254) } : {}),
+            ...(typeof suppliedDetails.serviceBrief === 'string' ? { serviceBrief: suppliedDetails.serviceBrief.slice(0, 2000) } : {})
+          };
+          items.push({
+            product,
+            quantity,
+            ...(requestedVariantId ? { selectedVariant: requestedVariantId } : {}),
+            ...(Object.keys(customDetails).length ? { customDetails } : {})
+          });
         }
 
         if (promoCode) {
           const apps = await listDurableVendorApplications();
-          const nowMs = Date.now();
-          const promoOwners = apps.filter((app:any) =>
-            app?.status === 'APPROVED' &&
-            app?.verificationStatus === 'Verified' &&
-            app?.sellerStatus === 'Active' &&
-            Array.isArray(app?.promos)
-          );
-          const matches = promoOwners.flatMap((app:any) =>
-            app.promos.filter((promo:any) =>
-              promo?.active === true &&
-              String(promo.code || '').toUpperCase() === promoCode &&
-              Date.parse(promo.expiresAt) > nowMs
-            ).map((promo:any) => ({ promo, sellerUsername: String(app.pioneerUsername) }))
-          );
-          if (matches.length === 0) throw new Error('INVALID_OR_EXPIRED_PROMO');
-          const match = matches[0];
-          const eligibleSubtotal = items.reduce((sum, item) => {
-            if (item.product.sellerId !== match.sellerUsername) return sum;
-            const variantDelta = Number(item.customDetails?.variant?.priceDeltaPi || 0);
-            const discountPercent = Number(item.product.discountPercent || 0);
-            const discountMultiplier = Number.isFinite(discountPercent) && discountPercent > 0
-              ? Math.max(0, 1 - discountPercent / 100)
-              : 1;
-            return sum + ((item.product.pricePi * discountMultiplier) + variantDelta) * item.quantity;
-          }, 0);
-          if (eligibleSubtotal < Number(match.promo.minPurchasePi)) throw new Error('PROMO_MINIMUM_SPEND_NOT_MET');
-          discountPi = Math.min(eligibleSubtotal, eligibleSubtotal * (Number(match.promo.discountPercent) / 100));
+          const promoResult = resolveCartPromo(items.map((item) => ({
+            sellerId: item.product.sellerId,
+            pricePi: item.product.pricePi,
+            discountPercent: item.product.discountPercent,
+            quantity: item.quantity,
+            variantPriceDeltaPi: item.customDetails?.variant?.priceDeltaPi
+          })), apps, promoCode);
+          if (!promoResult.ok) throw new Error(promoResult.error);
+          discountPi = promoResult.discountPi;
         }
         const isPhysicalOrder = items.some((item) => item.product.category === 'physical');
         shippingPi = isPhysicalOrder ? 2.5 : 0;
