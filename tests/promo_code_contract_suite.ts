@@ -35,7 +35,7 @@ const merchantB = {
   verificationStatus: 'Verified',
   sellerStatus: 'Active',
   pstpAgreementAccepted: true,
-  promos: [{ ...activePromo, discountPercent: 20 }]
+  promos: [{ ...activePromo, code: 'OTHER20', discountPercent: 20 }]
 };
 
 console.log('PINOVA GLOBAL HUB — PROMO CODE CONTRACT SUITE');
@@ -75,7 +75,7 @@ assert(belowMinimum.ok === false && belowMinimum.error === 'PROMO_MINIMUM_SPEND_
 const duplicateAcrossCart = resolveCartPromo([
   { sellerId: 'merchant-a', pricePi: 20, quantity: 1 },
   { sellerId: 'merchant-b', pricePi: 20, quantity: 1 }
-], [merchantA, merchantB], 'SAVE10', now);
+], [merchantA, { ...merchantB, promos: [activePromo] }], 'SAVE10', now);
 assert(duplicateAcrossCart.ok === false && duplicateAcrossCart.error === 'AMBIGUOUS_PROMO_CODE', 'Duplicate promo code across cart sellers fails safely');
 
 const variantAndDiscount = resolveCartPromo([
