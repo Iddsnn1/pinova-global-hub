@@ -116,8 +116,14 @@ export class PstpDisputeRepository {
 
   public async resolveDispute(disputeId: string, resolution: DisputeAdminResolution): Promise<PstpDisputeEntity | null> {
     this.assertStorageEnabled();
-    const sql = this.sqlProvider();
+    const allowedDecisions = ['full_refund', 'partial_refund', 'release_seller', 'dismiss'];
     const refundAmount = Number(resolution.refundAmountPi);
+    if (!allowedDecisions.includes(resolution.decision) || !String(resolution.resolvedBy || '').trim()) return null;
+    if (!Number.isFinite(refundAmount) || refundAmount < 0) return null;
+    if (resolution.decision === 'full_refund' && refundAmount <= 0) return null;
+    if (resolution.decision === 'partial_refund' && refundAmount <= 0) return null;
+    if (['release_seller', 'dismiss'].includes(resolution.decision) && refundAmount !== 0) return null;
+    const sql = this.sqlProvider();
     const rows = await sql`UPDATE public.pstp_disputes
       SET admin_resolution = ${JSON.stringify(resolution)}::jsonb,
           status = CASE WHEN ${resolution.decision} IN ('full_refund','partial_refund')
