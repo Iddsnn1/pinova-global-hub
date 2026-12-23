@@ -896,6 +896,15 @@ app.post(['/api/pstp/disputes', '/api/v1/pstp/disputes'], disputeRateLimiter, au
     res.json(responsePayload);
   } catch (err: any) {
     console.error('[PSTP disputes] create failed', err);
+    const uniqueConstraint = err?.constraint || err?.cause?.constraint;
+    const errorCode = err?.code || err?.cause?.code;
+    if (errorCode === '23505' && uniqueConstraint === 'pstp_disputes_one_active_per_order_seller_idx') {
+      try { await idempotencyRepo.releaseIdempotencyKey(idempotencyKey); } catch (releaseError) {
+        console.error('[PSTP disputes] idempotency reservation release failed after active-dispute race', releaseError);
+      }
+      res.status(409).json({ success: false, error: 'ACTIVE_DISPUTE_EXISTS', message: 'An active dispute already exists for this order and seller.' });
+      return;
+    }
     const storageUnavailable = /PSTP_DISPUTE_STORAGE_UNAVAILABLE|relation .*pstp_disputes.*does not exist|NEON_DATABASE_URL_UNAVAILABLE_OR_INVALID/i.test(String(err?.message || err));
     res.status(storageUnavailable ? 503 : 500).json({ success: false, error: storageUnavailable ? 'DISPUTE_STORAGE_UNAVAILABLE' : 'DISPUTE_CREATION_FAILED' });
   }
