@@ -732,7 +732,9 @@ app.get(['/api/pstp/disputes', '/api/v1/pstp/disputes'], authenticate, async (re
   const isAdmin = adminAuth.authenticated && adminAuth.authorized;
   const currentUser = req.authenticatedUser?.username;
 
-  let disputes = await pstpDisputeRepo.getAll();
+  let disputes;
+  try { disputes = await pstpDisputeRepo.getAll(); }
+  catch (error) { console.error('[PSTP disputes] Neon read failed', error); return res.status(503).json({ success: false, error: 'DISPUTE_STORAGE_UNAVAILABLE' }); }
   if (!isAdmin) {
     if (!currentUser) {
       res.status(401).json({ success: false, error: 'UNAUTHORIZED', message: 'A verified user identity is required to view disputes.' });
@@ -750,7 +752,9 @@ app.get(['/api/pstp/disputes', '/api/v1/pstp/disputes'], authenticate, async (re
 
 app.get(['/api/pstp/disputes/:id', '/api/v1/pstp/disputes/:id'], authenticate, async (req: AuthenticatedRequest, res) => {
   const { id } = req.params;
-  const dispute = await pstpDisputeRepo.findById(id);
+  let dispute;
+  try { dispute = await pstpDisputeRepo.findById(id); }
+  catch (error) { console.error('[PSTP disputes] Neon read failed', error); return res.status(503).json({ success: false, error: 'DISPUTE_STORAGE_UNAVAILABLE' }); }
   if (!dispute) {
     res.status(404).json({ success: false, error: 'DISPUTE_NOT_FOUND', message: 'Dispute not found' });
     return;
@@ -891,7 +895,9 @@ app.post(['/api/pstp/disputes', '/api/v1/pstp/disputes'], disputeRateLimiter, au
     await idempotencyRepo.completeIdempotencyKey(idempotencyKey, responsePayload);
     res.json(responsePayload);
   } catch (err: any) {
-    res.status(500).json({ success: false, error: 'DISPUTE_CREATION_FAILED', message: err.message });
+    console.error('[PSTP disputes] create failed', err);
+    const storageUnavailable = /PSTP_DISPUTE_STORAGE_UNAVAILABLE|relation .*pstp_disputes.*does not exist|NEON_DATABASE_URL_UNAVAILABLE_OR_INVALID/i.test(String(err?.message || err));
+    res.status(storageUnavailable ? 503 : 500).json({ success: false, error: storageUnavailable ? 'DISPUTE_STORAGE_UNAVAILABLE' : 'DISPUTE_CREATION_FAILED' });
   }
 });
 
@@ -899,7 +905,9 @@ app.post(['/api/pstp/disputes', '/api/v1/pstp/disputes'], disputeRateLimiter, au
 app.post(['/api/pstp/disputes/:id/comment', '/api/v1/pstp/disputes/:id/comment'], disputeRateLimiter, authenticate, async (req: AuthenticatedRequest, res) => {
   const { id } = req.params;
   const { text } = req.body;
-  const dispute = await pstpDisputeRepo.findById(id);
+  let dispute;
+  try { dispute = await pstpDisputeRepo.findById(id); }
+  catch (error) { console.error('[PSTP disputes] Neon read failed', error); return res.status(503).json({ success: false, error: 'DISPUTE_STORAGE_UNAVAILABLE' }); }
 
   if (!dispute) {
     res.status(404).json({ success: false, error: 'DISPUTE_NOT_FOUND', message: 'Dispute not found' });
@@ -978,7 +986,9 @@ app.post(['/api/pstp/disputes/:id/resolve', '/api/v1/pstp/disputes/:id/resolve']
     res.status(400).json({ success: false, error: 'INVALID_DISPUTE_DECISION', message: 'A supported PSTP dispute decision is required.' });
     return;
   }
-  const dispute = await pstpDisputeRepo.findById(id);
+  let dispute;
+  try { dispute = await pstpDisputeRepo.findById(id); }
+  catch (error) { console.error('[PSTP disputes] Neon read failed', error); return res.status(503).json({ success: false, error: 'DISPUTE_STORAGE_UNAVAILABLE' }); }
 
   if (!dispute) {
     res.status(404).json({ success: false, error: 'DISPUTE_NOT_FOUND', message: 'Dispute not found' });
