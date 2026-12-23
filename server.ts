@@ -959,6 +959,11 @@ app.post(['/api/pstp/disputes/:id/comment', '/api/v1/pstp/disputes/:id/comment']
     text: text || ''
   }); } catch (error) { console.error('[PSTP disputes] Neon comment write failed', error); return res.status(503).json({ success: false, error: 'DISPUTE_STORAGE_UNAVAILABLE' }); }
 
+  if (!updatedDispute) {
+    res.status(409).json({ success: false, error: 'INVALID_STATUS_TRANSITION', message: 'Comments cannot be added after a dispute is resolved or closed.' });
+    return;
+  }
+
   try {
     await auditService.recordPstpAudit({
       orderId: dispute.orderId,
