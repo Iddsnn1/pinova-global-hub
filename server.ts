@@ -854,7 +854,7 @@ app.post(['/api/pstp/disputes', '/api/v1/pstp/disputes'], disputeRateLimiter, au
 
     const existingDispute = (await pstpDisputeRepo.findByOrderId(cleanOrderId)).find((item) =>
       item.sellerUsername.toLowerCase() === disputeContext.sellerUsername.toLowerCase() &&
-      !['refund_approved_pending', 'resolved_refunded', 'resolved_rejected', 'closed'].includes(item.status)
+      !['resolved_refunded', 'resolved_rejected', 'closed'].includes(item.status)
     );
     if (existingDispute) {
       await idempotencyRepo.releaseIdempotencyKey(idempotencyKey);
