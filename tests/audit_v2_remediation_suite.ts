@@ -211,6 +211,10 @@ async function runTestSuite() {
     return [];
   };
   const pstpDisputeRepo = new PstpDisputeRepository(() => fakeDisputeSql as any, () => true);
+  const disabledDisputeRepo = new PstpDisputeRepository(() => fakeDisputeSql as any, () => false);
+  let failedClosed = false;
+  try { await disabledDisputeRepo.getAll(); } catch (error: any) { failedClosed = error?.message === 'PSTP_DISPUTE_STORAGE_UNAVAILABLE'; }
+  assert(failedClosed, 'Scenario 2.0f: Missing Neon configuration fails closed instead of falling back to local storage');
   const fakeAuditRows: any[] = [];
   const fakeAuditQueries: string[] = [];
   const fakeAuditSql = async (parts: TemplateStringsArray, ...values: any[]) => {
