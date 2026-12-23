@@ -52,7 +52,7 @@ import { vendorDocumentStorageEnabled, putVendorDocument, getVendorDocument } fr
 import { verifyVendorDocumentIntegrity } from './src/server/services/VendorDocumentIntegrity';
 import { saveEducationAdmissionDocument, listEducationAdmissionDocuments, educationDocumentStorageEnabled, EDUCATION_DOCUMENT_MAX_BYTES, EDUCATION_DOCUMENT_TYPES } from './src/server/services/EducationDocumentStorage';
 import { quoteFiatToPiReference, signPiNovaFxQuote, verifyPiNovaFxQuoteToken, FxConfigurationError, FxProviderError } from './src/server/services/PiNovaFxService';
-import { getPiPaymentCancellationState } from './src/server/services/PiOrderPaymentContract';
+import { getPiPaymentCancellationState, isPiPaymentVerifiedAndNotCancelled } from './src/server/services/PiOrderPaymentContract';
 
 dotenv.config();
 
@@ -308,8 +308,20 @@ export async function verifyPiPaymentAuthoritative(paymentId: string): Promise<P
       const paymentData = await response.json();
       const isCompleted = paymentData?.status?.developer_completed === true;
       const isTxVerified = paymentData?.transaction?.verified === true;
+      const hasCancellationFlag = paymentData?.status?.cancelled === true || paymentData?.status?.user_cancelled === true;
 
-      if (isCompleted && isTxVerified) {
+      if (hasCancellationFlag) {
+        console.warn(`[Pi Security] Payment ${cleanPaymentId} is marked cancelled by Pi Platform.`);
+        return {
+          verified: false,
+          status: 'VERIFICATION_FAILED',
+          source: 'pi_platform',
+          message: 'Server verification failed. Payment is not confirmed on Pi Platform.',
+          paymentData
+        };
+      }
+
+      if (isCompleted && isTxVerified && isPiPaymentVerifiedAndNotCancelled(paymentData)) {
         console.log(`[Pi Security] Authoritative Pi Platform verification SUCCESS for payment ${cleanPaymentId}`);
         return {
           verified: true,
@@ -357,15 +369,22 @@ export async function verifyPiPaymentAuthoritative(paymentId: string): Promise<P
 
         if (response.ok) {
           const paymentData = await response.json();
-          if (paymentData?.status?.developer_completed === true && paymentData?.transaction?.verified === true) {
+          if (!isPiPaymentVerifiedAndNotCancelled(paymentData)) {
             return {
-              verified: true,
-              status: 'VERIFIED',
+              verified: false,
+              status: 'VERIFICATION_FAILED',
               source: 'pi_platform',
-              message: 'Payment verified on Pi Platform API (Testnet/Mainnet)',
+              message: 'Pi Platform did not confirm a completed, verified, non-cancelled payment.',
               paymentData
             };
           }
+          return {
+            verified: true,
+            status: 'VERIFIED',
+            source: 'pi_platform',
+            message: 'Payment verified on Pi Platform API (Testnet/Mainnet)',
+            paymentData
+          };
         }
       } catch (err: any) {
         clearTimeout(timeoutId);
