@@ -39,3 +39,20 @@ export function getPiPaymentCancellationState(paymentData: unknown): 'completed'
   if (status?.cancelled === true || status?.user_cancelled === true) return 'cancelled';
   return 'not_cancelled';
 }
+
+
+/**
+ * A payment is eligible for settlement only when Pi confirms both developer
+ * completion and transaction verification, with no cancellation flag set.
+ */
+export function isPiPaymentVerifiedAndNotCancelled(paymentData: unknown): boolean {
+  if (!paymentData || typeof paymentData !== 'object') return false;
+  const data = paymentData as {
+    status?: { developer_completed?: unknown; cancelled?: unknown; user_cancelled?: unknown };
+    transaction?: { verified?: unknown };
+  };
+  return data.status?.developer_completed === true
+    && data.transaction?.verified === true
+    && data.status?.cancelled !== true
+    && data.status?.user_cancelled !== true;
+}
