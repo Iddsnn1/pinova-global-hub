@@ -371,26 +371,33 @@ async function runTestSuite() {
   // --- 3. SECURITY EVENTS REPOSITORY ---
   console.log('\n--- SECTION 3: SECURITY EVENTS & ATTACK MONITORING AUDIT ---');
 
-  const securityRepo = new SecurityEventRepository();
+  const fakeSecuritySql = () => async (parts: TemplateStringsArray, ...values: any[]) => {
+    const query = parts.join(' ').trim();
+    if (!query.startsWith('INSERT INTO public.security_events')) {
+      throw new Error('Unexpected security event SQL in audit suite');
+    }
+    return [{ id: values[0] }];
+  };
+  const securityRepo = new SecurityEventRepository(fakeSecuritySql, () => true);
 
   // 3.1 Allowed Event Types
-  let recordedEvent = null;
+  let recordedEvent: any = null;
   try {
-    recordedEvent = securityRepo.recordEvent({
+    recordedEvent = await securityRepo.recordEvent({
       eventType: 'tamper_detected',
       severity: 'critical',
       username: 'attacker_x',
       details: 'Client attempted to submit altered Pi fee amount'
     });
   } catch (e) {
-    // Should not throw for allowed event
+    // The assertion below reports any unexpected persistence failure.
   }
   assert(recordedEvent !== null && recordedEvent.eventType === 'tamper_detected', 'Scenario 3.1: Valid security event recorded');
 
   // 3.2 Unknown Event Rejection
   let rejectedUnknown = false;
   try {
-    securityRepo.recordEvent({
+    await securityRepo.recordEvent({
       eventType: 'UNKNOWN_RANDOM_CRAP' as any,
       severity: 'info',
       details: 'Testing rejection of unwhitelisted types'
