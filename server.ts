@@ -952,11 +952,12 @@ app.post(['/api/pstp/disputes/:id/comment', '/api/v1/pstp/disputes/:id/comment']
     derivedRole = 'buyer';
   }
 
-  const updatedDispute = await pstpDisputeRepo.addComment(id, {
+  let updatedDispute;
+  try { updatedDispute = await pstpDisputeRepo.addComment(id, {
     sender: currentUser,
     role: derivedRole,
     text: text || ''
-  });
+  }); } catch (error) { console.error('[PSTP disputes] Neon comment write failed', error); return res.status(503).json({ success: false, error: 'DISPUTE_STORAGE_UNAVAILABLE' }); }
 
   try {
     await auditService.recordPstpAudit({
@@ -1036,13 +1037,14 @@ app.post(['/api/pstp/disputes/:id/resolve', '/api/v1/pstp/disputes/:id/resolve']
     return;
   }
 
-  const updatedDispute = await pstpDisputeRepo.resolveDispute(id, {
+  let updatedDispute;
+  try { updatedDispute = await pstpDisputeRepo.resolveDispute(id, {
     decision,
     note: note || 'Admin resolved dispute according to PSTP guidelines',
     refundAmountPi: parsedRefundAmount,
     resolvedBy,
     resolvedAt: new Date().toISOString()
-  });
+  }); } catch (error) { console.error('[PSTP disputes] Neon resolution write failed', error); return res.status(503).json({ success: false, error: 'DISPUTE_STORAGE_UNAVAILABLE' }); }
 
   if (!updatedDispute) {
     res.status(409).json({ success: false, error: 'DISPUTE_RESOLUTION_REJECTED', message: 'The dispute state changed or the resolution failed validation.' });
