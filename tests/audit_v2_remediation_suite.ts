@@ -168,16 +168,56 @@ async function runTestSuite() {
   // --- 2. PSTP DISPUTE RESOLUTION & SECURITY ---
   console.log('\n--- SECTION 2: PSTP DISPUTE SECURITY & STATE MACHINE AUDIT ---');
 
-  const pstpDisputeRepo = new PstpDisputeRepository();
+  const fakeDisputeRows: any[] = [];
+  const fakeDisputeSql = async (parts: TemplateStringsArray, ...values: any[]) => {
+    const query = parts.join(' ? ').replace(/\\s+/g, ' ').trim();
+    if (query.startsWith('INSERT INTO public.pstp_disputes')) {
+      const row = {
+        id: values[0], order_id: values[1], buyer_username: values[2], seller_username: values[3],
+        reason: values[4], description: values[5], amount_pi: values[6], status: values[7],
+        evidence_files: JSON.parse(values[8]), comments: JSON.parse(values[9]),
+        created_at: values[10], updated_at: values[11], admin_resolution: null
+      };
+      fakeDisputeRows.push(row);
+      return [row];
+    }
+    if (query.startsWith('UPDATE public.pstp_disputes') && query.includes('jsonb_build_array')) {
+      const row = fakeDisputeRows.find((item) => item.id === values[3]);
+      if (!row) return [];
+      row.comments.push(JSON.parse(values[0]));
+      if (values[1] === 'seller' && row.status === 'open') row.status = 'seller_responded';
+      row.updated_at = values[2];
+      return [row];
+    }
+    if (query.startsWith('UPDATE public.pstp_disputes')) {
+      const row = fakeDisputeRows.find((item) => item.id === values[2]);
+      if (!row || ['refund_approved_pending','resolved_refunded','resolved_rejected','closed'].includes(row.status)) return [];
+      const resolution = JSON.parse(values[0]);
+      const amount = Number(row.amount_pi);
+      const refund = Number(resolution.refundAmountPi);
+      const valid = resolution.decision === 'full_refund' ? refund === amount
+        : resolution.decision === 'partial_refund' ? refund > 0 && refund < amount
+        : ['release_seller','dismiss'].includes(resolution.decision) && refund === 0;
+      if (!valid) return [];
+      row.admin_resolution = resolution;
+      row.status = ['full_refund','partial_refund'].includes(resolution.decision) ? 'refund_approved_pending' : 'resolved_rejected';
+      row.updated_at = values[1];
+      return [row];
+    }
+    if (query.includes('WHERE id =') && query.startsWith('SELECT')) return fakeDisputeRows.filter(row => row.id === values[0]);
+    if (query.includes('WHERE order_id =')) return fakeDisputeRows.filter(row => row.order_id === values[0]);
+    if (query.startsWith('SELECT COUNT(*)')) return [{ total: fakeDisputeRows.length }];
+    if (query.startsWith('SELECT * FROM public.pstp_disputes')) return [...fakeDisputeRows];
+    return [];
+  };
+  const pstpDisputeRepo = new PstpDisputeRepository(() => fakeDisputeSql as any, () => true);
   const fakeAuditRows: any[] = [];
   const fakeAuditQueries: string[] = [];
   const fakeAuditSql = async (parts: TemplateStringsArray, ...values: any[]) => {
     const query = parts.join(' ? ').replace(/\\s+/g, ' ').trim();
     fakeAuditQueries.push(query);
     if (query.startsWith('INSERT INTO public.pstp_audit_logs')) {
-      if (fakeAuditRows.some((row) => row.event_id && row.event_id === values[1])) {
-        throw new Error('DUPLICATE_AUDIT_EVENT_ID');
-      }
+      if (fakeAuditRows.some((row) => row.event_id && row.event_id === values[1])) throw new Error('DUPLICATE_AUDIT_EVENT_ID');
       fakeAuditRows.push({
         id: values[0], event_id: values[1], order_id: values[2], payment_id: values[3],
         actor: values[4], actor_id: values[5], actor_role: values[6], action: values[7],
@@ -200,7 +240,7 @@ async function runTestSuite() {
   const pstpAuditRepo = new PstpAuditRepository(() => fakeAuditSql as any, () => true);
   const auditService = new AuditService(pstpAuditRepo);
 
-  const dispute = pstpDisputeRepo.createDispute({
+  const dispute = await pstpDisputeRepo.createDispute({
     orderId: 'ORD-TEST-9001',
     buyerUsername: 'pioneer_alice',
     sellerUsername: 'merchant_charlie',
@@ -213,67 +253,59 @@ async function runTestSuite() {
   assert(dispute.status === 'open', 'Scenario 2.1: Initial dispute created in "open" state');
   assert(dispute.buyerUsername === 'pioneer_alice', 'Scenario 2.2: Buyer authoritatively set');
 
-  // 2.2 Add Comment
-  const updatedWithComment = pstpDisputeRepo.addComment(dispute.id, {
-    sender: 'pioneer_alice',
-    role: 'buyer',
-    text: 'Attached image evidence.'
+  const updatedWithComment = await pstpDisputeRepo.addComment(dispute.id, {
+    sender: 'pioneer_alice', role: 'buyer', text: 'Attached image evidence.'
   });
-  assert(updatedWithComment !== null && updatedWithComment.comments.length === 1, 'Scenario 2.3: Authorized comment appended to dispute');
+  assert(updatedWithComment !== null && updatedWithComment.comments.length === 1, 'Scenario 2.3: Authorized comment appended to durable dispute');
 
-// --- 2.0 Verified order context for dispute creation ---
+  // --- 2.0 Verified order context for dispute creation ---
   const verifiedOrder: any = {
-    id: 'ORD-DISPUTE-VERIFIED',
-    buyerUsername: 'buyer_one',
-    serverVerified: true,
-    piPaymentId: 'pi_payment_verified_001',
-    totalPi: 45,
+    id: 'ORD-DISPUTE-VERIFIED', buyerUsername: 'buyer_one', serverVerified: true,
+    piPaymentId: 'pi_payment_verified_001', totalPi: 45,
     items: [
       { quantity: 2, product: { sellerId: 'seller_one', pricePi: 10, discountPercent: 0 } },
       { quantity: 1, product: { sellerId: 'seller_two', pricePi: 25, discountPercent: 0 } }
     ]
   };
   const sellerOneContext = getAuthorizedDisputeOrderContext(verifiedOrder, 'buyer_one', 'seller_one');
-  assert(sellerOneContext?.buyerUsername === 'buyer_one' && sellerOneContext.sellerUsername === 'seller_one' && sellerOneContext.amountPi === 20, 'Scenario 2.0: Dispute parties and amount are derived from the verified seller-owned order lines');
+  assert(sellerOneContext?.buyerUsername === 'buyer_one' && sellerOneContext.sellerUsername === 'seller_one' && sellerOneContext.amountPi === 20, 'Scenario 2.0: Dispute parties and amount are derived from verified seller-owned order lines');
   assert(getAuthorizedDisputeOrderContext(verifiedOrder, 'attacker', 'seller_one') === null, 'Scenario 2.0a: A non-buyer cannot file a dispute against another user order');
   assert(getAuthorizedDisputeOrderContext(verifiedOrder, 'buyer_one', 'seller_outside_order') === null, 'Scenario 2.0b: A caller cannot nominate a seller absent from the order');
   assert(getAuthorizedDisputeOrderContext({ ...verifiedOrder, serverVerified: false }, 'buyer_one', 'seller_one') === null, 'Scenario 2.0c: Unverified orders cannot be disputed');
   assert(getAuthorizedDisputeOrderContext({ ...verifiedOrder, piPaymentId: '' }, 'buyer_one', 'seller_one') === null, 'Scenario 2.0d: Orders without a verified Pi payment cannot be disputed');
   assert(getAuthorizedDisputeOrderContext(verifiedOrder, 'buyer_one', undefined) === null, 'Scenario 2.0e: Multi-seller orders require explicit seller selection');
 
-    // 2.3 Resolve Dispute
-  const resolvedDispute = pstpDisputeRepo.resolveDispute(dispute.id, {
-    decision: 'full_refund',
-    note: 'Evidence confirmed item arrived shattered.',
-    refundAmountPi: 50.0,
-    resolvedBy: 'admin_bob',
-    resolvedAt: new Date().toISOString()
+  const resolvedDispute = await pstpDisputeRepo.resolveDispute(dispute.id, {
+    decision: 'full_refund', note: 'Evidence confirmed item arrived shattered.',
+    refundAmountPi: 50.0, resolvedBy: 'admin_bob', resolvedAt: new Date().toISOString()
   });
-
-  assert(resolvedDispute !== null && resolvedDispute.status === 'refund_approved_pending', 'Scenario 2.4: Dispute resolved to resolved_refunded state');
+  assert(resolvedDispute !== null && resolvedDispute.status === 'refund_approved_pending', 'Scenario 2.4: Refund approval is persisted as pending execution');
   assert(resolvedDispute?.adminResolution?.refundAmountPi === 50.0, 'Scenario 2.5: Refund amount accurately captured');
-  assert(pstpDisputeRepo.resolveDispute(dispute.id, {
+  assert(await pstpDisputeRepo.resolveDispute(dispute.id, {
     decision: 'partial_refund', note: 'Out-of-range refund', refundAmountPi: 75,
     resolvedBy: 'admin_bob', resolvedAt: new Date().toISOString()
-  }) === null, 'Scenario 2.10: Partial refunds above the disputed amount are rejected');
-  assert(pstpDisputeRepo.resolveDispute(dispute.id, {
+  }) === null, 'Scenario 2.10: Partial refunds above disputed amount are rejected');
+  assert(await pstpDisputeRepo.resolveDispute(dispute.id, {
     decision: 'unknown_decision', note: 'Invalid decision', refundAmountPi: 0,
     resolvedBy: 'admin_bob', resolvedAt: new Date().toISOString()
   }) === null, 'Scenario 2.11: Unsupported dispute decisions are rejected');
-  const partialDispute = pstpDisputeRepo.createDispute({
+  const partialDispute = await pstpDisputeRepo.createDispute({
     orderId: 'ORD-PARTIAL-01', buyerUsername: 'buyer_two', sellerUsername: 'seller_two',
     reason: 'Partial refund test', description: 'Validation fixture', amountPi: 50, status: 'open'
   });
-  const invalidPartial = pstpDisputeRepo.resolveDispute(partialDispute.id, {
+  const invalidPartial = await pstpDisputeRepo.resolveDispute(partialDispute.id, {
     decision: 'partial_refund', note: 'Zero refund', refundAmountPi: 0,
     resolvedBy: 'admin_bob', resolvedAt: new Date().toISOString()
   });
   assert(invalidPartial === null && partialDispute.status === 'open', 'Scenario 2.12: Zero-value partial refunds do not resolve a dispute');
-  const validPartial = pstpDisputeRepo.resolveDispute(partialDispute.id, {
+  const validPartial = await pstpDisputeRepo.resolveDispute(partialDispute.id, {
     decision: 'partial_refund', note: 'Valid partial refund', refundAmountPi: 20,
     resolvedBy: 'admin_bob', resolvedAt: new Date().toISOString()
   });
-  assert(validPartial?.status === 'refund_approved_pending' && validPartial.adminResolution?.refundAmountPi === 20, 'Scenario 2.13: Valid partial refunds are recorded within the dispute amount');
+  assert(validPartial?.status === 'refund_approved_pending' && validPartial.adminResolution?.refundAmountPi === 20, 'Scenario 2.13: Valid partial refunds are recorded within dispute amount');
+  assert(await pstpDisputeRepo.findById(dispute.id) !== null, 'Scenario 2.14: Durable dispute can be read back by ID');
+  assert((await pstpDisputeRepo.findByOrderId('ORD-TEST-9001')).length === 1, 'Scenario 2.15: Durable disputes can be read by order');
+  assert(await pstpDisputeRepo.count() === 2, 'Scenario 2.16: Durable dispute count reflects stored rows');
 
   // 2.4 Audit Log Recorded
   const auditLog = await auditService.recordPstpAudit({
