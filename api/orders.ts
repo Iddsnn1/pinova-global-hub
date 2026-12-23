@@ -513,7 +513,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
         // server-verified order fields are used; no client payment evidence is trusted.
         let paymentLedger;
         try {
-          paymentLedger = reconcileVerifiedOrderPaymentLedger(order, paymentLedgerRepo);
+          paymentLedger = await reconcileVerifiedOrderPaymentLedger(order, paymentLedgerRepo);
         } catch (error) {
           const reason = error instanceof Error ? error.message : 'PAYMENT_LEDGER_RECONCILIATION_FAILED';
           const conflict = reason === 'PI_PAYMENT_ALREADY_BOUND_TO_ORDER' ||
@@ -609,7 +609,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
         throw error;
       }
       if (!updated) return json(res, 404, { ok: false, verified: false, error: 'ORDER_NOT_FOUND' });
-      const ledger = reconcileVerifiedOrderPaymentLedger(updated, paymentLedgerRepo);
+      const ledger = await reconcileVerifiedOrderPaymentLedger(updated, paymentLedgerRepo);
       await pstpAuditRepo.appendLog({ orderId: order.id, paymentId, actor: 'system', actorRole: 'system', action: 'PAYMENT_SERVER_VERIFIED', details: `Pi payment server-verified (${verification.source}); PSTP escrow protection activated.`, ipAddress: 'server', deviceInfo: 'PiNova PSTP Payment Verification Service' });
       return json(res, 200, { ok: true, verified: true, escrowStatus: updated?.escrowStatus, pstpStatus: updated?.pstpStatus, order: updated, paymentLedger: ledger });
     }
