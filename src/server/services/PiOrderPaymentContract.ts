@@ -26,3 +26,16 @@ export function getPiAuthoritativeTransactionId(paymentData: unknown): string {
     ? String(candidate).trim()
     : '';
 }
+
+/**
+ * Resolve cancellation flags from Pi's authoritative PaymentDTO.
+ * Completed payments take precedence over cancellation flags so they cannot
+ * be downgraded by stale or contradictory status payloads.
+ */
+export function getPiPaymentCancellationState(paymentData: unknown): 'completed' | 'cancelled' | 'not_cancelled' {
+  if (!paymentData || typeof paymentData !== 'object') return 'not_cancelled';
+  const status = (paymentData as { status?: { developer_completed?: unknown; cancelled?: unknown; user_cancelled?: unknown } }).status;
+  if (status?.developer_completed === true) return 'completed';
+  if (status?.cancelled === true || status?.user_cancelled === true) return 'cancelled';
+  return 'not_cancelled';
+}
