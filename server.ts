@@ -3055,20 +3055,50 @@ const handleIncompletePayment = async (req: express.Request, res: express.Respon
 };
 
 const handleCancelPayment = async (req: express.Request, res: express.Response) => {
+  const cleanPaymentId = String(req.body?.paymentId || '').trim();
+  if (!cleanPaymentId) {
+    res.status(400).json({ success: false, error: 'MISSING_PAYMENT_ID' });
+    return;
+  }
+
+  const piApiKey = (process.env.PI_API_KEY || process.env.PI_SERVER_KEY || '').trim();
+  const hasValidApiKey = Boolean(piApiKey && piApiKey !== 'YOUR_PI_PLATFORM_API_KEY' && piApiKey !== 'MY_PI_API_KEY');
+  if (!hasValidApiKey) {
+    res.status(503).json({ success: false, error: 'PI_SERVER_CREDENTIAL_MISSING', message: 'Cancellation cannot be accepted without Pi Platform verification.' });
+    return;
+  }
+
   try {
-    const { paymentId } = req.body;
-    console.log(`[Pi Server API] Payment cancellation request for ID: ${paymentId}`);
-    if (paymentId) {
-      await paymentLedgerRepo.recordCancellation(paymentId);
+    // The client callback is only a notification. Pi Platform is the authority
+    // for whether this payment was actually cancelled by the user or developer.
+    const paymentData = await fetchPiPaymentServerAuthoritative(cleanPaymentId, piApiKey);
+    if (!paymentData) {
+      res.status(502).json({ success: false, error: 'PI_PAYMENT_LOOKUP_FAILED', message: 'Unable to verify cancellation with Pi Platform.' });
+      return;
     }
-    res.json({
-      success: true,
-      paymentId,
-      status: 'cancelled',
-      message: 'Payment cancelled successfully'
-    });
+
+    const platformPaymentId = String(paymentData?.identifier || paymentData?.id || '').trim();
+    if (platformPaymentId && platformPaymentId !== cleanPaymentId) {
+      res.status(409).json({ success: false, error: 'PI_PAYMENT_ID_MISMATCH' });
+      return;
+    }
+
+    const isCancelled = paymentData?.status?.cancelled === true || paymentData?.status?.user_cancelled === true;
+    if (!isCancelled) {
+      res.status(409).json({ success: false, error: 'PI_PAYMENT_NOT_CANCELLED', message: 'Pi Platform does not report this payment as cancelled.' });
+      return;
+    }
+
+    const cancelled = await paymentLedgerRepo.recordCancellation(cleanPaymentId, 'Confirmed by Pi Platform');
+    if (!cancelled) {
+      res.status(409).json({ success: false, error: 'PAYMENT_ALREADY_COMPLETED', message: 'A completed ledger payment cannot be changed to cancelled.' });
+      return;
+    }
+
+    res.json({ success: true, paymentId: cleanPaymentId, status: 'cancelled', message: 'Cancellation verified and recorded.' });
   } catch (err: any) {
-    res.status(500).json({ success: false, error: 'CANCEL_PAYMENT_EXCEPTION', message: 'Error handling payment cancellation' });
+    console.error('[Pi Cancellation] Failed to persist verified cancellation:', err?.message || 'unknown error');
+    res.status(503).json({ success: false, error: 'PAYMENT_CANCELLATION_PERSISTENCE_FAILED', message: 'Verified cancellation could not be durably recorded.' });
   }
 };
 
