@@ -10,15 +10,15 @@ function makeRecord(paymentId: string, orderId?: string, txid?: string, status: 
 function store(initial: PaymentLedgerEntity[] = []) {
   const records = new Map(initial.map((record) => [record.paymentId, record]));
   return {
-    findByPaymentId: (id: string) => records.get(id) || null,
-    findByTxid: (txid: string) => [...records.values()].find((record) => record.txid === txid) || null,
-    recordApproval: (id: string, metadata?: Record<string, any>) => {
+    findByPaymentId: async (id: string) => records.get(id) || null,
+    findByTxid: async (txid: string) => [...records.values()].find((record) => record.txid === txid) || null,
+    recordApproval: async (id: string, metadata?: Record<string, any>) => {
       const record = makeRecord(id, metadata?.orderId, undefined, 'APPROVED');
       Object.assign(record, metadata);
       records.set(id, record);
       return record;
     },
-    recordCompletion: (id: string, txid: string, metadata?: Record<string, any>) => {
+    recordCompletion: async (id: string, txid: string, metadata?: Record<string, any>) => {
       const record = makeRecord(id, metadata?.orderId, txid, 'COMPLETED');
       Object.assign(record, metadata);
       records.set(id, record);
@@ -32,30 +32,30 @@ const order = {
 } as Pick<Order, 'id' | 'serverVerified' | 'piPaymentId' | 'piTxid' | 'buyerUsername' | 'totalPi'>;
 
 const recoveredStore = store();
-const recovered = reconcileVerifiedOrderPaymentLedger(order, recoveredStore);
+const recovered = await reconcileVerifiedOrderPaymentLedger(order, recoveredStore);
 assert.equal(recovered.status, 'COMPLETED');
 assert.equal(recovered.orderId, order.id);
 assert.equal(recovered.txid, order.piTxid);
-assert.equal(reconcileVerifiedOrderPaymentLedger(order, recoveredStore), recovered, 'reconciliation is idempotent');
+assert.equal(await reconcileVerifiedOrderPaymentLedger(order, recoveredStore), recovered, 'reconciliation is idempotent');
 
-assert.throws(
-  () => reconcileVerifiedOrderPaymentLedger({ ...order, serverVerified: false }, store()),
+await assert.rejects(
+  reconcileVerifiedOrderPaymentLedger({ ...order, serverVerified: false }, store()),
   /ORDER_PAYMENT_NOT_SERVER_VERIFIED/
 );
-assert.throws(
-  () => reconcileVerifiedOrderPaymentLedger(order, store([makeRecord('pay_1', 'ord_other')])),
+await assert.rejects(
+  reconcileVerifiedOrderPaymentLedger(order, store([makeRecord('pay_1', 'ord_other')])),
   /PI_PAYMENT_ALREADY_BOUND_TO_ORDER/
 );
-assert.throws(
-  () => reconcileVerifiedOrderPaymentLedger(order, store([makeRecord('pay_other', 'ord_other', 'tx_1')])),
+await assert.rejects(
+  reconcileVerifiedOrderPaymentLedger(order, store([makeRecord('pay_other', 'ord_other', 'tx_1')])),
   /PI_TRANSACTION_ALREADY_USED/
 );
-assert.throws(
-  () => reconcileVerifiedOrderPaymentLedger(order, store([makeRecord('pay_1', 'ord_1', 'tx_old')])),
+await assert.rejects(
+  reconcileVerifiedOrderPaymentLedger(order, store([makeRecord('pay_1', 'ord_1', 'tx_old')])),
   /PI_TRANSACTION_LEDGER_CONFLICT/
 );
 
 const approvalOrder = { ...order, piTxid: undefined };
-const approval = reconcileVerifiedOrderPaymentLedger(approvalOrder, store());
+const approval = await reconcileVerifiedOrderPaymentLedger(approvalOrder, store());
 assert.equal(approval.status, 'APPROVED');
 console.log('Verified order payment ledger reconciliation suite passed.');
