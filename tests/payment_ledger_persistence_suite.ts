@@ -1,44 +1,25 @@
 import assert from 'node:assert/strict';
 import { PaymentLedgerRepository } from '../src/server/db/repositories/PaymentLedgerRepository';
-import { StorageEngine } from '../src/server/db/StorageEngine';
 
-// A failed disk write must never be reported as a successful ledger mutation.
-const originalSet = StorageEngine.prototype.set;
-try {
-  StorageEngine.prototype.set = function <T extends { id?: string; [key: string]: any }>(
-    _key: string,
-    _value: T
-  ): boolean {
-    return false;
-  };
+const failingSql = () => {
+  const query = async () => { throw new Error('SIMULATED_NEON_WRITE_FAILURE'); };
+  return query;
+};
+const repository = new PaymentLedgerRepository(failingSql, () => true);
 
-  const repository = new PaymentLedgerRepository();
-  assert.throws(
-    () => repository.recordApproval('pay-approval-fail'),
-    /PAYMENT_LEDGER_PERSISTENCE_FAILED/
-  );
-  assert.throws(
-    () => repository.recordCompletion('pay-completion-fail', 'tx-completion-fail'),
-    /PAYMENT_LEDGER_PERSISTENCE_FAILED/
-  );
+await assert.rejects(
+  repository.recordApproval('pay-approval-fail'),
+  /SIMULATED_NEON_WRITE_FAILURE/
+);
+await assert.rejects(
+  repository.recordCompletion('pay-completion-fail', 'tx-completion-fail'),
+  /SIMULATED_NEON_WRITE_FAILURE/
+);
+await assert.rejects(
+  repository.recordCancellation('pay-cancel-fail'),
+  /SIMULATED_NEON_WRITE_FAILURE/
+);
 
-  // Cancellation must also fail closed rather than returning an updated record.
-  const cancellationRepository = new PaymentLedgerRepository();
-  // Seed through the normal method before simulating a failed update.
-  StorageEngine.prototype.set = originalSet;
-  cancellationRepository.recordApproval('pay-cancel-fail');
-  StorageEngine.prototype.set = function <T extends { id?: string; [key: string]: any }>(
-    _key: string,
-    _value: T
-  ): boolean {
-    return false;
-  };
-  assert.throws(
-    () => cancellationRepository.recordCancellation('pay-cancel-fail'),
-    /PAYMENT_LEDGER_PERSISTENCE_FAILED/
-  );
-} finally {
-  StorageEngine.prototype.set = originalSet;
-}
-
-console.log('Payment ledger persistence failure suite passed.');
+const unavailable = new PaymentLedgerRepository(failingSql, () => false);
+await assert.rejects(unavailable.findByPaymentId('pay-1'), /PAYMENT_LEDGER_STORAGE_UNAVAILABLE/);
+console.log('Payment ledger Neon persistence failure suite passed.');
