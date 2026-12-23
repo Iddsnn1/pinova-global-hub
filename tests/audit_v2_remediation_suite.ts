@@ -183,7 +183,7 @@ async function runTestSuite() {
     }
     if (query.startsWith('UPDATE public.pstp_disputes') && query.includes('jsonb_build_array')) {
       const row = fakeDisputeRows.find((item) => item.id === values[3]);
-      if (!row) return [];
+      if (!row || ['refund_approved_pending','resolved_refunded','resolved_rejected','closed'].includes(row.status)) return [];
       row.comments.push(JSON.parse(values[0]));
       if (values[1] === 'seller' && row.status === 'open') row.status = 'seller_responded';
       row.updated_at = values[2];
@@ -285,6 +285,7 @@ async function runTestSuite() {
   });
   assert(resolvedDispute !== null && resolvedDispute.status === 'refund_approved_pending', 'Scenario 2.4: Refund approval is persisted as pending execution');
   assert(resolvedDispute?.adminResolution?.refundAmountPi === 50.0, 'Scenario 2.5: Refund amount accurately captured');
+  assert(await pstpDisputeRepo.addComment(dispute.id, { sender: 'pioneer_alice', role: 'buyer', text: 'Late comment' }) === null, 'Scenario 2.5a: Comments cannot be appended after a dispute enters a terminal state');
   assert(await pstpDisputeRepo.resolveDispute(dispute.id, {
     decision: 'partial_refund', note: 'Out-of-range refund', refundAmountPi: 75,
     resolvedBy: 'admin_bob', resolvedAt: new Date().toISOString()
