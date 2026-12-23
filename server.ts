@@ -2401,7 +2401,7 @@ app.get(['/api/pstp/security-events', '/api/v1/pstp/security-events'], async (re
   res.json({ success: true, count: events.length, events });
 });
 
-app.post(['/api/pstp/security-events', '/api/v1/pstp/security-events'], securityEventsRateLimiter, authenticate, (req: AuthenticatedRequest, res) => {
+app.post(['/api/pstp/security-events', '/api/v1/pstp/security-events'], securityEventsRateLimiter, authenticate, requireAuthenticatedUser, (req: AuthenticatedRequest, res) => {
   try {
     const { eventType, severity, description, resourceType, resourceId, metadata } = req.body;
     const correlationId = (req.headers['x-correlation-id'] as string) || `CORR-SEC-${Date.now()}`;
@@ -2410,7 +2410,7 @@ app.post(['/api/pstp/security-events', '/api/v1/pstp/security-events'], security
     const newEvent = securityEventRepo.recordEvent({
       eventType: eventType || 'suspicious_login',
       severity: severity || 'info',
-      username: req.user?.username || req.body.username || 'anonymous_client',
+      username: req.authenticatedUser!.username,
       actorId: req.user?.id,
       correlationId,
       resourceType,
