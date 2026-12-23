@@ -495,7 +495,8 @@ app.get(['/api/health', '/health'], async (req, res) => {
     res.status(503).json({
       status: 'degraded',
       runtime: 'vercel',
-      durablePersistence: false
+      durablePersistence: false,
+      securityEventsPersistence: false
     });
   }
 });
