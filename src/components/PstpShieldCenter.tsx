@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { formatPiAmount } from '../utils/formatters';
 import { safeFetchJson } from '../lib/safeFetch';
+import { getVendorAuthHeaders } from '../lib/vendorAuthBridge';
 import {
   ShieldCheck,
   Lock,
@@ -108,20 +109,20 @@ export const PstpShieldCenter: React.FC<PstpShieldCenterProps> = ({
     badgeLevel: 'Enterprise Platinum'
   };
 
+  // Attach only server-issued credentials; client role/username headers are not authorization.
+  const pstpAuthHeaders = (json = false): Record<string, string> => ({
+    ...getVendorAuthHeaders(),
+    ...(json ? { 'Content-Type': 'application/json' } : {})
+  });
+
   // Fetch PSTP API data
   const fetchPstpData = async () => {
     setLoading(true);
     try {
-      const authHeaders: Record<string, string> = {};
-      if (currentUser?.role) {
-        authHeaders['x-user-role'] = currentUser.role;
-        authHeaders['x-user-id'] = currentUser.username || '';
-      }
-
       const [logsRes, disputesRes, secRes] = await Promise.all([
-        safeFetchJson('/api/pstp/audit-logs', { headers: authHeaders }),
-        safeFetchJson('/api/pstp/disputes', { headers: authHeaders }),
-        safeFetchJson('/api/pstp/security-events', { headers: authHeaders })
+        safeFetchJson('/api/pstp/audit-logs', { headers: pstpAuthHeaders() }),
+        safeFetchJson('/api/pstp/disputes', { headers: pstpAuthHeaders() }),
+        safeFetchJson('/api/pstp/security-events', { headers: pstpAuthHeaders() })
       ]);
 
       if (logsRes.data && Array.isArray(logsRes.data.logs)) {
@@ -154,7 +155,7 @@ export const PstpShieldCenter: React.FC<PstpShieldCenterProps> = ({
     // Record to PSTP audit log backend
     await safeFetchJson('/api/pstp/audit-logs', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: pstpAuthHeaders(true),
       body: JSON.stringify({
         orderId: currentSelectedOrder.id,
         actor: currentUser.username,
@@ -185,7 +186,7 @@ export const PstpShieldCenter: React.FC<PstpShieldCenterProps> = ({
 
     const res = await safeFetchJson('/api/pstp/disputes', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: pstpAuthHeaders(true),
       body: JSON.stringify({
         orderId: disputeForm.orderId,
         sellerId: orderObj?.items[0]?.product.sellerId,
@@ -214,7 +215,7 @@ export const PstpShieldCenter: React.FC<PstpShieldCenterProps> = ({
     if (!commentText.trim()) return;
     const res = await safeFetchJson(`/api/pstp/disputes/${disputeId}/comment`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: pstpAuthHeaders(true),
       body: JSON.stringify({
         sender: currentUser.username,
         role: currentUser.role,
@@ -232,7 +233,7 @@ export const PstpShieldCenter: React.FC<PstpShieldCenterProps> = ({
   const handleResolveDispute = async (disputeId: string, decision: 'full_refund' | 'partial_refund' | 'release_seller' | 'dismiss') => {
     const res = await safeFetchJson(`/api/pstp/disputes/${disputeId}/resolve`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: pstpAuthHeaders(true),
       body: JSON.stringify({
         decision,
         note: adminResolutionNote || `Admin resolved dispute as ${decision}`,
