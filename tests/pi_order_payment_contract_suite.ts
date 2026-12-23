@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { getPiAuthoritativeTransactionId, matchesPiAmountAt12Decimals } from '../src/server/services/PiOrderPaymentContract';
+import { getPiAuthoritativeTransactionId, getPiPaymentCancellationState, matchesPiAmountAt12Decimals } from '../src/server/services/PiOrderPaymentContract';
 
 assert.equal(matchesPiAmountAt12Decimals(2.5, 2.5), true);
 assert.equal(matchesPiAmountAt12Decimals(0.000047746523, 0.000047746523), true);
@@ -21,3 +21,11 @@ assert.equal(getPiAuthoritativeTransactionId(null), '');
 
 
 console.log('Pi order payment amount contract suite passed.');
+
+assert.equal(getPiPaymentCancellationState({ status: { cancelled: true } }), 'cancelled');
+assert.equal(getPiPaymentCancellationState({ status: { user_cancelled: true } }), 'cancelled');
+assert.equal(getPiPaymentCancellationState({ status: { developer_completed: true } }), 'completed');
+assert.equal(getPiPaymentCancellationState({ status: { developer_completed: true, cancelled: true } }), 'completed');
+assert.equal(getPiPaymentCancellationState({ status: { developer_completed: true, user_cancelled: true } }), 'completed');
+assert.equal(getPiPaymentCancellationState({ status: { cancelled: false, user_cancelled: false } }), 'not_cancelled');
+assert.equal(getPiPaymentCancellationState(null), 'not_cancelled');
