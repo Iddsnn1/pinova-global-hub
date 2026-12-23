@@ -34,7 +34,8 @@ export async function verifyPiPaymentAuthoritative(paymentId: string): Promise<A
       clearTimeout(timeoutId);
       if (!response.ok) return null;
       const paymentData = await response.json();
-      const verified = paymentData?.status?.developer_completed === true && paymentData?.transaction?.verified === true;
+      const isCancelled = paymentData?.status?.cancelled === true || paymentData?.status?.user_cancelled === true;
+      const verified = !isCancelled && paymentData?.status?.developer_completed === true && paymentData?.transaction?.verified === true;
       return {
         verified,
         status: verified ? 'VERIFIED' : 'VERIFICATION_FAILED',
