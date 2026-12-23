@@ -3078,8 +3078,8 @@ const handleCancelPayment = async (req: express.Request, res: express.Response) 
     }
 
     const platformPaymentId = String(paymentData?.identifier || paymentData?.id || '').trim();
-    if (platformPaymentId && platformPaymentId !== cleanPaymentId) {
-      res.status(409).json({ success: false, error: 'PI_PAYMENT_ID_MISMATCH' });
+    if (!platformPaymentId || platformPaymentId !== cleanPaymentId) {
+      res.status(409).json({ success: false, error: 'PI_PAYMENT_ID_MISMATCH', message: 'Pi Platform response did not confirm the requested payment identifier.' });
       return;
     }
 
