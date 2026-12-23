@@ -190,18 +190,18 @@ async function runTestSuite() {
       return [row];
     }
     if (query.startsWith('UPDATE public.pstp_disputes')) {
-      const row = fakeDisputeRows.find((item) => item.id === values[2]);
+      const row = fakeDisputeRows.find((item) => item.id === values[3]);
       if (!row || ['refund_approved_pending','resolved_refunded','resolved_rejected','closed'].includes(row.status)) return [];
       const resolution = JSON.parse(values[0]);
       const amount = Number(row.amount_pi);
-      const refund = Number(resolution.refundAmountPi);
+      const refund = Number(values[4]);
       const valid = resolution.decision === 'full_refund' ? refund === amount
         : resolution.decision === 'partial_refund' ? refund > 0 && refund < amount
         : ['release_seller','dismiss'].includes(resolution.decision) && refund === 0;
       if (!valid) return [];
       row.admin_resolution = resolution;
       row.status = ['full_refund','partial_refund'].includes(resolution.decision) ? 'refund_approved_pending' : 'resolved_rejected';
-      row.updated_at = values[1];
+      row.updated_at = values[2];
       return [row];
     }
     if (query.includes('WHERE id =') && query.startsWith('SELECT')) return fakeDisputeRows.filter(row => row.id === values[0]);
