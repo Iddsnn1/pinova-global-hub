@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { getPiAuthoritativeTransactionId, getPiPaymentCancellationState, matchesPiAmountAt12Decimals } from '../src/server/services/PiOrderPaymentContract';
+import { getPiAuthoritativeTransactionId, getPiPaymentCancellationState, isPiPaymentVerifiedAndNotCancelled, matchesPiAmountAt12Decimals } from '../src/server/services/PiOrderPaymentContract';
 
 assert.equal(matchesPiAmountAt12Decimals(2.5, 2.5), true);
 assert.equal(matchesPiAmountAt12Decimals(0.000047746523, 0.000047746523), true);
@@ -29,3 +29,10 @@ assert.equal(getPiPaymentCancellationState({ status: { developer_completed: true
 assert.equal(getPiPaymentCancellationState({ status: { developer_completed: true, user_cancelled: true } }), 'completed');
 assert.equal(getPiPaymentCancellationState({ status: { cancelled: false, user_cancelled: false } }), 'not_cancelled');
 assert.equal(getPiPaymentCancellationState(null), 'not_cancelled');
+
+assert.equal(isPiPaymentVerifiedAndNotCancelled({ status: { developer_completed: true }, transaction: { verified: true } }), true);
+assert.equal(isPiPaymentVerifiedAndNotCancelled({ status: { developer_completed: true, cancelled: true }, transaction: { verified: true } }), false);
+assert.equal(isPiPaymentVerifiedAndNotCancelled({ status: { developer_completed: true, user_cancelled: true }, transaction: { verified: true } }), false);
+assert.equal(isPiPaymentVerifiedAndNotCancelled({ status: { developer_completed: false }, transaction: { verified: true } }), false);
+assert.equal(isPiPaymentVerifiedAndNotCancelled({ status: { developer_completed: true }, transaction: { verified: false } }), false);
+assert.equal(isPiPaymentVerifiedAndNotCancelled(null), false);
