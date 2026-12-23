@@ -3083,6 +3083,13 @@ const handleCancelPayment = async (req: express.Request, res: express.Response) 
       return;
     }
 
+    // A completed payment is settled and must never be reclassified as cancelled,
+    // even if a malformed or stale platform payload contains overlapping flags.
+    if (paymentData?.status?.developer_completed === true) {
+      res.status(409).json({ success: false, error: 'PI_PAYMENT_ALREADY_COMPLETED', message: 'Pi Platform reports this payment as completed; cancellation is not permitted.' });
+      return;
+    }
+
     const isCancelled = paymentData?.status?.cancelled === true || paymentData?.status?.user_cancelled === true;
     if (!isCancelled) {
       res.status(409).json({ success: false, error: 'PI_PAYMENT_NOT_CANCELLED', message: 'Pi Platform does not report this payment as cancelled.' });
