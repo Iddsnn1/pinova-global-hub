@@ -52,6 +52,7 @@ import { vendorDocumentStorageEnabled, putVendorDocument, getVendorDocument } fr
 import { verifyVendorDocumentIntegrity } from './src/server/services/VendorDocumentIntegrity';
 import { saveEducationAdmissionDocument, listEducationAdmissionDocuments, educationDocumentStorageEnabled, EDUCATION_DOCUMENT_MAX_BYTES, EDUCATION_DOCUMENT_TYPES } from './src/server/services/EducationDocumentStorage';
 import { quoteFiatToPiReference, signPiNovaFxQuote, verifyPiNovaFxQuoteToken, FxConfigurationError, FxProviderError } from './src/server/services/PiNovaFxService';
+import { getPiPaymentCancellationState } from './src/server/services/PiOrderPaymentContract';
 
 dotenv.config();
 
@@ -3085,13 +3086,12 @@ const handleCancelPayment = async (req: express.Request, res: express.Response) 
 
     // A completed payment is settled and must never be reclassified as cancelled,
     // even if a malformed or stale platform payload contains overlapping flags.
-    if (paymentData?.status?.developer_completed === true) {
+    const cancellationState = getPiPaymentCancellationState(paymentData);
+    if (cancellationState === 'completed') {
       res.status(409).json({ success: false, error: 'PI_PAYMENT_ALREADY_COMPLETED', message: 'Pi Platform reports this payment as completed; cancellation is not permitted.' });
       return;
     }
-
-    const isCancelled = paymentData?.status?.cancelled === true || paymentData?.status?.user_cancelled === true;
-    if (!isCancelled) {
+    if (cancellationState !== 'cancelled') {
       res.status(409).json({ success: false, error: 'PI_PAYMENT_NOT_CANCELLED', message: 'Pi Platform does not report this payment as cancelled.' });
       return;
     }
