@@ -78,8 +78,9 @@ export class PaymentLedgerRepository {
         timestamp_ms = EXCLUDED.timestamp_ms,
         metadata = payment_ledger.metadata || EXCLUDED.metadata,
         updated_at = EXCLUDED.updated_at
-      WHERE payment_ledger.order_id IS NULL OR EXCLUDED.order_id IS NULL
-        OR payment_ledger.order_id = EXCLUDED.order_id
+      WHERE payment_ledger.status <> 'CANCELLED'
+        AND (payment_ledger.order_id IS NULL OR EXCLUDED.order_id IS NULL
+          OR payment_ledger.order_id = EXCLUDED.order_id)
       RETURNING *`;
     if (!Array.isArray(rows) || rows.length !== 1) throw new Error('PAYMENT_LEDGER_ORDER_CONFLICT');
     return mapPaymentLedgerRow(rows[0]);
@@ -115,7 +116,8 @@ export class PaymentLedgerRepository {
         timestamp_ms = EXCLUDED.timestamp_ms,
         metadata = payment_ledger.metadata || EXCLUDED.metadata,
         updated_at = EXCLUDED.updated_at
-      WHERE (payment_ledger.order_id IS NULL OR EXCLUDED.order_id IS NULL OR payment_ledger.order_id = EXCLUDED.order_id)
+      WHERE payment_ledger.status <> 'CANCELLED'
+        AND (payment_ledger.order_id IS NULL OR EXCLUDED.order_id IS NULL OR payment_ledger.order_id = EXCLUDED.order_id)
         AND (payment_ledger.txid IS NULL OR EXCLUDED.txid IS NULL OR payment_ledger.txid = EXCLUDED.txid)
       RETURNING *`;
     if (!Array.isArray(rows) || rows.length !== 1) throw new Error('PAYMENT_LEDGER_IDENTITY_CONFLICT');
