@@ -1,102 +1,165 @@
-import { StorageEngine } from '../StorageEngine';
+import { randomUUID } from 'crypto';
+import { getNeonSql, neonDatabaseEnabled } from '../NeonDatabase';
 import { PstpDisputeEntity, DisputeComment, DisputeAdminResolution, DisputeEvidenceFile } from '../types';
 
-export class PstpDisputeRepository {
-  private engine: StorageEngine<PstpDisputeEntity>;
+type SqlProvider = () => any;
+type EnabledProvider = () => boolean;
+type CreateDisputeInput = Omit<PstpDisputeEntity, 'id' | 'createdAt' | 'updatedAt' | 'evidenceFiles' | 'comments'> & {
+  id?: string;
+  evidenceFiles?: (DisputeEvidenceFile | string)[];
+  comments?: DisputeComment[];
+};
 
-  constructor() {
-    this.engine = new StorageEngine<PstpDisputeEntity>('pstp_disputes', 'id', []);
+function parseJson<T>(value: unknown, fallback: T): T {
+  if (typeof value === 'string') {
+    try { return JSON.parse(value) as T; } catch { return fallback; }
+  }
+  return value && typeof value === 'object' ? value as T : fallback;
+}
+
+function mapDisputeRow(row: any): PstpDisputeEntity {
+  return {
+    id: String(row.id),
+    orderId: String(row.order_id),
+    buyerUsername: String(row.buyer_username),
+    sellerUsername: String(row.seller_username),
+    reason: String(row.reason),
+    description: String(row.description),
+    amountPi: Number(row.amount_pi),
+    status: row.status,
+    evidenceFiles: parseJson<DisputeEvidenceFile[]>(row.evidence_files, []),
+    comments: parseJson<DisputeComment[]>(row.comments, []),
+    adminResolution: row.admin_resolution == null
+      ? undefined
+      : parseJson<DisputeAdminResolution | undefined>(row.admin_resolution, undefined),
+    createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : new Date(row.created_at).toISOString(),
+    updatedAt: row.updated_at instanceof Date ? row.updated_at.toISOString() : new Date(row.updated_at).toISOString()
+  };
+}
+
+/**
+ * Durable Neon-backed PSTP dispute repository. There is intentionally no
+ * StorageEngine/local-file fallback: missing configuration/schema is a hard error.
+ */
+export class PstpDisputeRepository {
+  private readonly sqlProvider: SqlProvider;
+  private readonly enabledProvider: EnabledProvider;
+
+  constructor(sqlProvider: SqlProvider = getNeonSql, enabledProvider: EnabledProvider = neonDatabaseEnabled) {
+    this.sqlProvider = sqlProvider;
+    this.enabledProvider = enabledProvider;
   }
 
-  public createDispute(disputeData: Omit<PstpDisputeEntity, 'id' | 'createdAt' | 'updatedAt' | 'evidenceFiles' | 'comments'> & { id?: string; evidenceFiles?: (DisputeEvidenceFile | string)[]; comments?: DisputeComment[] }): PstpDisputeEntity {
+  private assertStorageEnabled(): void {
+    if (!this.enabledProvider()) throw new Error('PSTP_DISPUTE_STORAGE_UNAVAILABLE');
+  }
+
+  public async createDispute(disputeData: CreateDisputeInput): Promise<PstpDisputeEntity> {
+    this.assertStorageEnabled();
     const now = new Date().toISOString();
+    const evidenceFiles: DisputeEvidenceFile[] = (disputeData.evidenceFiles || []).map((file, idx) => {
+      if (typeof file === 'string') return {
+        id: `ev-${randomUUID()}-${idx}`,
+        fileName: file.split('/').pop() || file,
+        fileUrl: file,
+        fileType: 'application/octet-stream',
+        uploadedBy: disputeData.buyerUsername || 'buyer',
+        uploadedAt: now
+      };
+      return file;
+    });
     const dispute: PstpDisputeEntity = {
-      id: disputeData.id || `DSP-UUID-${Date.now()}`,
+      id: disputeData.id || `DSP-${randomUUID()}`,
       orderId: disputeData.orderId,
       buyerUsername: disputeData.buyerUsername,
       sellerUsername: disputeData.sellerUsername,
       reason: disputeData.reason,
       description: disputeData.description,
-      amountPi: Number(disputeData.amountPi) || 0,
+      amountPi: Number(disputeData.amountPi),
       status: disputeData.status || 'open',
-      evidenceFiles: (disputeData.evidenceFiles || []).map((file: any, idx: number) => {
-        if (typeof file === 'string') {
-          return {
-            id: `ev-${Date.now()}-${idx}`,
-            fileName: file.split('/').pop() || file,
-            fileUrl: file,
-            fileType: 'application/octet-stream',
-            uploadedBy: disputeData.buyerUsername || 'buyer',
-            uploadedAt: now
-          };
-        }
-        return file as DisputeEvidenceFile;
-      }),
+      evidenceFiles,
       comments: disputeData.comments || [],
       createdAt: now,
       updatedAt: now
     };
-
-    this.engine.unshift(dispute);
-    return dispute;
+    if (!Number.isFinite(dispute.amountPi) || dispute.amountPi <= 0) throw new Error('INVALID_DISPUTE_AMOUNT');
+    const sql = this.sqlProvider();
+    const rows = await sql`INSERT INTO public.pstp_disputes
+      (id,order_id,buyer_username,seller_username,reason,description,amount_pi,status,evidence_files,comments,created_at,updated_at)
+      VALUES (${dispute.id},${dispute.orderId},${dispute.buyerUsername},${dispute.sellerUsername},
+        ${dispute.reason},${dispute.description},${dispute.amountPi},${dispute.status},
+        ${JSON.stringify(dispute.evidenceFiles)}::jsonb,${JSON.stringify(dispute.comments)}::jsonb,
+        ${dispute.createdAt},${dispute.updatedAt}) RETURNING *`;
+    if (!Array.isArray(rows) || rows.length !== 1) throw new Error('PSTP_DISPUTE_CREATE_FAILED');
+    return mapDisputeRow(rows[0]);
   }
 
-  public addComment(disputeId: string, comment: Omit<DisputeComment, 'id' | 'timestamp'> & { id?: string; timestamp?: string }): PstpDisputeEntity | null {
-    const dispute = this.engine.get(disputeId);
-    if (!dispute) return null;
-
+  public async addComment(disputeId: string, comment: Omit<DisputeComment, 'id' | 'timestamp'> & { id?: string; timestamp?: string }): Promise<PstpDisputeEntity | null> {
+    this.assertStorageEnabled();
     const newComment: DisputeComment = {
-      id: comment.id || `CMT-${Date.now()}`,
+      id: comment.id || `CMT-${randomUUID()}`,
       sender: comment.sender,
       role: comment.role,
-      text: comment.text,
+      text: String(comment.text || '').slice(0, 4000),
       timestamp: comment.timestamp || new Date().toISOString()
     };
-
-    dispute.comments.push(newComment);
-    dispute.updatedAt = new Date().toISOString();
-    if (comment.role === 'seller' && dispute.status === 'open') {
-      dispute.status = 'seller_responded';
-    }
-
-    this.engine.set(disputeId, dispute);
-    return dispute;
+    const sql = this.sqlProvider();
+    const rows = await sql`UPDATE public.pstp_disputes
+      SET comments = comments || jsonb_build_array(${JSON.stringify(newComment)}::jsonb),
+          status = CASE WHEN ${comment.role} = 'seller' AND status = 'open' THEN 'seller_responded' ELSE status END,
+          updated_at = ${new Date().toISOString()}
+      WHERE id = ${disputeId}
+      RETURNING *`;
+    return Array.isArray(rows) && rows.length ? mapDisputeRow(rows[0]) : null;
   }
 
-  public resolveDispute(disputeId: string, resolution: DisputeAdminResolution): PstpDisputeEntity | null {
-    const dispute = this.engine.get(disputeId);
-    if (!dispute) return null;
-    if (['refund_approved_pending', 'resolved_refunded', 'resolved_rejected', 'closed'].includes(dispute.status)) return null;
-
-    const allowedDecisions = ['full_refund', 'partial_refund', 'release_seller', 'dismiss'];
-    if (!allowedDecisions.includes(resolution.decision)) return null;
-    if (!Number.isFinite(dispute.amountPi) || dispute.amountPi <= 0) return null;
-    if (!Number.isFinite(resolution.refundAmountPi) || resolution.refundAmountPi < 0 || resolution.refundAmountPi > dispute.amountPi) return null;
-    if (resolution.decision === 'full_refund' && resolution.refundAmountPi !== dispute.amountPi) return null;
-    if (resolution.decision === 'partial_refund' && (resolution.refundAmountPi <= 0 || resolution.refundAmountPi >= dispute.amountPi)) return null;
-    if (!['full_refund', 'partial_refund'].includes(resolution.decision) && resolution.refundAmountPi !== 0) return null;
-
-    dispute.adminResolution = resolution;
-    dispute.status = ['full_refund', 'partial_refund'].includes(resolution.decision) ? 'refund_approved_pending' : 'resolved_rejected';
-    dispute.updatedAt = new Date().toISOString();
-
-    this.engine.set(disputeId, dispute);
-    return dispute;
+  public async resolveDispute(disputeId: string, resolution: DisputeAdminResolution): Promise<PstpDisputeEntity | null> {
+    this.assertStorageEnabled();
+    const sql = this.sqlProvider();
+    const refundAmount = Number(resolution.refundAmountPi);
+    const rows = await sql`UPDATE public.pstp_disputes
+      SET admin_resolution = ${JSON.stringify(resolution)}::jsonb,
+          status = CASE WHEN ${resolution.decision} IN ('full_refund','partial_refund')
+            THEN 'refund_approved_pending' ELSE 'resolved_rejected' END,
+          updated_at = ${new Date().toISOString()}
+      WHERE id = ${disputeId}
+        AND status NOT IN ('refund_approved_pending','resolved_refunded','resolved_rejected','closed')
+        AND amount_pi > 0
+        AND ${refundAmount} >= 0 AND ${refundAmount} <= amount_pi
+        AND (
+          (${resolution.decision} = 'full_refund' AND ${refundAmount} = amount_pi) OR
+          (${resolution.decision} = 'partial_refund' AND ${refundAmount} > 0 AND ${refundAmount} < amount_pi) OR
+          (${resolution.decision} IN ('release_seller','dismiss') AND ${refundAmount} = 0)
+        )
+      RETURNING *`;
+    return Array.isArray(rows) && rows.length ? mapDisputeRow(rows[0]) : null;
   }
 
-  public findById(id: string): PstpDisputeEntity | null {
-    return this.engine.get(id);
+  public async findById(id: string): Promise<PstpDisputeEntity | null> {
+    this.assertStorageEnabled();
+    const sql = this.sqlProvider();
+    const rows = await sql`SELECT * FROM public.pstp_disputes WHERE id = ${id} LIMIT 1`;
+    return Array.isArray(rows) && rows.length ? mapDisputeRow(rows[0]) : null;
   }
 
-  public findByOrderId(orderId: string): PstpDisputeEntity[] {
-    return this.engine.filter((d) => d.orderId === orderId);
+  public async findByOrderId(orderId: string): Promise<PstpDisputeEntity[]> {
+    this.assertStorageEnabled();
+    const sql = this.sqlProvider();
+    const rows = await sql`SELECT * FROM public.pstp_disputes WHERE order_id = ${orderId} ORDER BY created_at DESC`;
+    return (rows as any[]).map(mapDisputeRow);
   }
 
-  public getAll(): PstpDisputeEntity[] {
-    return this.engine.getAll();
+  public async getAll(): Promise<PstpDisputeEntity[]> {
+    this.assertStorageEnabled();
+    const sql = this.sqlProvider();
+    const rows = await sql`SELECT * FROM public.pstp_disputes ORDER BY created_at DESC`;
+    return (rows as any[]).map(mapDisputeRow);
   }
 
-  public count(): number {
-    return this.engine.count();
+  public async count(): Promise<number> {
+    this.assertStorageEnabled();
+    const sql = this.sqlProvider();
+    const rows = await sql`SELECT COUNT(*)::bigint AS total FROM public.pstp_disputes`;
+    return Number((rows as any[])?.[0]?.total || 0);
   }
 }
