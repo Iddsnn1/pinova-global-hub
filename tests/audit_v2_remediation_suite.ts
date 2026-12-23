@@ -5,6 +5,8 @@
 
 import os from 'os';
 import path from 'path';
+import fs from 'fs';
+import { StorageEngine } from '../src/server/db/StorageEngine';
 process.env.PINOVA_DATA_DIR = path.join(os.tmpdir(), `pinova_audit_test_${Date.now()}`);
 
 import crypto from 'crypto';
@@ -36,6 +38,37 @@ async function runTestSuite() {
   console.log('================================================================');
   console.log('PINOVA GLOBAL HUB — AUDIT V2 REMEDIATION TEST SUITE');
   console.log('================================================================\n');
+
+  // --- 0. STORAGE ENGINE ATOMIC ROLLBACK CONTRACT ---
+  console.log('--- SECTION 0: STORAGE ENGINE ATOMIC ROLLBACK ---');
+  const rollbackStore = new StorageEngine<{ id: string; value: string }>(
+    'storage-rollback-contract',
+    'id',
+    [{ id: 'existing', value: 'before' }]
+  );
+  const originalRenameSync = fs.renameSync;
+  (fs as any).renameSync = () => { throw new Error('simulated disk rename failure'); };
+  try {
+    assert(!rollbackStore.set('existing', { id: 'existing', value: 'after' }) &&
+      rollbackStore.get('existing')?.value === 'before',
+      'Scenario 0.1: Failed update restores the previous cached record');
+    assert(!rollbackStore.set('new-record', { id: 'new-record', value: 'new' }) &&
+      rollbackStore.get('new-record') === null,
+      'Scenario 0.2: Failed insert removes the unpersisted cached record');
+    assert(!rollbackStore.setMany([
+      ['batch-one', { id: 'batch-one', value: 'one' }],
+      ['batch-two', { id: 'batch-two', value: 'two' }]
+    ]) && rollbackStore.get('batch-one') === null && rollbackStore.get('batch-two') === null,
+    'Scenario 0.3: Failed multi-record write rolls back the entire batch');
+    assert(!rollbackStore.unshift({ id: 'front-record', value: 'front' }) &&
+      rollbackStore.get('front-record') === null && rollbackStore.get('existing')?.value === 'before',
+      'Scenario 0.4: Failed prepend restores the prior collection');
+    assert(!rollbackStore.delete('existing') && rollbackStore.get('existing')?.value === 'before',
+      'Scenario 0.5: Failed delete restores the removed cached record');
+  } finally {
+    (fs as any).renameSync = originalRenameSync;
+  }
+
 
   // --- 1. AUTHENTICATION & SERVER-SIDE AUTHORIZATION ---
   console.log('--- SECTION 1: SERVER-SIDE AUTHORIZATION & SESSION AUDIT ---');
