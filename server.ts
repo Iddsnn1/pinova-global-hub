@@ -732,7 +732,7 @@ app.get(['/api/pstp/disputes', '/api/v1/pstp/disputes'], authenticate, async (re
   const isAdmin = adminAuth.authenticated && adminAuth.authorized;
   const currentUser = req.authenticatedUser?.username;
 
-  let disputes = pstpDisputeRepo.getAll();
+  let disputes = await pstpDisputeRepo.getAll();
   if (!isAdmin) {
     if (!currentUser) {
       res.status(401).json({ success: false, error: 'UNAUTHORIZED', message: 'A verified user identity is required to view disputes.' });
@@ -750,7 +750,7 @@ app.get(['/api/pstp/disputes', '/api/v1/pstp/disputes'], authenticate, async (re
 
 app.get(['/api/pstp/disputes/:id', '/api/v1/pstp/disputes/:id'], authenticate, async (req: AuthenticatedRequest, res) => {
   const { id } = req.params;
-  const dispute = pstpDisputeRepo.findById(id);
+  const dispute = await pstpDisputeRepo.findById(id);
   if (!dispute) {
     res.status(404).json({ success: false, error: 'DISPUTE_NOT_FOUND', message: 'Dispute not found' });
     return;
@@ -847,7 +847,7 @@ app.post(['/api/pstp/disputes', '/api/v1/pstp/disputes'], disputeRateLimiter, au
       return;
     }
 
-    const existingDispute = pstpDisputeRepo.findByOrderId(cleanOrderId).find((item) =>
+    const existingDispute = (await pstpDisputeRepo.findByOrderId(cleanOrderId)).find((item) =>
       item.sellerUsername.toLowerCase() === disputeContext.sellerUsername.toLowerCase() &&
       !['refund_approved_pending', 'resolved_refunded', 'resolved_rejected', 'closed'].includes(item.status)
     );
@@ -857,7 +857,7 @@ app.post(['/api/pstp/disputes', '/api/v1/pstp/disputes'], disputeRateLimiter, au
       return;
     }
 
-    const newDispute = pstpDisputeRepo.createDispute({
+    const newDispute = await pstpDisputeRepo.createDispute({
       orderId: cleanOrderId,
       buyerUsername: disputeContext.buyerUsername,
       sellerUsername: disputeContext.sellerUsername,
@@ -899,7 +899,7 @@ app.post(['/api/pstp/disputes', '/api/v1/pstp/disputes'], disputeRateLimiter, au
 app.post(['/api/pstp/disputes/:id/comment', '/api/v1/pstp/disputes/:id/comment'], disputeRateLimiter, authenticate, async (req: AuthenticatedRequest, res) => {
   const { id } = req.params;
   const { text } = req.body;
-  const dispute = pstpDisputeRepo.findById(id);
+  const dispute = await pstpDisputeRepo.findById(id);
 
   if (!dispute) {
     res.status(404).json({ success: false, error: 'DISPUTE_NOT_FOUND', message: 'Dispute not found' });
@@ -944,7 +944,7 @@ app.post(['/api/pstp/disputes/:id/comment', '/api/v1/pstp/disputes/:id/comment']
     derivedRole = 'buyer';
   }
 
-  const updatedDispute = pstpDisputeRepo.addComment(id, {
+  const updatedDispute = await pstpDisputeRepo.addComment(id, {
     sender: currentUser,
     role: derivedRole,
     text: text || ''
@@ -978,7 +978,7 @@ app.post(['/api/pstp/disputes/:id/resolve', '/api/v1/pstp/disputes/:id/resolve']
     res.status(400).json({ success: false, error: 'INVALID_DISPUTE_DECISION', message: 'A supported PSTP dispute decision is required.' });
     return;
   }
-  const dispute = pstpDisputeRepo.findById(id);
+  const dispute = await pstpDisputeRepo.findById(id);
 
   if (!dispute) {
     res.status(404).json({ success: false, error: 'DISPUTE_NOT_FOUND', message: 'Dispute not found' });
@@ -1026,7 +1026,7 @@ app.post(['/api/pstp/disputes/:id/resolve', '/api/v1/pstp/disputes/:id/resolve']
     return;
   }
 
-  const updatedDispute = pstpDisputeRepo.resolveDispute(id, {
+  const updatedDispute = await pstpDisputeRepo.resolveDispute(id, {
     decision,
     note: note || 'Admin resolved dispute according to PSTP guidelines',
     refundAmountPi: parsedRefundAmount,
