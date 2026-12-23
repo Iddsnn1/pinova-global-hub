@@ -469,22 +469,27 @@ app.get(['/api/health', '/health'], async (req, res) => {
       SELECT
         to_regclass('public.user_identities') AS identities,
         to_regclass('public.user_sessions') AS sessions,
-        to_regclass('public.revoked_sessions') AS revocations
+        to_regclass('public.revoked_sessions') AS revocations,
+        to_regclass('public.security_events') AS security_events
     `;
     const row = rows[0];
-    const ready = Boolean(row?.identities && row?.sessions && row?.revocations);
+    const durableAuthReady = Boolean(row?.identities && row?.sessions && row?.revocations);
+    const securityEventsReady = Boolean(row?.security_events);
+    const ready = durableAuthReady && securityEventsReady;
     if (!ready) {
       res.status(503).json({
         status: 'degraded',
         runtime: 'vercel',
-        durablePersistence: false
+        durablePersistence: false,
+        securityEventsPersistence: securityEventsReady
       });
       return;
     }
     res.status(200).json({
       status: 'ok',
       runtime: 'vercel',
-      durablePersistence: true
+      durablePersistence: true,
+      securityEventsPersistence: true
     });
   } catch {
     res.status(503).json({
