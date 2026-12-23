@@ -470,18 +470,21 @@ app.get(['/api/health', '/health'], async (req, res) => {
         to_regclass('public.user_identities') AS identities,
         to_regclass('public.user_sessions') AS sessions,
         to_regclass('public.revoked_sessions') AS revocations,
-        to_regclass('public.security_events') AS security_events
+        to_regclass('public.security_events') AS security_events,
+        to_regclass('public.payment_ledger') AS payment_ledger
     `;
     const row = rows[0];
     const durableAuthReady = Boolean(row?.identities && row?.sessions && row?.revocations);
     const securityEventsReady = Boolean(row?.security_events);
-    const ready = durableAuthReady && securityEventsReady;
+    const paymentLedgerReady = Boolean(row?.payment_ledger);
+    const ready = durableAuthReady && securityEventsReady && paymentLedgerReady;
     if (!ready) {
       res.status(503).json({
         status: 'degraded',
         runtime: 'vercel',
         durablePersistence: false,
-        securityEventsPersistence: securityEventsReady
+        securityEventsPersistence: securityEventsReady,
+        paymentLedgerPersistence: paymentLedgerReady
       });
       return;
     }
@@ -489,14 +492,16 @@ app.get(['/api/health', '/health'], async (req, res) => {
       status: 'ok',
       runtime: 'vercel',
       durablePersistence: true,
-      securityEventsPersistence: true
+      securityEventsPersistence: true,
+      paymentLedgerPersistence: true
     });
   } catch {
     res.status(503).json({
       status: 'degraded',
       runtime: 'vercel',
       durablePersistence: false,
-      securityEventsPersistence: false
+      securityEventsPersistence: false,
+      paymentLedgerPersistence: false
     });
   }
 });
