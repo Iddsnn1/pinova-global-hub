@@ -35,6 +35,24 @@ function mapAuditRow(row: any): PstpAuditLogEntity {
 
 /** Neon-backed append-only PSTP audit repository. No local-file fallback is permitted. */
 export class PstpAuditRepository {
+  private readonly sqlProvider: SqlProvider;
+  private readonly enabledProvider: EnabledProvider;
+
+  constructor(
+    sqlProvider: SqlProvider = getNeonSql,
+    enabledProvider: EnabledProvider = neonDatabaseEnabled
+  ) {
+    this.sqlProvider = sqlProvider;
+    this.enabledProvider = enabledProvider;
+  }
+
+  /**
+   * Validate that Neon is configured. Schema creation and privilege changes
+   * are deliberately excluded from runtime requests and belong to migrations.
+   */
+  private async ensureSchema(): Promise<void> {
+    await this.assertStorageEnabled();
+  }
   /**
    * Runtime application credentials must never own or mutate the audit schema.
    * Apply scripts/neon-pstp-audit-schema.sql through a migration/admin connection.
