@@ -303,6 +303,11 @@ async function runTestSuite() {
     resolvedBy: 'admin_bob', resolvedAt: new Date().toISOString()
   });
   assert(invalidPartial === null && partialDispute.status === 'open', 'Scenario 2.12: Zero-value partial refunds do not resolve a dispute');
+  const missingResolver = await pstpDisputeRepo.resolveDispute(partialDispute.id, {
+    decision: 'full_refund', note: 'Resolver identity must be present', refundAmountPi: 50,
+    resolvedBy: '   ', resolvedAt: new Date().toISOString()
+  });
+  assert(missingResolver === null && partialDispute.status === 'open', 'Scenario 2.12a: Blank resolver identity cannot approve a dispute');
   const validPartial = await pstpDisputeRepo.resolveDispute(partialDispute.id, {
     decision: 'partial_refund', note: 'Valid partial refund', refundAmountPi: 20,
     resolvedBy: 'admin_bob', resolvedAt: new Date().toISOString()
