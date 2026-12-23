@@ -778,6 +778,7 @@ app.get(['/api/pstp/disputes/:id', '/api/v1/pstp/disputes/:id'], authenticate, a
 });
 
 app.post(['/api/pstp/disputes', '/api/v1/pstp/disputes'], disputeRateLimiter, authenticate, async (req: AuthenticatedRequest, res) => {
+  let idempotencyKey: string | undefined;
   try {
     const { orderId, reason, description, evidenceFiles, sellerId } = req.body;
     const buyerUsername = String(req.authenticatedUser?.username || '').trim();
@@ -810,7 +811,7 @@ app.post(['/api/pstp/disputes', '/api/v1/pstp/disputes'], disputeRateLimiter, au
     }
 
     const suppliedIdempotencyKey = req.headers['idempotency-key'] || req.headers['x-idempotency-key'] || req.body.idempotencyKey;
-    const idempotencyKey = typeof suppliedIdempotencyKey === 'string' && suppliedIdempotencyKey.trim()
+    idempotencyKey = typeof suppliedIdempotencyKey === 'string' && suppliedIdempotencyKey.trim()
       ? suppliedIdempotencyKey.trim()
       : `DISP-${cleanOrderId}-${disputeContext.sellerUsername}-${buyerUsername}`;
     if (idempotencyKey.length > 200) {
@@ -899,7 +900,7 @@ app.post(['/api/pstp/disputes', '/api/v1/pstp/disputes'], disputeRateLimiter, au
     const uniqueConstraint = err?.constraint || err?.cause?.constraint;
     const errorCode = err?.code || err?.cause?.code;
     if (errorCode === '23505' && uniqueConstraint === 'pstp_disputes_one_active_per_order_seller_idx') {
-      try { await idempotencyRepo.releaseIdempotencyKey(idempotencyKey); } catch (releaseError) {
+      if (idempotencyKey) try { await idempotencyRepo.releaseIdempotencyKey(idempotencyKey); } catch (releaseError) {
         console.error('[PSTP disputes] idempotency reservation release failed after active-dispute race', releaseError);
       }
       res.status(409).json({ success: false, error: 'ACTIVE_DISPUTE_EXISTS', message: 'An active dispute already exists for this order and seller.' });
