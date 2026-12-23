@@ -58,6 +58,28 @@ assert.equal(
   'A completed payment must not be downgraded to cancelled'
 );
 
+
+const terminalTransitionStatements: string[] = [];
+const terminalTransitionRepo = new PaymentLedgerRepository(
+  () => async (strings: TemplateStringsArray) => {
+    terminalTransitionStatements.push(strings.join('?'));
+    return [];
+  },
+  () => true
+);
+await assert.rejects(
+  terminalTransitionRepo.recordApproval('pay-already-cancelled'),
+  /PAYMENT_LEDGER_ORDER_CONFLICT/,
+  'A cancelled payment must not be re-approved'
+);
+await assert.rejects(
+  terminalTransitionRepo.recordCompletion('pay-already-cancelled', 'tx-late-completion'),
+  /PAYMENT_LEDGER_IDENTITY_CONFLICT/,
+  'A cancelled payment must not be completed later'
+);
+assert.match(terminalTransitionStatements[0], /payment_ledger\\.status <> 'CANCELLED'/);
+assert.match(terminalTransitionStatements[1], /payment_ledger\\.status <> 'CANCELLED'/);
+
 const unavailable = new PaymentLedgerRepository(failingSql, () => false);
 await assert.rejects(unavailable.findByPaymentId('pay-1'), /PAYMENT_LEDGER_STORAGE_UNAVAILABLE/);
 console.log('Payment ledger Neon persistence failure suite passed.');
