@@ -30,7 +30,9 @@ export class PaymentLedgerRepository {
       metadata: { ...(existing?.metadata || {}), ...(metadata || {}) }
     };
 
-    this.engine.set(paymentId, record);
+    if (!this.engine.set(paymentId, record)) {
+      throw new Error('PAYMENT_LEDGER_PERSISTENCE_FAILED');
+    }
     return record;
   }
 
@@ -57,7 +59,9 @@ export class PaymentLedgerRepository {
       metadata: { ...(existing?.metadata || {}), ...(metadata || {}) }
     };
 
-    this.engine.set(paymentId, record);
+    if (!this.engine.set(paymentId, record)) {
+      throw new Error('PAYMENT_LEDGER_PERSISTENCE_FAILED');
+    }
     return record;
   }
 
@@ -77,7 +81,9 @@ export class PaymentLedgerRepository {
         cancelReason: reason || 'Cancelled by user/system'
       }
     };
-    this.engine.set(paymentId, updated);
+    if (!this.engine.set(paymentId, updated)) {
+      throw new Error('PAYMENT_LEDGER_PERSISTENCE_FAILED');
+    }
     return updated;
   }
 
