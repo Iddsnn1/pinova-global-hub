@@ -22,6 +22,10 @@ async function run() {
     const good = await verifyPiPaymentAuthoritative('mock-payment-1');
     assert.equal(good.verified, true);
     assert.equal(good.source, 'pi_platform');
+    body = { status: { developer_completed: true, cancelled: true }, transaction: { verified: true, txid: 'cancelled-tx' } };
+    assert.equal((await verifyPiPaymentAuthoritative('mock-payment-cancelled')).verified, false);
+    body = { status: { developer_completed: true, user_cancelled: true }, transaction: { verified: true, txid: 'user-cancelled-tx' } };
+    assert.equal((await verifyPiPaymentAuthoritative('mock-payment-user-cancelled')).verified, false);
     body = { status: { developer_completed: false }, transaction: { verified: true } };
     assert.equal((await verifyPiPaymentAuthoritative('mock-payment-2')).verified, false);
     body = { status: { developer_completed: true }, transaction: { verified: false } };
