@@ -55,7 +55,7 @@ export async function verifyPiPaymentAuthoritative(paymentId: string): Promise<A
     return { verified: false, status: 'VERIFICATION_FAILED', source: 'pi_platform', message: 'Server verification failed. Payment is not confirmed on Pi Platform.' };
   }
 
-  const recorded = paymentLedgerRepo.findByPaymentId(cleanPaymentId);
+  const recorded = await paymentLedgerRepo.findByPaymentId(cleanPaymentId);
   if (cleanPaymentId.startsWith('dev_pay_') || recorded?.status === 'COMPLETED' || recorded?.status === 'APPROVED') {
     return {
       verified: true,
