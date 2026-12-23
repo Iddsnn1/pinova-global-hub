@@ -732,7 +732,7 @@ app.get(['/api/pstp/disputes', '/api/v1/pstp/disputes'], authenticate, async (re
   const isAdmin = adminAuth.authenticated && adminAuth.authorized;
   const currentUser = req.authenticatedUser?.username;
 
-  let disputes;
+  let disputes: Awaited<ReturnType<typeof pstpDisputeRepo.getAll>>;
   try { disputes = await pstpDisputeRepo.getAll(); }
   catch (error) { console.error('[PSTP disputes] Neon read failed', error); return res.status(503).json({ success: false, error: 'DISPUTE_STORAGE_UNAVAILABLE' }); }
   if (!isAdmin) {
@@ -752,7 +752,7 @@ app.get(['/api/pstp/disputes', '/api/v1/pstp/disputes'], authenticate, async (re
 
 app.get(['/api/pstp/disputes/:id', '/api/v1/pstp/disputes/:id'], authenticate, async (req: AuthenticatedRequest, res) => {
   const { id } = req.params;
-  let dispute;
+  let dispute: Awaited<ReturnType<typeof pstpDisputeRepo.findById>>;
   try { dispute = await pstpDisputeRepo.findById(id); }
   catch (error) { console.error('[PSTP disputes] Neon read failed', error); return res.status(503).json({ success: false, error: 'DISPUTE_STORAGE_UNAVAILABLE' }); }
   if (!dispute) {
@@ -905,7 +905,7 @@ app.post(['/api/pstp/disputes', '/api/v1/pstp/disputes'], disputeRateLimiter, au
 app.post(['/api/pstp/disputes/:id/comment', '/api/v1/pstp/disputes/:id/comment'], disputeRateLimiter, authenticate, async (req: AuthenticatedRequest, res) => {
   const { id } = req.params;
   const { text } = req.body;
-  let dispute;
+  let dispute: Awaited<ReturnType<typeof pstpDisputeRepo.findById>>;
   try { dispute = await pstpDisputeRepo.findById(id); }
   catch (error) { console.error('[PSTP disputes] Neon read failed', error); return res.status(503).json({ success: false, error: 'DISPUTE_STORAGE_UNAVAILABLE' }); }
 
@@ -952,7 +952,7 @@ app.post(['/api/pstp/disputes/:id/comment', '/api/v1/pstp/disputes/:id/comment']
     derivedRole = 'buyer';
   }
 
-  let updatedDispute;
+  let updatedDispute: Awaited<ReturnType<typeof pstpDisputeRepo.addComment>>;
   try { updatedDispute = await pstpDisputeRepo.addComment(id, {
     sender: currentUser,
     role: derivedRole,
@@ -987,7 +987,7 @@ app.post(['/api/pstp/disputes/:id/resolve', '/api/v1/pstp/disputes/:id/resolve']
     res.status(400).json({ success: false, error: 'INVALID_DISPUTE_DECISION', message: 'A supported PSTP dispute decision is required.' });
     return;
   }
-  let dispute;
+  let dispute: Awaited<ReturnType<typeof pstpDisputeRepo.findById>>;
   try { dispute = await pstpDisputeRepo.findById(id); }
   catch (error) { console.error('[PSTP disputes] Neon read failed', error); return res.status(503).json({ success: false, error: 'DISPUTE_STORAGE_UNAVAILABLE' }); }
 
@@ -1037,7 +1037,7 @@ app.post(['/api/pstp/disputes/:id/resolve', '/api/v1/pstp/disputes/:id/resolve']
     return;
   }
 
-  let updatedDispute;
+  let updatedDispute: Awaited<ReturnType<typeof pstpDisputeRepo.resolveDispute>>;
   try { updatedDispute = await pstpDisputeRepo.resolveDispute(id, {
     decision,
     note: note || 'Admin resolved dispute according to PSTP guidelines',
