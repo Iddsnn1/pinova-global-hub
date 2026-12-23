@@ -32,18 +32,16 @@ export function isApprovedActiveMerchantForUser(
   const usernames = new Set(
     [user?.username].filter(Boolean).map(normalizeSellerUsername)
   );
-  const uids = new Set(
-    [user?.piUid, user?.uid, user?.id]
-      .filter(Boolean)
-      .map((value) => String(value).trim())
-      .filter(Boolean)
-  );
+  // Merchant applications store the verified Pi UID. Internal PiNova IDs
+  // and unverified aliases belong to different identity namespaces and must
+  // never grant seller ownership.
+  const verifiedPiUid = String(user?.piUid || '').trim();
 
   return (
     (!!application?.pioneerUsername &&
       usernames.has(normalizeSellerUsername(application.pioneerUsername))) ||
     (!!application?.pioneerUid &&
-      uids.has(String(application.pioneerUid).trim()))
+      !!verifiedPiUid && verifiedPiUid === String(application.pioneerUid).trim())
   );
 }
 
