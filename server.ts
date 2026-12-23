@@ -2397,34 +2397,43 @@ app.get(['/api/pstp/security-events', '/api/v1/pstp/security-events'], async (re
     return;
   }
 
-  const events = securityEventRepo.getAll();
-  res.json({ success: true, count: events.length, events });
+  try {
+    const events = await securityEventRepo.getAll();
+    res.json({ success: true, count: events.length, events });
+  } catch (err: any) {
+    console.error('[PSTP SECURITY EVENTS] Durable read failed:', err?.message || err);
+    res.status(503).json({ success: false, error: 'SECURITY_EVENT_STORAGE_UNAVAILABLE', message: 'Security event storage is temporarily unavailable.' });
+  }
 });
 
-app.post(['/api/pstp/security-events', '/api/v1/pstp/security-events'], securityEventsRateLimiter, authenticate, requireAuthenticatedUser, (req: AuthenticatedRequest, res) => {
+app.post(['/api/pstp/security-events', '/api/v1/pstp/security-events'], securityEventsRateLimiter, authenticate, requireAuthenticatedUser, async (req: AuthenticatedRequest, res) => {
   try {
-    const { eventType, severity, description, resourceType, resourceId, metadata } = req.body;
+    const { eventType, severity, description, resourceType, resourceId, metadata } = req.body || {};
     const correlationId = (req.headers['x-correlation-id'] as string) || `CORR-SEC-${Date.now()}`;
 
-    // Record authoritatively with server validation and sanitization
-    const newEvent = securityEventRepo.recordEvent({
+    const newEvent = await securityEventRepo.recordEvent({
       eventType: eventType || 'suspicious_login',
       severity: severity || 'info',
       username: req.authenticatedUser!.username,
-      actorId: req.user?.id,
+      actorId: req.authenticatedUser!.id,
       correlationId,
       resourceType,
       resourceId,
-      ip: req.ip || '127.0.0.1',
+      ip: req.ip || 'unknown',
       device: (req.headers['user-agent'] as string) || 'Pi Browser Web',
       details: description ? String(description).slice(0, 1000) : 'Security Event Recorded',
       metadata,
       resolved: false
     });
 
-    res.json({ success: true, event: newEvent });
+    res.status(201).json({ success: true, event: newEvent });
   } catch (err: any) {
-    res.status(400).json({ success: false, error: 'INVALID_SECURITY_EVENT', message: err.message });
+    if (err?.message === 'INVALID_SECURITY_EVENT_TYPE' || err?.message === 'INVALID_SECURITY_EVENT_SEVERITY') {
+      res.status(400).json({ success: false, error: err.message });
+      return;
+    }
+    console.error('[PSTP SECURITY EVENTS] Durable write failed:', err?.message || err);
+    res.status(503).json({ success: false, error: 'SECURITY_EVENT_STORAGE_UNAVAILABLE', message: 'Security event storage is temporarily unavailable.' });
   }
 });
 
