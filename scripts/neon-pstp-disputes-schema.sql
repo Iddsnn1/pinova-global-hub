@@ -32,3 +32,8 @@ CREATE INDEX IF NOT EXISTS pstp_disputes_seller_created_idx
   ON public.pstp_disputes (lower(seller_username), created_at DESC);
 CREATE INDEX IF NOT EXISTS pstp_disputes_status_created_idx
   ON public.pstp_disputes (status, created_at DESC);
+
+-- Prevent concurrent duplicate active disputes for the same order/seller pair.
+CREATE UNIQUE INDEX IF NOT EXISTS pstp_disputes_one_active_per_order_seller_idx
+  ON public.pstp_disputes (order_id, lower(seller_username))
+  WHERE status NOT IN ('refund_approved_pending','resolved_refunded','resolved_rejected','closed');
