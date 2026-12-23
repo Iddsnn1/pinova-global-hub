@@ -45,6 +45,15 @@ assert(
   'Merchant identity may match the authenticated Pi UID'
 );
 assert(
+  !isApprovedActiveMerchantForUser({ ...approvedA, pioneerUsername: 'other', pioneerUid: 'internal-user-id' }, {
+    username: 'SellerA',
+    piUid: '',
+    uid: 'internal-user-id',
+    id: 'internal-user-id'
+  }),
+  'Internal user IDs and unverified UID aliases cannot impersonate a verified Pi UID'
+);
+assert(
   !isApprovedActiveMerchantForUser({ ...approvedA, sellerStatus: 'Suspended' }, sellerA),
   'Suspended seller is denied even when identity matches'
 );
