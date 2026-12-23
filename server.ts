@@ -2415,7 +2415,7 @@ app.post(['/api/pstp/security-events', '/api/v1/pstp/security-events'], security
       eventType: eventType || 'suspicious_login',
       severity: severity || 'info',
       username: req.authenticatedUser!.username,
-      actorId: req.authenticatedUser!.id,
+      actorId: req.user?.id,
       correlationId,
       resourceType,
       resourceId,
