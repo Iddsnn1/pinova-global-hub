@@ -109,6 +109,7 @@ export class PstpDisputeRepository {
           status = CASE WHEN ${comment.role} = 'seller' AND status = 'open' THEN 'seller_responded' ELSE status END,
           updated_at = ${new Date().toISOString()}
       WHERE id = ${disputeId}
+        AND status NOT IN ('refund_approved_pending','resolved_refunded','resolved_rejected','closed')
       RETURNING *`;
     return Array.isArray(rows) && rows.length ? mapDisputeRow(rows[0]) : null;
   }
