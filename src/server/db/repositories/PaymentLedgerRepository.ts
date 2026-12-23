@@ -126,13 +126,23 @@ export class PaymentLedgerRepository {
     const cleanPaymentId = String(paymentId || '').trim();
     if (!cleanPaymentId) return null;
     const now = new Date();
+    const iso = now.toISOString();
     const sql = this.sql();
-    const rows = await sql`UPDATE public.payment_ledger
-      SET status = 'CANCELLED',
-          metadata = metadata || ${JSON.stringify({ cancelReason: reason || 'Cancelled by user/system' })}::jsonb,
-          updated_at = ${now.toISOString()},
-          timestamp_ms = ${now.getTime()}
-      WHERE payment_id = ${cleanPaymentId}
+    // Persist cancellation even if the callback arrives before an approval row.
+    // A completed payment is immutable and must never be downgraded to CANCELLED.
+    const rows = await sql`INSERT INTO public.payment_ledger
+      (payment_id, status, approval_status, completion_status, timestamp_ms, metadata, created_at, updated_at)
+      VALUES (
+        ${cleanPaymentId}, 'CANCELLED', 'PENDING', 'PENDING', ${now.getTime()},
+        ${JSON.stringify({ cancelReason: reason || 'Confirmed cancelled by Pi Platform' })}::jsonb,
+        ${iso}, ${iso}
+      )
+      ON CONFLICT (payment_id) DO UPDATE SET
+        status = 'CANCELLED',
+        metadata = payment_ledger.metadata || EXCLUDED.metadata,
+        updated_at = EXCLUDED.updated_at,
+        timestamp_ms = EXCLUDED.timestamp_ms
+      WHERE payment_ledger.status <> 'COMPLETED'
       RETURNING *`;
     return Array.isArray(rows) && rows.length ? mapPaymentLedgerRow(rows[0]) : null;
   }
