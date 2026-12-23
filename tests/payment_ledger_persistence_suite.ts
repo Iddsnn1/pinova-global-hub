@@ -44,9 +44,9 @@ const cancellationRepo = new PaymentLedgerRepository(
 const cancellation = await cancellationRepo.recordCancellation('pay-cancelled', 'Confirmed by Pi Platform');
 assert.equal(cancellation?.status, 'CANCELLED', 'A verified cancellation arriving before approval must be persisted');
 assert.equal(cancellation?.paymentId, 'pay-cancelled');
-assert.match(cancellationSqlCalls[0], /INSERT INTO public\\.payment_ledger/);
-assert.match(cancellationSqlCalls[0], /WHERE payment_ledger\\.status <> 'COMPLETED'/);
-assert.doesNotMatch(cancellationSqlCalls[0], /UPDATE public\\.payment_ledger/);
+assert.match(cancellationSqlCalls[0], /INSERT INTO public\.payment_ledger/);
+assert.match(cancellationSqlCalls[0], /WHERE payment_ledger\.status <> 'COMPLETED'/);
+assert.doesNotMatch(cancellationSqlCalls[0], /UPDATE public\.payment_ledger/);
 
 const completedPaymentRepo = new PaymentLedgerRepository(
   () => async () => [],
@@ -77,8 +77,8 @@ await assert.rejects(
   /PAYMENT_LEDGER_IDENTITY_CONFLICT/,
   'A cancelled payment must not be completed later'
 );
-assert.match(terminalTransitionStatements[0], /payment_ledger\\.status <> 'CANCELLED'/);
-assert.match(terminalTransitionStatements[1], /payment_ledger\\.status <> 'CANCELLED'/);
+assert.match(terminalTransitionStatements[0], /payment_ledger\.status <> 'CANCELLED'/);
+assert.match(terminalTransitionStatements[1], /payment_ledger\.status <> 'CANCELLED'/);
 
 const unavailable = new PaymentLedgerRepository(failingSql, () => false);
 await assert.rejects(unavailable.findByPaymentId('pay-1'), /PAYMENT_LEDGER_STORAGE_UNAVAILABLE/);
