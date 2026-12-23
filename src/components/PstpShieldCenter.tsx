@@ -804,22 +804,28 @@ export const PstpShieldCenter: React.FC<PstpShieldCenterProps> = ({
                           ))}
                         </div>
 
-                        {/* Add Comment Input */}
-                        <div className="flex gap-2">
-                          <input
-                            type="text"
-                            placeholder="Add response to dispute log..."
-                            value={commentText}
-                            onChange={(e) => setCommentText(e.target.value)}
-                            className="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs outline-none"
-                          />
-                          <button
-                            onClick={() => handleAddComment(selectedDispute.id)}
-                            className="px-4 py-2 rounded-xl bg-purple-600 text-white font-bold text-xs"
-                          >
-                            Reply
-                          </button>
-                        </div>
+                        {/* Comments are locked after a final decision or while refund execution is pending. */}
+                        {['refund_approved_pending', 'resolved_refunded', 'resolved_rejected', 'closed'].includes(selectedDispute.status) ? (
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400 rounded-xl border border-slate-200 dark:border-slate-700 p-3">
+                            Discussion is locked for this case while its decision or refund execution is being finalized.
+                          </p>
+                        ) : (
+                          <div className="flex gap-2">
+                            <input
+                              type="text"
+                              placeholder="Add response to dispute log..."
+                              value={commentText}
+                              onChange={(e) => setCommentText(e.target.value)}
+                              className="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs outline-none"
+                            />
+                            <button
+                              onClick={() => handleAddComment(selectedDispute.id)}
+                              className="px-4 py-2 rounded-xl bg-purple-600 text-white font-bold text-xs"
+                            >
+                              Reply
+                            </button>
+                          </div>
+                        )}
                       </div>
 
                       {/* Admin Resolution Desk (if admin role) */}
