@@ -7,6 +7,7 @@ import { durableProductStorageEnabled, getDurableProduct } from '../dist/server.
 import type { Order, OrderItem, PstpOrderStatus } from '../src/types';
 import { isAllowedOrderTransition, isAllowedSellerTransition, expectedCarrierTransition } from '../src/modules/orders/lifecycle';
 import { getPiAuthoritativeTransactionId, matchesPiAmountAt12Decimals } from '../src/server/services/PiOrderPaymentContract';
+import { reconcileVerifiedOrderPaymentLedger } from '../src/server/services/PaymentLedgerReconciliation';
 import { getSellerOwnedItems, getSellerScopedOrderView, isApprovedActiveMerchantForUser, isSingleSellerOrder } from '../src/server/security/sellerOrderAccess';
 
 function json(res: ServerResponse, status: number, body: unknown) {
@@ -506,7 +507,25 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
             message: 'This order is already server-verified with a different Pi payment. A new payment cannot be rebound to the order.'
           });
         }
-        return json(res, 200, { ok: true, verified: true, duplicate: true, order, serverAuthoritative: true });
+
+        // Recover the ledger projection if the prior request committed the
+        // durable order but its separate ledger write failed. Only persisted
+        // server-verified order fields are used; no client payment evidence is trusted.
+        let paymentLedger;
+        try {
+          paymentLedger = reconcileVerifiedOrderPaymentLedger(order, paymentLedgerRepo);
+        } catch (error) {
+          const reason = error instanceof Error ? error.message : 'PAYMENT_LEDGER_RECONCILIATION_FAILED';
+          const conflict = reason === 'PI_PAYMENT_ALREADY_BOUND_TO_ORDER' ||
+            reason === 'PI_TRANSACTION_ALREADY_USED' ||
+            reason === 'PI_TRANSACTION_LEDGER_CONFLICT';
+          return json(res, conflict ? 409 : 503, {
+            ok: false,
+            verified: false,
+            error: conflict ? reason : 'PAYMENT_LEDGER_RECONCILIATION_UNAVAILABLE'
+          });
+        }
+        return json(res, 200, { ok: true, verified: true, duplicate: true, order, paymentLedger, serverAuthoritative: true });
       }
 
       const body = await readJson(req);
@@ -590,9 +609,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
         throw error;
       }
       if (!updated) return json(res, 404, { ok: false, verified: false, error: 'ORDER_NOT_FOUND' });
-      const ledger = txid
-        ? paymentLedgerRepo.recordCompletion(paymentId, txid, { orderId: order.id, buyerUsername: order.buyerUsername, amountPi: order.totalPi, piUserUid })
-        : paymentLedgerRepo.recordApproval(paymentId, { orderId: order.id, buyerUsername: order.buyerUsername, amountPi: order.totalPi, piUserUid });
+      const ledger = reconcileVerifiedOrderPaymentLedger(updated, paymentLedgerRepo);
       await pstpAuditRepo.appendLog({ orderId: order.id, paymentId, actor: 'system', actorRole: 'system', action: 'PAYMENT_SERVER_VERIFIED', details: `Pi payment server-verified (${verification.source}); PSTP escrow protection activated.`, ipAddress: 'server', deviceInfo: 'PiNova PSTP Payment Verification Service' });
       return json(res, 200, { ok: true, verified: true, escrowStatus: updated?.escrowStatus, pstpStatus: updated?.pstpStatus, order: updated, paymentLedger: ledger });
     }
