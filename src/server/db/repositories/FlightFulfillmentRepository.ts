@@ -38,7 +38,9 @@ export class FlightFulfillmentRepository {
       }
     };
 
-    this.engine.set(key, record);
+    if (!this.engine.set(key, record)) {
+      throw new Error('FLIGHT_FULFILLMENT_PERSISTENCE_FAILED');
+    }
     return record;
   }
 
@@ -50,7 +52,9 @@ export class FlightFulfillmentRepository {
       ...updates,
       updatedAt: new Date().toISOString()
     };
-    this.engine.set(existing.key, updated);
+    if (!this.engine.set(existing.key, updated)) {
+      throw new Error('FLIGHT_FULFILLMENT_PERSISTENCE_FAILED');
+    }
     return updated;
   }
 
