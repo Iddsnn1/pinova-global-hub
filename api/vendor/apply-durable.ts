@@ -61,16 +61,16 @@ const submittedCountryCode = cleanText(body.countryCode, 8).toUpperCase();
 const allowedCategories = new Set(['physical', 'digital', 'services']);
 const safeCategories = categoriesToSell.filter((value: string) => allowedCategories.has(value));
 const safeDocuments = documents.map((document: any, index: number) => {
-  const rawType = cleanText(document?.type || document?.docType, 40);
-  const docType = rawType === 'business_cert' || rawType === 'business_registration'
-    ? 'business_registration'
-    : rawType === 'utility_bill' || rawType === 'address_proof'
-    ? 'address_proof'
-    : rawType === 'tax_cert'
-    ? 'tax_cert'
-    : rawType === 'store_license'
-    ? 'store_license'
-    : 'identity_proof';
+  // The encrypted KYC object's documentType is authenticated as AES-GCM AAD.
+  // Preserve the exact canonical type so later compliance verification checks
+  // the same value that was bound to the ciphertext; aliases must not be rewritten.
+  const rawType = cleanText(document?.type || document?.docType, 40).toLowerCase();
+  const allowedDocumentTypes = new Set([
+    'national_id', 'passport', 'business_cert', 'utility_bill',
+    'identity_proof', 'address_proof', 'business_registration',
+    'tax_cert', 'store_license'
+  ]);
+  const docType = allowedDocumentTypes.has(rawType) ? rawType : 'identity_proof';
   const rawFileName = cleanText(document?.name || document?.fileName, 160)
     .replaceAll('/', '_').replaceAll(String.fromCharCode(92), '_').replace(/[\x00-\x1f]/g, '_');
   return {
