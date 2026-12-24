@@ -17,6 +17,41 @@ interface TestReport {
 
 const reports: TestReport[] = [];
 
+const fulfillmentRows = new Map<string, any>();
+const fakeNeon = () => async (strings: TemplateStringsArray, ...values: any[]) => {
+  const statement = strings.join('?');
+  if (statement.includes('INSERT INTO public.flight_fulfillments')) {
+    const row = {
+      key: values[0], id: values[1], payment_id: values[2], booking_attempt_id: values[3],
+      offer_id: values[4], idempotency_key: values[5], pnr: values[6],
+      booking_reference: values[7], duffel_order_id: values[8], ticket_number: values[9],
+      booking_status: values[10], reconciliation_status: values[11], provider: values[12],
+      passenger_name: values[13], timestamp: values[14], created_at: values[15],
+      updated_at: values[16], booking_mode: values[17], is_live_booking: values[18],
+      message: values[19], metadata: JSON.parse(values[20] || '{}')
+    };
+    const previous = Array.from(fulfillmentRows.values()).find(item => item.payment_id === row.payment_id);
+    if (previous && previous.key !== row.key) return [];
+    fulfillmentRows.set(row.key, row);
+    return [row];
+  }
+  if (statement.includes('WHERE key=?')) {
+    const row = fulfillmentRows.get(String(values[0]));
+    return row ? [row] : [];
+  }
+  if (statement.includes('WHERE payment_id=?')) {
+    const row = Array.from(fulfillmentRows.values()).find(item => item.payment_id === String(values[0]));
+    return row ? [row] : [];
+  }
+  if (statement.includes('WHERE idempotency_key=?')) {
+    const row = Array.from(fulfillmentRows.values()).find(item => item.idempotency_key === String(values[0]));
+    return row ? [row] : [];
+  }
+  return [];
+};
+
+
+
 function assert(condition: boolean, testName: string, details?: string) {
   if (condition) {
     reports.push({ name: testName, passed: true });
@@ -32,7 +67,7 @@ async function runAuditSuite() {
   console.log('PINOVA GLOBAL HUB — DUFFEL FLIGHT BOOKING PRE-LIVE TEST SUITE');
   console.log('================================================================\n');
 
-  const repo = new FlightFulfillmentRepository();
+  const repo = new FlightFulfillmentRepository(fakeNeon, () => true);
 
   // ==========================================================================
   // SECTION 21: IDEMPOTENCY PROPERTY AUDIT
@@ -208,7 +243,7 @@ async function runAuditSuite() {
   console.log('\n--- SECTION 20: 30 CRITICAL SCENARIOS AUDIT ---');
 
   // Scenario 1: Successful 201 order
-  const rec1: FlightFulfillmentEntity = repo.recordBooking('pay-scen-1', {
+  const rec1: FlightFulfillmentEntity = await repo.recordBooking('pay-scen-1', {
     paymentId: 'pay-scen-1',
     bookingAttemptId: 'att-1',
     offerId: 'off_1',
@@ -226,7 +261,7 @@ async function runAuditSuite() {
   assert(rec1.bookingStatus === 'TICKET_ISSUED' && rec1.pnr === 'S1PNR', 'Scenario 1: Successful 201 order recorded');
 
   // Scenario 2: Successful order with empty documents array
-  const rec2 = repo.recordBooking('pay-scen-2', {
+  const rec2 = await repo.recordBooking('pay-scen-2', {
     paymentId: 'pay-scen-2',
     bookingAttemptId: 'att-2',
     offerId: 'off_2',
@@ -244,7 +279,7 @@ async function runAuditSuite() {
   assert(rec2.bookingStatus === 'TICKET_ISSUED' && rec2.ticketNumber === null, 'Scenario 2: Successful order with empty documents handled safely');
 
   // Scenario 3: Successful order with missing optional documents
-  const rec3 = repo.recordBooking('pay-scen-3', {
+  const rec3 = await repo.recordBooking('pay-scen-3', {
     paymentId: 'pay-scen-3',
     bookingAttemptId: 'att-3',
     offerId: 'off_3',
@@ -266,7 +301,7 @@ async function runAuditSuite() {
   assert(rec1.duffelOrderId === 'ord_scen_1', 'Scenario 5: duffelOrderId is stored distinctly in its own field');
 
   // Scenario 6: Timeout after provider creation -> BOOKING_RECONCILIATION_REQUIRED
-  const rec6 = repo.recordBooking('pay-scen-6', {
+  const rec6 = await repo.recordBooking('pay-scen-6', {
     paymentId: 'pay-scen-6',
     bookingAttemptId: 'att-6',
     offerId: 'off_6',
@@ -285,7 +320,7 @@ async function runAuditSuite() {
   assert(rec6.bookingStatus === 'BOOKING_RECONCILIATION_REQUIRED', 'Scenario 6: Timeout after provider creation transitions to BOOKING_RECONCILIATION_REQUIRED');
 
   // Scenario 7: ECONNRESET after provider creation -> BOOKING_RECONCILIATION_REQUIRED
-  const rec7 = repo.recordBooking('pay-scen-7', {
+  const rec7 = await repo.recordBooking('pay-scen-7', {
     paymentId: 'pay-scen-7',
     bookingAttemptId: 'att-7',
     offerId: 'off_7',
@@ -304,7 +339,7 @@ async function runAuditSuite() {
   assert(rec7.bookingStatus === 'BOOKING_RECONCILIATION_REQUIRED', 'Scenario 7: ECONNRESET transitions to BOOKING_RECONCILIATION_REQUIRED, NOT immediate failure');
 
   // Scenario 8: Gateway timeout (504) -> handled gracefully
-  const rec8 = repo.recordBooking('pay-scen-8', {
+  const rec8 = await repo.recordBooking('pay-scen-8', {
     paymentId: 'pay-scen-8',
     bookingAttemptId: 'att-8',
     offerId: 'off_8',
@@ -334,7 +369,7 @@ async function runAuditSuite() {
   assert(queryResult9.outcome === 'NO_ORDER', 'Scenario 9: Timeout before provider verified via query before any state transition');
 
   // Scenario 13: Duplicate same-payment request returns existing record
-  const existing1 = repo.findByPaymentId('pay-scen-1');
+  const existing1 = await repo.findByPaymentId('pay-scen-1');
   assert(existing1?.bookingStatus === 'TICKET_ISSUED' && existing1.idempotencyKey === deriveIdempotencyKey('pay-scen-1'),
     'Scenario 13: Duplicate same-payment request returns existing booking record');
 
@@ -370,17 +405,17 @@ async function runAuditSuite() {
     'Scenario 15: Retry after ambiguous state discovers order with Duffel POST count = 1');
 
   // Scenario 16: Retry after confirmed order returns immediately
-  const retryConfirmed = repo.findByPaymentId('pay-scen-1');
+  const retryConfirmed = await repo.findByPaymentId('pay-scen-1');
   assert(retryConfirmed?.bookingStatus === 'TICKET_ISSUED', 'Scenario 16: Retry on confirmed order returns existing booking without upstream API call');
 
   // Scenario 17: Server restart / cold start persistence recovery
-  const reloadedRepo = new FlightFulfillmentRepository();
+  const reloadedRepo = new FlightFulfillmentRepository(fakeNeon, () => true);
   const recoveredRecord = reloadedRepo.findByPaymentId('pay-scen-1');
   assert(recoveredRecord !== null && recoveredRecord.pnr === 'S1PNR' && recoveredRecord.duffelOrderId === 'ord_scen_1',
     'Scenario 17: Server restart preserves booking fulfillment state across cold starts');
 
   // Scenario 18: 422 invalid_state_error -> Held for refund
-  const rec18 = repo.recordBooking('pay-scen-18', {
+  const rec18 = await repo.recordBooking('pay-scen-18', {
     paymentId: 'pay-scen-18',
     bookingAttemptId: 'att-18',
     offerId: 'off_18',
@@ -399,7 +434,7 @@ async function runAuditSuite() {
   assert(rec18.bookingStatus === 'BOOKING_FAILED_HELD_FOR_REFUND', 'Scenario 18: 422 invalid_state_error securely held for refund');
 
   // Scenario 19: 422 airline_error -> Held for refund
-  const rec19 = repo.recordBooking('pay-scen-19', {
+  const rec19 = await repo.recordBooking('pay-scen-19', {
     paymentId: 'pay-scen-19',
     bookingAttemptId: 'att-19',
     offerId: 'off_19',
@@ -418,7 +453,7 @@ async function runAuditSuite() {
   assert(rec19.bookingStatus === 'BOOKING_FAILED_HELD_FOR_REFUND', 'Scenario 19: 422 airline_error securely held for refund');
 
   // Scenario 20: 500 internal_error -> Held for refund
-  const rec20 = repo.recordBooking('pay-scen-20', {
+  const rec20 = await repo.recordBooking('pay-scen-20', {
     paymentId: 'pay-scen-20',
     bookingAttemptId: 'att-20',
     offerId: 'off_20',
