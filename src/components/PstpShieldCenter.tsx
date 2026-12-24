@@ -90,6 +90,7 @@ export const PstpShieldCenter: React.FC<PstpShieldCenterProps> = ({
   // Selected Dispute details modal/view
   const [selectedDisputeId, setSelectedDisputeId] = useState<string | null>(null);
   const [commentText, setCommentText] = useState<string>('');
+  const [disputeActionNotice, setDisputeActionNotice] = useState<string>('');
 
   // Admin resolution form state
   const [adminResolutionNote, setAdminResolutionNote] = useState<string>('');
@@ -225,7 +226,13 @@ export const PstpShieldCenter: React.FC<PstpShieldCenterProps> = ({
     const data = res.data || {};
     if (data.success) {
       setCommentText('');
-      fetchPstpData();
+      setDisputeActionNotice('');
+      await fetchPstpData();
+    } else if (data.mutationApplied === true) {
+      setDisputeActionNotice('An ƙara sharhin, amma rubuta audit log ya gaza. An sabunta bayanan dispute; kada a sake aika sharhin.');
+      await fetchPstpData();
+    } else {
+      setDisputeActionNotice('Ba a tabbatar da ƙara sharhin ba. Duba bayanan dispute kafin sake gwadawa.');
     }
   };
 
@@ -244,7 +251,13 @@ export const PstpShieldCenter: React.FC<PstpShieldCenterProps> = ({
     const data = res.data || {};
     if (data.success) {
       setAdminResolutionNote('');
-      fetchPstpData();
+      setDisputeActionNotice('');
+      await fetchPstpData();
+    } else if (data.mutationApplied === true) {
+      setDisputeActionNotice('An aiwatar da warware dispute, amma rubuta audit log ya gaza. An sabunta bayanan; kada a sake aika wannan umarni.');
+      await fetchPstpData();
+    } else {
+      setDisputeActionNotice('Ba a tabbatar da warware dispute ba. Duba matsayin dispute kafin sake gwadawa.');
     }
   };
 
@@ -608,6 +621,11 @@ export const PstpShieldCenter: React.FC<PstpShieldCenterProps> = ({
           {/* TAB 3: DISPUTE RESOLUTION CENTER */}
           {activeTab === 'disputes' && (
             <div className="space-y-6">
+              {disputeActionNotice && (
+                <div role="alert" aria-live="polite" className="p-3 rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-200 text-xs font-semibold">
+                  {disputeActionNotice}
+                </div>
+              )}
               
               <div className="flex items-center justify-between">
                 <div>
