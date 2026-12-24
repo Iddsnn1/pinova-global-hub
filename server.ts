@@ -48,7 +48,7 @@ import { durableProductStorageEnabled, getDurableProduct, listDurableProducts, s
 import { durableOrderStorageEnabled, getDurableOrder, listDurableOrders, saveDurableOrder, createDurableOrderWithStockReservation, createDurableOrderWithIdempotency, markDurableOrderPaymentVerified, softDeleteDurableOrder } from './src/server/services/DurableOrderStore';
 import { durableVendorStorageEnabled, getDurableVendorApplication, getDurableVendorApplicationByIdentity, listDurableVendorApplications, saveDurableVendorApplication } from './src/server/services/DurableVendorApplicationStore';
 import { objectStorageEnabled, putObject, getObject, deleteObject, publicObjectUrl } from './src/server/services/ObjectStorage';
-import { vendorDocumentStorageEnabled, putVendorDocument, getVendorDocument } from './src/server/services/VendorDocumentStorage';
+import { vendorDocumentStorageEnabled, putVendorDocument, getVendorDocument, deleteVendorDocument } from './src/server/services/VendorDocumentStorage';
 import { verifyVendorDocumentIntegrity } from './src/server/services/VendorDocumentIntegrity';
 import { saveEducationAdmissionDocument, listEducationAdmissionDocuments, getEducationAdmissionDocument, educationDocumentStorageEnabled, EDUCATION_DOCUMENT_MAX_BYTES, EDUCATION_DOCUMENT_TYPES } from './src/server/services/EducationDocumentStorage';
 import { quoteFiatToPiReference, signPiNovaFxQuote, verifyPiNovaFxQuoteToken, FxConfigurationError, FxProviderError } from './src/server/services/PiNovaFxService';
@@ -1374,6 +1374,8 @@ app.post(
   authenticate,
   handleVendorDocRawBody,
   async (req: AuthenticatedRequest, res) => {
+    let uploadedDocumentId: string | null = null;
+    let encryptedObjectStored = false;
     try {
       // 1. Authoritative caller authentication (strict - do NOT trust client-supplied owner)
       const authUser = req.authenticatedUser || (req as any).user;
@@ -1475,6 +1477,7 @@ app.post(
 
       // 7. Generate the document ID before encryption so it can be authenticated as GCM AAD.
       const randomDocId = crypto.randomBytes(16).toString('hex');
+      uploadedDocumentId = randomDocId;
 
       // 8. AES-256-GCM encryption (12-byte nonce, 16-byte auth tag)
       const iv = crypto.randomBytes(12);
@@ -1488,6 +1491,7 @@ app.post(
         return res.status(503).json({ success: false, error: 'VENDOR_DOCUMENT_STORAGE_NOT_CONFIGURED', message: 'Private encrypted KYC document storage is not configured.' });
       }
       await putVendorDocument(`vendor-documents/${randomDocId}.enc`, encryptedBytes, 'application/octet-stream');
+      encryptedObjectStored = true;
       const metadata = {
         id: randomDocId, integrityVersion: 3, originalFilename: sanitizedFilename, mimeType, documentType: docType,
         owner: ownerUsername.toLowerCase(), uploadedAt: new Date().toISOString(),
@@ -1498,6 +1502,14 @@ app.post(
       res.status(201).json({ success: true, reference: `private://vendor-documents/${randomDocId}` });
 
     } catch (err: any) {
+      if (uploadedDocumentId && encryptedObjectStored && vendorDocumentStorageEnabled()) {
+        try {
+          await deleteVendorDocument(`vendor-documents/${uploadedDocumentId}.enc`);
+          await deleteVendorDocument(`vendor-documents/${uploadedDocumentId}.meta.json`);
+        } catch (cleanupError) {
+          console.error('[Vendor KYC] Failed to clean up incomplete encrypted upload:', cleanupError);
+        }
+      }
       res.status(500).json({
         success: false,
         error: 'DOCUMENT_UPLOAD_ERROR',
