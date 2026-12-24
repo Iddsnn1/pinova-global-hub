@@ -3294,7 +3294,7 @@ app.post('/api/v2/utility/fulfill', paymentRateLimiter, async (req, res) => {
 
   // Idempotency replay must match the original operation payload, not merely its key.
   const existingKey = String(idempotencyKey || paymentId).trim();
-  const existingTransaction = utilityFulfillmentRepo.findByKey(existingKey);
+  const existingTransaction = await utilityFulfillmentRepo.findByKey(existingKey);
   if (existingTransaction) {
     const incomingPi = Number(piAmount);
     const storedPi = Number(existingTransaction.piAmount);
@@ -3532,7 +3532,7 @@ app.post('/api/v2/utility/fulfill', paymentRateLimiter, async (req, res) => {
     }
   };
 
-  utilityFulfillmentRepo.recordTransaction(existingKey, resultRecord);
+  await utilityFulfillmentRepo.recordTransaction(existingKey, resultRecord);
 
   res.json({
     success: true,
@@ -3577,7 +3577,7 @@ app.post('/api/v2/utility/vtu/requery', async (req, res) => {
 });
 
 // VTU.ng Webhook / Status Callback Endpoint with Signature Verification
-app.post('/api/v2/utility/vtu/webhook', (req, res) => {
+app.post('/api/v2/utility/vtu/webhook', async (req, res) => {
   try {
     const rawSignature = (req.headers['x-vtu-signature'] || req.headers['signature'] || req.headers['x-signature']) as string | undefined;
     const rawBody = JSON.stringify(req.body || {});
@@ -3593,12 +3593,12 @@ app.post('/api/v2/utility/vtu/webhook', (req, res) => {
     const { request_id, order_id, status, token, units } = req.body || {};
     if (request_id) {
       // Find and idempotently update transaction status if registered
-      const existing = utilityFulfillmentRepo.findByKey(request_id);
+      const existing = await utilityFulfillmentRepo.findByKey(request_id);
       if (existing) {
         const normalizedStatus = String(status || '').toUpperCase();
         const updatedStatus = normalizedStatus === 'SUCCESS' || normalizedStatus === 'COMPLETED' ? 'FULFILLED' : (normalizedStatus === 'FAILED' ? 'FAILED' : 'FULFILLMENT_PENDING');
         
-        utilityFulfillmentRepo.recordTransaction(request_id, {
+        await utilityFulfillmentRepo.recordTransaction(request_id, {
           ...existing,
           status: updatedStatus as any,
           providerReference: order_id ? String(order_id) : existing.providerReference,
@@ -5639,9 +5639,9 @@ const handleFlightBook = async (req: express.Request, res: express.Response) => 
 
     // Invariant: 1 Pi Payment ID -> 1 Booking Attempt -> 1 Idempotency Key -> at most 1 Duffel Order
     const existingBooking =
-      flightFulfillmentRepo.findByPaymentId(cleanPaymentId) ||
-      flightFulfillmentRepo.findByIdempotencyKey(stableIdempotencyKey) ||
-      flightFulfillmentRepo.findByKey(cleanPaymentId);
+      await flightFulfillmentRepo.findByPaymentId(cleanPaymentId) ||
+      await flightFulfillmentRepo.findByIdempotencyKey(stableIdempotencyKey) ||
+      await flightFulfillmentRepo.findByKey(cleanPaymentId);
 
     if (existingBooking) {
       // Case A: Confirmed order
@@ -5698,7 +5698,7 @@ const handleFlightBook = async (req: express.Request, res: express.Response) => 
             ? order.documents[0].unique_identifier
             : (reconciliation.ticketNumber || null);
 
-          const resolvedRecord = flightFulfillmentRepo.recordBooking(cleanPaymentId, {
+          const resolvedRecord = await flightFulfillmentRepo.recordBooking(cleanPaymentId, {
             ...existingBooking,
             pnr,
             bookingReference: pnr || duffelOrderId,
@@ -5733,7 +5733,7 @@ const handleFlightBook = async (req: express.Request, res: express.Response) => 
           });
           return;
         } else if (reconciliation.outcome === 'NO_ORDER') {
-          const failedRecord = flightFulfillmentRepo.recordBooking(cleanPaymentId, {
+          const failedRecord = await flightFulfillmentRepo.recordBooking(cleanPaymentId, {
             ...existingBooking,
             bookingStatus: 'BOOKING_FAILED_HELD_FOR_REFUND',
             reconciliationStatus: 'RECONCILED_FAILED',
@@ -5869,7 +5869,7 @@ const handleFlightBook = async (req: express.Request, res: express.Response) => 
             createdAt: new Date().toISOString(),
             updatedAt: new Date().toISOString()
           };
-          flightFulfillmentRepo.recordBooking(cleanPaymentId, failedBookingRecord);
+          await flightFulfillmentRepo.recordBooking(cleanPaymentId, failedBookingRecord);
           res.status(400).json({
             success: false,
             error: 'OFFER_NO_LONGER_AVAILABLE',
@@ -5907,7 +5907,7 @@ const handleFlightBook = async (req: express.Request, res: express.Response) => 
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString()
         };
-        flightFulfillmentRepo.recordBooking(cleanPaymentId, failedBookingRecord);
+        await flightFulfillmentRepo.recordBooking(cleanPaymentId, failedBookingRecord);
         res.status(502).json({
           success: false,
           error: 'DUFFEL_GATEWAY_ERROR',
@@ -5956,7 +5956,7 @@ const handleFlightBook = async (req: express.Request, res: express.Response) => 
             createdAt: new Date().toISOString(),
             updatedAt: new Date().toISOString()
           };
-          flightFulfillmentRepo.recordBooking(cleanPaymentId, failedBookingRecord);
+          await flightFulfillmentRepo.recordBooking(cleanPaymentId, failedBookingRecord);
           res.status(400).json({
             success: false,
             error: 'OFFER_NO_LONGER_AVAILABLE',
@@ -5995,7 +5995,7 @@ const handleFlightBook = async (req: express.Request, res: express.Response) => 
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString()
         };
-        flightFulfillmentRepo.recordBooking(cleanPaymentId, failedBookingRecord);
+        await flightFulfillmentRepo.recordBooking(cleanPaymentId, failedBookingRecord);
         res.status(400).json({
           success: false,
           error: 'PASSENGER_DATA_INVALID',
@@ -6164,7 +6164,7 @@ const handleFlightBook = async (req: express.Request, res: express.Response) => 
           txid: verifiedTxid
         }
       };
-      flightFulfillmentRepo.recordBooking(cleanPaymentId, initialRecord);
+      await flightFulfillmentRepo.recordBooking(cleanPaymentId, initialRecord);
 
       try {
         const orderRes = await fetch(`${baseUrl}/air/orders`, {
@@ -6222,7 +6222,7 @@ const handleFlightBook = async (req: express.Request, res: express.Response) => 
             }
           };
 
-          flightFulfillmentRepo.recordBooking(cleanPaymentId, bookingRecord);
+          await flightFulfillmentRepo.recordBooking(cleanPaymentId, bookingRecord);
 
           logFlightOrderDiagnostic({
             paymentId: cleanPaymentId,
@@ -6309,7 +6309,7 @@ const handleFlightBook = async (req: express.Request, res: express.Response) => 
                 }
               };
 
-              flightFulfillmentRepo.recordBooking(cleanPaymentId, confirmedRecord);
+              await flightFulfillmentRepo.recordBooking(cleanPaymentId, confirmedRecord);
 
               logFlightOrderDiagnostic({
                 paymentId: cleanPaymentId,
@@ -6385,7 +6385,7 @@ const handleFlightBook = async (req: express.Request, res: express.Response) => 
             }
           };
 
-          flightFulfillmentRepo.recordBooking(cleanPaymentId, failedBookingRecord);
+          await flightFulfillmentRepo.recordBooking(cleanPaymentId, failedBookingRecord);
 
           logFlightOrderDiagnostic({
             paymentId: cleanPaymentId,
@@ -6459,7 +6459,7 @@ const handleFlightBook = async (req: express.Request, res: express.Response) => 
             updatedAt: new Date().toISOString()
           };
 
-          flightFulfillmentRepo.recordBooking(cleanPaymentId, confirmedRecord);
+          await flightFulfillmentRepo.recordBooking(cleanPaymentId, confirmedRecord);
 
           logFlightOrderDiagnostic({
             paymentId: cleanPaymentId,
@@ -6505,7 +6505,7 @@ const handleFlightBook = async (req: express.Request, res: express.Response) => 
             }
           };
 
-          flightFulfillmentRepo.recordBooking(cleanPaymentId, ambiguousRecord);
+          await flightFulfillmentRepo.recordBooking(cleanPaymentId, ambiguousRecord);
 
           logFlightOrderDiagnostic({
             paymentId: cleanPaymentId,
@@ -6564,7 +6564,7 @@ const handleFlightBook = async (req: express.Request, res: express.Response) => 
         updatedAt: new Date().toISOString()
       };
 
-      flightFulfillmentRepo.recordBooking(cleanPaymentId, bookingRecord);
+      await flightFulfillmentRepo.recordBooking(cleanPaymentId, bookingRecord);
 
       res.json({
         success: true,
