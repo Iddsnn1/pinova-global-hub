@@ -1,4 +1,4 @@
-import { S3Client, PutObjectCommand, GetObjectCommand } from '@aws-sdk/client-s3';
+import { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3';
 
 function config() {
   // Use the same Neon S3-compatible endpoint and credential aliases as public
@@ -43,6 +43,11 @@ export async function putVendorDocument(pathname: string, body: Uint8Array | str
   await s3.send(new PutObjectCommand({
     Bucket: c.bucket, Key: key, Body: body, ContentType: contentType, CacheControl: 'no-store'
   }));
+}
+
+export async function deleteVendorDocument(pathname: string): Promise<void> {
+  const { c, s3 } = client();
+  await s3.send(new DeleteObjectCommand({ Bucket: c.bucket, Key: pathname.replace(/^\\/+/, '') }));
 }
 
 export async function getVendorDocument(pathname: string): Promise<{ body: Uint8Array; contentType: string } | null> {
