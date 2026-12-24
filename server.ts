@@ -2290,7 +2290,14 @@ app.get(
 
       const application = await getDurableVendorApplication(username);
       const isApproved = application?.status === 'APPROVED' && application?.verificationStatus === 'Verified' && application?.sellerStatus === 'Active';
-      const access = vendorApplicationRepo.getMerchantAccess(username);
+      const access = {
+        applicationFound: Boolean(application),
+        applicationStatus: application?.status ?? null,
+        verificationStatus: application?.verificationStatus ?? 'Unverified',
+        sellerStatus: application?.sellerStatus ?? 'Inactive',
+        canSell: application?.status === 'APPROVED' && application?.verificationStatus === 'Verified' && application?.sellerStatus === 'Active',
+        canReceivePstpOrders: application?.status === 'APPROVED' && application?.verificationStatus === 'Verified' && application?.sellerStatus === 'Active' && Boolean(application?.pstpAgreementAccepted)
+      };
 
       res.json({
         success: true,
