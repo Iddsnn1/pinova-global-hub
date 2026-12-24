@@ -1976,16 +1976,20 @@ app.get(
       return;
     }
 
-    const application = vendorApplicationRepo.findByUsername(username);
+    // Use Neon as the source of truth whenever durable storage is enabled.
+    // Do not fall back to stale process-local JSON when the durable record is absent.
+    const application = durableVendorStorageEnabled()
+      ? await getDurableVendorApplication(username)
+      : vendorApplicationRepo.findByUsername(username);
     if (!application) {
       res.json({ success: true, application: null });
       return;
     }
 
-    // Protect sensitive document numbers from non-owner/non-admin callers
+    // Protect sensitive document numbers from non-owner/non-admin callers.
     const sanitizedApplication = {
       ...application,
-      documents: application.documents.map((doc) => ({
+      documents: (Array.isArray(application.documents) ? application.documents : []).map((doc: any) => ({
         ...doc,
         documentNumber: (isAdmin || isOwner) ? doc.documentNumber : undefined
       }))
