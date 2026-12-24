@@ -50,7 +50,7 @@ import { durableVendorStorageEnabled, getDurableVendorApplication, getDurableVen
 import { objectStorageEnabled, putObject, getObject, deleteObject, publicObjectUrl } from './src/server/services/ObjectStorage';
 import { vendorDocumentStorageEnabled, putVendorDocument, getVendorDocument } from './src/server/services/VendorDocumentStorage';
 import { verifyVendorDocumentIntegrity } from './src/server/services/VendorDocumentIntegrity';
-import { saveEducationAdmissionDocument, listEducationAdmissionDocuments, educationDocumentStorageEnabled, EDUCATION_DOCUMENT_MAX_BYTES, EDUCATION_DOCUMENT_TYPES } from './src/server/services/EducationDocumentStorage';
+import { saveEducationAdmissionDocument, listEducationAdmissionDocuments, getEducationAdmissionDocument, educationDocumentStorageEnabled, EDUCATION_DOCUMENT_MAX_BYTES, EDUCATION_DOCUMENT_TYPES } from './src/server/services/EducationDocumentStorage';
 import { quoteFiatToPiReference, signPiNovaFxQuote, verifyPiNovaFxQuoteToken, FxConfigurationError, FxProviderError } from './src/server/services/PiNovaFxService';
 import { getPiPaymentCancellationState, isPiPaymentVerifiedAndNotCancelled } from './src/server/services/PiOrderPaymentContract';
 
@@ -4388,6 +4388,42 @@ app.get('/api/education/admissions/documents', authenticate, async (req: Authent
     res.json({ success: true, count: documents.length, documents, availability: educationDocumentStorageEnabled() ? 'AVAILABLE' : 'UNAVAILABLE' });
   } catch (err: any) {
     res.status(503).json({ success: false, error: 'EDUCATION_DOCUMENTS_UNAVAILABLE', message: err?.message || 'Academic document storage is unavailable.' });
+  }
+});
+
+app.get('/api/education/admissions/documents/:documentId', authenticate, async (req: AuthenticatedRequest, res) => {
+  try {
+    const username = String(req.user?.username || '').trim();
+    if (!username) {
+      res.status(401).json({ success: false, error: 'AUTHENTICATION_CONTEXT_REQUIRED' });
+      return;
+    }
+    if (!educationDocumentStorageEnabled()) {
+      res.status(503).json({ success: false, error: 'EDUCATION_DOCUMENT_STORAGE_UNAVAILABLE' });
+      return;
+    }
+
+    // Applicant-only retrieval mirrors the existing applicant-scoped listing.
+    // Institution-admin document review remains disabled until institution-scoped
+    // authorization is implemented consistently across list and download routes.
+    const document = await getEducationAdmissionDocument(String(req.params.documentId || ''), username);
+    if (!document) {
+      res.status(404).json({ success: false, error: 'EDUCATION_DOCUMENT_NOT_FOUND' });
+      return;
+    }
+    res.setHeader('Content-Type', document.contentType);
+    res.setHeader('Content-Length', String(document.bytes.length));
+    res.setHeader('Content-Disposition', `attachment; filename="${document.fileName}"`);
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.status(200).send(Buffer.from(document.bytes));
+  } catch (err: any) {
+    const message = String(err?.message || '');
+    if (message === 'EDUCATION_DOCUMENT_INTEGRITY_CHECK_FAILED' || message === 'EDUCATION_DOCUMENT_SIZE_MISMATCH') {
+      res.status(503).json({ success: false, error: message });
+      return;
+    }
+    res.status(503).json({ success: false, error: 'EDUCATION_DOCUMENT_DOWNLOAD_UNAVAILABLE' });
   }
 });
 
