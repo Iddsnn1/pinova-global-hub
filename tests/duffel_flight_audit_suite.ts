@@ -410,7 +410,7 @@ async function runAuditSuite() {
 
   // Scenario 17: Server restart / cold start persistence recovery
   const reloadedRepo = new FlightFulfillmentRepository(fakeNeon, () => true);
-  const recoveredRecord = reloadedRepo.findByPaymentId('pay-scen-1');
+  const recoveredRecord = await reloadedRepo.findByPaymentId('pay-scen-1');
   assert(recoveredRecord !== null && recoveredRecord.pnr === 'S1PNR' && recoveredRecord.duffelOrderId === 'ord_scen_1',
     'Scenario 17: Server restart preserves booking fulfillment state across cold starts');
 
