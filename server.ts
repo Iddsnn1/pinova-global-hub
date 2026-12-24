@@ -2347,7 +2347,14 @@ app.post(
         return;
       }
 
-      const access = vendorApplicationRepo.getMerchantAccess(username);
+      const access = {
+        applicationFound: Boolean(application),
+        applicationStatus: application.status,
+        verificationStatus: application.verificationStatus,
+        sellerStatus: application.sellerStatus,
+        canSell: true,
+        canReceivePstpOrders: Boolean(application.pstpAgreementAccepted)
+      };
 
       res.json({
         success: true,
@@ -2405,7 +2412,14 @@ app.post(
         return;
       }
 
-      const access = vendorApplicationRepo.getMerchantAccess(username);
+      const access = {
+        applicationFound: Boolean(application),
+        applicationStatus: application.status,
+        verificationStatus: application.verificationStatus,
+        sellerStatus: application.sellerStatus,
+        canSell: true,
+        canReceivePstpOrders: Boolean(application.pstpAgreementAccepted)
+      };
 
       res.json({
         success: true,
