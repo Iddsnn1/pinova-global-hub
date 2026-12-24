@@ -28,7 +28,9 @@ export class UtilityFulfillmentRepository {
       metadata: tx.metadata
     };
 
-    this.engine.set(key, record);
+    if (!this.engine.set(key, record)) {
+      throw new Error('UTILITY_FULFILLMENT_PERSISTENCE_FAILED');
+    }
     return record;
   }
 
