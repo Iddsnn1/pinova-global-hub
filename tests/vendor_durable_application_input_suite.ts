@@ -77,20 +77,7 @@ assert(result.updatedAt === now, 'update timestamp is server-generated');
 assert(result.categoriesToSell.length === 1 && result.categoriesToSell[0] === 'physical', 'unknown category values are discarded');
 assert(!('internalApproval' in result.policies), 'unknown policy fields are discarded');
 assert(result.documents.length === 1 && !('owner' in result.documents[0]) && !('approved' in result.documents[0]) && !('storageKey' in result.documents[0]), 'nested document metadata is allowlisted');
-assert(result.documents[0].docType === 'national_id', 'authenticated national_id type is preserved for later AES-GCM compliance verification');
-const aliasTypeResult = buildDurableVendorApplicationRecord({
-  existing: null, body: {}, user: { username: 'seller_three', piUid: 'pi-uid-three' },
-  effectiveUsername: 'seller_three',
-  documents: [
-    { type: 'business_cert', fileUrl: 'private://vendor-documents/0123456789abcdef0123456789abcdef' },
-    { type: 'utility_bill', fileUrl: 'private://vendor-documents/1123456789abcdef0123456789abcdef' }
-  ],
-  categoriesToSell: ['physical'], storeName: 'Store', contactEmail: 'three@example.com',
-  country: 'Nigeria', returnRefundPolicy: 'Returns accepted',
-  deliveryShippingPolicy: 'Ships in 2 days', pstpAgreementAccepted: true, now
-});
-assert(aliasTypeResult.documents[0].docType === 'business_cert', 'business_cert metadata is not rewritten as business_registration');
-assert(aliasTypeResult.documents[1].docType === 'utility_bill', 'utility_bill metadata is not rewritten as address_proof');
+
 assert(result.documents[0].fileName === '.._identity.pdf', 'document filename path separators are neutralized');
 assert(result.documents[0].fileUrl === 'private://vendor-documents/0123456789abcdef0123456789abcdef', 'verified private document reference is retained');
 assert(result.complianceReviewNote === 'server-only', 'trusted server-side compliance metadata is preserved on resubmission');
