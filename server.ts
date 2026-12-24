@@ -5639,8 +5639,8 @@ const handleFlightBook = async (req: express.Request, res: express.Response) => 
 
     // Invariant: 1 Pi Payment ID -> 1 Booking Attempt -> 1 Idempotency Key -> at most 1 Duffel Order
     const existingBooking =
-      await flightFulfillmentRepo.findByPaymentId(cleanPaymentId) ||
-      await flightFulfillmentRepo.findByIdempotencyKey(stableIdempotencyKey) ||
+      (await flightFulfillmentRepo.findByPaymentId(cleanPaymentId)) ||
+      (await flightFulfillmentRepo.findByIdempotencyKey(stableIdempotencyKey)) ||
       await flightFulfillmentRepo.findByKey(cleanPaymentId);
 
     if (existingBooking) {
