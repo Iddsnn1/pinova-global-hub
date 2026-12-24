@@ -47,7 +47,7 @@ export async function putVendorDocument(pathname: string, body: Uint8Array | str
 
 export async function deleteVendorDocument(pathname: string): Promise<void> {
   const { c, s3 } = client();
-  await s3.send(new DeleteObjectCommand({ Bucket: c.bucket, Key: pathname.replace(/^\\/+/, '') }));
+  await s3.send(new DeleteObjectCommand({ Bucket: c.bucket, Key: pathname.replace(/^\/+/, '') }));
 }
 
 export async function getVendorDocument(pathname: string): Promise<{ body: Uint8Array; contentType: string } | null> {
