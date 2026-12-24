@@ -1,4 +1,4 @@
-import { S3Client, PutObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3';
+import { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3';
 import { neon } from '@neondatabase/serverless';
 import crypto from 'crypto';
 
@@ -174,4 +174,43 @@ export async function listEducationAdmissionDocuments(ownerUsername: string, app
     verificationStatus: row.verificationStatus,
     applicationId: row.applicationId || null
   }));
+}
+
+
+export async function getEducationAdmissionDocument(documentId: string, ownerUsername: string) {
+  const id = String(documentId || '').trim();
+  if (!/^edu-doc-[0-9a-f-]{36}$/i.test(id)) return null;
+  const owner = normalizeOwner(ownerUsername);
+  const sql = database();
+  const rows = await sql`
+    SELECT document_id AS "id", original_file_name AS "fileName",
+           content_type AS "contentType", size_bytes AS "sizeBytes",
+           object_key AS "objectKey", sha256
+    FROM education_admission_documents
+    WHERE document_id = ${id} AND owner_username = ${owner}
+    LIMIT 1
+  `;
+  const row = rows[0] as any;
+  if (!row) return null;
+
+  const { s3 } = client();
+  const response = await s3.send(new GetObjectCommand({
+    Bucket: BUCKET,
+    Key: String(row.objectKey || '')
+  }));
+  if (!response.Body) throw new Error('EDUCATION_DOCUMENT_OBJECT_EMPTY');
+  const bytes = await response.Body.transformToByteArray();
+  const actualHash = crypto.createHash('sha256').update(bytes).digest('hex');
+  if (!row.sha256 || actualHash !== String(row.sha256).toLowerCase()) {
+    throw new Error('EDUCATION_DOCUMENT_INTEGRITY_CHECK_FAILED');
+  }
+  if (bytes.length !== Number(row.sizeBytes)) {
+    throw new Error('EDUCATION_DOCUMENT_SIZE_MISMATCH');
+  }
+  return {
+    id: row.id,
+    fileName: safeFileName(row.fileName),
+    contentType: String(row.contentType || ''),
+    bytes
+  };
 }
