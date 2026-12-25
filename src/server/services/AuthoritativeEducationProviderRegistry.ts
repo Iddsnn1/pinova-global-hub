@@ -1,7 +1,7 @@
 export type AuthoritativeEducationProviderId =
-  | 'NUC' | 'NBTE' | 'JAMB_CAPS'
-  | 'GTEC_GH' | 'CUE_KE' | 'KNQA_KE' | 'NCHE_UG' | 'TCU_TZ' | 'HEC_RW'
-  | 'CHE_ZA' | 'SAQA_ZA' | 'UGC_IN' | 'NAD_DIGILOCKER_IN'
+  | 'NUC' | 'NBTE' | 'JAMB_CAPS' | 'TRCN_NG'
+  | 'GTEC_GH' | 'CTVET_GH' | 'CUE_KE' | 'KNQA_KE' | 'TVETA_KE' | 'NCHE_UG' | 'TVET_COUNCIL_UG' | 'TCU_TZ' | 'NACTVET_TZ' | 'HEC_RW'
+  | 'CHE_ZA' | 'SAQA_ZA' | 'QCTO_ZA' | 'UGC_IN' | 'NAD_DIGILOCKER_IN'
   | 'US_ED_DAPIP' | 'OFS_UK' | 'EQAR_DEQAR';
 
 export type AuthoritativeProviderCapability =
@@ -10,7 +10,10 @@ export type AuthoritativeProviderCapability =
   | 'ADMISSION_PROCESSING'
   | 'ADMISSION_STATUS'
   | 'QUALIFICATION_RECOGNITION'
-  | 'AWARD_VERIFICATION';
+  | 'AWARD_VERIFICATION'
+  | 'TEACHER_REGISTRATION_VERIFICATION'
+  | 'TVET_INSTITUTION_REGISTRY'
+  | 'TVET_TRAINER_REGISTRY';
 
 export type AuthoritativeProviderAccessStatus =
   | 'PUBLIC_REGISTER'
@@ -43,7 +46,7 @@ const PROVIDERS: Record<AuthoritativeEducationProviderId, AuthoritativeEducation
   },
   NBTE: {
     id: 'NBTE', countryCode: 'NG', authorityName: 'National Board for Technical Education',
-    officialBaseUrl: 'https://www.digitalnbte.nbte.gov.ng/Public', capabilities: ['INSTITUTION_REGISTRY', 'APPROVED_PROGRAMMES'],
+    officialBaseUrl: 'https://www.digitalnbte.nbte.gov.ng/Public', capabilities: ['INSTITUTION_REGISTRY', 'APPROVED_PROGRAMMES', 'TVET_INSTITUTION_REGISTRY'],
     integrationStatus: 'UNCONFIGURED', accessStatus: 'PUBLIC_REGISTER', accessMethod: 'PUBLIC_REGISTER',
     notes: 'Public TVET institution/programme and document verification routes exist. Automated access must use an approved feed/API, not unapproved scraping.'
   },
@@ -53,11 +56,24 @@ const PROVIDERS: Record<AuthoritativeEducationProviderId, AuthoritativeEducation
     integrationStatus: 'UNCONFIGURED', accessStatus: 'PARTNER_ACCESS_PENDING', accessMethod: 'PARTNER_API',
     notes: 'Candidate/admission operations are restricted. Request official institutional/partner onboarding, consent rules, sandbox credentials and API specification; do not automate private portal logins.'
   },
+  TRCN_NG: {
+    id: 'TRCN_NG', countryCode: 'NG', authorityName: 'Teachers Registration Council of Nigeria',
+    officialBaseUrl: 'https://www.trcn.gov.ng/developers/partner-api',
+    capabilities: ['TEACHER_REGISTRATION_VERIFICATION'],
+    integrationStatus: 'UNCONFIGURED', accessStatus: 'PARTNER_ACCESS_PENDING', accessMethod: 'PARTNER_API',
+    notes: 'Official partner API documentation describes authenticated inter-agency verification. Requires approved partner onboarding, scoped credentials and lawful purpose; not a higher-education institution accreditation source.'
+  },
   GTEC_GH: {
     id: 'GTEC_GH', countryCode: 'GH', authorityName: 'Ghana Tertiary Education Commission',
     officialBaseUrl: 'https://gtec.edu.gh/', capabilities: ['INSTITUTION_REGISTRY', 'APPROVED_PROGRAMMES', 'QUALIFICATION_RECOGNITION'],
     integrationStatus: 'UNCONFIGURED', accessStatus: 'PUBLIC_REGISTER', accessMethod: 'PUBLIC_REGISTER',
     notes: 'Official institution and programme verification guidance is public. No third-party API contract verified; request an authorised data feed.'
+  },
+  CTVET_GH: {
+    id: 'CTVET_GH', countryCode: 'GH', authorityName: 'Commission for Technical and Vocational Education and Training (Ghana)',
+    officialBaseUrl: 'https://ctvet.gov.gh/', capabilities: ['TVET_INSTITUTION_REGISTRY', 'APPROVED_PROGRAMMES'],
+    integrationStatus: 'UNCONFIGURED', accessStatus: 'PUBLIC_REGISTER', accessMethod: 'PUBLIC_REGISTER',
+    notes: 'Official institution and programme accreditation registers are publicly viewable. No public third-party API contract verified; confirm current accreditation and expiry with CTVET.'
   },
   CUE_KE: {
     id: 'CUE_KE', countryCode: 'KE', authorityName: 'Commission for University Education (Kenya)',
@@ -71,17 +87,35 @@ const PROVIDERS: Record<AuthoritativeEducationProviderId, AuthoritativeEducation
     integrationStatus: 'UNCONFIGURED', accessStatus: 'PARTNER_ACCESS_PENDING', accessMethod: 'PARTNER_API',
     notes: 'National Qualifications Database includes qualifications and learner achievements; access is subject to subscription, standards and data-protection requirements.'
   },
+  TVETA_KE: {
+    id: 'TVETA_KE', countryCode: 'KE', authorityName: 'Technical and Vocational Education and Training Authority (Kenya)',
+    officialBaseUrl: 'https://tveta.go.ke/accredited-institutions', capabilities: ['TVET_INSTITUTION_REGISTRY', 'APPROVED_PROGRAMMES', 'TVET_TRAINER_REGISTRY'],
+    integrationStatus: 'UNCONFIGURED', accessStatus: 'PUBLIC_REGISTER', accessMethod: 'PUBLIC_REGISTER',
+    notes: 'Official register exposes institution licensing status, approved courses and professional registers for trainers. No public developer API contract verified; recheck licence expiry and status at source.'
+  },
   NCHE_UG: {
     id: 'NCHE_UG', countryCode: 'UG', authorityName: 'National Council for Higher Education (Uganda)',
     officialBaseUrl: 'https://unche.or.ug/', capabilities: ['INSTITUTION_REGISTRY', 'APPROVED_PROGRAMMES', 'QUALIFICATION_RECOGNITION'],
     integrationStatus: 'UNCONFIGURED', accessStatus: 'PUBLIC_REGISTER', accessMethod: 'PUBLIC_REGISTER',
     notes: 'Official licensed-institution register and IMIS portal identified. Public can view information; institutional document workflows require registered institution officers.'
   },
+  TVET_COUNCIL_UG: {
+    id: 'TVET_COUNCIL_UG', countryCode: 'UG', authorityName: 'Uganda TVET Council',
+    officialBaseUrl: 'https://tvet.go.ug/tvet-institutions', capabilities: ['TVET_INSTITUTION_REGISTRY'],
+    integrationStatus: 'UNCONFIGURED', accessStatus: 'PUBLIC_REGISTER', accessMethod: 'PUBLIC_REGISTER',
+    notes: 'Official public institution register displays registration status. No public machine API contract verified; confirm the current registration status with the Council.'
+  },
   TCU_TZ: {
     id: 'TCU_TZ', countryCode: 'TZ', authorityName: 'Tanzania Commission for Universities',
     officialBaseUrl: 'https://www.tcu.go.tz/', capabilities: ['INSTITUTION_REGISTRY', 'APPROVED_PROGRAMMES', 'QUALIFICATION_RECOGNITION'],
     integrationStatus: 'UNCONFIGURED', accessStatus: 'PUBLIC_REGISTER', accessMethod: 'PUBLIC_REGISTER',
     notes: 'Official registered-universities and programme information identified. No public developer API contract verified; request authorised machine-readable data.'
+  },
+  NACTVET_TZ: {
+    id: 'NACTVET_TZ', countryCode: 'TZ', authorityName: 'National Council for Technical and Vocational Education and Training (Tanzania)',
+    officialBaseUrl: 'https://nactvet.go.tz/registered-institutions', capabilities: ['TVET_INSTITUTION_REGISTRY'],
+    integrationStatus: 'UNCONFIGURED', accessStatus: 'PUBLIC_REGISTER', accessMethod: 'PUBLIC_REGISTER',
+    notes: 'Official register lists registered technical, vocational, folk-development and related institutions. No public developer API contract verified.'
   },
   HEC_RW: {
     id: 'HEC_RW', countryCode: 'RW', authorityName: 'Higher Education Council (Rwanda)',
@@ -101,6 +135,12 @@ const PROVIDERS: Record<AuthoritativeEducationProviderId, AuthoritativeEducation
     integrationStatus: 'UNCONFIGURED', accessStatus: 'PARTNER_ACCESS_PENDING', accessMethod: 'PARTNER_API',
     notes: 'NLRD contains qualification and learner achievement records. Individual verification/data access requires authorised channels and a lawful basis; no general public API assumed.'
   },
+  QCTO_ZA: {
+    id: 'QCTO_ZA', countryCode: 'ZA', authorityName: 'Quality Council for Trades and Occupations (South Africa)',
+    officialBaseUrl: 'https://qcto.org.za/databases-of-sdps.html', capabilities: ['TVET_INSTITUTION_REGISTRY', 'APPROVED_PROGRAMMES'],
+    integrationStatus: 'UNCONFIGURED', accessStatus: 'PUBLIC_REGISTER', accessMethod: 'PUBLIC_REGISTER',
+    notes: 'Official databases list accredited Skills Development Providers and Assessment Centres. The register is embedded and loaded on demand; no public developer API contract verified.'
+  },
   UGC_IN: {
     id: 'UGC_IN', countryCode: 'IN', authorityName: 'University Grants Commission (India)',
     officialBaseUrl: 'https://www.ugc.gov.in/', capabilities: ['INSTITUTION_REGISTRY', 'APPROVED_PROGRAMMES'],
@@ -117,7 +157,7 @@ const PROVIDERS: Record<AuthoritativeEducationProviderId, AuthoritativeEducation
     id: 'US_ED_DAPIP', countryCode: 'US', authorityName: 'U.S. Department of Education — DAPIP',
     officialBaseUrl: 'https://ope.ed.gov/dapip/', capabilities: ['INSTITUTION_REGISTRY'],
     integrationStatus: 'UNCONFIGURED', accessStatus: 'PUBLIC_DATASET', accessMethod: 'DOWNLOADABLE_DATASET',
-    notes: 'Official accreditation database offers downloadable data. Preserve accrediting agency, source timestamp and limitations; the Department itself does not accredit institutions.'
+    notes: 'Official DAPIP downloadable dataset contains information reported by recognised accrediting and state approval agencies; the Department says it is not audited and does not endorse institutions. Preserve dataset retrieval timestamp, accrediting agency, source provenance and this limitation; contact the relevant agency for the most current status.'
   },
   OFS_UK: {
     id: 'OFS_UK', countryCode: 'GB', authorityName: 'Office for Students (England)',
