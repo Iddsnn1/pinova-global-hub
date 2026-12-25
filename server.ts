@@ -823,9 +823,17 @@ app.post(['/api/pstp/disputes', '/api/v1/pstp/disputes'], disputeRateLimiter, au
       return;
     }
 
-    const order = durableOrderStorageEnabled()
-      ? await getDurableOrder(cleanOrderId)
-      : (orderRepo.findById(cleanOrderId) || null);
+    // Disputes must reference the canonical Neon order record. Falling back
+    // to process-local JSON storage can hide orders across serverless instances.
+    if (!durableOrderStorageEnabled()) {
+      res.status(503).json({
+        success: false,
+        error: 'DURABLE_ORDER_STORAGE_UNAVAILABLE',
+        message: 'Order dispute filing is temporarily unavailable until durable order storage is configured.'
+      });
+      return;
+    }
+    const order = await getDurableOrder(cleanOrderId);
     if (!order) {
       res.status(404).json({ success: false, error: 'ORDER_NOT_FOUND', message: 'The referenced order could not be found.' });
       return;
