@@ -16,6 +16,7 @@ export type AuthoritativeProviderAccessStatus =
   | 'PUBLIC_REGISTER'
   | 'PUBLIC_DATASET'
   | 'PUBLIC_API'
+  | 'REGISTRATION_REQUIRED'
   | 'PARTNER_ACCESS_PENDING'
   | 'PARTNER_API_CONFIGURED'
   | 'UNCONFIGURED';
@@ -127,8 +128,8 @@ const PROVIDERS: Record<AuthoritativeEducationProviderId, AuthoritativeEducation
   EQAR_DEQAR: {
     id: 'EQAR_DEQAR', countryCode: 'EU', authorityName: 'European Quality Assurance Register — DEQAR',
     officialBaseUrl: 'https://www.eqar.eu/qa-results/connect-to-api/', capabilities: ['INSTITUTION_REGISTRY', 'APPROVED_PROGRAMMES'],
-    integrationStatus: 'UNCONFIGURED', accessStatus: 'PUBLIC_API', accessMethod: 'PUBLIC_API',
-    notes: 'DEQAR documents a public REST API for institutions, quality-assurance reports, countries and registered QA agencies. This is a regional QA source, not a replacement for national legal recognition or learner award verification.'
+     integrationStatus: 'UNCONFIGURED', accessStatus: 'REGISTRATION_REQUIRED', accessMethod: 'PUBLIC_API',
+    notes: 'DEQAR documents a REST Web API for institutions, quality-assurance reports, countries and registered QA agencies. Access requires prior registration with EQAR and issued credentials; free access is not anonymous. This is a regional QA source, not a replacement for national legal recognition or learner award verification.'
   }
 };
 
