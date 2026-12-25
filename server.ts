@@ -118,7 +118,8 @@ app.use(express.json());
 // Initialize core server-side services
 const auditService = AuditService.getInstance(pstpAuditRepo);
 const classificationEngine = EducationClassificationEngine.getInstance();
-const studentVerificationService = StudentVerificationService.getInstance();
+// Share the canonical Education repository; do not create a second process-local JSON store.
+const studentVerificationService = StudentVerificationService.getInstance(educationRepo);
 
 // Rate Limiters
 const authRateLimiter = createRateLimiter({ windowMs: 60000, maxRequests: 30, message: 'Too many auth requests. Please retry in a minute.' });
