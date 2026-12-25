@@ -125,7 +125,7 @@ const PROVIDERS: Record<AuthoritativeEducationProviderId, AuthoritativeEducation
     id: 'US_ED_DAPIP', countryCode: 'US', authorityName: 'U.S. Department of Education — DAPIP',
     officialBaseUrl: 'https://ope.ed.gov/dapip/', capabilities: ['INSTITUTION_REGISTRY'],
     integrationStatus: 'UNCONFIGURED', accessStatus: 'PUBLIC_DATASET', accessMethod: 'DOWNLOADABLE_DATASET',
-    notes: 'Official accreditation database offers downloadable data. Preserve accrediting agency, source timestamp and limitations; the Department itself does not accredit institutions.'
+    notes: 'Official DAPIP downloadable dataset contains information reported by recognised accrediting and state approval agencies; the Department says it is not audited and does not endorse institutions. Preserve dataset retrieval timestamp, accrediting agency, source provenance and this limitation; contact the relevant agency for the most current status.'
   },
   OFS_UK: {
     id: 'OFS_UK', countryCode: 'GB', authorityName: 'Office for Students (England)',
