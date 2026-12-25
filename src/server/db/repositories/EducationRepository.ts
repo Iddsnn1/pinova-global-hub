@@ -817,26 +817,29 @@ export class EducationRepository {
   }
 
   public acceptAdmissionOffer(applicationId: string, actorUsername?: string): AdmissionApplication | null {
-    let res: (AdmissionApplication & { success?: boolean; application?: AdmissionApplication }) | null = null;
-    try {
-      res = this.updateAdmissionStatus(applicationId, 'OFFER_ACCEPTED', actorUsername || 'student', 'Candidate accepted offer');
-    } catch {
-      try {
-        res = this.updateAdmissionStatus(applicationId, 'ACCEPTED', actorUsername || 'student', 'Candidate accepted offer');
-      } catch {
-        return null;
-      }
+    const application = this.admissionsEngine.get(applicationId);
+    if (!application) return null;
+
+    // Repeated acceptance is idempotent: do not create a duplicate audit event
+    // or rewrite the same application record.
+    if (application.status === 'OFFER_ACCEPTED') return application;
+
+    // Only an issued offer can be accepted. Do not use broad exception handling
+    // to guess a fallback status: persistence failures must reach the API caller.
+    if (!['OFFERED', 'OFFER_ISSUED', 'ACCEPTED'].includes(application.status)) {
+      return null;
     }
 
-    const updated: AdmissionApplication = {
-      ...(res as AdmissionApplication),
-      updatedAt: new Date().toISOString(),
-      offerDetails: res.offerDetails ? { ...res.offerDetails } : undefined
-    };
-    delete (updated as any).application;
-    delete (updated as any).success;
-    this.persistRecord(this.admissionsEngine, applicationId, updated, 'education_admissions');
-    return updated;
+    const result = this.updateAdmissionStatus(
+      applicationId,
+      'OFFER_ACCEPTED',
+      actorUsername || 'student',
+      'Candidate accepted offer'
+    );
+
+    // updateAdmissionStatus already persisted the record and audit log.
+    // A second write here could fail after the transition was committed.
+    return result.application;
   }
 
   // --- Phase 13: Persistent, Role-Governed Scholarships ---
