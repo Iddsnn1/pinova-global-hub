@@ -26,6 +26,10 @@ ok(nuc.capabilities.includes('INSTITUTION_REGISTRY'), 'NUC is an institution-reg
 ok(nuc.capabilities.includes('APPROVED_PROGRAMMES'), 'NUC is an approved-programme provider');
 ok(nuc.accessStatus === 'PUBLIC_REGISTER', 'NUC public registry is distinguished from a partner API');
 
+const dapip = getAuthoritativeEducationProvider('US_ED_DAPIP');
+ok(dapip.accessStatus === 'PUBLIC_DATASET' && dapip.accessMethod === 'DOWNLOADABLE_DATASET', 'DAPIP is represented as a public downloadable dataset');
+ok(dapip.notes.includes('not audited') && dapip.notes.includes('retrieval timestamp'), 'DAPIP data limitations and source provenance are explicit');
+
 const jamb = getAuthoritativeEducationProvider('JAMB_CAPS');
 ok(jamb.accessStatus === 'PARTNER_ACCESS_PENDING', 'JAMB restricted admission integration is explicitly pending authorisation');
 
