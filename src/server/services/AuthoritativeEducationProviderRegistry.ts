@@ -12,7 +12,8 @@ export type AuthoritativeProviderCapability =
   | 'QUALIFICATION_RECOGNITION'
   | 'AWARD_VERIFICATION'
   | 'TEACHER_REGISTRATION_VERIFICATION'
-  | 'TVET_INSTITUTION_REGISTRY';
+  | 'TVET_INSTITUTION_REGISTRY'
+  | 'TVET_TRAINER_REGISTRY';
 
 export type AuthoritativeProviderAccessStatus =
   | 'PUBLIC_REGISTER'
@@ -88,7 +89,7 @@ const PROVIDERS: Record<AuthoritativeEducationProviderId, AuthoritativeEducation
   },
   TVETA_KE: {
     id: 'TVETA_KE', countryCode: 'KE', authorityName: 'Technical and Vocational Education and Training Authority (Kenya)',
-    officialBaseUrl: 'https://tveta.go.ke/accredited-institutions', capabilities: ['TVET_INSTITUTION_REGISTRY', 'APPROVED_PROGRAMMES', 'TEACHER_REGISTRATION_VERIFICATION'],
+    officialBaseUrl: 'https://tveta.go.ke/accredited-institutions', capabilities: ['TVET_INSTITUTION_REGISTRY', 'APPROVED_PROGRAMMES', 'TVET_TRAINER_REGISTRY'],
     integrationStatus: 'UNCONFIGURED', accessStatus: 'PUBLIC_REGISTER', accessMethod: 'PUBLIC_REGISTER',
     notes: 'Official register exposes institution licensing status, approved courses and professional registers for trainers. No public developer API contract verified; recheck licence expiry and status at source.'
   },
