@@ -2,7 +2,7 @@ name: PiNova Global Hub CI
 
 on:
   push:
-    branches: ["main", "fix/**", "design/**", "migration/**"]
+    branches: ["main", "fix/**", "feat/**", "design/**", "migration/**"]
   pull_request:
     branches: ["main", "fix/**", "design/**", "migration/**"]
 
