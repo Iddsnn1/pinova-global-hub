@@ -1542,7 +1542,7 @@ app.get('/api/vendor/product-image', async (req, res) => {
 });
 
 // POST /api/vendor/product-image-upload
-// Authenticated merchant product image upload; uses the public catalog Blob store.
+// Authenticated merchant product image upload; uses configured Neon-compatible S3 Object Storage.
 app.post(
   '/api/vendor/product-image-upload',
   handleVendorBrandingRawBody,
@@ -2201,7 +2201,7 @@ app.get(['/api/admin/vendor-applications', '/api/v1/admin/vendor-applications'],
     return;
   }
 
-  // Compliance queue is backed by the same durable private Blob records
+  // Compliance queue is backed by the same durable Neon records
   // that control seller activation. Do not read the ephemeral StorageEngine.
   if (!durableVendorStorageEnabled()) {
     res.status(503).json({ success: false, error: 'DURABLE_VENDOR_STORAGE_UNAVAILABLE' });
