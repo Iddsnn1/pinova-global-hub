@@ -1,0 +1,94 @@
+import assert from 'node:assert/strict';
+import { NeonEducationPaymentRepository } from '../src/server/db/repositories/NeonEducationPaymentRepository';
+import type { EducationInvoice } from '../src/types/education';
+
+const invoice: EducationInvoice = {
+  id: 'inv-1', invoiceNumber: 'INV-1', institutionId: 'inst-1', institutionName: 'Verified College',
+  studentId: 'stu-1', studentName: 'Test Student', studentMatricOrReg: 'REG-1',
+  educationTier: 'tertiary', programmeOrClass: 'Computer Science', academicSession: '2026/2027',
+  termOrSemester: 'First Semester', items: [], subtotal: 10, discountAmount: 0, taxAmount: 0,
+  totalAmount: 10, amountPaid: 0, outstandingBalance: 10, currency: 'PI', dueDate: '2027-01-01',
+  status: 'UNPAID', allowedInstallments: 2, installmentsPaidCount: 0,
+  createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
+};
+
+function harness(failAt?: string) {
+  const statements: string[] = [];
+  const persisted: Record<string, any> = {};
+  let committed = false;
+  let rolledBack = false;
+  const client = {
+    async query(text: string, values: unknown[] = []) {
+      statements.push(text.trim().split(/\\s+/).slice(0, 4).join(' '));
+      if (text.includes('SELECT p.data AS payment_data')) return { rows: [] };
+      if (text.includes('SELECT id, institution_id, student_id')) return {
+        rows: [{
+          id: invoice.id, institution_id: invoice.institutionId, student_id: invoice.studentId,
+          status: 'UNPAID', currency: 'PI', total_amount: '10', amount_paid: '0',
+          outstanding_balance: '10', data: invoice
+        }]
+      };
+      if (text.includes('UPDATE education_invoices')) return { rows: [{ id: invoice.id }] };
+      if (failAt && text.includes(failAt)) throw new Error('SIMULATED_WRITE_FAILURE');
+      if (text.includes('INSERT INTO education_payments')) persisted.payment = JSON.parse(String(values[8]));
+      if (text.includes('INSERT INTO education_receipts')) persisted.receipt = JSON.parse(String(values[4]));
+      if (text.includes('INSERT INTO education_audit_logs')) persisted.audit = JSON.parse(String(values[5]));
+      if (text === 'COMMIT') committed = true;
+      if (text === 'ROLLBACK') rolledBack = true;
+      return { rows: [] };
+    },
+    release() {}
+  };
+  const pool = {
+    async connect() { return client; },
+    async end() {}
+  };
+  return {
+    repository: new NeonEducationPaymentRepository(() => pool),
+    statements, persisted,
+    committed: () => committed,
+    rolledBack: () => rolledBack
+  };
+}
+
+async function run() {
+  process.env.DATABASE_URL = 'postgresql://test:test@localhost/test';
+  const input = {
+    invoiceId: 'inv-1', amountPaid: 4, currency: 'PI', piAmount: 4,
+    piPaymentId: 'pi-pay-1', piTxid: 'tx-1', paymentMethod: 'PI_NETWORK' as const,
+    payerUsername: 'pioneer', idempotencyKey: 'idem-1'
+  };
+
+  const success = harness();
+  const result = await success.repository.recordPayment(input);
+  assert.equal(result.success, true);
+  assert.equal(result.invoice.amountPaid, 4);
+  assert.equal(result.invoice.outstandingBalance, 6);
+  assert.equal(result.payment.status, 'VERIFIED_COMPLETED');
+  assert.equal(result.receipt.paymentId, result.payment.id);
+  assert.equal(success.committed(), true);
+  assert.equal(success.rolledBack(), false);
+  assert.ok(success.statements.some((s) => s.startsWith('INSERT INTO education_payments')));
+  assert.ok(success.statements.some((s) => s.startsWith('INSERT INTO education_receipts')));
+  assert.ok(success.statements.some((s) => s.startsWith('INSERT INTO education_audit_logs')));
+
+  const failed = harness('INSERT INTO education_receipts');
+  await assert.rejects(() => failed.repository.recordPayment(input), /SIMULATED_WRITE_FAILURE/);
+  assert.equal(failed.committed(), false);
+  assert.equal(failed.rolledBack(), true);
+
+  const invalid = harness();
+  await assert.rejects(
+    () => invalid.repository.recordPayment({ ...input, amountPaid: 11, piAmount: 11 }),
+    /PAYMENT_EXCEEDS_OUTSTANDING_BALANCE/
+  );
+  assert.equal(invalid.committed(), false);
+  assert.equal(invalid.rolledBack(), true);
+
+  console.log('Neon Education atomic payment repository contract: GREEN');
+}
+
+run().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});
