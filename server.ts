@@ -823,9 +823,17 @@ app.post(['/api/pstp/disputes', '/api/v1/pstp/disputes'], disputeRateLimiter, au
       return;
     }
 
-    const order = durableOrderStorageEnabled()
-      ? await getDurableOrder(cleanOrderId)
-      : (orderRepo.findById(cleanOrderId) || null);
+    // Disputes must reference the canonical Neon order record. Falling back
+    // to process-local JSON storage can hide orders across serverless instances.
+    if (!durableOrderStorageEnabled()) {
+      res.status(503).json({
+        success: false,
+        error: 'DURABLE_ORDER_STORAGE_UNAVAILABLE',
+        message: 'Order dispute filing is temporarily unavailable until durable order storage is configured.'
+      });
+      return;
+    }
+    const order = await getDurableOrder(cleanOrderId);
     if (!order) {
       res.status(404).json({ success: false, error: 'ORDER_NOT_FOUND', message: 'The referenced order could not be found.' });
       return;
@@ -1534,7 +1542,7 @@ app.get('/api/vendor/product-image', async (req, res) => {
 });
 
 // POST /api/vendor/product-image-upload
-// Authenticated merchant product image upload; uses the public catalog Blob store.
+// Authenticated merchant product image upload; uses configured Neon-compatible S3 Object Storage.
 app.post(
   '/api/vendor/product-image-upload',
   handleVendorBrandingRawBody,
@@ -2193,7 +2201,7 @@ app.get(['/api/admin/vendor-applications', '/api/v1/admin/vendor-applications'],
     return;
   }
 
-  // Compliance queue is backed by the same durable private Blob records
+  // Compliance queue is backed by the same durable Neon records
   // that control seller activation. Do not read the ephemeral StorageEngine.
   if (!durableVendorStorageEnabled()) {
     res.status(503).json({ success: false, error: 'DURABLE_VENDOR_STORAGE_UNAVAILABLE' });
