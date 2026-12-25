@@ -81,9 +81,17 @@ export class PstpAuditRepository {
        ${log.resourceId || null},${log.correlationId || null},${log.result || null},${log.details},
        ${log.ipAddress},${log.deviceInfo},${log.timestamp},
        ${log.metadata ? JSON.stringify(log.metadata) : null}::jsonb,
-       ${log.previousStateHash || null},${log.newStateHash || null}) RETURNING id`;
-    if (!Array.isArray(rows) || rows.length !== 1) throw new Error('PSTP_AUDIT_APPEND_FAILED');
-    return log;
+       ${log.previousStateHash || null},${log.newStateHash || null})
+      ON CONFLICT (id) DO NOTHING RETURNING id`;
+    if (Array.isArray(rows) && rows.length === 1) return log;
+
+    // A stable event ID means this is a retry of an already persisted event.
+    // Read and return the original immutable row instead of appending a duplicate.
+    const existingRows = await sql`SELECT * FROM public.pstp_audit_logs WHERE id = ${id} LIMIT 1`;
+    if (!Array.isArray(existingRows) || existingRows.length !== 1) {
+      throw new Error('PSTP_AUDIT_APPEND_FAILED');
+    }
+    return mapAuditRow(existingRows[0]);
   }
 
   public async getPage(limit: number, offset: number): Promise<PstpAuditLogEntity[]> {

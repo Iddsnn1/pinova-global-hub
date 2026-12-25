@@ -66,7 +66,13 @@ export class AuditService {
    * Server derives actor role and actor identity strictly from verified credentials.
    */
   public async recordEvent(params: RecordAuditParams): Promise<PstpAuditLogEntity> {
-    const eventId = `EVT-AUDIT-${Date.now()}-${crypto.randomBytes(4).toString('hex')}`;
+    // Education payment callbacks may be retried after the financial settlement has
+    // committed but the separate Neon audit write has failed. Give this domain event
+    // a stable primary key so retries cannot append duplicate audit entries.
+    const isEducationPaymentAudit = params.action === 'EDUCATION_FEE_PAID' && Boolean(params.paymentId);
+    const eventId = isEducationPaymentAudit
+      ? `EVT-AUDIT-EDU-PAY-${crypto.createHash('sha256').update(String(params.paymentId)).digest('hex')}`
+      : `EVT-AUDIT-${Date.now()}-${crypto.randomBytes(4).toString('hex')}`;
     const timestamp = new Date().toISOString();
 
     // Derive actor details strictly from authenticated identity

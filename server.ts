@@ -4234,17 +4234,32 @@ app.post('/api/education/invoices/pay', paymentRateLimiter, authenticate, async 
       idempotencyKey: effectiveIdempotencyKey
     });
 
-    // Record immutable audit log
-    await auditService.recordPstpAudit({
-      orderId: invoiceId,
-      paymentId: piPaymentId,
-      actor: payerUsername,
-      actorRole: 'payer',
-      action: 'EDUCATION_FEE_PAID',
-      details: `Paid ${numericAmount} ${currency} (Pi: ${result.payment.piAmount}) for student ${invoice.studentName}`,
-      ipAddress: req.ip || '127.0.0.1',
-      deviceInfo: (req.headers['user-agent'] as string) || 'Pi Browser Web'
-    });
+    // The financial settlement has committed before the independent Neon audit write.
+    // If audit storage is temporarily unavailable, report the committed state explicitly;
+    // the Pioneer can safely retry with the same Pi payment ID and the audit event key is stable.
+    try {
+      await auditService.recordPstpAudit({
+        orderId: invoiceId,
+        paymentId: piPaymentId,
+        actor: payerUsername,
+        actorRole: 'payer',
+        action: 'EDUCATION_FEE_PAID',
+        details: `Paid ${numericAmount} ${currency} (Pi: ${result.payment.piAmount}) for student ${invoice.studentName}`,
+        ipAddress: req.ip || '127.0.0.1',
+        deviceInfo: (req.headers['user-agent'] as string) || 'Pi Browser Web'
+      });
+    } catch (auditError: any) {
+      console.error('[Education Payment] Settlement committed; audit append pending:', auditError?.message || auditError);
+      res.status(503).json({
+        success: false,
+        error: 'EDUCATION_PAYMENT_AUDIT_PENDING',
+        paymentCommitted: true,
+        paymentId: result.payment.id,
+        receiptNumber: result.receipt.receiptNumber,
+        message: 'Your Pi payment has been verified and settled, but its security audit record is pending. Retry this same payment reference; it will not charge you twice.'
+      });
+      return;
+    }
 
     res.json({
       success: true,
