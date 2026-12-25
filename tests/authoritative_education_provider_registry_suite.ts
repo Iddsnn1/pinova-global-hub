@@ -25,6 +25,7 @@ ok(nuc.authorityName === 'National Universities Commission', 'NUC authority is e
 ok(nuc.capabilities.includes('INSTITUTION_REGISTRY'), 'NUC is an institution-registry provider');
 ok(nuc.capabilities.includes('APPROVED_PROGRAMMES'), 'NUC is an approved-programme provider');
 ok(nuc.accessStatus === 'PUBLIC_REGISTER', 'NUC public registry is distinguished from a partner API');
+ok(nuc.officialBaseUrl === 'https://www.nuc.edu.ng/project/accreditation/', 'NUC links directly to its official accreditation information');
 
 const dapip = getAuthoritativeEducationProvider('US_ED_DAPIP');
 ok(dapip.accessStatus === 'PUBLIC_DATASET' && dapip.accessMethod === 'DOWNLOADABLE_DATASET', 'DAPIP is represented as a public downloadable dataset');
@@ -32,6 +33,8 @@ ok(dapip.notes.includes('not audited') && dapip.notes.includes('retrieval timest
 
 const jamb = getAuthoritativeEducationProvider('JAMB_CAPS');
 ok(jamb.accessStatus === 'PARTNER_ACCESS_PENDING', 'JAMB restricted admission integration is explicitly pending authorisation');
+ok(jamb.officialBaseUrl === 'https://jamb.gov.ng/Caps', 'JAMB links to its official CAPS overview rather than assuming the candidate portal is an API');
+ok(jamb.notes.includes('not an API endpoint') && jamb.notes.includes('Do not automate private portal logins'), 'JAMB candidate workflow and partner API boundaries are explicit');
 
 const eu = getAuthoritativeEducationProvider('EQAR_DEQAR');
 ok(eu.accessStatus === 'REGISTRATION_REQUIRED' && eu.accessMethod === 'PUBLIC_API', 'DEQAR API is distinguished as documented but registration-gated');
