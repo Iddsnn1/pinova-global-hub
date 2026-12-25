@@ -76,6 +76,22 @@ export class EducationRepository {
 
   }
 
+
+  /**
+   * StorageEngine reports write failures as false. Repository mutations must
+   * never return success when their backing persistence operation failed.
+   */
+  private persistRecord<T extends { id?: string; [key: string]: any }>(
+    engine: StorageEngine<T>,
+    key: string,
+    value: T,
+    collection: string
+  ): void {
+    if (!engine.set(key, value)) {
+      throw new Error(`${collection.toUpperCase()}_PERSISTENCE_FAILED`);
+    }
+  }
+
   // --- Institutions ---
   public getInstitutions(filter?: {
     countryCode?: string;
@@ -147,7 +163,7 @@ export class EducationRepository {
         officialNotes: adminNotes || inst.accreditation.officialNotes
       }
     };
-    this.institutionsEngine.set(id, updated);
+    this.persistRecord(this.institutionsEngine, id, updated, 'education_institutions');
 
     this.recordAuditLog({
       action: 'VERIFY_INSTITUTION',
@@ -342,7 +358,7 @@ export class EducationRepository {
       outstandingBalance: Math.max(0, totals.totalAmount - (invoiceData.amountPaid || 0))
     };
 
-    this.invoicesEngine.set(invoice.id, invoice);
+    this.persistRecord(this.invoicesEngine, invoice.id, invoice, 'education_invoices');
     this.recordAuditLog({
       action: 'CREATE_INVOICE',
       entityType: 'INVOICE',
@@ -497,7 +513,7 @@ export class EducationRepository {
       installmentsPaidCount: invoice.installmentsPaidCount + 1,
       updatedAt: timestamp
     };
-    this.invoicesEngine.set(invoice.id, updatedInvoice);
+    this.persistRecord(this.invoicesEngine, invoice.id, updatedInvoice, 'education_invoices');
 
     // 5. Create Payment Record
     const paymentRecord: EducationPaymentTransaction = {
@@ -518,7 +534,7 @@ export class EducationRepository {
       verifiedAt: timestamp,
       auditHash
     };
-    this.paymentsEngine.set(paymentId, paymentRecord);
+    this.persistRecord(this.paymentsEngine, paymentId, paymentRecord, 'education_payments');
 
     // 6. Generate Digital Education Receipt
     const inst = this.institutionsEngine.get(invoice.institutionId);
@@ -559,7 +575,7 @@ export class EducationRepository {
         isAuthentic: true
       }
     };
-    this.receiptsEngine.set(receiptNumber, receipt);
+    this.persistRecord(this.receiptsEngine, receiptNumber, receipt, 'education_receipts');
 
     // 7. Audit Log
     this.recordAuditLog({
@@ -710,7 +726,7 @@ export class EducationRepository {
       updatedAt: timestamp
     };
 
-    this.admissionsEngine.set(id, record);
+    this.persistRecord(this.admissionsEngine, id, record, 'education_admissions');
 
     this.recordAuditLog({
       action: 'SUBMIT_ADMISSION_APPLICATION',
@@ -778,7 +794,7 @@ export class EducationRepository {
       decisionNotes: notes || app.decisionNotes
     };
 
-    this.admissionsEngine.set(applicationId, updated);
+    this.persistRecord(this.admissionsEngine, applicationId, updated, 'education_admissions');
 
     this.recordAuditLog({
       action: 'UPDATE_ADMISSION_STATUS',
@@ -819,7 +835,7 @@ export class EducationRepository {
     };
     delete (updated as any).application;
     delete (updated as any).success;
-    this.admissionsEngine.set(applicationId, updated);
+    this.persistRecord(this.admissionsEngine, applicationId, updated, 'education_admissions');
     return updated;
   }
 
@@ -844,7 +860,7 @@ export class EducationRepository {
       ...scholarship,
       id
     };
-    this.scholarshipsEngine.set(id, newRecord);
+    this.persistRecord(this.scholarshipsEngine, id, newRecord, 'education_scholarships');
     this.recordAuditLog({
       action: 'CREATE_SCHOLARSHIP',
       entityType: 'SCHOLARSHIP',
@@ -865,7 +881,7 @@ export class EducationRepository {
     if (!existing) return null;
 
     const updated: ScholarshipOpportunity = { ...existing, ...updates };
-    this.scholarshipsEngine.set(id, updated);
+    this.persistRecord(this.scholarshipsEngine, id, updated, 'education_scholarships');
     this.recordAuditLog({
       action: 'UPDATE_SCHOLARSHIP',
       entityType: 'SCHOLARSHIP',
@@ -913,7 +929,7 @@ export class EducationRepository {
       status: newStatus,
       updatedAt: new Date().toISOString()
     };
-    this.invoicesEngine.set(invoiceId, updated);
+    this.persistRecord(this.invoicesEngine, invoiceId, updated, 'education_invoices');
 
     this.recordAuditLog({
       action: 'APPLY_SCHOLARSHIP',
@@ -969,7 +985,7 @@ export class EducationRepository {
       auditHash
     };
 
-    this.auditEngine.set(id, entry);
+    this.persistRecord(this.auditEngine, id, entry, 'education_audit_logs');
     return entry;
   }
 
