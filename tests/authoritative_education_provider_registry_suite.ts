@@ -12,10 +12,11 @@ const ok = (value: boolean, name: string) => {
 };
 
 const providers = listAuthoritativeEducationProviders();
-ok(providers.length >= 15, 'Registry includes Nigeria and multiple international jurisdictions');
+ok(providers.length >= 16, 'Registry includes Nigeria and multiple international jurisdictions');
 ok(providers.some((p) => p.id === 'NUC' && p.countryCode === 'NG'), 'NUC remains registered in Nigeria');
 ok(providers.some((p) => p.id === 'NBTE' && p.countryCode === 'NG'), 'NBTE remains registered in Nigeria');
 ok(providers.some((p) => p.id === 'JAMB_CAPS' && p.countryCode === 'NG'), 'JAMB CAPS remains registered in Nigeria');
+ok(providers.some((p) => p.id === 'TRCN_NG' && p.countryCode === 'NG'), 'TRCN teacher-registration authority is separately registered in Nigeria');
 ok(providers.every((p) => p.integrationStatus === 'UNCONFIGURED'), 'No unverified provider credentials are treated as configured');
 ok(providers.every((p) => p.officialBaseUrl.startsWith('https://')), 'Every provider points to an HTTPS official source');
 
@@ -32,10 +33,14 @@ const eu = getAuthoritativeEducationProvider('EQAR_DEQAR');
 ok(eu.accessStatus === 'REGISTRATION_REQUIRED' && eu.accessMethod === 'PUBLIC_API', 'DEQAR API is distinguished as documented but registration-gated');
 
 const nigeria = getAuthoritativeEducationProvidersForCountry('ng');
-ok(nigeria.length === 3, 'Country lookup is case-insensitive and returns Nigeria authorities');
+ok(nigeria.length === 4, 'Country lookup is case-insensitive and returns Nigeria authorities');
 const admissionProviders = getNigeriaAuthoritativeProviderForCapability('ADMISSION_PROCESSING');
 ok(admissionProviders.length === 1 && admissionProviders[0].id === 'JAMB_CAPS', 'Nigeria admission processing is not ambiguously assigned');
 const awardProviders = getAuthoritativeEducationProvidersForCapability('AWARD_VERIFICATION');
 ok(awardProviders.some((p) => p.id === 'NAD_DIGILOCKER_IN'), 'Global award-verification providers can be discovered by capability');
+
+const teacherProviders = getAuthoritativeEducationProvidersForCapability('TEACHER_REGISTRATION_VERIFICATION');
+ok(teacherProviders.length === 1 && teacherProviders[0].id === 'TRCN_NG', 'Teacher registration verification is distinct from higher-education accreditation');
+ok(teacherProviders[0].accessStatus === 'PARTNER_ACCESS_PENDING', 'TRCN is not treated as live without partner credentials');
 
 console.log('Global authoritative education provider registry safety gate: GREEN');
