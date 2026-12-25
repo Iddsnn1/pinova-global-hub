@@ -1,5 +1,5 @@
 export type AuthoritativeEducationProviderId =
-  | 'NUC' | 'NBTE' | 'JAMB_CAPS'
+  | 'NUC' | 'NBTE' | 'JAMB_CAPS' | 'TRCN_NG'
   | 'GTEC_GH' | 'CUE_KE' | 'KNQA_KE' | 'NCHE_UG' | 'TCU_TZ' | 'HEC_RW'
   | 'CHE_ZA' | 'SAQA_ZA' | 'UGC_IN' | 'NAD_DIGILOCKER_IN'
   | 'US_ED_DAPIP' | 'OFS_UK' | 'EQAR_DEQAR';
@@ -10,7 +10,8 @@ export type AuthoritativeProviderCapability =
   | 'ADMISSION_PROCESSING'
   | 'ADMISSION_STATUS'
   | 'QUALIFICATION_RECOGNITION'
-  | 'AWARD_VERIFICATION';
+  | 'AWARD_VERIFICATION'
+  | 'TEACHER_REGISTRATION_VERIFICATION';
 
 export type AuthoritativeProviderAccessStatus =
   | 'PUBLIC_REGISTER'
@@ -52,6 +53,13 @@ const PROVIDERS: Record<AuthoritativeEducationProviderId, AuthoritativeEducation
     officialBaseUrl: 'https://caps.jamb.gov.ng/', capabilities: ['ADMISSION_PROCESSING', 'ADMISSION_STATUS', 'INSTITUTION_REGISTRY', 'APPROVED_PROGRAMMES'],
     integrationStatus: 'UNCONFIGURED', accessStatus: 'PARTNER_ACCESS_PENDING', accessMethod: 'PARTNER_API',
     notes: 'Candidate/admission operations are restricted. Request official institutional/partner onboarding, consent rules, sandbox credentials and API specification; do not automate private portal logins.'
+  },
+  TRCN_NG: {
+    id: 'TRCN_NG', countryCode: 'NG', authorityName: 'Teachers Registration Council of Nigeria',
+    officialBaseUrl: 'https://www.trcn.gov.ng/developers/partner-api',
+    capabilities: ['TEACHER_REGISTRATION_VERIFICATION'],
+    integrationStatus: 'UNCONFIGURED', accessStatus: 'PARTNER_ACCESS_PENDING', accessMethod: 'PARTNER_API',
+    notes: 'Official partner API documentation describes authenticated inter-agency verification. Requires approved partner onboarding, scoped credentials and lawful purpose; not a higher-education institution accreditation source.'
   },
   GTEC_GH: {
     id: 'GTEC_GH', countryCode: 'GH', authorityName: 'Ghana Tertiary Education Commission',
