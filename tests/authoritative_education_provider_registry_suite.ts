@@ -43,6 +43,14 @@ ok(admissionProviders.length === 1 && admissionProviders[0].id === 'JAMB_CAPS', 
 const awardProviders = getAuthoritativeEducationProvidersForCapability('AWARD_VERIFICATION');
 ok(awardProviders.some((p) => p.id === 'NAD_DIGILOCKER_IN'), 'Global award-verification providers can be discovered by capability');
 
+const tvetProviders = getAuthoritativeEducationProvidersForCapability('TVET_INSTITUTION_REGISTRY');
+ok(tvetProviders.some((p) => p.id === 'NBTE'), 'NBTE is included in the TVET institution registry capability');
+for (const id of ['CTVET_GH', 'TVETA_KE', 'TVET_COUNCIL_UG', 'NACTVET_TZ', 'QCTO_ZA']) {
+  ok(tvetProviders.some((p) => p.id === id), id + ' is discoverable as an official TVET register');
+}
+const tvetTrainerProviders = getAuthoritativeEducationProvidersForCapability('TVET_TRAINER_REGISTRY');
+ok(tvetTrainerProviders.length === 1 && tvetTrainerProviders[0].id === 'TVETA_KE', 'TVET trainer register is kept distinct from national teacher registration');
+
 const teacherProviders = getAuthoritativeEducationProvidersForCapability('TEACHER_REGISTRATION_VERIFICATION');
 ok(teacherProviders.length === 1 && teacherProviders[0].id === 'TRCN_NG', 'Teacher registration verification is distinct from higher-education accreditation');
 ok(teacherProviders[0].accessStatus === 'PARTNER_ACCESS_PENDING', 'TRCN is not treated as live without partner credentials');
