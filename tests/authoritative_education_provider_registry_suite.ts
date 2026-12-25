@@ -29,7 +29,7 @@ const jamb = getAuthoritativeEducationProvider('JAMB_CAPS');
 ok(jamb.accessStatus === 'PARTNER_ACCESS_PENDING', 'JAMB restricted admission integration is explicitly pending authorisation');
 
 const eu = getAuthoritativeEducationProvider('EQAR_DEQAR');
-ok(eu.accessStatus === 'PUBLIC_API' && eu.accessMethod === 'PUBLIC_API', 'DEQAR documented public API is represented distinctly');
+ok(eu.accessStatus === 'REGISTRATION_REQUIRED' && eu.accessMethod === 'PUBLIC_API', 'DEQAR API is distinguished as documented but registration-gated');
 
 const nigeria = getAuthoritativeEducationProvidersForCountry('ng');
 ok(nigeria.length === 3, 'Country lookup is case-insensitive and returns Nigeria authorities');
