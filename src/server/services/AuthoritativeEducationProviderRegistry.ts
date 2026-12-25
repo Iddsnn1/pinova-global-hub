@@ -1,48 +1,135 @@
-export type AuthoritativeEducationProviderId = 'NUC' | 'NBTE' | 'JAMB_CAPS';
+export type AuthoritativeEducationProviderId =
+  | 'NUC' | 'NBTE' | 'JAMB_CAPS'
+  | 'GTEC_GH' | 'CUE_KE' | 'KNQA_KE' | 'NCHE_UG' | 'TCU_TZ' | 'HEC_RW'
+  | 'CHE_ZA' | 'SAQA_ZA' | 'UGC_IN' | 'NAD_DIGILOCKER_IN'
+  | 'US_ED_DAPIP' | 'OFS_UK' | 'EQAR_DEQAR';
 
 export type AuthoritativeProviderCapability =
   | 'INSTITUTION_REGISTRY'
   | 'APPROVED_PROGRAMMES'
   | 'ADMISSION_PROCESSING'
-  | 'ADMISSION_STATUS';
+  | 'ADMISSION_STATUS'
+  | 'QUALIFICATION_RECOGNITION'
+  | 'AWARD_VERIFICATION';
+
+export type AuthoritativeProviderAccessStatus =
+  | 'PUBLIC_REGISTER'
+  | 'PUBLIC_DATASET'
+  | 'PUBLIC_API'
+  | 'REGISTRATION_REQUIRED'
+  | 'PARTNER_ACCESS_PENDING'
+  | 'PARTNER_API_CONFIGURED'
+  | 'UNCONFIGURED';
 
 export interface AuthoritativeEducationProviderDescriptor {
   id: AuthoritativeEducationProviderId;
-  countryCode: 'NG';
+  countryCode: string;
   authorityName: string;
   officialBaseUrl: string;
   capabilities: AuthoritativeProviderCapability[];
+  /** Backwards-compatible credential state; never means that an adapter is live. */
   integrationStatus: 'UNCONFIGURED' | 'CONFIGURED';
+  accessStatus: AuthoritativeProviderAccessStatus;
+  accessMethod: 'PUBLIC_REGISTER' | 'DOWNLOADABLE_DATASET' | 'PUBLIC_API' | 'PARTNER_API' | 'PORTAL_WORKFLOW';
   notes: string;
 }
 
 const PROVIDERS: Record<AuthoritativeEducationProviderId, AuthoritativeEducationProviderDescriptor> = {
   NUC: {
-    id: 'NUC',
-    countryCode: 'NG',
-    authorityName: 'National Universities Commission',
-    officialBaseUrl: 'https://enuc.nuc.edu.ng/nus',
-    capabilities: ['INSTITUTION_REGISTRY', 'APPROVED_PROGRAMMES'],
-    integrationStatus: 'UNCONFIGURED',
-    notes: 'Official Nigerian University System registry. No public developer API credential is configured in PiNova.'
+    id: 'NUC', countryCode: 'NG', authorityName: 'National Universities Commission',
+    officialBaseUrl: 'https://www.nuc.edu.ng/', capabilities: ['INSTITUTION_REGISTRY', 'APPROVED_PROGRAMMES'],
+    integrationStatus: 'UNCONFIGURED', accessStatus: 'PUBLIC_REGISTER', accessMethod: 'PUBLIC_REGISTER',
+    notes: 'Official university system and accreditation reports are public. No public developer API contract or PiNova credentials verified; seek a formal data-sharing agreement.'
   },
   NBTE: {
-    id: 'NBTE',
-    countryCode: 'NG',
-    authorityName: 'National Board for Technical Education',
-    officialBaseUrl: 'https://dms.nbte.gov.ng/',
-    capabilities: ['INSTITUTION_REGISTRY', 'APPROVED_PROGRAMMES'],
-    integrationStatus: 'UNCONFIGURED',
-    notes: 'Official NBTE TVID/DMS source. Partner/API access must be authorized before synchronization.'
+    id: 'NBTE', countryCode: 'NG', authorityName: 'National Board for Technical Education',
+    officialBaseUrl: 'https://www.digitalnbte.nbte.gov.ng/Public', capabilities: ['INSTITUTION_REGISTRY', 'APPROVED_PROGRAMMES'],
+    integrationStatus: 'UNCONFIGURED', accessStatus: 'PUBLIC_REGISTER', accessMethod: 'PUBLIC_REGISTER',
+    notes: 'Public TVET institution/programme and document verification routes exist. Automated access must use an approved feed/API, not unapproved scraping.'
   },
   JAMB_CAPS: {
-    id: 'JAMB_CAPS',
-    countryCode: 'NG',
-    authorityName: 'Joint Admissions and Matriculation Board — CAPS',
-    officialBaseUrl: 'https://caps.jamb.gov.ng/',
-    capabilities: ['ADMISSION_PROCESSING', 'ADMISSION_STATUS', 'INSTITUTION_REGISTRY', 'APPROVED_PROGRAMMES'],
-    integrationStatus: 'UNCONFIGURED',
-    notes: 'Official CAPS admission system. PiNova must use authorized credentials/access for candidate or institution admission operations.'
+    id: 'JAMB_CAPS', countryCode: 'NG', authorityName: 'Joint Admissions and Matriculation Board — CAPS',
+    officialBaseUrl: 'https://caps.jamb.gov.ng/', capabilities: ['ADMISSION_PROCESSING', 'ADMISSION_STATUS', 'INSTITUTION_REGISTRY', 'APPROVED_PROGRAMMES'],
+    integrationStatus: 'UNCONFIGURED', accessStatus: 'PARTNER_ACCESS_PENDING', accessMethod: 'PARTNER_API',
+    notes: 'Candidate/admission operations are restricted. Request official institutional/partner onboarding, consent rules, sandbox credentials and API specification; do not automate private portal logins.'
+  },
+  GTEC_GH: {
+    id: 'GTEC_GH', countryCode: 'GH', authorityName: 'Ghana Tertiary Education Commission',
+    officialBaseUrl: 'https://gtec.edu.gh/', capabilities: ['INSTITUTION_REGISTRY', 'APPROVED_PROGRAMMES', 'QUALIFICATION_RECOGNITION'],
+    integrationStatus: 'UNCONFIGURED', accessStatus: 'PUBLIC_REGISTER', accessMethod: 'PUBLIC_REGISTER',
+    notes: 'Official institution and programme verification guidance is public. No third-party API contract verified; request an authorised data feed.'
+  },
+  CUE_KE: {
+    id: 'CUE_KE', countryCode: 'KE', authorityName: 'Commission for University Education (Kenya)',
+    officialBaseUrl: 'https://www.cue.or.ke/', capabilities: ['INSTITUTION_REGISTRY', 'APPROVED_PROGRAMMES'],
+    integrationStatus: 'UNCONFIGURED', accessStatus: 'PUBLIC_REGISTER', accessMethod: 'PUBLIC_REGISTER',
+    notes: 'Official university register and UEMIS workflows identified. UEMIS institutional access is not a public API; request regulator-approved integration.'
+  },
+  KNQA_KE: {
+    id: 'KNQA_KE', countryCode: 'KE', authorityName: 'Kenya National Qualifications Authority',
+    officialBaseUrl: 'https://knqa.go.ke/', capabilities: ['QUALIFICATION_RECOGNITION', 'AWARD_VERIFICATION'],
+    integrationStatus: 'UNCONFIGURED', accessStatus: 'PARTNER_ACCESS_PENDING', accessMethod: 'PARTNER_API',
+    notes: 'National Qualifications Database includes qualifications and learner achievements; access is subject to subscription, standards and data-protection requirements.'
+  },
+  NCHE_UG: {
+    id: 'NCHE_UG', countryCode: 'UG', authorityName: 'National Council for Higher Education (Uganda)',
+    officialBaseUrl: 'https://unche.or.ug/', capabilities: ['INSTITUTION_REGISTRY', 'APPROVED_PROGRAMMES', 'QUALIFICATION_RECOGNITION'],
+    integrationStatus: 'UNCONFIGURED', accessStatus: 'PUBLIC_REGISTER', accessMethod: 'PUBLIC_REGISTER',
+    notes: 'Official licensed-institution register and IMIS portal identified. Public can view information; institutional document workflows require registered institution officers.'
+  },
+  TCU_TZ: {
+    id: 'TCU_TZ', countryCode: 'TZ', authorityName: 'Tanzania Commission for Universities',
+    officialBaseUrl: 'https://www.tcu.go.tz/', capabilities: ['INSTITUTION_REGISTRY', 'APPROVED_PROGRAMMES', 'QUALIFICATION_RECOGNITION'],
+    integrationStatus: 'UNCONFIGURED', accessStatus: 'PUBLIC_REGISTER', accessMethod: 'PUBLIC_REGISTER',
+    notes: 'Official registered-universities and programme information identified. No public developer API contract verified; request authorised machine-readable data.'
+  },
+  HEC_RW: {
+    id: 'HEC_RW', countryCode: 'RW', authorityName: 'Higher Education Council (Rwanda)',
+    officialBaseUrl: 'https://www.hec.gov.rw/', capabilities: ['INSTITUTION_REGISTRY', 'APPROVED_PROGRAMMES', 'QUALIFICATION_RECOGNITION'],
+    integrationStatus: 'UNCONFIGURED', accessStatus: 'PUBLIC_REGISTER', accessMethod: 'PUBLIC_REGISTER',
+    notes: 'Official accredited-institution and programme information identified. No public API contract verified.'
+  },
+  CHE_ZA: {
+    id: 'CHE_ZA', countryCode: 'ZA', authorityName: 'Council on Higher Education (South Africa)',
+    officialBaseUrl: 'https://www.che.ac.za/', capabilities: ['INSTITUTION_REGISTRY', 'APPROVED_PROGRAMMES'],
+    integrationStatus: 'UNCONFIGURED', accessStatus: 'PARTNER_ACCESS_PENDING', accessMethod: 'PARTNER_API',
+    notes: 'CHE quality-assurance and HEQCIS information is controlled; data access and any integration require approved institutional/regulator arrangements.'
+  },
+  SAQA_ZA: {
+    id: 'SAQA_ZA', countryCode: 'ZA', authorityName: 'South African Qualifications Authority',
+    officialBaseUrl: 'https://www.saqa.org.za/', capabilities: ['QUALIFICATION_RECOGNITION', 'AWARD_VERIFICATION'],
+    integrationStatus: 'UNCONFIGURED', accessStatus: 'PARTNER_ACCESS_PENDING', accessMethod: 'PARTNER_API',
+    notes: 'NLRD contains qualification and learner achievement records. Individual verification/data access requires authorised channels and a lawful basis; no general public API assumed.'
+  },
+  UGC_IN: {
+    id: 'UGC_IN', countryCode: 'IN', authorityName: 'University Grants Commission (India)',
+    officialBaseUrl: 'https://www.ugc.gov.in/', capabilities: ['INSTITUTION_REGISTRY', 'APPROVED_PROGRAMMES'],
+    integrationStatus: 'UNCONFIGURED', accessStatus: 'PUBLIC_REGISTER', accessMethod: 'PUBLIC_REGISTER',
+    notes: 'Official recognition and regulatory information is published by UGC. Treat recognition as separate from verification of an individual award.'
+  },
+  NAD_DIGILOCKER_IN: {
+    id: 'NAD_DIGILOCKER_IN', countryCode: 'IN', authorityName: 'National Academic Depository / DigiLocker',
+    officialBaseUrl: 'https://nad.digilocker.gov.in/', capabilities: ['AWARD_VERIFICATION'],
+    integrationStatus: 'UNCONFIGURED', accessStatus: 'PARTNER_ACCESS_PENDING', accessMethod: 'PARTNER_API',
+    notes: 'Academic award repository and verifier workflows are available subject to onboarding and learner consent. Partner credentials are not configured.'
+  },
+  US_ED_DAPIP: {
+    id: 'US_ED_DAPIP', countryCode: 'US', authorityName: 'U.S. Department of Education — DAPIP',
+    officialBaseUrl: 'https://ope.ed.gov/dapip/', capabilities: ['INSTITUTION_REGISTRY'],
+    integrationStatus: 'UNCONFIGURED', accessStatus: 'PUBLIC_DATASET', accessMethod: 'DOWNLOADABLE_DATASET',
+    notes: 'Official accreditation database offers downloadable data. Preserve accrediting agency, source timestamp and limitations; the Department itself does not accredit institutions.'
+  },
+  OFS_UK: {
+    id: 'OFS_UK', countryCode: 'GB', authorityName: 'Office for Students (England)',
+    officialBaseUrl: 'https://www.officeforstudents.org.uk/', capabilities: ['INSTITUTION_REGISTRY'],
+    integrationStatus: 'UNCONFIGURED', accessStatus: 'PUBLIC_DATASET', accessMethod: 'DOWNLOADABLE_DATASET',
+    notes: 'Official provider register and published provider datasets identified. Scope is England, not all UK nations; individual award checks require the awarding body.'
+  },
+  EQAR_DEQAR: {
+    id: 'EQAR_DEQAR', countryCode: 'EU', authorityName: 'European Quality Assurance Register — DEQAR',
+    officialBaseUrl: 'https://www.eqar.eu/qa-results/connect-to-api/', capabilities: ['INSTITUTION_REGISTRY', 'APPROVED_PROGRAMMES'],
+     integrationStatus: 'UNCONFIGURED', accessStatus: 'REGISTRATION_REQUIRED', accessMethod: 'PUBLIC_API',
+    notes: 'DEQAR documents a REST Web API for institutions, quality-assurance reports, countries and registered QA agencies. Access requires prior registration with EQAR and issued credentials; free access is not anonymous. This is a regional QA source, not a replacement for national legal recognition or learner award verification.'
   }
 };
 
@@ -56,10 +143,22 @@ export function listAuthoritativeEducationProviders(): AuthoritativeEducationPro
   return Object.values(PROVIDERS);
 }
 
+export function getAuthoritativeEducationProvidersForCountry(
+  countryCode: string
+): AuthoritativeEducationProviderDescriptor[] {
+  const normalized = countryCode.trim().toUpperCase();
+  return listAuthoritativeEducationProviders().filter((provider) => provider.countryCode === normalized);
+}
+
+export function getAuthoritativeEducationProvidersForCapability(
+  capability: AuthoritativeProviderCapability
+): AuthoritativeEducationProviderDescriptor[] {
+  return listAuthoritativeEducationProviders().filter((provider) => provider.capabilities.includes(capability));
+}
+
+/** Backwards-compatible Nigeria-only lookup used by existing verification flows. */
 export function getNigeriaAuthoritativeProviderForCapability(
   capability: AuthoritativeProviderCapability
 ): AuthoritativeEducationProviderDescriptor[] {
-  return listAuthoritativeEducationProviders().filter((provider) =>
-    provider.capabilities.includes(capability)
-  );
+  return getAuthoritativeEducationProvidersForCountry('NG').filter((provider) => provider.capabilities.includes(capability));
 }
