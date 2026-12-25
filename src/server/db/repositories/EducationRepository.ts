@@ -434,9 +434,13 @@ export class EducationRepository {
       const sameAmount = Math.abs(existingPayment.amountPaid - params.amountPaid) <= 0.000000000001;
       const samePiAmount = Math.abs(existingPayment.piAmount - Number(params.piAmount ?? 0)) <= 0.000000000001;
       const samePiPayment = (existingPayment.piPaymentId || '') === (params.piPaymentId || '');
+      const samePiTxid = (existingPayment.piTxid || '') === (params.piTxid || '');
+      const samePaymentMethod = existingPayment.paymentMethod === params.paymentMethod;
       const samePayer = existingPayment.payerUsername.trim().toLowerCase() === params.payerUsername.trim().toLowerCase();
 
-      if (!(sameInvoice && sameCurrency && sameAmount && samePiAmount && samePiPayment && samePayer)) {
+      // Bind retries to the complete settlement identity. A reused key must not
+      // replay a receipt if the caller changes the payment rail or chain txid.
+      if (!(sameInvoice && sameCurrency && sameAmount && samePiAmount && samePiPayment && samePiTxid && samePaymentMethod && samePayer)) {
         throw new Error('PAYMENT_REPLAY_BINDING_MISMATCH');
       }
 
