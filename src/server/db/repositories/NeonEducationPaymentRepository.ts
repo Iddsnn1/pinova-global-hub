@@ -192,7 +192,7 @@ export class NeonEducationPaymentRepository {
         educationLevel: invoice.programmeOrClass || invoice.educationLevel || 'Unspecified',
         academicSession: invoice.academicSession,
         termOrSemester: invoice.termOrSemester,
-        chargeDescription: (invoice.items || invoice.lineItems || []).map((item) => item.description || item.title || 'Fee item').join(', ') || 'School Fee Payment',
+        chargeDescription: (invoice.items || invoice.lineItems || []).map((item) => item.description || 'Fee item').join(', ') || 'School Fee Payment',
         amountPaid: params.amountPaid,
         currency,
         piAmount: Number(params.piAmount),
