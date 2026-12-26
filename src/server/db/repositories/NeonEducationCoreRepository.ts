@@ -211,7 +211,7 @@ export class NeonEducationCoreRepository {
     requiredText(record.programmeId, 'EDUCATION_PROGRAMME_REQUIRED');
     const dateOfBirth = requiredText(record.dateOfBirth, 'EDUCATION_APPLICANT_DOB_REQUIRED');
     const parsedDateOfBirth = new Date(dateOfBirth + 'T00:00:00.000Z');
-    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(dateOfBirth) ||
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth) ||
         Number.isNaN(parsedDateOfBirth.getTime()) ||
         parsedDateOfBirth.toISOString().slice(0, 10) !== dateOfBirth ||
         parsedDateOfBirth.getTime() > Date.now()) {
