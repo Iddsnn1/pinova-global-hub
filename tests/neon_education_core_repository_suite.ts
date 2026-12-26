@@ -28,7 +28,16 @@ function harness(options: { verified?: boolean; studentExists?: boolean; admissi
       if (sql.startsWith('SELECT data FROM education_institutions') && sql.includes('ORDER BY created_at ASC, id ASC')) {
         return { rows: options.institutionRows || [] };
       }
-      if (sql.includes('SELECT id FROM education_scholarship_grants WHERE scholarship_id = $1 AND invoice_id = $2')) {\n        return { rows: options.grantExists ? [{ id: 'existing-grant' }] : [] };\n      }\n      if (sql.includes('SELECT COUNT(*)::int AS count FROM education_scholarship_grants')) {\n        return { rows: [{ count: options.grantCount || 0 }] };\n      }\n      if (sql.includes('SELECT institution_id, student_id, outstanding_balance, data FROM education_invoices')) {\n        return { rows: options.invoiceRows || [] };\n      }\n      if (sql.includes('SELECT data FROM education_scholarships WHERE id = $1 FOR UPDATE')) {
+      if (sql.includes('SELECT id FROM education_scholarship_grants WHERE scholarship_id = $1 AND invoice_id = $2')) {
+        return { rows: options.grantExists ? [{ id: 'existing-grant' }] : [] };
+      }
+      if (sql.includes('SELECT COUNT(*)::int AS count FROM education_scholarship_grants')) {
+        return { rows: [{ count: options.grantCount || 0 }] };
+      }
+      if (sql.includes('SELECT institution_id, student_id, outstanding_balance, data FROM education_invoices')) {
+        return { rows: options.invoiceRows || [] };
+      }
+      if (sql.includes('SELECT data FROM education_scholarships WHERE id = $1 FOR UPDATE')) {
         return options.scholarshipRecord ? { rows: [{ data: options.scholarshipRecord }] } : { rows: [] };
       }
       if (sql.startsWith('SELECT data FROM education_scholarships ORDER BY deadline ASC NULLS LAST')) {
