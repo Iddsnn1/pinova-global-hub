@@ -25,7 +25,7 @@ function harness(options: { verified?: boolean; studentExists?: boolean; admissi
       if (sql.includes('FROM education_guardian_children gc')) {
         return { rows: options.guardianSummaryRows || [] };
       }
-      if (sql.startsWith('SELECT data FROM education_institutions')) {
+      if (sql.startsWith('SELECT data FROM education_institutions') && sql.includes('ORDER BY created_at ASC, id ASC')) {
         return { rows: options.institutionRows || [] };
       }
       if (sql.includes('FROM education_audit_logs')) {
