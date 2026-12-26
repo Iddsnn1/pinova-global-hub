@@ -28,6 +28,9 @@ function harness(options: { verified?: boolean; studentExists?: boolean; admissi
       if (sql.includes('SELECT id, verification_status FROM education_institutions')) {
         return { rows: options.verified === false ? [{ id: 'inst-1', verification_status: 'PENDING' }] : [{ id: 'inst-1', verification_status: 'VERIFIED' }] };
       }
+      if (sql.includes('SELECT data FROM education_institutions WHERE id = $1 FOR UPDATE')) {
+        return { rows: [{ data: { id: 'inst-1', name: 'Verified College', verificationStatus: 'PENDING', accreditation: {} } }] };
+      }
       if (sql.includes('SELECT data FROM education_students')) {
         return { rows: options.studentExists === false ? [] : [{ data: student }] };
       }
@@ -83,6 +86,33 @@ async function run() {
     allowedInstallments: 1, installmentsPaidCount: 0,
     createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
   } as any;
+
+  const deniedVerification = harness();
+  await assert.rejects(
+    () => deniedVerification.repository.updateInstitutionVerification('inst-1', 'VERIFIED', 'operator', 'INSTITUTION_ADMIN', {
+      provider: 'NBTE', registryNumber: 'NBTE-001', verifiedAt: new Date().toISOString()
+    }),
+    /EDUCATION_COMPLIANCE_ROLE_REQUIRED/
+  );
+  assert.equal(deniedVerification.committed(), false);
+  const missingEvidence = harness();
+  await assert.rejects(
+    () => missingEvidence.repository.updateInstitutionVerification('inst-1', 'VERIFIED', 'compliance', 'COMPLIANCE_ADMIN'),
+    /EDUCATION_AUTHORITATIVE_VERIFICATION_EVIDENCE_REQUIRED/
+  );
+  assert.equal(missingEvidence.committed(), false);
+  const verifiedInstitutionHarness = harness();
+  const verificationEvidence = {
+    provider: 'NBTE_PUBLIC_REGISTER', registryNumber: 'NBTE-001', verifiedAt: '2026-12-26T12:00:00.000Z'
+  };
+  const verifiedInstitution = await verifiedInstitutionHarness.repository.updateInstitutionVerification(
+    'inst-1', 'VERIFIED', 'compliance', 'COMPLIANCE_ADMIN', verificationEvidence, 'Registry matched'
+  );
+  assert.equal(verifiedInstitution.verificationStatus, 'VERIFIED');
+  assert.equal(verifiedInstitution.accreditation.registrationNumber, 'NBTE-001');
+  assert.ok(verifiedInstitutionHarness.statements.some((sql) => sql.startsWith('UPDATE education_institutions')));
+  assert.equal(verifiedInstitutionHarness.auditRows.length, 1);
+  assert.equal(verifiedInstitutionHarness.committed(), true);
 
   const good = harness();
   const createdInstitution = await good.repository.createInstitution(institution, 'operator');
