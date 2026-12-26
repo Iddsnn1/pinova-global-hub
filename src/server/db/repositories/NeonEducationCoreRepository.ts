@@ -904,6 +904,15 @@ export class NeonEducationCoreRepository {
     });
   }
 
+  // Preserve the legacy repository method name for callers during the adapter transition.
+  async getAdmissions(filter: {
+    institutionId?: string;
+    applicantEmail?: string;
+    status?: AdmissionApplicationStatus | 'ALL';
+  } = {}): Promise<AdmissionApplication[]> {
+    return this.listAdmissions(filter);
+  }
+
   async listScholarships(filter: { sponsorType?: ScholarshipOpportunity['sponsorType'] } = {}): Promise<ScholarshipOpportunity[]> {
     return this.transaction(async (client) => {
       const values: unknown[] = [];
