@@ -306,6 +306,17 @@ async function run() {
   assert.equal(partialGrant.invoice.outstandingBalance, 6, 'partial scholarship must subtract from the persisted balance');
   assert.equal(partialGrant.invoice.status, 'PARTIALLY_PAID');
 
+  const missingCountryHarness = harness({
+    scholarshipRecord: scholarship,
+    invoiceRows: [{ institution_id: 'inst-1', student_id: 'stu-1', total_amount: '10', amount_paid: '0', outstanding_balance: '10', data: { ...scholarshipInvoice, countryCode: undefined } }]
+  });
+  await assert.rejects(
+    () => missingCountryHarness.repository.applyScholarshipToInvoice('inv-1', 'sch-1', 'bursar'),
+    /SCHOLARSHIP_INVOICE_COUNTRY_REQUIRED/
+  );
+  assert.equal(missingCountryHarness.committed(), false);
+  assert.equal(missingCountryHarness.auditRows.length, 0);
+
   const mismatchedScopeHarness = harness({
     scholarshipRecord: scholarship,
     invoiceRows: [{ institution_id: 'inst-other', student_id: 'stu-1', total_amount: '10', amount_paid: '0', outstanding_balance: '10', data: scholarshipInvoice }]
