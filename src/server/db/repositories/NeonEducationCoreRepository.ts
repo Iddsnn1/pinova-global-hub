@@ -655,6 +655,58 @@ export class NeonEducationCoreRepository {
     });
   }
 
+  async getInstitutionAnalytics(institutionId: string): Promise<{
+    institution: InstitutionProfile | null;
+    totalStudentsEnrolled: number;
+    totalAdmissionsApplications: number;
+    financials: {
+      totalBilledUsd: number;
+      totalCollectedUsd: number;
+      outstandingBalanceUsd: number;
+      collectionRatePercent: number;
+      paidInvoicesCount: number;
+      pendingInvoicesCount: number;
+    };
+  }> {
+    const id = String(institutionId || '').trim();
+    if (!id) throw new Error('EDUCATION_INSTITUTION_ID_REQUIRED');
+    return this.transaction(async (client) => {
+      const [institutionResult, analyticsResult] = await Promise.all([
+        client.query('SELECT data FROM education_institutions WHERE id = $1', [id]),
+        client.query(
+          `SELECT
+             (SELECT COUNT(*)::int FROM education_students WHERE institution_id = $1) AS total_students,
+             (SELECT COUNT(*)::int FROM education_admissions WHERE institution_id = $1) AS total_admissions,
+             COALESCE((SELECT SUM(total_amount) FROM education_invoices WHERE institution_id = $1), 0)::text AS total_billed,
+             COALESCE((SELECT SUM(amount_paid) FROM education_invoices WHERE institution_id = $1), 0)::text AS total_collected,
+             (SELECT COUNT(*)::int FROM education_invoices WHERE institution_id = $1 AND status = 'PAID') AS paid_invoices,
+             (SELECT COUNT(*)::int FROM education_invoices WHERE institution_id = $1 AND status <> 'PAID') AS pending_invoices`,
+          [id]
+        )
+      ]);
+      const institution = institutionResult.rows.length
+        ? parseJson<InstitutionProfile>(institutionResult.rows[0].data)
+        : null;
+      const row = analyticsResult.rows[0] || {};
+      const totalBilled = Number(row.total_billed || 0);
+      const totalCollected = Number(row.total_collected || 0);
+      const outstanding = Math.max(0, totalBilled - totalCollected);
+      return {
+        institution,
+        totalStudentsEnrolled: Number(row.total_students || 0),
+        totalAdmissionsApplications: Number(row.total_admissions || 0),
+        financials: {
+          totalBilledUsd: totalBilled,
+          totalCollectedUsd: totalCollected,
+          outstandingBalanceUsd: outstanding,
+          collectionRatePercent: totalBilled > 0 ? Math.round((totalCollected / totalBilled) * 100) : 100,
+          paidInvoicesCount: Number(row.paid_invoices || 0),
+          pendingInvoicesCount: Number(row.pending_invoices || 0)
+        }
+      };
+    });
+  }
+
   async getAuditLogs(entityType?: string): Promise<EducationAuditLog[]> {
     const normalizedType = String(entityType || '').trim().toUpperCase();
     return this.transaction(async (client) => {
