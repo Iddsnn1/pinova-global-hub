@@ -121,6 +121,21 @@ async function run() {
   assert.ok(admissionHarness.statements.some((sql) => sql.startsWith('INSERT INTO education_admissions')));
   assert.equal(admissionHarness.auditRows.length, 1);
 
+  const invalidEmailHarness = harness();
+  await assert.rejects(
+    () => invalidEmailHarness.repository.submitAdmissionApplication({ ...application, applicantEmail: 'not-an-email' }, 'applicant'),
+    /EDUCATION_APPLICANT_EMAIL_INVALID/
+  );
+  assert.equal(invalidEmailHarness.committed(), false);
+  assert.equal(invalidEmailHarness.auditRows.length, 0);
+  const invalidDobHarness = harness();
+  await assert.rejects(
+    () => invalidDobHarness.repository.submitAdmissionApplication({ ...application, dateOfBirth: '2026-02-30' }, 'applicant'),
+    /EDUCATION_APPLICANT_DOB_INVALID/
+  );
+  assert.equal(invalidDobHarness.committed(), false);
+  assert.equal(invalidDobHarness.auditRows.length, 0);
+
   const pendingInstitution = harness({ verified: false });
   await assert.rejects(
     () => pendingInstitution.repository.submitAdmissionApplication(application, 'applicant'),
