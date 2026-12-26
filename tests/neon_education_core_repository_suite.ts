@@ -137,6 +137,16 @@ async function run() {
   assert.ok(scholarshipHarness.statements.some((sql) => sql.startsWith('INSERT INTO education_scholarships')));
   assert.equal(scholarshipHarness.auditRows.length, 1);
 
+  const admissionListHarness = harness();
+  const admissionList = await admissionListHarness.repository.listAdmissions({ institutionId: 'inst-1', applicantEmail: 'APPLICANT@EXAMPLE.TEST', status: 'SUBMITTED' });
+  assert.deepEqual(admissionList, []);
+  const admissionSelect = admissionListHarness.parameters.find((values) => values.length === 3);
+  assert.deepEqual(admissionSelect, ['inst-1', 'applicant@example.test', 'SUBMITTED']);
+  assert.ok(admissionListHarness.statements.some((sql) => sql.startsWith('SELECT data FROM education_admissions')));
+  const scholarshipListHarness = harness();
+  await scholarshipListHarness.repository.listScholarships({ sponsorType: 'ngo' });
+  assert.deepEqual(scholarshipListHarness.parameters.find((values) => values.length === 1), ['ngo']);
+  assert.ok(scholarshipListHarness.statements.some((sql) => sql.startsWith('SELECT data FROM education_scholarships')));
   const unverified = harness({ verified: false });
   await assert.rejects(() => unverified.repository.createStudent(student, 'operator'), /EDUCATION_INSTITUTION_NOT_VERIFIED/);
   assert.equal(unverified.committed(), false);
