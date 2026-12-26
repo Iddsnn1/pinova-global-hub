@@ -506,7 +506,26 @@ export class NeonEducationCoreRepository {
       const values: unknown[] = [];
       const addCondition = (column: string, value: string) => {
         values.push(value);
-        conditions.push(column + ' = 
+        conditions.push(`${column} = $${values.length}`);
+      };
+      if (normalizedCountry && normalizedCountry !== 'ALL') addCondition('country_code', normalizedCountry);
+      if (filter?.institutionType && filter.institutionType !== 'all') addCondition('institution_type', filter.institutionType);
+      if (filter?.verificationStatus && filter.verificationStatus !== 'ALL') addCondition('verification_status', filter.verificationStatus);
+      const where = conditions.length ? ` WHERE ${conditions.join(' AND ')}` : '';
+      const result = await client.query(`SELECT data FROM education_institutions${where} ORDER BY created_at ASC, id ASC`, values);
+      let institutions = result.rows.map((row) => parseJson<InstitutionProfile>(row.data));
+      if (filter?.state && filter.state !== 'all') institutions = institutions.filter((item) => matchesSubdivision(item.countryCode, item.state, filter.state));
+      if (filter?.tier && filter.tier !== 'all') institutions = institutions.filter((item) => Array.isArray(item.supportedTiers) && item.supportedTiers.includes(filter.tier as any));
+      if (filter?.isPublic !== undefined) institutions = institutions.filter((item) => item.isPublic === filter.isPublic);
+      if (filter?.search?.trim()) {
+        const query = filter.search.trim().toLowerCase();
+        institutions = institutions.filter((item) => [item.name, item.institutionCode, item.city, item.state, item.legalName].some((value) => String(value || '').toLowerCase().includes(query)));
+      }
+      return institutions;
+    });
+  }
+
+  async getInstitutionById(id: string): Promise<InstitutionProfile | null> {
     return this.transaction(async (client) => {
       const result = await client.query('SELECT data FROM education_institutions WHERE id = $1', [id]);
       return result.rows.length ? parseJson<InstitutionProfile>(result.rows[0].data) : null;
