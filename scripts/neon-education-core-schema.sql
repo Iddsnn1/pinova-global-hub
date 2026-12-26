@@ -138,6 +138,28 @@ CREATE TABLE IF NOT EXISTS education_scholarships (
 );
 CREATE INDEX IF NOT EXISTS education_scholarships_deadline_idx ON education_scholarships (deadline);
 
+-- A grant is the durable idempotency record for applying a scholarship to an invoice.
+-- One scholarship may be applied at most once to a given invoice.
+CREATE TABLE IF NOT EXISTS education_scholarship_grants (
+  id text PRIMARY KEY,
+  scholarship_id text NOT NULL REFERENCES education_scholarships(id) ON UPDATE CASCADE ON DELETE RESTRICT,
+  invoice_id text NOT NULL REFERENCES education_invoices(id) ON UPDATE CASCADE ON DELETE RESTRICT,
+  institution_id text NOT NULL,
+  student_id text NOT NULL,
+  amount_applied numeric(30,12) NOT NULL CHECK (amount_applied > 0),
+  actor_username text NOT NULL,
+  data jsonb NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT NOW(),
+  CONSTRAINT education_scholarship_grants_invoice_scope_fk
+    FOREIGN KEY (invoice_id, institution_id, student_id)
+    REFERENCES education_invoices(id, institution_id, student_id) ON UPDATE CASCADE ON DELETE RESTRICT,
+  CONSTRAINT education_scholarship_grants_once_per_invoice_uq UNIQUE (scholarship_id, invoice_id)
+);
+CREATE INDEX IF NOT EXISTS education_scholarship_grants_scholarship_idx
+  ON education_scholarship_grants (scholarship_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS education_scholarship_grants_invoice_idx
+  ON education_scholarship_grants (invoice_id, created_at DESC);
+
 CREATE TABLE IF NOT EXISTS education_audit_logs (
   id text PRIMARY KEY,
   entity_type text NOT NULL,
@@ -154,7 +176,7 @@ CREATE INDEX IF NOT EXISTS education_audit_logs_entity_idx
   ON education_audit_logs (entity_type, entity_id, created_at DESC);
 
 INSERT INTO pinova_schema_migrations (migration_id)
-VALUES ('20261225_education_core_records')
+VALUES ('20261225_education_core_records'), ('20261226_education_scholarship_grants')
 ON CONFLICT (migration_id) DO NOTHING;
 
 COMMIT;
