@@ -422,6 +422,54 @@ export class NeonEducationCoreRepository {
     });
   }
 
+
+  async getStudentsByGuardian(guardianId: string): Promise<StudentIdentity[]> {
+    const id = requiredText(guardianId, 'EDUCATION_GUARDIAN_ID_REQUIRED');
+    return this.transaction(async (client) => {
+      const result = await client.query(
+        'SELECT data FROM education_students WHERE guardian_id = $1 ORDER BY created_at DESC, id ASC',
+        [id]
+      );
+      return result.rows.map((row) => parseJson<StudentIdentity>(row.data));
+    });
+  }
+
+  async getGuardianChildrenSummaries(guardianId: string): Promise<GuardianChildSummary[]> {
+    const id = requiredText(guardianId, 'EDUCATION_GUARDIAN_ID_REQUIRED');
+    return this.transaction(async (client) => {
+      const result = await client.query(
+        `SELECT gc.data,
+                COALESCE(SUM(i.total_amount), 0)::text AS total_billed,
+                COALESCE(SUM(i.amount_paid), 0)::text AS total_paid,
+                COALESCE(SUM(i.outstanding_balance) FILTER (WHERE i.status NOT IN ('PAID', 'CANCELLED')), 0)::text AS outstanding_balance,
+                COUNT(i.id) FILTER (WHERE i.status NOT IN ('PAID', 'CANCELLED'))::int AS active_invoice_count,
+                MIN(i.data->>'dueDate') FILTER (WHERE i.status NOT IN ('PAID', 'CANCELLED')) AS next_due_date,
+                (SELECT r.receipt_number
+                   FROM education_receipts r
+                   JOIN education_invoices ri ON ri.id = r.invoice_id
+                  WHERE ri.student_id = gc.student_id
+                  ORDER BY r.created_at DESC
+                  LIMIT 1) AS recent_receipt_id
+           FROM education_guardian_children gc
+           LEFT JOIN education_invoices i ON i.student_id = gc.student_id
+          WHERE gc.guardian_id = $1
+          GROUP BY gc.student_id, gc.data
+          ORDER BY gc.student_id ASC`,
+        [id]
+      );
+      return result.rows.map((row) => ({
+        ...parseJson<GuardianChildSummary>(row.data),
+        totalBilledFiat: Number(row.total_billed || 0),
+        totalPaidFiat: Number(row.total_paid || 0),
+        outstandingBalanceFiat: Number(row.outstanding_balance || 0),
+        currency: 'PI',
+        activeInvoiceCount: Number(row.active_invoice_count || 0),
+        ...(row.next_due_date ? { nextDueDate: String(row.next_due_date) } : {}),
+        ...(row.recent_receipt_id ? { recentReceiptId: String(row.recent_receipt_id) } : {})
+      }));
+    });
+  }
+
   async getInstitutionById(id: string): Promise<InstitutionProfile | null> {
     return this.transaction(async (client) => {
       const result = await client.query('SELECT data FROM education_institutions WHERE id = $1', [id]);
