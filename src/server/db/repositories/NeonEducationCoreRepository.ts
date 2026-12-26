@@ -108,8 +108,11 @@ export class NeonEducationCoreRepository {
     const status = requiredText(record.status, 'EDUCATION_STUDENT_STATUS_REQUIRED');
     const now = new Date().toISOString();
     return this.transaction(async (client) => {
-      const institution = await client.query('SELECT id FROM education_institutions WHERE id = $1 FOR KEY SHARE', [institutionId]);
+      const institution = await client.query('SELECT id, verification_status FROM education_institutions WHERE id = $1 FOR KEY SHARE', [institutionId]);
       if (!institution.rows.length) throw new Error('EDUCATION_INSTITUTION_NOT_FOUND');
+      if (!['VERIFIED', 'VERIFIED_WITH_LIMITATIONS'].includes(String(institution.rows[0].verification_status).toUpperCase())) {
+        throw new Error('EDUCATION_INSTITUTION_NOT_VERIFIED');
+      }
       await client.query(
         `INSERT INTO education_students
          (id, institution_id, guardian_id, status, data, created_at, updated_at)
@@ -158,8 +161,11 @@ export class NeonEducationCoreRepository {
           record.studentMatricOrReg !== studentRecord.institutionStudentId) {
         throw new Error('EDUCATION_INVOICE_STUDENT_IDENTITY_MISMATCH');
       }
-      const institution = await client.query('SELECT data FROM education_institutions WHERE id = $1 FOR KEY SHARE', [institutionId]);
+      const institution = await client.query('SELECT verification_status, data FROM education_institutions WHERE id = $1 FOR KEY SHARE', [institutionId]);
       if (!institution.rows.length) throw new Error('EDUCATION_INSTITUTION_NOT_FOUND');
+      if (!['VERIFIED', 'VERIFIED_WITH_LIMITATIONS'].includes(String(institution.rows[0].verification_status).toUpperCase())) {
+        throw new Error('EDUCATION_INSTITUTION_NOT_VERIFIED');
+      }
       const institutionRecord = parseJson<InstitutionProfile>(institution.rows[0].data);
       if (record.institutionName !== institutionRecord.name) throw new Error('EDUCATION_INVOICE_INSTITUTION_IDENTITY_MISMATCH');
       await client.query(
