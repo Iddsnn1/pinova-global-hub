@@ -18,7 +18,7 @@ function harness(options: { verified?: boolean; studentExists?: boolean; admissi
     async query(sql: string, values: unknown[] = []) {
       parameters.push(values);
       if (sql.includes('INSERT INTO education_audit_logs')) auditRows.push(values);
-      statements.push(sql.trim().split(/\s+/).slice(0, 4).join(' '));
+      statements.push(sql.trim());
       if (sql.includes('AS total_students')) {
         return { rows: options.analyticsRows || [{ total_students: 0, total_admissions: 0, total_billed: '0', total_collected: '0', paid_invoices: 0, pending_invoices: 0 }] };
       }
@@ -424,6 +424,7 @@ async function run() {
   assert.equal(guardianSummaries[0].totalBilledFiat, 100);
   assert.equal(guardianSummaries[0].totalPaidFiat, 25);
   assert.equal(guardianSummaries[0].outstandingBalanceFiat, 75);
+  assert.ok(guardianSummaryHarness.statements.some((sql) => sql.includes('GREATEST(0, COALESCE(SUM(i.total_amount), 0) - COALESCE(SUM(i.amount_paid), 0))')), 'guardian outstanding balance must match legacy total-billed minus total-paid semantics, including cancelled invoices');
   assert.equal(guardianSummaries[0].activeInvoiceCount, 1);
   assert.equal(guardianSummaries[0].currency, 'PI');
   assert.equal(guardianSummaries[0].nextDueDate, '2027-01-01');
