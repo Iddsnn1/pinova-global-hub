@@ -105,6 +105,12 @@ export class NeonEducationPaymentRepository {
         [idempotencyKey, params.piPaymentId, params.piTxid || '']
       );
 
+      if (replay.rows.length > 1) {
+        // The idempotency key, Pi payment ID and chain txid must all resolve
+        // to the same persisted settlement. Separate matches indicate identity
+        // collision or inconsistent historical data; never guess which receipt to replay.
+        throw new Error('PAYMENT_REPLAY_IDENTITY_CONFLICT');
+      }
       if (replay.rows.length) {
         const row = replay.rows[0];
         if (!row.receipt_data || !row.invoice_data) throw new Error('PAYMENT_REPLAY_RECORD_INCOMPLETE');
