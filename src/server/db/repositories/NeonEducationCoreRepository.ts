@@ -74,7 +74,7 @@ export class NeonEducationCoreRepository {
   }
 
   private async audit(client: Client, entityType: string, entityId: string, action: string, actor: string, data: unknown): Promise<void> {
-    const id = `EDU-AUDIT-${randomUUID()}`;
+    const id = `AUD-EDU-${randomUUID()}`;
     const createdAt = new Date().toISOString();
     const payload = { actorRole: 'EDUCATION_OPERATOR', ...((data && typeof data === 'object') ? data as object : { details: data }) };
     // Keep the existing EducationAuditLog hash serialization contract so
