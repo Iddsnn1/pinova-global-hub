@@ -204,7 +204,7 @@ export class NeonEducationCoreRepository {
     const id = requiredText(record.id, 'EDUCATION_ADMISSION_ID_REQUIRED');
     const institutionId = requiredText(record.institutionId, 'EDUCATION_INSTITUTION_ID_REQUIRED');
     const applicantEmail = requiredText(record.applicantEmail, 'EDUCATION_APPLICANT_EMAIL_REQUIRED').toLowerCase();
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(applicantEmail)) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(applicantEmail)) {
       throw new Error('EDUCATION_APPLICANT_EMAIL_INVALID');
     }
     requiredText(record.applicantFullName, 'EDUCATION_APPLICANT_NAME_REQUIRED');
