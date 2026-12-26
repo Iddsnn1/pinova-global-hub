@@ -47,9 +47,12 @@ export class NeonEducationCoreRepository {
     const url = String(process.env.DATABASE_URL || '').trim();
     if (!url) throw new Error('NEON_DATABASE_URL_UNAVAILABLE_OR_INVALID');
     const pool = this.poolFactory(url);
-    const client = await pool.connect();
+    let client: Client | null = null;
     let active = false;
     try {
+      // Acquire the connection inside the guarded lifecycle so the pool is
+      // closed even when connection establishment itself fails.
+      client = await pool.connect();
       await client.query('BEGIN');
       active = true;
       const result = await work(client);
@@ -57,13 +60,16 @@ export class NeonEducationCoreRepository {
       active = false;
       return result;
     } catch (error) {
-      if (active) {
+      if (active && client) {
         try { await client.query('ROLLBACK'); } catch { /* retain original error */ }
       }
       throw error;
     } finally {
-      client.release();
-      await pool.end();
+      try {
+        client?.release();
+      } finally {
+        await pool.end();
+      }
     }
   }
 
