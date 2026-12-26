@@ -13,7 +13,7 @@ function harness(options: { verified?: boolean; studentExists?: boolean } = {}) 
   };
   const client = {
     async query(sql: string, values: unknown[] = []) {
-      statements.push(sql.trim().split(/\\s+/).slice(0, 4).join(' '));
+      statements.push(sql.trim().split(/\s+/).slice(0, 4).join(' '));
       if (sql.includes('SELECT id, verification_status FROM education_institutions')) {
         return { rows: options.verified === false ? [{ id: 'inst-1', verification_status: 'PENDING' }] : [{ id: 'inst-1', verification_status: 'VERIFIED' }] };
       }
