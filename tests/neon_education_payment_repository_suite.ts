@@ -54,7 +54,7 @@ function harness(failAt?: string, replayRows: Array<Record<string, unknown>> = [
 
 function readHarness() {
   const payment = { id: 'pay-1', invoiceId: 'inv-1', amountPaid: 4, currency: 'PI' };
-  const receipt = { receiptNumber: 'EDU-RCPT-1', paymentId: 'pay-1', invoiceId: 'inv-1', amountPaid: 4, currency: 'PI' };
+  const receipt = { receiptNumber: 'EDU-RCPT-1', paymentId: 'pay-1', invoiceId: 'inv-1', invoiceNumber: 'INV-1', studentId: 'stu-1', institutionId: 'inst-1', amountPaid: 4, currency: 'PI', paymentDate: '2026-12-26T00:00:00.000Z', settlementStatus: 'SETTLED', verificationHash: createHash('sha256').update(['EDU-RCPT-1','INV-1','pay-1','stu-1','inst-1','4.000000000000','PI','2026-12-26T00:00:00.000Z','SETTLED'].join('|')).digest('hex'), publicSafeSummary: { isAuthentic: false } };
   const queries: Array<{ sql: string; values: unknown[] }> = [];
   const client = {
     async query(sql: string, values: unknown[] = []) {
@@ -152,10 +152,16 @@ async function run() {
   assert.equal((await readers.repository.getPaymentById('pay-1'))?.id, 'pay-1');
   assert.equal((await readers.repository.getAllPayments()).length, 1);
   assert.equal((await readers.repository.getReceiptByNumber(' edu-rcpt-1 '))?.receiptNumber, 'EDU-RCPT-1');
+  const verifiedReceipt = await readers.repository.verifyReceipt(' edu-rcpt-1 ');
+  assert.equal(verifiedReceipt.status, 'VERIFIED');
+  assert.equal(verifiedReceipt.valid, true);
+  assert.equal(verifiedReceipt.receipt?.publicSafeSummary?.isAuthentic, true);
+  assert.equal((await readers.repository.verifyReceipt('missing')).status, 'NOT_FOUND');
   assert.ok(readers.queries.some((q) => q.sql.includes('WHERE receipt_number = $1') && q.values[0] === 'EDU-RCPT-1'));
   assert.deepEqual(await readers.repository.getPaymentsByInvoiceId('   '), []);
   assert.equal(await readers.repository.getPaymentById('   '), null);
   assert.equal(await readers.repository.getReceiptByNumber('   '), null);
+  assert.equal((await readers.repository.verifyReceipt('   ')).status, 'NOT_FOUND');
 
   console.log('Neon Education atomic payment repository contract: GREEN');
 }
