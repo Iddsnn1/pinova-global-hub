@@ -19,6 +19,9 @@ function harness(options: { verified?: boolean; studentExists?: boolean } = {}) 
       parameters.push(values);
       if (sql.includes('INSERT INTO education_audit_logs')) auditRows.push(values);
       statements.push(sql.trim().split(/\s+/).slice(0, 4).join(' '));
+      if (sql.includes('SELECT verification_status FROM education_institutions')) {
+        return { rows: options.verified === false ? [{ verification_status: 'PENDING' }] : [{ verification_status: 'VERIFIED' }] };
+      }
       if (sql.includes('SELECT id, verification_status FROM education_institutions')) {
         return { rows: options.verified === false ? [{ id: 'inst-1', verification_status: 'PENDING' }] : [{ id: 'inst-1', verification_status: 'VERIFIED' }] };
       }
@@ -98,6 +101,41 @@ async function run() {
     assert.equal(row[5], expectedHash, 'Neon audit hash must preserve the legacy EducationAuditLog serialization');
     assert.equal(JSON.parse(String(row[6])).auditHash, expectedHash);
   }
+
+
+  const admissionHarness = harness();
+  const application = {
+    id: 'adm-1', applicationNumber: 'APP-2027-001', institutionId: 'inst-1',
+    institutionName: 'Verified College', programmeId: 'prog-1', programmeName: 'Computing',
+    educationTier: 'tertiary', applicantFullName: 'Applicant One',
+    applicantEmail: 'APPLICANT@EXAMPLE.TEST', applicantPhone: '000',
+    dateOfBirth: '2005-01-01', status: 'DRAFT', applicationFeeFiat: 0,
+    applicationFeePaid: false, submittedAt: '', updatedAt: '', documents: []
+  } as any;
+  const submitted = await admissionHarness.repository.submitAdmissionApplication(application, 'applicant');
+  assert.equal(submitted.status, 'SUBMITTED');
+  assert.equal(submitted.applicantEmail, 'applicant@example.test');
+  assert.ok(admissionHarness.statements.some((sql) => sql.startsWith('INSERT INTO education_admissions')));
+  assert.equal(admissionHarness.auditRows.length, 1);
+
+  const pendingInstitution = harness({ verified: false });
+  await assert.rejects(
+    () => pendingInstitution.repository.submitAdmissionApplication(application, 'applicant'),
+    /EDUCATION_INSTITUTION_NOT_VERIFIED/
+  );
+
+  const scholarshipHarness = harness();
+  const scholarship = {
+    id: 'sch-1', title: 'Merit Grant', sponsorName: 'PiNova Foundation',
+    sponsorType: 'ngo', badge: 'Merit', description: 'Support',
+    coverageType: 'Full Tuition', amountValue: 'Full Tuition Covered',
+    coverageAmountUsd: 100, applicableTiers: ['tertiary'], eligibleCountries: ['NG'],
+    deadline: '2027-06-30T00:00:00.000Z', eligibilityCriteria: ['Merit'],
+    numberOfAwards: 5, applicationCount: 0
+  } as any;
+  await scholarshipHarness.repository.createScholarship(scholarship, 'sponsor');
+  assert.ok(scholarshipHarness.statements.some((sql) => sql.startsWith('INSERT INTO education_scholarships')));
+  assert.equal(scholarshipHarness.auditRows.length, 1);
 
   const unverified = harness({ verified: false });
   await assert.rejects(() => unverified.repository.createStudent(student, 'operator'), /EDUCATION_INSTITUTION_NOT_VERIFIED/);
