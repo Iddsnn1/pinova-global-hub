@@ -204,9 +204,19 @@ export class NeonEducationCoreRepository {
     const id = requiredText(record.id, 'EDUCATION_ADMISSION_ID_REQUIRED');
     const institutionId = requiredText(record.institutionId, 'EDUCATION_INSTITUTION_ID_REQUIRED');
     const applicantEmail = requiredText(record.applicantEmail, 'EDUCATION_APPLICANT_EMAIL_REQUIRED').toLowerCase();
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(applicantEmail)) {
+      throw new Error('EDUCATION_APPLICANT_EMAIL_INVALID');
+    }
     requiredText(record.applicantFullName, 'EDUCATION_APPLICANT_NAME_REQUIRED');
     requiredText(record.programmeId, 'EDUCATION_PROGRAMME_REQUIRED');
-    requiredText(record.dateOfBirth, 'EDUCATION_APPLICANT_DOB_REQUIRED');
+    const dateOfBirth = requiredText(record.dateOfBirth, 'EDUCATION_APPLICANT_DOB_REQUIRED');
+    const parsedDateOfBirth = new Date(dateOfBirth + 'T00:00:00.000Z');
+    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(dateOfBirth) ||
+        Number.isNaN(parsedDateOfBirth.getTime()) ||
+        parsedDateOfBirth.toISOString().slice(0, 10) !== dateOfBirth ||
+        parsedDateOfBirth.getTime() > Date.now()) {
+      throw new Error('EDUCATION_APPLICANT_DOB_INVALID');
+    }
     if (!Number.isFinite(record.applicationFeeFiat) || record.applicationFeeFiat < 0) {
       throw new Error('EDUCATION_APPLICATION_FEE_INVALID');
     }
@@ -214,6 +224,7 @@ export class NeonEducationCoreRepository {
     const persisted: AdmissionApplication = {
       ...record,
       applicantEmail,
+      dateOfBirth,
       status: 'SUBMITTED',
       submittedAt: record.submittedAt || now,
       updatedAt: now
