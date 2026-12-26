@@ -10,6 +10,7 @@ import type {
   GuardianChildSummary,
   EducationAuditLog
 } from '../../../types/education';
+import { normalizeCountryCode, matchesSubdivision } from '../../../data/countrySubdivisions';
 
 type QueryResult<T = Record<string, unknown>> = { rows: T[] };
 type Client = {
@@ -487,6 +488,141 @@ export class NeonEducationCoreRepository {
     });
   }
 
+
+  async getInstitutions(filter?: {
+    countryCode?: string;
+    country?: string;
+    state?: string;
+    tier?: string;
+    institutionType?: string;
+    isPublic?: boolean;
+    verificationStatus?: string;
+    search?: string;
+  }): Promise<InstitutionProfile[]> {
+    const rawCountry = filter?.countryCode || filter?.country;
+    const normalizedCountry = rawCountry ? normalizeCountryCode(rawCountry) : undefined;
+    return this.transaction(async (client) => {
+      const conditions: string[] = [];
+      const values: unknown[] = [];
+      const addCondition = (column: string, value: string) => {
+        values.push(value);
+        conditions.push(column + ' = 
+    return this.transaction(async (client) => {
+      const result = await client.query('SELECT data FROM education_institutions WHERE id = $1', [id]);
+      return result.rows.length ? parseJson<InstitutionProfile>(result.rows[0].data) : null;
+    });
+  }
+
+  async getStudentById(id: string): Promise<StudentIdentity | null> {
+    return this.transaction(async (client) => {
+      const result = await client.query('SELECT data FROM education_students WHERE id = $1', [id]);
+      return result.rows.length ? parseJson<StudentIdentity>(result.rows[0].data) : null;
+    });
+  }
+
+  async getInvoiceById(id: string): Promise<EducationInvoice | null> {
+    return this.transaction(async (client) => {
+      const result = await client.query('SELECT data FROM education_invoices WHERE id = $1', [id]);
+      return result.rows.length ? parseJson<EducationInvoice>(result.rows[0].data) : null;
+    });
+  }
+
+  async getInvoices(filter: {
+    studentId?: string;
+    institutionId?: string;
+    status?: string;
+    guardianId?: string;
+  } = {}): Promise<EducationInvoice[]> {
+    return this.transaction(async (client) => {
+      const conditions: string[] = [];
+      const values: unknown[] = [];
+      const addCondition = (column: string, value: string) => {
+        values.push(value);
+        conditions.push(column + ' = $' + values.length);
+      };
+      if (filter.studentId?.trim()) addCondition('student_id', filter.studentId.trim());
+      if (filter.institutionId?.trim()) addCondition('institution_id', filter.institutionId.trim());
+      if (filter.status?.trim() && filter.status.trim().toUpperCase() !== 'ALL') {
+        addCondition('status', filter.status.trim());
+      }
+      if (filter.guardianId?.trim()) addCondition("data->>'guardianId'", filter.guardianId.trim());
+      const where = conditions.length ? ' WHERE ' + conditions.join(' AND ') : '';
+      const result = await client.query(
+        'SELECT data FROM education_invoices' + where + ' ORDER BY created_at DESC, id ASC',
+        values
+      );
+      return result.rows.map((row) => parseJson<EducationInvoice>(row.data));
+    });
+  }
+  async listAdmissions(filter: { institutionId?: string; applicantEmail?: string; status?: AdmissionApplicationStatus } = {}): Promise<AdmissionApplication[]> {
+    return this.transaction(async (client) => {
+      const conditions: string[] = [];
+      const values: unknown[] = [];
+      if (filter.institutionId) {
+        values.push(filter.institutionId);
+        conditions.push('institution_id = $' + values.length);
+      }
+      if (filter.applicantEmail) {
+        values.push(filter.applicantEmail.trim().toLowerCase());
+        conditions.push('applicant_email = $' + values.length);
+      }
+      if (filter.status) {
+        values.push(filter.status);
+        conditions.push('status = $' + values.length);
+      }
+      const where = conditions.length ? ' WHERE ' + conditions.join(' AND ') : '';
+      const result = await client.query(
+        'SELECT data FROM education_admissions' + where + ' ORDER BY created_at DESC',
+        values
+      );
+      return result.rows.map((row) => parseJson<AdmissionApplication>(row.data));
+    });
+  }
+
+  async listScholarships(filter: { sponsorType?: ScholarshipOpportunity['sponsorType'] } = {}): Promise<ScholarshipOpportunity[]> {
+    return this.transaction(async (client) => {
+      const values: unknown[] = [];
+      const where = filter.sponsorType ? ' WHERE sponsor_type = $1' : '';
+      if (filter.sponsorType) values.push(filter.sponsorType);
+      const result = await client.query(
+        'SELECT data FROM education_scholarships' + where + ' ORDER BY deadline ASC NULLS LAST, created_at DESC',
+        values
+      );
+      return result.rows.map((row) => parseJson<ScholarshipOpportunity>(row.data));
+    });
+  }
+
+}
+ + values.length);
+      };
+      if (normalizedCountry && normalizedCountry !== 'ALL') addCondition('country_code', normalizedCountry);
+      if (filter?.institutionType && filter.institutionType !== 'all') addCondition('institution_type', filter.institutionType);
+      if (filter?.verificationStatus && filter.verificationStatus !== 'ALL') addCondition('verification_status', filter.verificationStatus);
+      const where = conditions.length ? ' WHERE ' + conditions.join(' AND ') : '';
+      const result = await client.query(
+        'SELECT data FROM education_institutions' + where + ' ORDER BY created_at ASC, id ASC',
+        values
+      );
+      let institutions = result.rows.map((row) => parseJson<InstitutionProfile>(row.data));
+      if (filter?.state && filter.state !== 'all') {
+        institutions = institutions.filter((item) => matchesSubdivision(item.countryCode, item.state, filter.state));
+      }
+      if (filter?.tier && filter.tier !== 'all') {
+        institutions = institutions.filter((item) => Array.isArray(item.supportedTiers) && item.supportedTiers.includes(filter.tier as any));
+      }
+      if (filter?.isPublic !== undefined) {
+        institutions = institutions.filter((item) => item.isPublic === filter.isPublic);
+      }
+      if (filter?.search?.trim()) {
+        const query = filter.search.trim().toLowerCase();
+        institutions = institutions.filter((item) =>
+          [item.name, item.institutionCode, item.city, item.state, item.legalName]
+            .some((value) => String(value || '').toLowerCase().includes(query))
+        );
+      }
+      return institutions;
+    });
+  }
 
   async getInstitutionById(id: string): Promise<InstitutionProfile | null> {
     return this.transaction(async (client) => {
