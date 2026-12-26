@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { NeonEducationCoreRepository } from '../src/server/db/repositories/NeonEducationCoreRepository';
 
-function harness(options: { verified?: boolean; studentExists?: boolean; admissionStatus?: string; admissionPayloadStatus?: string; guardianStudentRows?: unknown[]; guardianSummaryRows?: unknown[] } = {}) {
+function harness(options: { verified?: boolean; studentExists?: boolean; admissionStatus?: string; admissionPayloadStatus?: string; guardianStudentRows?: unknown[]; guardianSummaryRows?: unknown[]; invoiceRows?: unknown[] } = {}) {
   const statements: string[] = [];
   const parameters: unknown[][] = [];
   const auditRows: unknown[][] = [];
@@ -24,6 +24,9 @@ function harness(options: { verified?: boolean; studentExists?: boolean; admissi
       }
       if (sql.includes('FROM education_guardian_children gc')) {
         return { rows: options.guardianSummaryRows || [] };
+      }
+      if (sql.startsWith('SELECT data FROM education_invoices')) {
+        return { rows: options.invoiceRows || [] };
       }
       if (sql.includes('SELECT status, data FROM education_admissions WHERE id = $1 FOR UPDATE')) {
         return options.admissionStatus ? { rows: [{ status: options.admissionStatus, data: { id: 'adm-1', institutionId: 'inst-1', applicantEmail: 'applicant@example.test', status: options.admissionPayloadStatus || options.admissionStatus } }] } : { rows: [] };
@@ -254,6 +257,21 @@ async function run() {
   assert.equal(guardianSummaries[0].recentReceiptId, 'RCT-001');
   assert.ok(guardianSummaryHarness.parameters.some((values) => values.length === 1 && values[0] === 'guardian-1'), 'guardian summary query must be scoped to the requested guardian');
 
+
+  const invoiceListHarness = harness({
+    invoiceRows: [{ data: { id: 'inv-guardian', studentId: 'stu-guardian', institutionId: 'inst-1', guardianId: 'guardian-1', status: 'UNPAID' } }]
+  });
+  const guardianInvoices = await invoiceListHarness.repository.getInvoices({
+    studentId: 'stu-guardian', institutionId: 'inst-1', status: 'UNPAID', guardianId: 'guardian-1'
+  });
+  assert.equal(guardianInvoices.length, 1);
+  assert.equal(guardianInvoices[0].id, 'inv-guardian');
+  assert.deepEqual(invoiceListHarness.parameters.at(-1), ['stu-guardian', 'inst-1', 'UNPAID', 'guardian-1']);
+  assert.ok(invoiceListHarness.statements.some((sql) => sql.startsWith('SELECT data FROM education_invoices')));
+
+  const allInvoiceStatusesHarness = harness();
+  await allInvoiceStatusesHarness.repository.getInvoices({ status: 'ALL' });
+  assert.deepEqual(allInvoiceStatusesHarness.parameters.at(-1), []);
   const admissionListHarness = harness();
   const admissionList = await admissionListHarness.repository.listAdmissions({ institutionId: 'inst-1', applicantEmail: 'APPLICANT@EXAMPLE.TEST', status: 'SUBMITTED' });
   assert.deepEqual(admissionList, []);
