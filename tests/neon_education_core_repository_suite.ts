@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { NeonEducationCoreRepository } from '../src/server/db/repositories/NeonEducationCoreRepository';
 
 function harness(options: { verified?: boolean; studentExists?: boolean } = {}) {
   const statements: string[] = [];
   const parameters: unknown[][] = [];
+  const auditRows: unknown[][] = [];
   let committed = false;
   let rolledBack = false;
   const institution = {
@@ -15,6 +17,7 @@ function harness(options: { verified?: boolean; studentExists?: boolean } = {}) 
   const client = {
     async query(sql: string, values: unknown[] = []) {
       parameters.push(values);
+      if (sql.includes('INSERT INTO education_audit_logs')) auditRows.push(values);
       statements.push(sql.trim().split(/\s+/).slice(0, 4).join(' '));
       if (sql.includes('SELECT id, verification_status FROM education_institutions')) {
         return { rows: options.verified === false ? [{ id: 'inst-1', verification_status: 'PENDING' }] : [{ id: 'inst-1', verification_status: 'VERIFIED' }] };
@@ -32,7 +35,7 @@ function harness(options: { verified?: boolean; studentExists?: boolean } = {}) 
     release() {}
   };
   const pool = { async connect() { return client; }, async end() {} };
-  return { repository: new NeonEducationCoreRepository(() => pool as any), statements, parameters, committed: () => committed, rolledBack: () => rolledBack };
+  return { repository: new NeonEducationCoreRepository(() => pool as any), statements, parameters, auditRows, committed: () => committed, rolledBack: () => rolledBack };
 }
 
 async function run() {
@@ -80,6 +83,12 @@ async function run() {
   assert.ok(good.statements.some((sql) => sql.startsWith('INSERT INTO education_students')));
   assert.ok(good.statements.some((sql) => sql.startsWith('INSERT INTO education_invoices')));
   assert.equal(good.statements.filter((sql) => sql.startsWith('INSERT INTO education_audit_logs')).length, 3);
+  for (const row of good.auditRows) {
+    const canonical = [row[0], row[3], row[1], row[2], row[4], row[7]].join('|');
+    const expectedHash = createHash('sha256').update(canonical).digest('hex');
+    assert.equal(row[5], expectedHash, 'Neon audit hash must preserve the legacy EducationAuditLog serialization');
+    assert.equal(JSON.parse(String(row[6])).auditHash, expectedHash);
+  }
 
   const unverified = harness({ verified: false });
   await assert.rejects(() => unverified.repository.createStudent(student, 'operator'), /EDUCATION_INSTITUTION_NOT_VERIFIED/);
