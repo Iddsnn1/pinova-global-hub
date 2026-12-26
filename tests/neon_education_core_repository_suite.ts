@@ -3,6 +3,7 @@ import { NeonEducationCoreRepository } from '../src/server/db/repositories/NeonE
 
 function harness(options: { verified?: boolean; studentExists?: boolean } = {}) {
   const statements: string[] = [];
+  const parameters: unknown[][] = [];
   let committed = false;
   let rolledBack = false;
   const institution = {
@@ -13,6 +14,7 @@ function harness(options: { verified?: boolean; studentExists?: boolean } = {}) 
   };
   const client = {
     async query(sql: string, values: unknown[] = []) {
+      parameters.push(values);
       statements.push(sql.trim().split(/\s+/).slice(0, 4).join(' '));
       if (sql.includes('SELECT id, verification_status FROM education_institutions')) {
         return { rows: options.verified === false ? [{ id: 'inst-1', verification_status: 'PENDING' }] : [{ id: 'inst-1', verification_status: 'VERIFIED' }] };
@@ -30,7 +32,7 @@ function harness(options: { verified?: boolean; studentExists?: boolean } = {}) 
     release() {}
   };
   const pool = { async connect() { return client; }, async end() {} };
-  return { repository: new NeonEducationCoreRepository(() => pool as any), statements, committed: () => committed, rolledBack: () => rolledBack };
+  return { repository: new NeonEducationCoreRepository(() => pool as any), statements, parameters, committed: () => committed, rolledBack: () => rolledBack };
 }
 
 async function run() {
@@ -65,7 +67,12 @@ async function run() {
   } as any;
 
   const good = harness();
-  await good.repository.createInstitution(institution, 'operator');
+  const createdInstitution = await good.repository.createInstitution(institution, 'operator');
+  assert.equal(createdInstitution.verificationStatus, 'PENDING');
+  const institutionInsert = good.parameters.find((values) => values.length === 6 && values[0] === 'inst-1');
+  assert.ok(institutionInsert);
+  assert.equal(institutionInsert?.[3], 'PENDING');
+  assert.equal(JSON.parse(String(institutionInsert?.[4])).verificationStatus, 'PENDING');
   await good.repository.createStudent(student, 'operator');
   await good.repository.createInvoice(invoice, 'operator');
   assert.equal(good.committed(), true);
