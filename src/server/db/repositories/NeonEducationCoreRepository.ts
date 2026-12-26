@@ -529,10 +529,13 @@ export class NeonEducationCoreRepository {
           scholarship.applicableTiers.length && !scholarship.applicableTiers.includes(invoice.educationTier)) {
         throw new Error('SCHOLARSHIP_TIER_NOT_ELIGIBLE');
       }
-      if (Array.isArray(scholarship.eligibleCountries) && scholarship.eligibleCountries.length &&
-          invoice.countryCode && !scholarship.eligibleCountries.some((country) =>
-            normalizeCountryCode(country) === normalizeCountryCode(invoice.countryCode!))) {
-        throw new Error('SCHOLARSHIP_COUNTRY_NOT_ELIGIBLE');
+      if (Array.isArray(scholarship.eligibleCountries) && scholarship.eligibleCountries.length) {
+        const invoiceCountry = normalizeCountryCode(invoice.countryCode || '');
+        if (!invoiceCountry) throw new Error('SCHOLARSHIP_INVOICE_COUNTRY_REQUIRED');
+        if (!scholarship.eligibleCountries.some((country) =>
+          normalizeCountryCode(country) === invoiceCountry)) {
+          throw new Error('SCHOLARSHIP_COUNTRY_NOT_ELIGIBLE');
+        }
       }
       const existing = await client.query(
         'SELECT id FROM education_scholarship_grants WHERE scholarship_id = $1 AND invoice_id = $2',
