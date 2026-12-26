@@ -6,7 +6,8 @@ import type {
   EducationInvoice,
   InstitutionProfile,
   ScholarshipOpportunity,
-  StudentIdentity
+  StudentIdentity,
+  GuardianChildSummary
 } from '../../../types/education';
 
 type QueryResult<T = Record<string, unknown>> = { rows: T[] };
