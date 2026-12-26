@@ -418,6 +418,29 @@ export class NeonEducationCoreRepository {
     });
   }
 
+  async getScholarships(tier?: string, countryCode?: string): Promise<ScholarshipOpportunity[]> {
+    const normalizedCountry = countryCode ? normalizeCountryCode(countryCode) : undefined;
+    return this.transaction(async (client) => {
+      const result = await client.query(
+        'SELECT data FROM education_scholarships ORDER BY deadline ASC NULLS LAST, created_at DESC'
+      );
+      let scholarships = result.rows.map((row) => parseJson<ScholarshipOpportunity>(row.data));
+      if (tier && tier !== 'all') {
+        scholarships = scholarships.filter((item) =>
+          Array.isArray(item.applicableTiers) && item.applicableTiers.includes(tier as any)
+        );
+      }
+      if (normalizedCountry && normalizedCountry !== 'ALL' && normalizedCountry !== 'GLOBAL') {
+        scholarships = scholarships.filter((item) =>
+          Array.isArray(item.eligibleCountries) && item.eligibleCountries.some((country) =>
+            normalizeCountryCode(country) === normalizedCountry
+          )
+        );
+      }
+      return scholarships;
+    });
+  }
+
   async getScholarshipById(id: string): Promise<ScholarshipOpportunity | null> {
     return this.transaction(async (client) => {
       const result = await client.query('SELECT data FROM education_scholarships WHERE id = $1', [id]);
