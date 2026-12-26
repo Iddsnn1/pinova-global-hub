@@ -8,7 +8,10 @@ import type {
   ScholarshipOpportunity,
   StudentIdentity,
   GuardianChildSummary,
-  EducationAuditLog
+  EducationAuditLog,
+  UniversityFaculty,
+  AcademicDepartment,
+  EducationProgramme
 } from '../../../types/education';
 import { normalizeCountryCode, matchesSubdivision } from '../../../data/countrySubdivisions';
 
@@ -709,6 +712,43 @@ export class NeonEducationCoreRepository {
       const result = await client.query('SELECT data FROM education_institutions WHERE id = $1', [id]);
       return result.rows.length ? parseJson<InstitutionProfile>(result.rows[0].data) : null;
     });
+  }
+
+  /** Academic hierarchy is stored in the institution's canonical JSON document. */
+  async getFacultiesByInstitution(institutionId: string): Promise<UniversityFaculty[]> {
+    const institution = await this.getInstitutionById(institutionId);
+    return institution && Array.isArray(institution.faculties) ? institution.faculties : [];
+  }
+
+  async getFacultyById(institutionId: string, facultyId: string): Promise<UniversityFaculty | null> {
+    const faculties = await this.getFacultiesByInstitution(institutionId);
+    return faculties.find((faculty) => faculty.id === facultyId) || null;
+  }
+
+  async getDepartmentsByFaculty(institutionId: string, facultyId: string): Promise<AcademicDepartment[]> {
+    const faculty = await this.getFacultyById(institutionId, facultyId);
+    return faculty && Array.isArray(faculty.departments) ? faculty.departments : [];
+  }
+
+  async getDepartmentById(institutionId: string, facultyId: string, departmentId: string): Promise<AcademicDepartment | null> {
+    const departments = await this.getDepartmentsByFaculty(institutionId, facultyId);
+    return departments.find((department) => department.id === departmentId) || null;
+  }
+
+  async getProgrammesByDepartment(institutionId: string, facultyId: string, departmentId: string): Promise<EducationProgramme[]> {
+    const department = await this.getDepartmentById(institutionId, facultyId, departmentId);
+    return department && Array.isArray(department.programmes) ? department.programmes : [];
+  }
+
+  async getAllProgrammesByInstitution(institutionId: string): Promise<EducationProgramme[]> {
+    const institution = await this.getInstitutionById(institutionId);
+    if (!institution) return [];
+    if (Array.isArray(institution.programmes) && institution.programmes.length) return institution.programmes;
+    const programmes: EducationProgramme[] = [];
+    for (const faculty of institution.faculties || []) {
+      for (const department of faculty.departments || []) programmes.push(...(department.programmes || []));
+    }
+    return programmes;
   }
 
   async getStudentById(id: string): Promise<StudentIdentity | null> {
