@@ -87,17 +87,25 @@ export class NeonEducationCoreRepository {
     const id = requiredText(record.id, 'EDUCATION_INSTITUTION_ID_REQUIRED');
     const countryCode = requiredText(record.countryCode, 'EDUCATION_COUNTRY_CODE_REQUIRED').toUpperCase();
     const institutionType = requiredText(record.institutionType, 'EDUCATION_INSTITUTION_TYPE_REQUIRED');
-    const verificationStatus = requiredText(record.verificationStatus, 'EDUCATION_VERIFICATION_STATUS_REQUIRED');
+    // Registration input is never an authority decision. New institutions must
+    // enter review as PENDING; only a separately authorized compliance workflow
+    // may promote them to a verified state.
+    const verificationStatus = 'PENDING' as const;
+    const persistedRecord: InstitutionProfile = {
+      ...record,
+      countryCode,
+      verificationStatus
+    };
     const now = new Date().toISOString();
     return this.transaction(async (client) => {
       await client.query(
         `INSERT INTO education_institutions
          (id, country_code, institution_type, verification_status, data, created_at, updated_at)
          VALUES ($1,$2,$3,$4,$5::jsonb,$6,$6)`,
-        [id, countryCode, institutionType, verificationStatus, JSON.stringify(record), now]
+        [id, countryCode, institutionType, verificationStatus, JSON.stringify(persistedRecord), now]
       );
       await this.audit(client, 'INSTITUTION', id, 'CREATE_INSTITUTION', actor, { countryCode, institutionType, verificationStatus });
-      return record;
+      return persistedRecord;
     });
   }
 
