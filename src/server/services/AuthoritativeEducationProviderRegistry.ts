@@ -40,7 +40,7 @@ export interface AuthoritativeEducationProviderDescriptor {
 const PROVIDERS: Record<AuthoritativeEducationProviderId, AuthoritativeEducationProviderDescriptor> = {
   NUC: {
     id: 'NUC', countryCode: 'NG', authorityName: 'National Universities Commission',
-    officialBaseUrl: 'https://www.nuc.edu.ng/', capabilities: ['INSTITUTION_REGISTRY', 'APPROVED_PROGRAMMES'],
+    officialBaseUrl: 'https://www.nuc.edu.ng/project/accreditation/', capabilities: ['INSTITUTION_REGISTRY', 'APPROVED_PROGRAMMES'],
     integrationStatus: 'UNCONFIGURED', accessStatus: 'PUBLIC_REGISTER', accessMethod: 'PUBLIC_REGISTER',
     notes: 'Official university system and accreditation reports are public. No public developer API contract or PiNova credentials verified; seek a formal data-sharing agreement.'
   },
@@ -52,9 +52,9 @@ const PROVIDERS: Record<AuthoritativeEducationProviderId, AuthoritativeEducation
   },
   JAMB_CAPS: {
     id: 'JAMB_CAPS', countryCode: 'NG', authorityName: 'Joint Admissions and Matriculation Board — CAPS',
-    officialBaseUrl: 'https://caps.jamb.gov.ng/', capabilities: ['ADMISSION_PROCESSING', 'ADMISSION_STATUS', 'INSTITUTION_REGISTRY', 'APPROVED_PROGRAMMES'],
+    officialBaseUrl: 'https://jamb.gov.ng/Caps', capabilities: ['ADMISSION_PROCESSING', 'ADMISSION_STATUS', 'INSTITUTION_REGISTRY', 'APPROVED_PROGRAMMES'],
     integrationStatus: 'UNCONFIGURED', accessStatus: 'PARTNER_ACCESS_PENDING', accessMethod: 'PARTNER_API',
-    notes: 'Candidate/admission operations are restricted. Request official institutional/partner onboarding, consent rules, sandbox credentials and API specification; do not automate private portal logins.'
+    notes: 'This URL is JAMB’s official CAPS overview, not an API endpoint. Candidate-specific status and accept/reject actions require the candidate e-Facility workflow; institutional integrations require formal partner onboarding, consent rules, sandbox credentials and an API specification. Do not automate private portal logins.'
   },
   TRCN_NG: {
     id: 'TRCN_NG', countryCode: 'NG', authorityName: 'Teachers Registration Council of Nigeria',

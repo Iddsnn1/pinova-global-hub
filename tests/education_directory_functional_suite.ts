@@ -29,6 +29,33 @@ async function run() {
 
   const repo = new EducationRepository();
 
+  // Country-name and ISO-code scholarship filters must resolve to the same eligible set.
+  repo.createScholarship({
+    title: 'Nigeria Education Access Grant',
+    sponsorName: 'Test Sponsor',
+    sponsorType: 'ngo',
+    badge: 'TEST',
+    description: 'Repository contract fixture',
+    coverageType: 'Full Tuition',
+    amountValue: 'Full Tuition Covered',
+    coverageAmountUsd: 100,
+    applicableTiers: ['tertiary'],
+    eligibleCountries: ['NG'],
+    deadline: '2099-12-31',
+    eligibilityCriteria: [],
+    numberOfAwards: 1,
+    applicationCount: 0
+  });
+  assert(
+    repo.getScholarships('tertiary', 'Nigeria').length === 1 &&
+      repo.getScholarships('tertiary', 'NG').length === 1,
+    'Scholarship country filter accepts both country names and ISO codes'
+  );
+  assert(
+    repo.getScholarships('tertiary', 'GLOBAL').length === 1,
+    'GLOBAL scholarship filter returns all eligible scholarships'
+  );
+
   // Production safety: a fresh repository must not contain synthetic institutions.
   const institutions = repo.getInstitutions({});
   assert(institutions.length === 0, 'Fresh production repository does not seed synthetic institutions');

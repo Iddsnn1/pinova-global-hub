@@ -10,6 +10,8 @@ export * from './repositories/IdempotencyRepository';
 export * from './repositories/PlatformConfigRepository';
 export * from './repositories/VendorApplicationRepository';
 export * from './repositories/EducationRepository';
+export * from './repositories/NeonEducationPaymentRepository';
+export * from './repositories/NeonEducationCoreRepository';
 export * from './repositories/ProductRepository';
 export * from './repositories/OrderRepository';
 
