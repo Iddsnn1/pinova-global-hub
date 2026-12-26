@@ -264,10 +264,16 @@ export class NeonEducationCoreRepository {
     const now = new Date().toISOString();
     return this.transaction(async (client) => {
       const result = await client.query(
-        'SELECT data FROM education_admissions WHERE id = $1 FOR UPDATE', [id]
+        'SELECT status, data FROM education_admissions WHERE id = $1 FOR UPDATE', [id]
       );
       if (!result.rows.length) throw new Error('EDUCATION_ADMISSION_NOT_FOUND');
-      const current = parseJson<AdmissionApplication>(result.rows[0].data);
+      // The indexed status column is the transition authority. Keep the JSON
+      // snapshot aligned with it so stale/corrupt payload status cannot bypass
+      // the database workflow state.
+      const current = {
+        ...parseJson<AdmissionApplication>(result.rows[0].data),
+        status: String(result.rows[0].status) as AdmissionApplicationStatus
+      };
       if (!(transitions[current.status] || []).includes(targetStatus)) {
         throw new Error('EDUCATION_ADMISSION_INVALID_STATUS_TRANSITION');
       }
