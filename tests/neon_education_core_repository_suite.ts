@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { NeonEducationCoreRepository } from '../src/server/db/repositories/NeonEducationCoreRepository';
 
-function harness(options: { verified?: boolean; studentExists?: boolean; admissionStatus?: string; admissionPayloadStatus?: string; guardianStudentRows?: unknown[]; guardianSummaryRows?: unknown[]; invoiceRows?: unknown[]; auditLogRows?: unknown[]; institutionRows?: unknown[]; institutionRecord?: unknown; scholarshipRows?: unknown[]; scholarshipRecord?: unknown; grantExists?: boolean; grantCount?: number } = {}) {
+function harness(options: { verified?: boolean; studentExists?: boolean; admissionStatus?: string; admissionPayloadStatus?: string; guardianStudentRows?: unknown[]; guardianSummaryRows?: unknown[]; invoiceRows?: unknown[]; auditLogRows?: unknown[]; institutionRows?: unknown[]; institutionRecord?: unknown; analyticsRows?: unknown[]; scholarshipRows?: unknown[]; scholarshipRecord?: unknown; grantExists?: boolean; grantCount?: number } = {}) {
   const statements: string[] = [];
   const parameters: unknown[][] = [];
   const auditRows: unknown[][] = [];
@@ -19,7 +19,7 @@ function harness(options: { verified?: boolean; studentExists?: boolean; admissi
       parameters.push(values);
       if (sql.includes('INSERT INTO education_audit_logs')) auditRows.push(values);
       statements.push(sql.trim().split(/\s+/).slice(0, 4).join(' '));
-      if (sql.includes('SELECT data FROM education_students WHERE guardian_id = $1')) {
+      if (sql.includes('AS total_students')) {\n        return { rows: options.analyticsRows || [{ total_students: 0, total_admissions: 0, total_billed: '0', total_collected: '0', paid_invoices: 0, pending_invoices: 0 }] };\n      }\n      if (sql.includes('SELECT data FROM education_students WHERE guardian_id = $1')) {
         return { rows: options.guardianStudentRows || [] };
       }
       if (sql.includes('FROM education_guardian_children gc')) {
@@ -427,6 +427,26 @@ async function run() {
   assert.equal(filteredInstitutions[0].id, 'inst-1');
   assert.ok(institutionListHarness.parameters.some((values) => JSON.stringify(values) === JSON.stringify(['NG', 'university', 'VERIFIED'])), 'institution country/type/verification filters must be parameterized');
   assert.ok(institutionListHarness.statements.some((sql) => sql.startsWith('SELECT data FROM education_institutions')));
+
+  const analyticsHarness = harness({
+    institutionRecord: institution,
+    analyticsRows: [{ total_students: 12, total_admissions: 7, total_billed: '1000', total_collected: '650', paid_invoices: 4, pending_invoices: 3 }]
+  });
+  const analytics = await analyticsHarness.repository.getInstitutionAnalytics('inst-1');
+  assert.equal(analytics.institution?.id, 'inst-1');
+  assert.equal(analytics.totalStudentsEnrolled, 12);
+  assert.equal(analytics.totalAdmissionsApplications, 7);
+  assert.equal(analytics.financials.totalBilledUsd, 1000);
+  assert.equal(analytics.financials.totalCollectedUsd, 650);
+  assert.equal(analytics.financials.outstandingBalanceUsd, 350);
+  assert.equal(analytics.financials.collectionRatePercent, 65);
+  assert.equal(analytics.financials.paidInvoicesCount, 4);
+  assert.equal(analytics.financials.pendingInvoicesCount, 3);
+  assert.ok(analyticsHarness.parameters.some((values) => values.length === 1 && values[0] === 'inst-1'));
+  assert.equal(analyticsHarness.committed(), true);
+  const blankAnalyticsHarness = harness();
+  await assert.rejects(() => blankAnalyticsHarness.repository.getInstitutionAnalytics('  '), /EDUCATION_INSTITUTION_ID_REQUIRED/);
+  assert.equal(blankAnalyticsHarness.committed(), false);
 
   const auditLogsHarness = harness({
     auditLogRows: [
