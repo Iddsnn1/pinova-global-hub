@@ -254,6 +254,18 @@ async function run() {
     /EDUCATION_SCHOLARSHIP_COUNTS_INVALID/
   );
   assert.equal(invalidScholarshipPatchHarness.committed(), false);
+  const invalidScholarshipDateHarness = harness({ scholarshipRecord: scholarship });
+  await assert.rejects(
+    () => invalidScholarshipDateHarness.repository.updateScholarship('sch-1', { deadline: '2027-02-30' }, 'sponsor'),
+    /EDUCATION_SCHOLARSHIP_DEADLINE_INVALID/
+  );
+  assert.equal(invalidScholarshipDateHarness.committed(), false);
+  const blankScholarshipTitleHarness = harness({ scholarshipRecord: scholarship });
+  await assert.rejects(
+    () => blankScholarshipTitleHarness.repository.updateScholarship('sch-1', { title: '   ' }, 'sponsor'),
+    /EDUCATION_SCHOLARSHIP_TITLE_REQUIRED/
+  );
+  assert.equal(blankScholarshipTitleHarness.committed(), false);
   const immutableScholarshipHarness = harness({ scholarshipRecord: scholarship });
   await assert.rejects(
     () => immutableScholarshipHarness.repository.updateScholarship('sch-1', { id: 'sch-2' } as any, 'sponsor'),
