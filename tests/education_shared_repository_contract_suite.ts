@@ -31,4 +31,15 @@ assert.match(
   'standalone repository construction remains available to isolated unit tests'
 );
 
+assert.match(
+  service,
+  /export interface EducationInstitutionLookup[\\s\\S]*?Promise<InstitutionProfile \\| null>/,
+  'verification service accepts asynchronous canonical institution lookups'
+);
+assert.match(
+  service,
+  /await this\\.educationRepo\\.getInstitutionById\\(institutionId\\)/,
+  'verification service awaits the institution lookup before enriching verified student data'
+);
+
 console.log('Education shared repository contract: GREEN');
