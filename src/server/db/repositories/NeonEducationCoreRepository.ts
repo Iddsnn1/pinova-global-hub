@@ -379,6 +379,40 @@ export class NeonEducationCoreRepository {
     });
   }
 
+  async acceptAdmissionOffer(applicationId: string, actorUsername = 'student'): Promise<AdmissionApplication | null> {
+    const actor = requiredText(actorUsername, 'EDUCATION_ACTOR_REQUIRED');
+    const id = requiredText(applicationId, 'EDUCATION_ADMISSION_ID_REQUIRED');
+    const now = new Date().toISOString();
+    return this.transaction(async (client) => {
+      const result = await client.query(
+        'SELECT status, data FROM education_admissions WHERE id = $1 FOR UPDATE', [id]
+      );
+      if (!result.rows.length) return null;
+      const current = {
+        ...parseJson<AdmissionApplication>(result.rows[0].data),
+        status: String(result.rows[0].status) as AdmissionApplicationStatus
+      };
+      if (current.status === 'OFFER_ACCEPTED') return current;
+      if (!['OFFERED', 'OFFER_ISSUED', 'ACCEPTED'].includes(current.status)) return null;
+      const updated: AdmissionApplication = {
+        ...current,
+        status: 'OFFER_ACCEPTED',
+        updatedAt: now,
+        decisionNotes: 'Candidate accepted offer'
+      };
+      await client.query(
+        'UPDATE education_admissions SET status = $2, data = $3::jsonb, updated_at = $4 WHERE id = $1',
+        [id, 'OFFER_ACCEPTED', JSON.stringify(updated), now]
+      );
+      await this.audit(client, 'ADMISSION', id, 'UPDATE_ADMISSION_STATUS', actor, {
+        previousStatus: current.status,
+        targetStatus: 'OFFER_ACCEPTED',
+        notes: 'Candidate accepted offer'
+      });
+      return updated;
+    });
+  }
+
   async getAdmissionById(id: string): Promise<AdmissionApplication | null> {
     return this.transaction(async (client) => {
       const result = await client.query('SELECT data FROM education_admissions WHERE id = $1', [id]);
