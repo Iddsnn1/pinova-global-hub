@@ -52,6 +52,25 @@ function harness(failAt?: string, replayRows: Array<Record<string, unknown>> = [
   };
 }
 
+function readHarness() {
+  const payment = { id: 'pay-1', invoiceId: 'inv-1', amountPaid: 4, currency: 'PI' };
+  const receipt = { receiptNumber: 'EDU-RCPT-1', paymentId: 'pay-1', invoiceId: 'inv-1', amountPaid: 4, currency: 'PI' };
+  const queries: Array<{ sql: string; values: unknown[] }> = [];
+  const client = {
+    async query(sql: string, values: unknown[] = []) {
+      queries.push({ sql, values });
+      if (sql.includes('FROM education_payments WHERE invoice_id')) return { rows: [{ data: payment }] };
+      if (sql.includes('FROM education_payments WHERE id')) return { rows: [{ data: payment }] };
+      if (sql.includes('FROM education_payments ORDER BY')) return { rows: [{ data: payment }] };
+      if (sql.includes('FROM education_receipts WHERE receipt_number')) return { rows: [{ data: receipt }] };
+      return { rows: [] };
+    },
+    release() {}
+  };
+  const pool = { async connect() { return client; }, async end() {} };
+  return { repository: new NeonEducationPaymentRepository(() => pool), queries };
+}
+
 async function run() {
   process.env.DATABASE_URL = 'postgresql://test:test@localhost/test';
   const input = {
@@ -124,6 +143,19 @@ async function run() {
   );
   assert.equal(invalid.committed(), false);
   assert.equal(invalid.rolledBack(), true);
+
+  const readers = readHarness();
+  const invoicePayments = await readers.repository.getPaymentsByInvoiceId(' inv-1 ');
+  assert.equal(invoicePayments.length, 1);
+  assert.equal(invoicePayments[0].id, 'pay-1');
+  assert.ok(readers.queries.some((q) => q.sql.includes('WHERE invoice_id = $1') && q.values[0] === 'inv-1'));
+  assert.equal((await readers.repository.getPaymentById('pay-1'))?.id, 'pay-1');
+  assert.equal((await readers.repository.getAllPayments()).length, 1);
+  assert.equal((await readers.repository.getReceiptByNumber(' edu-rcpt-1 '))?.receiptNumber, 'EDU-RCPT-1');
+  assert.ok(readers.queries.some((q) => q.sql.includes('WHERE receipt_number = $1') && q.values[0] === 'EDU-RCPT-1'));
+  assert.deepEqual(await readers.repository.getPaymentsByInvoiceId('   '), []);
+  assert.equal(await readers.repository.getPaymentById('   '), null);
+  assert.equal(await readers.repository.getReceiptByNumber('   '), null);
 
   console.log('Neon Education atomic payment repository contract: GREEN');
 }
