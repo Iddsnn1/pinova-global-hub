@@ -531,7 +531,7 @@ export class NeonEducationCoreRepository {
           awardCount >= scholarship.numberOfAwards) throw new Error('SCHOLARSHIP_AWARD_LIMIT_REACHED');
       const deduction = Math.min(coverage, balance);
       const amountPaid = Number(invoice.amountPaid) + deduction;
-      const outstandingBalance = Math.max(0, Number(invoice.totalAmount) - amountPaid);
+      const outstandingBalance = Math.max(0, balance - deduction);
       const status = outstandingBalance <= 0.000000001 ? 'PAID' : 'PARTIALLY_PAID';
       const updated: EducationInvoice = { ...invoice, amountPaid, outstandingBalance, status, updatedAt: now };
       const grantId = `schgrant-${randomUUID()}`;
