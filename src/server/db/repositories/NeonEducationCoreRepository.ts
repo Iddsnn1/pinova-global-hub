@@ -248,6 +248,13 @@ export class NeonEducationCoreRepository {
   ): Promise<AdmissionApplication> {
     const actor = requiredText(actorUsername, 'EDUCATION_ACTOR_REQUIRED');
     const id = requiredText(applicationId, 'EDUCATION_ADMISSION_ID_REQUIRED');
+    const validStatuses = new Set<AdmissionApplicationStatus>([
+      'DRAFT', 'SUBMITTED', 'UNDER_REVIEW', 'ADDITIONAL_INFO_REQUIRED',
+      'DOCUMENTS_REQUIRED', 'ACCEPTED', 'OFFER_ISSUED', 'OFFERED',
+      'OFFER_ACCEPTED', 'REGISTRATION_COMPLETED', 'ENROLLED', 'REJECTED',
+      'WITHDRAWN', 'EXPIRED'
+    ]);
+    if (!validStatuses.has(targetStatus)) throw new Error('EDUCATION_ADMISSION_TARGET_STATUS_INVALID');
     const transitions: Record<string, string[]> = {
       DRAFT: ['SUBMITTED', 'WITHDRAWN'],
       SUBMITTED: ['UNDER_REVIEW', 'REJECTED', 'WITHDRAWN'],
