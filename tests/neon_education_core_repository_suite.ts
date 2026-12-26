@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { NeonEducationCoreRepository } from '../src/server/db/repositories/NeonEducationCoreRepository';
 
-function harness(options: { verified?: boolean; studentExists?: boolean; admissionStatus?: string; admissionPayloadStatus?: string; guardianStudentRows?: unknown[]; guardianSummaryRows?: unknown[]; invoiceRows?: unknown[]; auditLogRows?: unknown[]; institutionRows?: unknown[]; scholarshipRows?: unknown[]; scholarshipRecord?: unknown; grantExists?: boolean; grantCount?: number } = {}) {
+function harness(options: { verified?: boolean; studentExists?: boolean; admissionStatus?: string; admissionPayloadStatus?: string; guardianStudentRows?: unknown[]; guardianSummaryRows?: unknown[]; invoiceRows?: unknown[]; auditLogRows?: unknown[]; institutionRows?: unknown[]; institutionRecord?: unknown; scholarshipRows?: unknown[]; scholarshipRecord?: unknown; grantExists?: boolean; grantCount?: number } = {}) {
   const statements: string[] = [];
   const parameters: unknown[][] = [];
   const auditRows: unknown[][] = [];
@@ -24,6 +24,9 @@ function harness(options: { verified?: boolean; studentExists?: boolean; admissi
       }
       if (sql.includes('FROM education_guardian_children gc')) {
         return { rows: options.guardianSummaryRows || [] };
+      }
+      if (sql.includes('SELECT data FROM education_institutions WHERE id = $1')) {
+        return options.institutionRecord ? { rows: [{ data: options.institutionRecord }] } : { rows: [] };
       }
       if (sql.startsWith('SELECT data FROM education_institutions') && sql.includes('ORDER BY created_at ASC, id ASC')) {
         return { rows: options.institutionRows || [] };
@@ -473,6 +476,23 @@ async function run() {
   assert.equal(badBalance.committed(), false);
   assert.equal(badBalance.rolledBack(), false);
   assert.equal(badBalance.statements.length, 0);
+
+  const hierarchyInstitution = {
+    id: 'inst-hierarchy',
+    faculties: [{ id: 'fac-1', name: 'Science', departments: [{ id: 'dep-1', name: 'Computing', programmes: [{ id: 'prog-1', name: 'Computer Science' }] }] }]
+  } as any;
+  const hierarchyHarness = harness({ institutionRecord: hierarchyInstitution });
+  assert.equal((await hierarchyHarness.repository.getFacultiesByInstitution('inst-hierarchy')).length, 1);
+  assert.equal((await hierarchyHarness.repository.getFacultyById('inst-hierarchy', 'fac-1'))?.name, 'Science');
+  assert.equal((await hierarchyHarness.repository.getDepartmentsByFaculty('inst-hierarchy', 'fac-1'))[0].id, 'dep-1');
+  assert.equal((await hierarchyHarness.repository.getDepartmentById('inst-hierarchy', 'fac-1', 'dep-1'))?.name, 'Computing');
+  assert.equal((await hierarchyHarness.repository.getProgrammesByDepartment('inst-hierarchy', 'fac-1', 'dep-1'))[0].id, 'prog-1');
+  assert.equal((await hierarchyHarness.repository.getAllProgrammesByInstitution('inst-hierarchy'))[0].id, 'prog-1');
+  const directProgrammesHarness = harness({ institutionRecord: { ...hierarchyInstitution, programmes: [{ id: 'direct-1', name: 'Direct Programme' }] } as any });
+  assert.equal((await directProgrammesHarness.repository.getAllProgrammesByInstitution('inst-hierarchy'))[0].id, 'direct-1', 'direct institution programmes take precedence over nested hierarchy');
+  const missingHierarchyHarness = harness();
+  assert.deepEqual(await missingHierarchyHarness.repository.getFacultiesByInstitution('missing'), []);
+  assert.equal(await missingHierarchyHarness.repository.getFacultyById('missing', 'fac-1'), null);
 
   console.log('Neon Education core repository contract: GREEN');
 }
