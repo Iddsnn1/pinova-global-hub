@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { NeonEducationCoreRepository } from '../src/server/db/repositories/NeonEducationCoreRepository';
 
-function harness(options: { verified?: boolean; studentExists?: boolean; admissionStatus?: string; admissionPayloadStatus?: string; guardianStudentRows?: unknown[]; guardianSummaryRows?: unknown[]; invoiceRows?: unknown[]; auditLogRows?: unknown[] } = {}) {
+function harness(options: { verified?: boolean; studentExists?: boolean; admissionStatus?: string; admissionPayloadStatus?: string; guardianStudentRows?: unknown[]; guardianSummaryRows?: unknown[]; invoiceRows?: unknown[]; auditLogRows?: unknown[]; institutionRows?: unknown[] } = {}) {
   const statements: string[] = [];
   const parameters: unknown[][] = [];
   const auditRows: unknown[][] = [];
@@ -24,6 +24,9 @@ function harness(options: { verified?: boolean; studentExists?: boolean; admissi
       }
       if (sql.includes('FROM education_guardian_children gc')) {
         return { rows: options.guardianSummaryRows || [] };
+      }
+      if (sql.startsWith('SELECT data FROM education_institutions')) {
+        return { rows: options.institutionRows || [] };
       }
       if (sql.includes('FROM education_audit_logs')) {
         const rows = options.auditLogRows || [];
@@ -272,6 +275,21 @@ async function run() {
   assert.equal(guardianInvoices[0].id, 'inv-guardian');
   assert.ok(invoiceListHarness.parameters.some((values) => JSON.stringify(values) === JSON.stringify(['stu-guardian', 'inst-1', 'UNPAID', 'guardian-1'])), 'invoice query must bind all requested scope filters');
   assert.ok(invoiceListHarness.statements.some((sql) => sql.startsWith('SELECT data FROM education_invoices')));
+
+  const institutionListHarness = harness({
+    institutionRows: [
+      { data: institution },
+      { data: { ...institution, id: 'inst-2', name: 'Private College', legalName: 'Private College Ltd', institutionCode: 'PC-002', state: 'Lagos', city: 'Lagos', isPublic: true, supportedTiers: ['secondary'], verificationStatus: 'PENDING' } }
+    ]
+  });
+  const filteredInstitutions = await institutionListHarness.repository.getInstitutions({
+    country: 'Nigeria', state: 'Kano', tier: 'tertiary', institutionType: 'university',
+    isPublic: false, verificationStatus: 'VERIFIED', search: 'VC-001'
+  });
+  assert.equal(filteredInstitutions.length, 1);
+  assert.equal(filteredInstitutions[0].id, 'inst-1');
+  assert.ok(institutionListHarness.parameters.some((values) => JSON.stringify(values) === JSON.stringify(['NG', 'university', 'VERIFIED'])), 'institution country/type/verification filters must be parameterized');
+  assert.ok(institutionListHarness.statements.some((sql) => sql.startsWith('SELECT data FROM education_institutions')));
 
   const auditLogsHarness = harness({
     auditLogRows: [
