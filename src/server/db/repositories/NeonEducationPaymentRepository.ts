@@ -121,6 +121,49 @@ export class NeonEducationPaymentRepository {
     return rows[0] || null;
   }
 
+  async verifyReceipt(receiptNumber: string): Promise<{
+    valid: boolean;
+    found: boolean;
+    status: 'VERIFIED' | 'TAMPERED' | 'NOT_FOUND';
+    receiptReference: string;
+    algorithm: string;
+    digest?: string;
+    receipt?: DigitalEducationReceipt;
+    error?: string;
+  }> {
+    const cleanNumber = String(receiptNumber || '').trim().toUpperCase();
+    if (!cleanNumber) {
+      return { valid: false, found: false, status: 'NOT_FOUND', receiptReference: cleanNumber,
+        algorithm: 'SHA-256', error: 'Receipt reference not found in verified registry' };
+    }
+    const receipt = await this.getReceiptByNumber(cleanNumber);
+    if (!receipt) {
+      return { valid: false, found: false, status: 'NOT_FOUND', receiptReference: cleanNumber,
+        algorithm: 'SHA-256', error: 'Receipt reference not found in verified registry' };
+    }
+    const expectedDigest = computeReceiptDigest({
+      receiptReference: receipt.receiptNumber,
+      invoiceReference: receipt.invoiceNumber || receipt.invoiceId,
+      paymentId: receipt.paymentId || receipt.piPaymentId || '',
+      studentId: receipt.studentId || '',
+      institutionId: receipt.institutionId,
+      amount: receipt.amountPaid,
+      currency: receipt.currency,
+      paymentTimestamp: receipt.paymentDate,
+      settlementStatus: receipt.settlementStatus || 'SETTLED'
+    });
+    if (expectedDigest !== receipt.verificationHash) {
+      return { valid: false, found: true, status: 'TAMPERED', receiptReference: receipt.receiptNumber,
+        algorithm: 'SHA-256', digest: receipt.verificationHash,
+        error: 'Cryptographic digest mismatch: protected receipt payload has been tampered with or modified.' };
+    }
+    return {
+      valid: true, found: true, status: 'VERIFIED', receiptReference: receipt.receiptNumber,
+      algorithm: 'SHA-256', digest: receipt.verificationHash,
+      receipt: { ...receipt, publicSafeSummary: { ...receipt.publicSafeSummary, isAuthentic: true } }
+    };
+  }
+
   async recordPayment(params: PaymentInput): Promise<EducationPaymentResult> {
     const connectionString = String(process.env.DATABASE_URL || '').trim();
     if (!connectionString) throw new Error('NEON_DATABASE_URL_UNAVAILABLE_OR_INVALID');
