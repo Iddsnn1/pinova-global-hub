@@ -30,7 +30,7 @@ function harness(options: { verified?: boolean; studentExists?: boolean } = {}) 
     release() {}
   };
   const pool = { async connect() { return client; }, async end() {} };
-  return { repository: new NeonEducationCoreRepository(() => pool), statements, committed: () => committed, rolledBack: () => rolledBack };
+  return { repository: new NeonEducationCoreRepository(() => pool as any), statements, committed: () => committed, rolledBack: () => rolledBack };
 }
 
 async function run() {
