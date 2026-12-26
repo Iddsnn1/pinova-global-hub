@@ -5,6 +5,7 @@ import { NeonEducationCoreRepository } from '../src/server/db/repositories/NeonE
 function harness(options: { verified?: boolean; studentExists?: boolean; admissionStatus?: string; admissionPayloadStatus?: string; guardianStudentRows?: unknown[]; guardianSummaryRows?: unknown[]; invoiceRows?: unknown[]; auditLogRows?: unknown[]; institutionRows?: unknown[]; institutionRecord?: unknown; analyticsRows?: unknown[]; scholarshipRows?: unknown[]; scholarshipRecord?: unknown; grantExists?: boolean; grantCount?: number } = {}) {
   const statements: string[] = [];
   const parameters: unknown[][] = [];
+  const admissionFilterParameters: unknown[][] = [];
   const auditRows: unknown[][] = [];
   let committed = false;
   let rolledBack = false;
@@ -17,6 +18,7 @@ function harness(options: { verified?: boolean; studentExists?: boolean; admissi
   const client = {
     async query(sql: string, values: unknown[] = []) {
       parameters.push(values);
+      if (sql.startsWith('SELECT data FROM education_admissions')) admissionFilterParameters.push(values);
       if (sql.includes('INSERT INTO education_audit_logs')) auditRows.push(values);
       statements.push(sql.trim());
       if (sql.includes('AS total_students')) {
@@ -81,7 +83,7 @@ function harness(options: { verified?: boolean; studentExists?: boolean; admissi
     release() {}
   };
   const pool = { async connect() { return client; }, async end() {} };
-  return { repository: new NeonEducationCoreRepository(() => pool as any), statements, parameters, auditRows, committed: () => committed, rolledBack: () => rolledBack };
+  return { repository: new NeonEducationCoreRepository(() => pool as any), statements, parameters, admissionFilterParameters, auditRows, committed: () => committed, rolledBack: () => rolledBack };
 }
 
 async function run() {
@@ -506,14 +508,14 @@ async function run() {
   assert.ok(admissionListHarness.statements.some((sql) => sql.startsWith('SELECT data FROM education_admissions')));
   const legacyAdmissionAliasHarness = harness();
   await legacyAdmissionAliasHarness.repository.getAdmissions({ status: 'ALL' });
-  assert.deepEqual(legacyAdmissionAliasHarness.parameters.at(-1), [], 'legacy getAdmissions alias must preserve ALL status semantics');
+  assert.deepEqual(legacyAdmissionAliasHarness.admissionFilterParameters.at(-1), [], 'legacy getAdmissions alias must preserve ALL status semantics');
 
   const allAdmissionStatusesHarness = harness();
   await allAdmissionStatusesHarness.repository.listAdmissions({ status: 'ALL' as any });
   assert.deepEqual(allAdmissionStatusesHarness.parameters.at(-1), [], 'ALL admissions status must omit the status predicate');
   const lowercaseAllAdmissionsHarness = harness();
   await lowercaseAllAdmissionsHarness.repository.listAdmissions({ status: 'all' as any });
-  assert.deepEqual(lowercaseAllAdmissionsHarness.parameters.at(-1), ['all'], 'only the exact legacy ALL sentinel must omit the status predicate');
+  assert.deepEqual(lowercaseAllAdmissionsHarness.admissionFilterParameters.at(-1), ['all'], 'only the exact legacy ALL sentinel must omit the status predicate');
   assert.ok(
     allAdmissionStatusesHarness.statements.some((sql) => sql.startsWith('SELECT data FROM education_admissions') && !sql.includes('status =')),
     'ALL admissions query must return every status'
