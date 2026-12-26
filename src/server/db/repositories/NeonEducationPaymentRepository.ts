@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { Pool } from '@neondatabase/serverless';
+import { piDecimalForStorage } from '../../services/piDecimal';
 import type {
   DigitalEducationReceipt,
   EducationAuditLog,
@@ -189,10 +190,10 @@ export class NeonEducationPaymentRepository {
         studentId: invoice.studentId,
         studentName: invoice.studentName,
         studentMatricOrReg: invoice.studentMatricOrReg,
-        educationLevel: invoice.programmeOrClass || invoice.educationLevel || 'Unspecified',
+        educationLevel: invoice.programmeOrClass || invoice.educationLevel || 'Undergraduate',
         academicSession: invoice.academicSession,
         termOrSemester: invoice.termOrSemester,
-        chargeDescription: (invoice.items || invoice.lineItems || []).map((item) => item.description || 'Fee item').join(', ') || 'School Fee Payment',
+        chargeDescription: (invoice.items || invoice.lineItems || []).map((item) => item.description || (item as any).title || 'Fee item').join(', ') || 'School Fee Payment',
         amountPaid: params.amountPaid,
         currency,
         piAmount: Number(params.piAmount),
@@ -218,8 +219,8 @@ export class NeonEducationPaymentRepository {
         entityType: 'PAYMENT',
         entityId: paymentId,
         actorUsername: params.payerUsername.trim(),
-        actorRole: 'PAYER',
-        details: `Settled ${params.amountPaid} PI for invoice ${invoice.invoiceNumber}; receipt ${receiptNumber}.`,
+        actorRole: 'PARENT',
+        details: `Paid ${params.amountPaid} π for Invoice ${invoice.invoiceNumber}. Receipt ${receiptNumber} generated.`,
         timestamp,
         auditHash
       };
