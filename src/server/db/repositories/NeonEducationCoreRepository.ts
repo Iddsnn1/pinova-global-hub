@@ -418,6 +418,66 @@ export class NeonEducationCoreRepository {
     });
   }
 
+  async updateScholarship(
+    scholarshipId: string,
+    patch: Partial<Omit<ScholarshipOpportunity, 'id'>>,
+    actorUsername: string
+  ): Promise<ScholarshipOpportunity> {
+    const actor = requiredText(actorUsername, 'EDUCATION_ACTOR_REQUIRED');
+    const id = requiredText(scholarshipId, 'EDUCATION_SCHOLARSHIP_ID_REQUIRED');
+    const allowedFields = new Set([
+      'title', 'sponsorName', 'sponsorType', 'badge', 'description', 'coverageType',
+      'amountValue', 'coverageAmountUsd', 'applicableTiers', 'eligibleCountries',
+      'deadline', 'eligibilityCriteria', 'numberOfAwards', 'applicationCount'
+    ]);
+    for (const key of Object.keys(patch)) {
+      if (!allowedFields.has(key)) throw new Error('EDUCATION_SCHOLARSHIP_FIELD_NOT_UPDATABLE');
+    }
+    const now = new Date().toISOString();
+    return this.transaction(async (client) => {
+      const result = await client.query(
+        'SELECT data FROM education_scholarships WHERE id = $1 FOR UPDATE', [id]
+      );
+      if (!result.rows.length) throw new Error('EDUCATION_SCHOLARSHIP_NOT_FOUND');
+      const current = parseJson<ScholarshipOpportunity>(result.rows[0].data);
+      const updated: ScholarshipOpportunity = { ...current, ...patch, id };
+      requiredText(updated.title, 'EDUCATION_SCHOLARSHIP_TITLE_REQUIRED');
+      requiredText(updated.sponsorName, 'EDUCATION_SCHOLARSHIP_SPONSOR_REQUIRED');
+      if (!['government', 'ngo', 'corporate', 'institution'].includes(updated.sponsorType)) {
+        throw new Error('EDUCATION_SCHOLARSHIP_SPONSOR_TYPE_INVALID');
+      }
+      if (updated.coverageAmountUsd !== undefined &&
+          (!Number.isFinite(updated.coverageAmountUsd) || updated.coverageAmountUsd < 0)) {
+        throw new Error('EDUCATION_SCHOLARSHIP_AMOUNT_INVALID');
+      }
+      if (!Number.isInteger(updated.numberOfAwards) || updated.numberOfAwards < 0 ||
+          !Number.isInteger(updated.applicationCount) || updated.applicationCount < 0) {
+        throw new Error('EDUCATION_SCHOLARSHIP_COUNTS_INVALID');
+      }
+      if (!Array.isArray(updated.applicableTiers) || !Array.isArray(updated.eligibleCountries) ||
+          !Array.isArray(updated.eligibilityCriteria)) {
+        throw new Error('EDUCATION_SCHOLARSHIP_CRITERIA_INVALID');
+      }
+      const deadline = updated.deadline ? new Date(updated.deadline) : null;
+      if (updated.deadline) {
+        const deadlineValue = String(updated.deadline).trim();
+        const dateOnly = /^\\d{4}-\\d{2}-\\d{2}$/.test(deadlineValue);
+        const invalidDateOnly = dateOnly && deadline?.toISOString().slice(0, 10) !== deadlineValue;
+        if (!deadline || Number.isNaN(deadline.getTime()) || invalidDateOnly) {
+          throw new Error('EDUCATION_SCHOLARSHIP_DEADLINE_INVALID');
+        }
+      }
+      await client.query(
+        'UPDATE education_scholarships SET sponsor_type = $2, deadline = $3, data = $4::jsonb, updated_at = $5 WHERE id = $1',
+        [id, updated.sponsorType, deadline?.toISOString() || null, JSON.stringify(updated), now]
+      );
+      await this.audit(client, 'SCHOLARSHIP', id, 'UPDATE_SCHOLARSHIP', actor, {
+        changedFields: Object.keys(patch), sponsorType: updated.sponsorType, title: updated.title
+      });
+      return updated;
+    });
+  }
+
   async getScholarships(tier?: string, countryCode?: string): Promise<ScholarshipOpportunity[]> {
     const normalizedCountry = countryCode ? normalizeCountryCode(countryCode) : undefined;
     return this.transaction(async (client) => {
