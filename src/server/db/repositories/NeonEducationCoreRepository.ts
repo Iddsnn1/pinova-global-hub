@@ -660,7 +660,7 @@ export class NeonEducationCoreRepository {
         `SELECT gc.data,
                 COALESCE(SUM(i.total_amount), 0)::text AS total_billed,
                 COALESCE(SUM(i.amount_paid), 0)::text AS total_paid,
-                COALESCE(SUM(i.outstanding_balance) FILTER (WHERE i.status NOT IN ('PAID', 'CANCELLED')), 0)::text AS outstanding_balance,
+                GREATEST(0, COALESCE(SUM(i.total_amount), 0) - COALESCE(SUM(i.amount_paid), 0))::text AS outstanding_balance,
                 COUNT(i.id) FILTER (WHERE i.status NOT IN ('PAID', 'CANCELLED'))::int AS active_invoice_count,
                 MIN(i.data->>'dueDate') FILTER (WHERE i.status NOT IN ('PAID', 'CANCELLED')) AS next_due_date,
                 (SELECT r.receipt_number
