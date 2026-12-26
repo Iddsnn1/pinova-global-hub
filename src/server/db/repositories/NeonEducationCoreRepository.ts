@@ -119,6 +119,69 @@ export class NeonEducationCoreRepository {
     });
   }
 
+  async updateInstitutionVerification(
+    institutionId: string,
+    status: 'VERIFIED' | 'VERIFIED_WITH_LIMITATIONS' | 'SUSPENDED' | 'REJECTED',
+    actorUsername: string,
+    actorRole: string,
+    evidence?: { provider: string; registryNumber: string; verifiedAt: string },
+    notes?: string
+  ): Promise<InstitutionProfile> {
+    const actor = requiredText(actorUsername, 'EDUCATION_ACTOR_REQUIRED');
+    const role = requiredText(actorRole, 'EDUCATION_COMPLIANCE_ROLE_REQUIRED').toUpperCase();
+    if (!['PLATFORM_ADMIN', 'COMPLIANCE_OFFICER', 'COMPLIANCE_ADMIN'].includes(role)) {
+      throw new Error('EDUCATION_COMPLIANCE_ROLE_REQUIRED');
+    }
+    const id = requiredText(institutionId, 'EDUCATION_INSTITUTION_ID_REQUIRED');
+    if (!['VERIFIED', 'VERIFIED_WITH_LIMITATIONS', 'SUSPENDED', 'REJECTED'].includes(status)) {
+      throw new Error('EDUCATION_VERIFICATION_STATUS_INVALID');
+    }
+    if (status === 'VERIFIED' || status === 'VERIFIED_WITH_LIMITATIONS') {
+      if (!evidence || !requiredText(evidence.provider, 'EDUCATION_VERIFICATION_PROVIDER_REQUIRED') ||
+          !requiredText(evidence.registryNumber, 'EDUCATION_VERIFICATION_REGISTRY_NUMBER_REQUIRED') ||
+          !requiredText(evidence.verifiedAt, 'EDUCATION_VERIFICATION_EVIDENCE_REQUIRED') ||
+          Number.isNaN(new Date(evidence.verifiedAt).getTime())) {
+        throw new Error('EDUCATION_AUTHORITATIVE_VERIFICATION_EVIDENCE_REQUIRED');
+      }
+    }
+    const now = new Date().toISOString();
+    return this.transaction(async (client) => {
+      const result = await client.query(
+        'SELECT data FROM education_institutions WHERE id = $1 FOR UPDATE', [id]
+      );
+      if (!result.rows.length) throw new Error('EDUCATION_INSTITUTION_NOT_FOUND');
+      const current = parseJson<InstitutionProfile>(result.rows[0].data);
+      const updated: InstitutionProfile = {
+        ...current,
+        verificationStatus: status,
+        verificationDate: status === 'VERIFIED' || status === 'VERIFIED_WITH_LIMITATIONS'
+          ? evidence!.verifiedAt
+          : now,
+        accreditation: {
+          ...current.accreditation,
+          registrationNumber: evidence?.registryNumber || current.accreditation?.registrationNumber,
+          verifiedAt: evidence?.verifiedAt || current.accreditation?.verifiedAt,
+          authority: evidence?.provider || current.accreditation?.authority,
+          officialNotes: notes || current.accreditation?.officialNotes
+        }
+      };
+      await client.query(
+        'UPDATE education_institutions SET verification_status = $2, data = $3::jsonb, updated_at = $4 WHERE id = $1',
+        [id, status, JSON.stringify(updated), now]
+      );
+      await this.audit(client, 'INSTITUTION', id, 'UPDATE_INSTITUTION_VERIFICATION', actor, {
+        previousStatus: current.verificationStatus,
+        targetStatus: status,
+        actorRole: role,
+        provider: evidence?.provider,
+        registryNumber: evidence?.registryNumber,
+        verifiedAt: evidence?.verifiedAt,
+        notes
+      });
+      return updated;
+    });
+  }
+
   async createStudent(record: StudentIdentity, actorUsername: string): Promise<StudentIdentity> {
     const actor = requiredText(actorUsername, 'EDUCATION_ACTOR_REQUIRED');
     const id = requiredText(record.id, 'EDUCATION_STUDENT_ID_REQUIRED');
