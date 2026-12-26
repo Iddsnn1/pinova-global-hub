@@ -62,7 +62,7 @@ function readHarness() {
       if (sql.includes('FROM education_payments WHERE invoice_id')) return { rows: [{ data: payment }] };
       if (sql.includes('FROM education_payments WHERE id')) return { rows: [{ data: payment }] };
       if (sql.includes('FROM education_payments ORDER BY')) return { rows: [{ data: payment }] };
-      if (sql.includes('FROM education_receipts WHERE receipt_number')) return { rows: [{ data: receipt }] };
+      if (sql.includes('FROM education_receipts WHERE receipt_number')) return { rows: String(values[0] || '') === 'EDU-RCPT-1' ? [{ data: receipt }] : [] };
       return { rows: [] };
     },
     release() {}
