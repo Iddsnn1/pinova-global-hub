@@ -60,6 +60,18 @@ async function run() {
     payerUsername: 'pioneer', idempotencyKey: 'idem-1'
   };
 
+  let poolClosedAfterConnectFailure = false;
+  const unavailablePool = {
+    async connect() { throw new Error('simulated payment connection failure'); },
+    async end() { poolClosedAfterConnectFailure = true; }
+  };
+  const unavailableRepository = new NeonEducationPaymentRepository(() => unavailablePool as any);
+  await assert.rejects(
+    () => unavailableRepository.recordPayment(input),
+    /simulated payment connection failure/
+  );
+  assert.equal(poolClosedAfterConnectFailure, true, 'payment Neon pool must close when connection setup fails');
+
   const success = harness();
   const result = await success.repository.recordPayment(input);
   assert.equal(result.success, true);
