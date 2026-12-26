@@ -1,5 +1,11 @@
 import { accreditationAdapterRegistry, StudentVerificationResult } from './AccreditationProviderAdapter';
 import { EducationRepository } from '../db/repositories/EducationRepository';
+import type { InstitutionProfile } from '../../types/education';
+
+/** Minimal institution lookup contract; Neon implementations are asynchronous. */
+export interface EducationInstitutionLookup {
+  getInstitutionById(id: string): InstitutionProfile | null | Promise<InstitutionProfile | null>;
+}
 import {
   getNigeriaAuthoritativeProviderForCapability,
   getAuthoritativeEducationProvider
@@ -16,16 +22,16 @@ export interface VerifyStudentRequestParams {
 
 export class StudentVerificationService {
   private static instance: StudentVerificationService | null = null;
-  private educationRepo: EducationRepository;
+  private educationRepo: EducationInstitutionLookup;
 
-  public static getInstance(educationRepo?: EducationRepository): StudentVerificationService {
+  public static getInstance(educationRepo?: EducationInstitutionLookup): StudentVerificationService {
     if (!StudentVerificationService.instance) {
       StudentVerificationService.instance = new StudentVerificationService(educationRepo || new EducationRepository());
     }
     return StudentVerificationService.instance;
   }
 
-  constructor(educationRepo: EducationRepository) {
+  constructor(educationRepo: EducationInstitutionLookup) {
     this.educationRepo = educationRepo;
   }
 
@@ -115,7 +121,7 @@ export class StudentVerificationService {
     const verificationResult = await adapter.verifyStudent(institutionId.trim(), studentReference, academicSession);
 
     if (verificationResult.verified && verificationResult.verifiedProfile) {
-      const institution = this.educationRepo.getInstitutionById(institutionId);
+      const institution = await this.educationRepo.getInstitutionById(institutionId);
       if (institution) {
         verificationResult.verifiedProfile.institutionName = institution.name;
       }
