@@ -181,6 +181,16 @@ async function run() {
   assert.ok(scholarshipHarness.statements.some((sql) => sql.startsWith('INSERT INTO education_scholarships')));
   assert.equal(scholarshipHarness.auditRows.length, 1);
 
+  const invalidScholarshipDeadlineHarness = harness();
+  await assert.rejects(
+    () => invalidScholarshipDeadlineHarness.repository.createScholarship(
+      { ...scholarship, deadline: '2027-02-30' }, 'sponsor'
+    ),
+    /EDUCATION_SCHOLARSHIP_DEADLINE_INVALID/
+  );
+  assert.equal(invalidScholarshipDeadlineHarness.committed(), false);
+  assert.equal(invalidScholarshipDeadlineHarness.auditRows.length, 0);
+
   const admissionListHarness = harness();
   const admissionList = await admissionListHarness.repository.listAdmissions({ institutionId: 'inst-1', applicantEmail: 'APPLICANT@EXAMPLE.TEST', status: 'SUBMITTED' });
   assert.deepEqual(admissionList, []);
