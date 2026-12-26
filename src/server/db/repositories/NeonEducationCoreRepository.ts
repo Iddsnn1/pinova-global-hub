@@ -878,7 +878,7 @@ export class NeonEducationCoreRepository {
       return result.rows.map((row) => parseJson<EducationInvoice>(row.data));
     });
   }
-  async listAdmissions(filter: { institutionId?: string; applicantEmail?: string; status?: AdmissionApplicationStatus } = {}): Promise<AdmissionApplication[]> {
+  async listAdmissions(filter: { institutionId?: string; applicantEmail?: string; status?: AdmissionApplicationStatus | 'ALL' } = {}): Promise<AdmissionApplication[]> {
     return this.transaction(async (client) => {
       const conditions: string[] = [];
       const values: unknown[] = [];
