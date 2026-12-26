@@ -68,6 +68,59 @@ export class NeonEducationPaymentRepository {
     this.poolFactory = poolFactory || ((connectionString) => new Pool({ connectionString }) as unknown as TransactionPool);
   }
 
+  private async readRecords<T>(sql: string, values: unknown[] = []): Promise<T[]> {
+    const connectionString = String(process.env.DATABASE_URL || '').trim();
+    if (!connectionString) throw new Error('NEON_DATABASE_URL_UNAVAILABLE_OR_INVALID');
+    const pool = this.poolFactory(connectionString);
+    let client: TransactionClient | null = null;
+    try {
+      client = await pool.connect();
+      const result = await client.query(sql, values);
+      return result.rows.map((row) => asObject(row.data) as T);
+    } finally {
+      try {
+        client?.release();
+      } finally {
+        await pool.end();
+      }
+    }
+  }
+
+  async getPaymentsByInvoiceId(invoiceId: string): Promise<EducationPaymentTransaction[]> {
+    const cleanId = String(invoiceId || '').trim();
+    if (!cleanId) return [];
+    return this.readRecords<EducationPaymentTransaction>(
+      'SELECT data FROM education_payments WHERE invoice_id = $1 ORDER BY verified_at DESC, id ASC',
+      [cleanId]
+    );
+  }
+
+  async getPaymentById(paymentId: string): Promise<EducationPaymentTransaction | null> {
+    const cleanId = String(paymentId || '').trim();
+    if (!cleanId) return null;
+    const rows = await this.readRecords<EducationPaymentTransaction>(
+      'SELECT data FROM education_payments WHERE id = $1 LIMIT 1',
+      [cleanId]
+    );
+    return rows[0] || null;
+  }
+
+  async getAllPayments(): Promise<EducationPaymentTransaction[]> {
+    return this.readRecords<EducationPaymentTransaction>(
+      'SELECT data FROM education_payments ORDER BY verified_at DESC, id ASC'
+    );
+  }
+
+  async getReceiptByNumber(receiptNumber: string): Promise<DigitalEducationReceipt | null> {
+    const cleanNumber = String(receiptNumber || '').trim().toUpperCase();
+    if (!cleanNumber) return null;
+    const rows = await this.readRecords<DigitalEducationReceipt>(
+      'SELECT data FROM education_receipts WHERE receipt_number = $1 LIMIT 1',
+      [cleanNumber]
+    );
+    return rows[0] || null;
+  }
+
   async recordPayment(params: PaymentInput): Promise<EducationPaymentResult> {
     const connectionString = String(process.env.DATABASE_URL || '').trim();
     if (!connectionString) throw new Error('NEON_DATABASE_URL_UNAVAILABLE_OR_INVALID');
