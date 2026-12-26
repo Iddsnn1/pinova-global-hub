@@ -478,6 +478,84 @@ export class NeonEducationCoreRepository {
     });
   }
 
+  /**
+   * Applies a scholarship once per invoice. The grant ledger, invoice balance,
+   * and audit event commit atomically; row locks serialize competing grants.
+   */
+  async applyScholarshipToInvoice(
+    invoiceId: string,
+    scholarshipId: string,
+    actorUsername: string
+  ): Promise<{ success: true; invoice: EducationInvoice; grantId: string; amountApplied: number }> {
+    const actor = requiredText(actorUsername, 'EDUCATION_ACTOR_REQUIRED');
+    const invoiceKey = requiredText(invoiceId, 'EDUCATION_INVOICE_ID_REQUIRED');
+    const scholarshipKey = requiredText(scholarshipId, 'EDUCATION_SCHOLARSHIP_ID_REQUIRED');
+    const now = new Date().toISOString();
+    return this.transaction(async (client) => {
+      // Lock scholarship first for consistent lock ordering and award-cap checks.
+      const scholarshipResult = await client.query(
+        'SELECT data FROM education_scholarships WHERE id = $1 FOR UPDATE', [scholarshipKey]
+      );
+      if (!scholarshipResult.rows.length) throw new Error('EDUCATION_SCHOLARSHIP_NOT_FOUND');
+      const scholarship = parseJson<ScholarshipOpportunity>(scholarshipResult.rows[0].data);
+      const coverage = Number(scholarship.coverageAmountUsd);
+      if (!Number.isFinite(coverage) || coverage <= 0) throw new Error('INVALID_SCHOLARSHIP_AMOUNT');
+      const invoiceResult = await client.query(
+        'SELECT institution_id, student_id, outstanding_balance, data FROM education_invoices WHERE id = $1 FOR UPDATE',
+        [invoiceKey]
+      );
+      if (!invoiceResult.rows.length) throw new Error('EDUCATION_INVOICE_NOT_FOUND');
+      const invoice = parseJson<EducationInvoice>(invoiceResult.rows[0].data);
+      const balance = Number(invoiceResult.rows[0].outstanding_balance);
+      if (!Number.isFinite(balance) || balance <= 0) throw new Error('INVOICE_ALREADY_SETTLED');
+      if (invoice.educationTier && Array.isArray(scholarship.applicableTiers) &&
+          scholarship.applicableTiers.length && !scholarship.applicableTiers.includes(invoice.educationTier)) {
+        throw new Error('SCHOLARSHIP_TIER_NOT_ELIGIBLE');
+      }
+      if (Array.isArray(scholarship.eligibleCountries) && scholarship.eligibleCountries.length &&
+          invoice.countryCode && !scholarship.eligibleCountries.some((country) =>
+            normalizeCountryCode(country) === normalizeCountryCode(invoice.countryCode!))) {
+        throw new Error('SCHOLARSHIP_COUNTRY_NOT_ELIGIBLE');
+      }
+      const existing = await client.query(
+        'SELECT id FROM education_scholarship_grants WHERE scholarship_id = $1 AND invoice_id = $2',
+        [scholarshipKey, invoiceKey]
+      );
+      if (existing.rows.length) throw new Error('SCHOLARSHIP_ALREADY_APPLIED_TO_INVOICE');
+      const awarded = await client.query(
+        'SELECT COUNT(*)::int AS count FROM education_scholarship_grants WHERE scholarship_id = $1',
+        [scholarshipKey]
+      );
+      const awardCount = Number(awarded.rows[0]?.count || 0);
+      if (Number.isInteger(scholarship.numberOfAwards) && scholarship.numberOfAwards > 0 &&
+          awardCount >= scholarship.numberOfAwards) throw new Error('SCHOLARSHIP_AWARD_LIMIT_REACHED');
+      const deduction = Math.min(coverage, balance);
+      const amountPaid = Number(invoice.amountPaid) + deduction;
+      const outstandingBalance = Math.max(0, Number(invoice.totalAmount) - amountPaid);
+      const status = outstandingBalance <= 0.000000001 ? 'PAID' : 'PARTIALLY_PAID';
+      const updated: EducationInvoice = { ...invoice, amountPaid, outstandingBalance, status, updatedAt: now };
+      const grantId = `schgrant-${randomUUID()}`;
+      const institutionId = String(invoiceResult.rows[0].institution_id);
+      const studentId = String(invoiceResult.rows[0].student_id);
+      await client.query(
+        'UPDATE education_invoices SET amount_paid = $2, outstanding_balance = $3, status = $4, data = $5::jsonb, updated_at = $6 WHERE id = $1',
+        [invoiceKey, amountPaid, outstandingBalance, status, JSON.stringify(updated), now]
+      );
+      await client.query(
+        `INSERT INTO education_scholarship_grants
+         (id, scholarship_id, invoice_id, institution_id, student_id, amount_applied, actor_username, data, created_at)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8::jsonb,$9)`,
+        [grantId, scholarshipKey, invoiceKey, institutionId, studentId, deduction, actor,
+          JSON.stringify({ scholarshipTitle: scholarship.title, invoiceNumber: invoice.invoiceNumber, amountApplied: deduction }), now]
+      );
+      await this.audit(client, 'INVOICE', invoiceKey, 'APPLY_SCHOLARSHIP', actor, {
+        scholarshipId: scholarshipKey, scholarshipTitle: scholarship.title, grantId, amountApplied: deduction,
+        actorRole: 'FINANCE_OFFICER'
+      });
+      return { success: true, invoice: updated, grantId, amountApplied: deduction };
+    });
+  }
+
   async getScholarships(tier?: string, countryCode?: string): Promise<ScholarshipOpportunity[]> {
     const normalizedCountry = countryCode ? normalizeCountryCode(countryCode) : undefined;
     return this.transaction(async (client) => {
