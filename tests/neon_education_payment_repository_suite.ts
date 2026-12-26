@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { NeonEducationPaymentRepository } from '../src/server/db/repositories/NeonEducationPaymentRepository';
 import type { EducationInvoice } from '../src/types/education';
 
@@ -66,6 +67,22 @@ async function run() {
   assert.equal(result.invoice.outstandingBalance, 6);
   assert.equal(result.payment.status, 'VERIFIED_COMPLETED');
   assert.equal(result.receipt.paymentId, result.payment.id);
+  const canonicalReceiptPayload = [
+    result.receipt.receiptNumber.trim().toUpperCase(),
+    result.receipt.invoiceNumber.trim(),
+    result.payment.id.trim(),
+    result.receipt.studentId!.trim(),
+    result.receipt.institutionId.trim(),
+    '4.000000000000',
+    result.receipt.currency.trim().toUpperCase(),
+    result.receipt.paymentDate.trim(),
+    'SETTLED'
+  ].join('|');
+  assert.equal(
+    result.receipt.verificationHash,
+    createHash('sha256').update(canonicalReceiptPayload).digest('hex'),
+    'Neon receipt digest must preserve the legacy public-verification contract'
+  );
   assert.equal(success.committed(), true);
   assert.equal(success.rolledBack(), false);
   assert.ok(success.statements.some((s) => s.startsWith('INSERT INTO education_payments')));
