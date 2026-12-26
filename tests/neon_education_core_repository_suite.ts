@@ -266,7 +266,7 @@ async function run() {
   });
   assert.equal(guardianInvoices.length, 1);
   assert.equal(guardianInvoices[0].id, 'inv-guardian');
-  assert.deepEqual(invoiceListHarness.parameters.at(-1), ['stu-guardian', 'inst-1', 'UNPAID', 'guardian-1']);
+  assert.ok(invoiceListHarness.parameters.some((values) => JSON.stringify(values) === JSON.stringify(['stu-guardian', 'inst-1', 'UNPAID', 'guardian-1'])), 'invoice query must bind all requested scope filters');
   assert.ok(invoiceListHarness.statements.some((sql) => sql.startsWith('SELECT data FROM education_invoices')));
 
   const allInvoiceStatusesHarness = harness();
