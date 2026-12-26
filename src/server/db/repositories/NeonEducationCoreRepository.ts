@@ -893,32 +893,7 @@ export class NeonEducationCoreRepository {
       // Match the legacy repository contract: ALL means no status filter.
       if (filter.status && filter.status.trim().toUpperCase() !== 'ALL') {
         values.push(filter.status);
-        conditions.push('status = 
-      const where = conditions.length ? ' WHERE ' + conditions.join(' AND ') : '';
-      const result = await client.query(
-        'SELECT data FROM education_admissions' + where + ' ORDER BY created_at DESC',
-        values
-      );
-      return result.rows.map((row) => parseJson<AdmissionApplication>(row.data));
-    });
-  }
-
-  async listScholarships(filter: { sponsorType?: ScholarshipOpportunity['sponsorType'] } = {}): Promise<ScholarshipOpportunity[]> {
-    return this.transaction(async (client) => {
-      const values: unknown[] = [];
-      const where = filter.sponsorType ? ' WHERE sponsor_type = $1' : '';
-      if (filter.sponsorType) values.push(filter.sponsorType);
-      const result = await client.query(
-        'SELECT data FROM education_scholarships' + where + ' ORDER BY deadline ASC NULLS LAST, created_at DESC',
-        values
-      );
-      return result.rows.map((row) => parseJson<ScholarshipOpportunity>(row.data));
-    });
-  }
-
-
-
-} + values.length);
+        conditions.push('status = $' + values.length);
       }
       const where = conditions.length ? ' WHERE ' + conditions.join(' AND ') : '';
       const result = await client.query(
@@ -941,7 +916,4 @@ export class NeonEducationCoreRepository {
       return result.rows.map((row) => parseJson<ScholarshipOpportunity>(row.data));
     });
   }
-
-
-
 }
