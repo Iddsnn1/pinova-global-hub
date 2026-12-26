@@ -864,12 +864,12 @@ export class NeonEducationCoreRepository {
         values.push(value);
         conditions.push(column + ' = $' + values.length);
       };
-      if (filter.studentId?.trim()) addCondition('student_id', filter.studentId.trim());
-      if (filter.institutionId?.trim()) addCondition('institution_id', filter.institutionId.trim());
-      if (filter.status?.trim() && filter.status.trim().toUpperCase() !== 'ALL') {
-        addCondition('status', filter.status.trim());
+      if (filter.studentId) addCondition('student_id', filter.studentId);
+      if (filter.institutionId) addCondition('institution_id', filter.institutionId);
+      if (filter.status && filter.status !== 'ALL') {
+        addCondition('status', filter.status);
       }
-      if (filter.guardianId?.trim()) addCondition("data->>'guardianId'", filter.guardianId.trim());
+      if (filter.guardianId) addCondition("data->>'guardianId'", filter.guardianId);
       const where = conditions.length ? ' WHERE ' + conditions.join(' AND ') : '';
       const result = await client.query(
         'SELECT data FROM education_invoices' + where + ' ORDER BY created_at DESC, id ASC',
@@ -887,11 +887,11 @@ export class NeonEducationCoreRepository {
         conditions.push('institution_id = $' + values.length);
       }
       if (filter.applicantEmail) {
-        values.push(filter.applicantEmail.trim().toLowerCase());
+        values.push(filter.applicantEmail.toLowerCase());
         conditions.push('applicant_email = $' + values.length);
       }
       // Match the legacy repository contract: ALL means no status filter.
-      if (filter.status && filter.status.trim().toUpperCase() !== 'ALL') {
+      if (filter.status && filter.status !== 'ALL') {
         values.push(filter.status);
         conditions.push('status = $' + values.length);
       }
