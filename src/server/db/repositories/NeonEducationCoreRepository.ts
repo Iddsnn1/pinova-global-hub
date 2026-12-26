@@ -671,7 +671,7 @@ export class NeonEducationCoreRepository {
                   LIMIT 1) AS recent_receipt_id
            FROM education_guardian_children gc
            LEFT JOIN education_invoices i ON i.student_id = gc.student_id
-          WHERE gc.guardian_id = $1
+          WHERE LOWER(gc.guardian_id) = LOWER($1)
           GROUP BY gc.student_id, gc.data
           ORDER BY gc.student_id ASC`,
         [id]
@@ -776,7 +776,7 @@ export class NeonEducationCoreRepository {
         values.push(value);
         conditions.push(`${column} = $${values.length}`);
       };
-      if (normalizedCountry && normalizedCountry !== 'ALL') addCondition('country_code', normalizedCountry);
+      if (normalizedCountry && normalizedCountry !== 'ALL' && normalizedCountry !== 'GLOBAL') addCondition('country_code', normalizedCountry);
       if (filter?.institutionType && filter.institutionType !== 'all') addCondition('institution_type', filter.institutionType);
       if (filter?.verificationStatus && filter.verificationStatus !== 'ALL') addCondition('verification_status', filter.verificationStatus);
       const where = conditions.length ? ` WHERE ${conditions.join(' AND ')}` : '';
