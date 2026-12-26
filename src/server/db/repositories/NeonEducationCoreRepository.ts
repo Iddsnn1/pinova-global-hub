@@ -501,13 +501,30 @@ export class NeonEducationCoreRepository {
       const coverage = Number(scholarship.coverageAmountUsd);
       if (!Number.isFinite(coverage) || coverage <= 0) throw new Error('INVALID_SCHOLARSHIP_AMOUNT');
       const invoiceResult = await client.query(
-        'SELECT institution_id, student_id, outstanding_balance, data FROM education_invoices WHERE id = $1 FOR UPDATE',
+        'SELECT institution_id, student_id, total_amount, amount_paid, outstanding_balance, data FROM education_invoices WHERE id = $1 FOR UPDATE',
         [invoiceKey]
       );
       if (!invoiceResult.rows.length) throw new Error('EDUCATION_INVOICE_NOT_FOUND');
-      const invoice = parseJson<EducationInvoice>(invoiceResult.rows[0].data);
-      const balance = Number(invoiceResult.rows[0].outstanding_balance);
-      if (!Number.isFinite(balance) || balance <= 0) throw new Error('INVOICE_ALREADY_SETTLED');
+      const invoiceRow = invoiceResult.rows[0];
+      const invoice = parseJson<EducationInvoice>(invoiceRow.data);
+      const institutionId = String(invoiceRow.institution_id);
+      const studentId = String(invoiceRow.student_id);
+      const totalAmount = Number(invoiceRow.total_amount);
+      const persistedPaid = Number(invoiceRow.amount_paid);
+      const balance = Number(invoiceRow.outstanding_balance);
+      if (invoice.institutionId !== institutionId || invoice.studentId !== studentId) {
+        throw new Error('EDUCATION_INVOICE_SCOPE_MISMATCH');
+      }
+      if (String(invoice.currency || '').toUpperCase() !== 'PI' ||
+          !Number.isFinite(totalAmount) || !Number.isFinite(persistedPaid) ||
+          !Number.isFinite(balance) || totalAmount < 0 || persistedPaid < 0 || balance < 0 ||
+          Math.abs(totalAmount - persistedPaid - balance) > 1e-9 ||
+          Math.abs(Number(invoice.totalAmount) - totalAmount) > 1e-9 ||
+          Math.abs(Number(invoice.amountPaid) - persistedPaid) > 1e-9 ||
+          Math.abs(Number(invoice.outstandingBalance) - balance) > 1e-9) {
+        throw new Error('EDUCATION_INVOICE_BALANCE_INCONSISTENT');
+      }
+      if (balance <= 0) throw new Error('INVOICE_ALREADY_SETTLED');
       if (invoice.educationTier && Array.isArray(scholarship.applicableTiers) &&
           scholarship.applicableTiers.length && !scholarship.applicableTiers.includes(invoice.educationTier)) {
         throw new Error('SCHOLARSHIP_TIER_NOT_ELIGIBLE');
@@ -530,13 +547,11 @@ export class NeonEducationCoreRepository {
       if (Number.isInteger(scholarship.numberOfAwards) && scholarship.numberOfAwards > 0 &&
           awardCount >= scholarship.numberOfAwards) throw new Error('SCHOLARSHIP_AWARD_LIMIT_REACHED');
       const deduction = Math.min(coverage, balance);
-      const amountPaid = Number(invoice.amountPaid) + deduction;
+      const amountPaid = persistedPaid + deduction;
       const outstandingBalance = Math.max(0, balance - deduction);
       const status = outstandingBalance <= 0.000000001 ? 'PAID' : 'PARTIALLY_PAID';
       const updated: EducationInvoice = { ...invoice, amountPaid, outstandingBalance, status, updatedAt: now };
       const grantId = `schgrant-${randomUUID()}`;
-      const institutionId = String(invoiceResult.rows[0].institution_id);
-      const studentId = String(invoiceResult.rows[0].student_id);
       await client.query(
         'UPDATE education_invoices SET amount_paid = $2, outstanding_balance = $3, status = $4, data = $5::jsonb, updated_at = $6 WHERE id = $1',
         [invoiceKey, amountPaid, outstandingBalance, status, JSON.stringify(updated), now]
