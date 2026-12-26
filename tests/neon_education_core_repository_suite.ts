@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { NeonEducationCoreRepository } from '../src/server/db/repositories/NeonEducationCoreRepository';
 
-function harness(options: { verified?: boolean; studentExists?: boolean; admissionStatus?: string; admissionPayloadStatus?: string; guardianStudentRows?: unknown[]; guardianSummaryRows?: unknown[]; invoiceRows?: unknown[] } = {}) {
+function harness(options: { verified?: boolean; studentExists?: boolean; admissionStatus?: string; admissionPayloadStatus?: string; guardianStudentRows?: unknown[]; guardianSummaryRows?: unknown[]; invoiceRows?: unknown[]; auditLogRows?: unknown[] } = {}) {
   const statements: string[] = [];
   const parameters: unknown[][] = [];
   const auditRows: unknown[][] = [];
@@ -24,6 +24,10 @@ function harness(options: { verified?: boolean; studentExists?: boolean; admissi
       }
       if (sql.includes('FROM education_guardian_children gc')) {
         return { rows: options.guardianSummaryRows || [] };
+      }
+      if (sql.includes('FROM education_audit_logs')) {
+        const rows = options.auditLogRows || [];
+        return { rows: values.length ? rows.filter((row: any) => row.data.entityType === values[0]) : rows };
       }
       if (sql.startsWith('SELECT data FROM education_invoices')) {
         return { rows: options.invoiceRows || [] };
@@ -268,6 +272,18 @@ async function run() {
   assert.equal(guardianInvoices[0].id, 'inv-guardian');
   assert.ok(invoiceListHarness.parameters.some((values) => JSON.stringify(values) === JSON.stringify(['stu-guardian', 'inst-1', 'UNPAID', 'guardian-1'])), 'invoice query must bind all requested scope filters');
   assert.ok(invoiceListHarness.statements.some((sql) => sql.startsWith('SELECT data FROM education_invoices')));
+
+  const auditLogsHarness = harness({
+    auditLogRows: [
+      { data: { id: 'audit-1', entityType: 'INSTITUTION', action: 'CREATE_INSTITUTION', timestamp: '2026-12-25T10:00:00.000Z' } },
+      { data: { id: 'audit-2', entityType: 'PAYMENT', action: 'SETTLE_FEE_PAYMENT', timestamp: '2026-12-24T10:00:00.000Z' } }
+    ]
+  });
+  const institutionAuditLogs = await auditLogsHarness.repository.getAuditLogs(' institution ');
+  assert.equal(institutionAuditLogs.length, 1);
+  assert.equal(institutionAuditLogs[0].id, 'audit-1');
+  assert.ok(auditLogsHarness.parameters.some((values) => JSON.stringify(values) === JSON.stringify(['INSTITUTION'])), 'audit query must normalize and bind entity type');
+  assert.ok(auditLogsHarness.statements.some((sql) => sql.startsWith('SELECT data FROM education_audit_logs')));
 
   const allInvoiceStatusesHarness = harness();
   await allInvoiceStatusesHarness.repository.getInvoices({ status: 'ALL' });
