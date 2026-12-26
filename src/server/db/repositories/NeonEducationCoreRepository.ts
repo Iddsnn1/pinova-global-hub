@@ -7,7 +7,8 @@ import type {
   InstitutionProfile,
   ScholarshipOpportunity,
   StudentIdentity,
-  GuardianChildSummary
+  GuardianChildSummary,
+  EducationAuditLog
 } from '../../../types/education';
 
 type QueryResult<T = Record<string, unknown>> = { rows: T[] };
@@ -470,6 +471,22 @@ export class NeonEducationCoreRepository {
       }));
     });
   }
+
+  async getAuditLogs(entityType?: string): Promise<EducationAuditLog[]> {
+    const normalizedType = String(entityType || '').trim().toUpperCase();
+    return this.transaction(async (client) => {
+      const result = normalizedType
+        ? await client.query(
+            'SELECT data FROM education_audit_logs WHERE entity_type = $1 ORDER BY created_at DESC, id ASC',
+            [normalizedType]
+          )
+        : await client.query(
+            'SELECT data FROM education_audit_logs ORDER BY created_at DESC, id ASC'
+          );
+      return result.rows.map((row) => parseJson<EducationAuditLog>(row.data));
+    });
+  }
+
 
   async getInstitutionById(id: string): Promise<InstitutionProfile | null> {
     return this.transaction(async (client) => {
