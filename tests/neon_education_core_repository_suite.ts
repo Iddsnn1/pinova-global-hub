@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { NeonEducationCoreRepository } from '../src/server/db/repositories/NeonEducationCoreRepository';
 
-function harness(options: { verified?: boolean; studentExists?: boolean; admissionStatus?: string; admissionPayloadStatus?: string; guardianStudentRows?: unknown[]; guardianSummaryRows?: unknown[]; invoiceRows?: unknown[]; auditLogRows?: unknown[]; institutionRows?: unknown[] } = {}) {
+function harness(options: { verified?: boolean; studentExists?: boolean; admissionStatus?: string; admissionPayloadStatus?: string; guardianStudentRows?: unknown[]; guardianSummaryRows?: unknown[]; invoiceRows?: unknown[]; auditLogRows?: unknown[]; institutionRows?: unknown[]; scholarshipRows?: unknown[] } = {}) {
   const statements: string[] = [];
   const parameters: unknown[][] = [];
   const auditRows: unknown[][] = [];
@@ -27,6 +27,9 @@ function harness(options: { verified?: boolean; studentExists?: boolean; admissi
       }
       if (sql.startsWith('SELECT data FROM education_institutions') && sql.includes('ORDER BY created_at ASC, id ASC')) {
         return { rows: options.institutionRows || [] };
+      }
+      if (sql.startsWith('SELECT data FROM education_scholarships ORDER BY deadline ASC NULLS LAST')) {
+        return { rows: options.scholarshipRows || [] };
       }
       if (sql.includes('FROM education_audit_logs')) {
         const rows = options.auditLogRows || [];
@@ -312,6 +315,16 @@ async function run() {
   const admissionSelect = admissionListHarness.parameters.find((values) => values.length === 3);
   assert.deepEqual(admissionSelect, ['inst-1', 'applicant@example.test', 'SUBMITTED']);
   assert.ok(admissionListHarness.statements.some((sql) => sql.startsWith('SELECT data FROM education_admissions')));
+  const scholarshipFilterHarness = harness({
+    scholarshipRows: [
+      { data: { id: 'sch-ng', title: 'Nigeria Grant', applicableTiers: ['tertiary'], eligibleCountries: ['NG'] } },
+      { data: { id: 'sch-ke', title: 'Kenya Grant', applicableTiers: ['secondary'], eligibleCountries: ['KE'] } }
+    ]
+  });
+  const filteredScholarships = await scholarshipFilterHarness.repository.getScholarships('tertiary', 'Nigeria');
+  assert.deepEqual(filteredScholarships.map((item) => item.id), ['sch-ng']);
+  assert.ok(scholarshipFilterHarness.statements.some((sql) => sql.startsWith('SELECT data FROM education_scholarships')));
+
   const scholarshipListHarness = harness();
   await scholarshipListHarness.repository.listScholarships({ sponsorType: 'ngo' });
   assert.deepEqual(scholarshipListHarness.parameters.find((values) => values.length === 1), ['ngo']);
