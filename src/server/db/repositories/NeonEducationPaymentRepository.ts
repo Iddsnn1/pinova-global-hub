@@ -86,9 +86,12 @@ export class NeonEducationPaymentRepository {
     if (!idempotencyKey) throw new Error('PAYMENT_IDEMPOTENCY_KEY_REQUIRED');
 
     const pool = this.poolFactory(connectionString);
-    const client = await pool.connect();
+    let client: TransactionClient | null = null;
     let inTransaction = false;
     try {
+      // Keep connection acquisition inside the guarded lifecycle. Neon can
+      // reject connect() before a client exists; the pool must still be closed.
+      client = await pool.connect();
       await client.query('BEGIN');
       inTransaction = true;
 
@@ -260,13 +263,16 @@ export class NeonEducationPaymentRepository {
       inTransaction = false;
       return { success: true, payment, invoice: updatedInvoice, receipt };
     } catch (error) {
-      if (inTransaction) {
+      if (inTransaction && client) {
         try { await client.query('ROLLBACK'); } catch { /* preserve original failure */ }
       }
       throw error;
     } finally {
-      client.release();
-      await pool.end();
+      try {
+        client?.release();
+      } finally {
+        await pool.end();
+      }
     }
   }
 }
