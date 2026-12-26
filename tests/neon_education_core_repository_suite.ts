@@ -1,0 +1,96 @@
+import assert from 'node:assert/strict';
+import { NeonEducationCoreRepository } from '../src/server/db/repositories/NeonEducationCoreRepository';
+
+function harness(options: { verified?: boolean; studentExists?: boolean } = {}) {
+  const statements: string[] = [];
+  let committed = false;
+  let rolledBack = false;
+  const institution = {
+    id: 'inst-1', name: 'Verified College', verificationStatus: 'VERIFIED'
+  };
+  const student = {
+    id: 'stu-1', fullName: 'Test Student', institutionStudentId: 'REG-1'
+  };
+  const client = {
+    async query(sql: string, values: unknown[] = []) {
+      statements.push(sql.trim().split(/\\s+/).slice(0, 4).join(' '));
+      if (sql.includes('SELECT id, verification_status FROM education_institutions')) {
+        return { rows: options.verified === false ? [{ id: 'inst-1', verification_status: 'PENDING' }] : [{ id: 'inst-1', verification_status: 'VERIFIED' }] };
+      }
+      if (sql.includes('SELECT data FROM education_students')) {
+        return { rows: options.studentExists === false ? [] : [{ data: student }] };
+      }
+      if (sql.includes('SELECT verification_status, data FROM education_institutions')) {
+        return { rows: [{ verification_status: options.verified === false ? 'PENDING' : 'VERIFIED', data: institution }] };
+      }
+      if (sql === 'COMMIT') committed = true;
+      if (sql === 'ROLLBACK') rolledBack = true;
+      return { rows: [] };
+    },
+    release() {}
+  };
+  const pool = { async connect() { return client; }, async end() {} };
+  return { repository: new NeonEducationCoreRepository(() => pool), statements, committed: () => committed, rolledBack: () => rolledBack };
+}
+
+async function run() {
+  process.env.DATABASE_URL = 'postgresql://test:test@localhost/test';
+  const institution = {
+    id: 'inst-1', name: 'Verified College', legalName: 'Verified College Ltd',
+    institutionCode: 'VC-001', institutionType: 'university', supportedTiers: ['tertiary'],
+    country: 'Nigeria', countryCode: 'NG', state: 'Kano', city: 'Kano', address: 'Kano',
+    contactEmail: 'admin@example.test', contactPhone: '000', website: '', logoUrl: '',
+    isPublic: false, curriculum: [], instructionLanguage: ['en'], isBoarding: false,
+    hasDayOption: true, accreditation: {}, verificationStatus: 'VERIFIED',
+    acceptedCurrencies: ['PI'], supportsPiPayment: true, supportsInstallments: true,
+    activeSessions: [], overviewDescription: ''
+  } as any;
+  const student = {
+    id: 'stu-1', institutionStudentId: 'REG-1', admissionNumber: 'ADM-1',
+    fullName: 'Test Student', currentInstitutionId: 'inst-1',
+    currentInstitutionName: 'Verified College', tier: 'tertiary', programmeName: 'Computing',
+    currentLevel: '100 Level', academicSession: '2026/2027', currentTermOrSemester: 'First Semester',
+    guardianId: 'guardian-1', guardianName: 'Parent', guardianRelationship: 'father',
+    enrollmentDate: '2026-09-01', status: 'active'
+  } as any;
+  const invoice = {
+    id: 'inv-1', invoiceNumber: 'INV-1', institutionId: 'inst-1',
+    institutionName: 'Verified College', studentId: 'stu-1', studentName: 'Test Student',
+    studentMatricOrReg: 'REG-1', educationTier: 'tertiary', programmeOrClass: 'Computing',
+    academicSession: '2026/2027', termOrSemester: 'First Semester', items: [{ id: 'fee-1', category: 'tuition', description: 'Tuition', amount: 10, isCompulsory: true }],
+    subtotal: 10, discountAmount: 0, taxAmount: 0, totalAmount: 10, amountPaid: 0,
+    outstandingBalance: 10, currency: 'PI', dueDate: '2027-01-01', status: 'UNPAID',
+    allowedInstallments: 1, installmentsPaidCount: 0,
+    createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
+  } as any;
+
+  const good = harness();
+  await good.repository.createInstitution(institution, 'operator');
+  await good.repository.createStudent(student, 'operator');
+  await good.repository.createInvoice(invoice, 'operator');
+  assert.equal(good.committed(), true);
+  assert.ok(good.statements.some((sql) => sql.startsWith('INSERT INTO education_institutions')));
+  assert.ok(good.statements.some((sql) => sql.startsWith('INSERT INTO education_students')));
+  assert.ok(good.statements.some((sql) => sql.startsWith('INSERT INTO education_invoices')));
+  assert.equal(good.statements.filter((sql) => sql.startsWith('INSERT INTO education_audit_logs')).length, 3);
+
+  const unverified = harness({ verified: false });
+  await assert.rejects(() => unverified.repository.createStudent(student, 'operator'), /EDUCATION_INSTITUTION_NOT_VERIFIED/);
+  assert.equal(unverified.committed(), false);
+  assert.equal(unverified.rolledBack(), true);
+
+  const badBalance = harness();
+  await assert.rejects(
+    () => badBalance.repository.createInvoice({ ...invoice, outstandingBalance: 8 }, 'operator'),
+    /EDUCATION_INVOICE_BALANCE_INCONSISTENT/
+  );
+  assert.equal(badBalance.committed(), false);
+  assert.equal(badBalance.rolledBack(), true);
+
+  console.log('Neon Education core repository contract: GREEN');
+}
+
+run().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});
