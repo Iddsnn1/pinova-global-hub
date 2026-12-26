@@ -457,6 +457,11 @@ async function run() {
   assert.ok(institutionListHarness.parameters.some((values) => JSON.stringify(values) === JSON.stringify(['NG', 'university', 'VERIFIED'])), 'institution country/type/verification filters must be parameterized');
   assert.ok(institutionListHarness.statements.some((sql) => sql.startsWith('SELECT data FROM education_institutions')));
 
+  const globalInstitutionsHarness = harness({ institutionRows: [{ data: institution }] });
+  const globalInstitutions = await globalInstitutionsHarness.repository.getInstitutions({ countryCode: 'GLOBAL' });
+  assert.equal(globalInstitutions.length, 1, 'GLOBAL institution filter must not restrict results');
+  assert.deepEqual(globalInstitutionsHarness.parameters.at(-1), [], 'GLOBAL country must omit country predicate');
+
   const analyticsHarness = harness({
     institutionRecord: institution,
     analyticsRows: [{ total_students: 12, total_admissions: 7, total_billed: '1000', total_collected: '650', paid_invoices: 4, pending_invoices: 3 }]
