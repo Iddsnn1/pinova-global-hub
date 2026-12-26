@@ -13,7 +13,7 @@ const invoice: EducationInvoice = {
   createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
 };
 
-function harness(failAt?: string) {
+function harness(failAt?: string, replayRows: Array<Record<string, unknown>> = []) {
   const statements: string[] = [];
   const persisted: Record<string, any> = {};
   let committed = false;
@@ -21,7 +21,7 @@ function harness(failAt?: string) {
   const client = {
     async query(text: string, values: unknown[] = []) {
       statements.push(text.trim().split(/\\s+/).slice(0, 4).join(' '));
-      if (text.includes('SELECT p.data AS payment_data')) return { rows: [] };
+      if (text.includes('SELECT p.data AS payment_data')) return { rows: replayRows };
       if (text.includes('SELECT id, institution_id, student_id')) return {
         rows: [{
           id: invoice.id, institution_id: invoice.institutionId, student_id: invoice.studentId,
@@ -105,6 +105,17 @@ async function run() {
   await assert.rejects(() => failed.repository.recordPayment(input), /SIMULATED_WRITE_FAILURE/);
   assert.equal(failed.committed(), false);
   assert.equal(failed.rolledBack(), true);
+
+  const conflictingReplay = harness(undefined, [
+    { payment_data: {}, receipt_data: {}, invoice_data: {} },
+    { payment_data: {}, receipt_data: {}, invoice_data: {} }
+  ]);
+  await assert.rejects(
+    () => conflictingReplay.repository.recordPayment(input),
+    /PAYMENT_REPLAY_IDENTITY_CONFLICT/
+  );
+  assert.equal(conflictingReplay.committed(), false);
+  assert.equal(conflictingReplay.rolledBack(), true);
 
   const invalid = harness();
   await assert.rejects(
