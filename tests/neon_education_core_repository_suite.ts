@@ -297,6 +297,26 @@ async function run() {
   assert.equal(grantHarness.auditRows.length, 1);
   assert.equal(grantHarness.committed(), true);
 
+  const partialGrantHarness = harness({
+    scholarshipRecord: { ...scholarship, coverageAmountUsd: 4 },
+    invoiceRows: [{ institution_id: 'inst-1', student_id: 'stu-1', outstanding_balance: '10', data: scholarshipInvoice }]
+  });
+  const partialGrant = await partialGrantHarness.repository.applyScholarshipToInvoice('inv-1', 'sch-1', 'bursar');
+  assert.equal(partialGrant.amountApplied, 4);
+  assert.equal(partialGrant.invoice.outstandingBalance, 6, 'partial scholarship must subtract from the persisted balance');
+  assert.equal(partialGrant.invoice.status, 'PARTIALLY_PAID');
+
+  const awardLimitHarness = harness({
+    scholarshipRecord: scholarship, grantCount: 5,
+    invoiceRows: [{ institution_id: 'inst-1', student_id: 'stu-1', outstanding_balance: '10', data: scholarshipInvoice }]
+  });
+  await assert.rejects(
+    () => awardLimitHarness.repository.applyScholarshipToInvoice('inv-1', 'sch-1', 'bursar'),
+    /SCHOLARSHIP_AWARD_LIMIT_REACHED/
+  );
+  assert.equal(awardLimitHarness.committed(), false);
+  assert.equal(awardLimitHarness.auditRows.length, 0);
+
   const duplicateGrantHarness = harness({
     scholarshipRecord: scholarship, grantExists: true,
     invoiceRows: [{ institution_id: 'inst-1', student_id: 'stu-1', outstanding_balance: '10', data: scholarshipInvoice }]
