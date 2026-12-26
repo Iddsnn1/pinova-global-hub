@@ -40,6 +40,15 @@ function harness(options: { verified?: boolean; studentExists?: boolean } = {}) 
 
 async function run() {
   process.env.DATABASE_URL = 'postgresql://test:test@localhost/test';
+
+  let poolClosedAfterConnectFailure = false;
+  const unavailablePool = {
+    async connect() { throw new Error('simulated connection failure'); },
+    async end() { poolClosedAfterConnectFailure = true; }
+  };
+  const unavailableRepository = new NeonEducationCoreRepository(() => unavailablePool as any);
+  await assert.rejects(() => unavailableRepository.getInstitutionById('missing'), /simulated connection failure/);
+  assert.equal(poolClosedAfterConnectFailure, true, 'Neon pool must close when connection setup fails');
   const institution = {
     id: 'inst-1', name: 'Verified College', legalName: 'Verified College Ltd',
     institutionCode: 'VC-001', institutionType: 'university', supportedTiers: ['tertiary'],
