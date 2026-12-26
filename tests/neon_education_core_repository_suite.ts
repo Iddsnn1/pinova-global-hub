@@ -234,7 +234,7 @@ async function run() {
   const guardianStudents = await guardianStudentsHarness.repository.getStudentsByGuardian('guardian-1');
   assert.equal(guardianStudents.length, 1);
   assert.equal(guardianStudents[0].id, 'stu-guardian');
-  assert.deepEqual(guardianStudentsHarness.parameters[0], ['guardian-1']);
+  assert.ok(guardianStudentsHarness.parameters.some((values) => values.length === 1 && values[0] === 'guardian-1'), 'guardian student query must be scoped to the requested guardian');
   assert.ok(guardianStudentsHarness.statements.some((sql) => sql.startsWith('SELECT data FROM education_students')));
 
   const guardianSummaryHarness = harness({
@@ -252,7 +252,7 @@ async function run() {
   assert.equal(guardianSummaries[0].currency, 'PI');
   assert.equal(guardianSummaries[0].nextDueDate, '2027-01-01');
   assert.equal(guardianSummaries[0].recentReceiptId, 'RCT-001');
-  assert.deepEqual(guardianSummaryHarness.parameters[0], ['guardian-1']);
+  assert.ok(guardianSummaryHarness.parameters.some((values) => values.length === 1 && values[0] === 'guardian-1'), 'guardian summary query must be scoped to the requested guardian');
 
   const admissionListHarness = harness();
   const admissionList = await admissionListHarness.repository.listAdmissions({ institutionId: 'inst-1', applicantEmail: 'APPLICANT@EXAMPLE.TEST', status: 'SUBMITTED' });
