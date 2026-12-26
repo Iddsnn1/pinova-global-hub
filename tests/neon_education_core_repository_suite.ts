@@ -498,6 +498,14 @@ async function run() {
   const admissionSelect = admissionListHarness.parameters.find((values) => values.length === 3);
   assert.deepEqual(admissionSelect, ['inst-1', 'applicant@example.test', 'SUBMITTED']);
   assert.ok(admissionListHarness.statements.some((sql) => sql.startsWith('SELECT data FROM education_admissions')));
+  const allAdmissionStatusesHarness = harness();
+  await allAdmissionStatusesHarness.repository.listAdmissions({ status: 'ALL' as any });
+  assert.deepEqual(allAdmissionStatusesHarness.parameters.at(-1), [], 'ALL admissions status must omit the status predicate');
+  assert.ok(
+    allAdmissionStatusesHarness.statements.some((sql) => sql.startsWith('SELECT data FROM education_admissions') && !sql.includes('status =')),
+    'ALL admissions query must return every status'
+  );
+
   const scholarshipFilterHarness = harness({
     scholarshipRows: [
       { data: { id: 'sch-ng', title: 'Nigeria Grant', applicableTiers: ['tertiary'], eligibleCountries: ['NG'] } },
