@@ -503,7 +503,23 @@ export class NeonEducationCoreRepository {
       const values: unknown[] = [];
       const addCondition = (column: string, value: string) => {
         values.push(value);
-        conditions.push(column + ' =   async listAdmissions(filter: { institutionId?: string; applicantEmail?: string; status?: AdmissionApplicationStatus } = {}): Promise<AdmissionApplication[]> {
+        conditions.push(column + ' = $' + values.length);
+      };
+      if (filter.studentId?.trim()) addCondition('student_id', filter.studentId.trim());
+      if (filter.institutionId?.trim()) addCondition('institution_id', filter.institutionId.trim());
+      if (filter.status?.trim() && filter.status.trim().toUpperCase() !== 'ALL') {
+        addCondition('status', filter.status.trim());
+      }
+      if (filter.guardianId?.trim()) addCondition("data->>'guardianId'", filter.guardianId.trim());
+      const where = conditions.length ? ' WHERE ' + conditions.join(' AND ') : '';
+      const result = await client.query(
+        'SELECT data FROM education_invoices' + where + ' ORDER BY created_at DESC, id ASC',
+        values
+      );
+      return result.rows.map((row) => parseJson<EducationInvoice>(row.data));
+    });
+  }
+  async listAdmissions(filter: { institutionId?: string; applicantEmail?: string; status?: AdmissionApplicationStatus } = {}): Promise<AdmissionApplication[]> {
     return this.transaction(async (client) => {
       const conditions: string[] = [];
       const values: unknown[] = [];
