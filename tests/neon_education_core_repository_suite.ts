@@ -85,7 +85,8 @@ async function run() {
     /EDUCATION_INVOICE_BALANCE_INCONSISTENT/
   );
   assert.equal(badBalance.committed(), false);
-  assert.equal(badBalance.rolledBack(), true);
+  assert.equal(badBalance.rolledBack(), false);
+  assert.equal(badBalance.statements.length, 0);
 
   console.log('Neon Education core repository contract: GREEN');
 }
