@@ -20,7 +20,7 @@ function harness(options: { verified?: boolean; studentExists?: boolean; admissi
       if (sql.includes('INSERT INTO education_audit_logs')) auditRows.push(values);
       statements.push(sql.trim().split(/\s+/).slice(0, 4).join(' '));
       if (sql.includes('SELECT data FROM education_admissions WHERE id = $1 FOR UPDATE')) {
-        return options.admissionStatus ? [{ rows: [{ data: { id: 'adm-1', institutionId: 'inst-1', applicantEmail: 'applicant@example.test', status: options.admissionStatus } }] } : { rows: [] };
+        return options.admissionStatus ? { rows: [{ data: { id: 'adm-1', institutionId: 'inst-1', applicantEmail: 'applicant@example.test', status: options.admissionStatus } }] } : { rows: [] };
       }
       if (sql.includes('SELECT verification_status FROM education_institutions')) {
         return { rows: options.verified === false ? [{ verification_status: 'PENDING' }] : [{ verification_status: 'VERIFIED' }] };
