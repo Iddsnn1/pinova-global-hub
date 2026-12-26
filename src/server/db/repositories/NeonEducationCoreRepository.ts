@@ -1,5 +1,5 @@
 import { Pool } from '@neondatabase/serverless';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import type {
   EducationInvoice,
   InstitutionProfile,
@@ -71,9 +71,10 @@ export class NeonEducationCoreRepository {
     const id = `EDU-AUDIT-${randomUUID()}`;
     const createdAt = new Date().toISOString();
     const payload = { actorRole: 'EDUCATION_OPERATOR', ...((data && typeof data === 'object') ? data as object : { details: data }) };
-    const hash = await import('node:crypto').then(({ createHash }) =>
-      createHash('sha256').update(JSON.stringify({ id, entityType, entityId, action, actor, payload, createdAt })).digest('hex')
-    );
+    // Keep the existing EducationAuditLog hash serialization contract so
+    // historical verifiers can validate records after the Neon migration.
+    const canonicalAuditPayload = [id, action, entityType, entityId, actor, createdAt].join('|');
+    const hash = createHash('sha256').update(canonicalAuditPayload).digest('hex');
     await client.query(
       `INSERT INTO education_audit_logs
        (id, entity_type, entity_id, action, actor_username, audit_hash, data, created_at)
