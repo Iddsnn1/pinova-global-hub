@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { NeonEducationCoreRepository } from '../src/server/db/repositories/NeonEducationCoreRepository';
 
-function harness(options: { verified?: boolean; studentExists?: boolean; admissionStatus?: string; admissionPayloadStatus?: string; guardianStudentRows?: unknown[]; guardianSummaryRows?: unknown[]; invoiceRows?: unknown[]; auditLogRows?: unknown[]; institutionRows?: unknown[]; scholarshipRows?: unknown[]; scholarshipRecord?: unknown } = {}) {
+function harness(options: { verified?: boolean; studentExists?: boolean; admissionStatus?: string; admissionPayloadStatus?: string; guardianStudentRows?: unknown[]; guardianSummaryRows?: unknown[]; invoiceRows?: unknown[]; auditLogRows?: unknown[]; institutionRows?: unknown[]; scholarshipRows?: unknown[]; scholarshipRecord?: unknown; grantExists?: boolean; grantCount?: number } = {}) {
   const statements: string[] = [];
   const parameters: unknown[][] = [];
   const auditRows: unknown[][] = [];
@@ -28,7 +28,7 @@ function harness(options: { verified?: boolean; studentExists?: boolean; admissi
       if (sql.startsWith('SELECT data FROM education_institutions') && sql.includes('ORDER BY created_at ASC, id ASC')) {
         return { rows: options.institutionRows || [] };
       }
-      if (sql.includes('SELECT data FROM education_scholarships WHERE id = $1 FOR UPDATE')) {
+      if (sql.includes('SELECT id FROM education_scholarship_grants WHERE scholarship_id = $1 AND invoice_id = $2')) {\n        return { rows: options.grantExists ? [{ id: 'existing-grant' }] : [] };\n      }\n      if (sql.includes('SELECT COUNT(*)::int AS count FROM education_scholarship_grants')) {\n        return { rows: [{ count: options.grantCount || 0 }] };\n      }\n      if (sql.includes('SELECT institution_id, student_id, outstanding_balance, data FROM education_invoices')) {\n        return { rows: options.invoiceRows || [] };\n      }\n      if (sql.includes('SELECT data FROM education_scholarships WHERE id = $1 FOR UPDATE')) {
         return options.scholarshipRecord ? { rows: [{ data: options.scholarshipRecord }] } : { rows: [] };
       }
       if (sql.startsWith('SELECT data FROM education_scholarships ORDER BY deadline ASC NULLS LAST')) {
@@ -272,6 +272,32 @@ async function run() {
     /EDUCATION_SCHOLARSHIP_FIELD_NOT_UPDATABLE/
   );
   assert.equal(immutableScholarshipHarness.committed(), false);
+
+  const scholarshipInvoice = {
+    ...invoice, countryCode: 'NG', amountPaid: 0, outstandingBalance: 10, totalAmount: 10, status: 'UNPAID'
+  };
+  const grantHarness = harness({
+    scholarshipRecord: scholarship,
+    invoiceRows: [{ institution_id: 'inst-1', student_id: 'stu-1', outstanding_balance: '10', data: scholarshipInvoice }]
+  });
+  const grantResult = await grantHarness.repository.applyScholarshipToInvoice('inv-1', 'sch-1', 'bursar');
+  assert.equal(grantResult.amountApplied, 10);
+  assert.equal(grantResult.invoice.status, 'PAID');
+  assert.ok(grantHarness.statements.some((sql) => sql.startsWith('INSERT INTO education_scholarship_grants')));
+  assert.ok(grantHarness.statements.some((sql) => sql.startsWith('UPDATE education_invoices')));
+  assert.equal(grantHarness.auditRows.length, 1);
+  assert.equal(grantHarness.committed(), true);
+
+  const duplicateGrantHarness = harness({
+    scholarshipRecord: scholarship, grantExists: true,
+    invoiceRows: [{ institution_id: 'inst-1', student_id: 'stu-1', outstanding_balance: '10', data: scholarshipInvoice }]
+  });
+  await assert.rejects(
+    () => duplicateGrantHarness.repository.applyScholarshipToInvoice('inv-1', 'sch-1', 'bursar'),
+    /SCHOLARSHIP_ALREADY_APPLIED_TO_INVOICE/
+  );
+  assert.equal(duplicateGrantHarness.committed(), false);
+  assert.equal(duplicateGrantHarness.auditRows.length, 0);
 
   const invalidScholarshipDeadlineHarness = harness();
   await assert.rejects(
