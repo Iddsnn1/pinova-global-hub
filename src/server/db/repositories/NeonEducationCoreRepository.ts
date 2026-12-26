@@ -461,7 +461,7 @@ export class NeonEducationCoreRepository {
       const deadline = updated.deadline ? new Date(updated.deadline) : null;
       if (updated.deadline) {
         const deadlineValue = String(updated.deadline).trim();
-        const dateOnly = /^\\d{4}-\\d{2}-\\d{2}$/.test(deadlineValue);
+        const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(deadlineValue);
         const invalidDateOnly = dateOnly && deadline?.toISOString().slice(0, 10) !== deadlineValue;
         if (!deadline || Number.isNaN(deadline.getTime()) || invalidDateOnly) {
           throw new Error('EDUCATION_SCHOLARSHIP_DEADLINE_INVALID');
