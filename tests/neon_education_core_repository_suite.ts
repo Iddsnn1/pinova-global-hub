@@ -34,7 +34,7 @@ function harness(options: { verified?: boolean; studentExists?: boolean; admissi
       if (sql.includes('SELECT COUNT(*)::int AS count FROM education_scholarship_grants')) {
         return { rows: [{ count: options.grantCount || 0 }] };
       }
-      if (sql.includes('SELECT institution_id, student_id, outstanding_balance, data FROM education_invoices')) {
+      if (sql.includes('SELECT institution_id, student_id, total_amount, amount_paid, outstanding_balance, data FROM education_invoices')) {
         return { rows: options.invoiceRows || [] };
       }
       if (sql.includes('SELECT data FROM education_scholarships WHERE id = $1 FOR UPDATE')) {
@@ -287,7 +287,7 @@ async function run() {
   };
   const grantHarness = harness({
     scholarshipRecord: scholarship,
-    invoiceRows: [{ institution_id: 'inst-1', student_id: 'stu-1', outstanding_balance: '10', data: scholarshipInvoice }]
+    invoiceRows: [{ institution_id: 'inst-1', student_id: 'stu-1', total_amount: '10', amount_paid: '0', outstanding_balance: '10', data: scholarshipInvoice }]
   });
   const grantResult = await grantHarness.repository.applyScholarshipToInvoice('inv-1', 'sch-1', 'bursar');
   assert.equal(grantResult.amountApplied, 10);
@@ -305,6 +305,28 @@ async function run() {
   assert.equal(partialGrant.amountApplied, 4);
   assert.equal(partialGrant.invoice.outstandingBalance, 6, 'partial scholarship must subtract from the persisted balance');
   assert.equal(partialGrant.invoice.status, 'PARTIALLY_PAID');
+
+  const mismatchedScopeHarness = harness({
+    scholarshipRecord: scholarship,
+    invoiceRows: [{ institution_id: 'inst-other', student_id: 'stu-1', total_amount: '10', amount_paid: '0', outstanding_balance: '10', data: scholarshipInvoice }]
+  });
+  await assert.rejects(
+    () => mismatchedScopeHarness.repository.applyScholarshipToInvoice('inv-1', 'sch-1', 'bursar'),
+    /EDUCATION_INVOICE_SCOPE_MISMATCH/
+  );
+  assert.equal(mismatchedScopeHarness.committed(), false);
+  assert.equal(mismatchedScopeHarness.auditRows.length, 0);
+
+  const inconsistentBalanceHarness = harness({
+    scholarshipRecord: scholarship,
+    invoiceRows: [{ institution_id: 'inst-1', student_id: 'stu-1', total_amount: '10', amount_paid: '2', outstanding_balance: '10', data: scholarshipInvoice }]
+  });
+  await assert.rejects(
+    () => inconsistentBalanceHarness.repository.applyScholarshipToInvoice('inv-1', 'sch-1', 'bursar'),
+    /EDUCATION_INVOICE_BALANCE_INCONSISTENT/
+  );
+  assert.equal(inconsistentBalanceHarness.committed(), false);
+  assert.equal(inconsistentBalanceHarness.auditRows.length, 0);
 
   const awardLimitHarness = harness({
     scholarshipRecord: scholarship, grantCount: 5,
