@@ -286,218 +286,6 @@ export class NeonEducationCoreRepository {
     });
   }
 
-  async listAdmissions(filter: { institutionId?: string; applicantEmail?: string; status?: AdmissionApplicationStatus } = {}): Promise<AdmissionApplication[]> {
-    return this.transaction(async (client) => {
-      const conditions: string[] = [];
-      const values: unknown[] = [];
-      if (filter.institutionId) { values.push(filter.institutionId); conditions.push('institution_id = 
-    return this.transaction(async (client) => {
-      const result = await client.query('SELECT data FROM education_admissions WHERE id = $1', [id]);
-      return result.rows.length ? parseJson<AdmissionApplication>(result.rows[0].data) : null;
-    });
-  }
-
-  async createScholarship(record: ScholarshipOpportunity, actorUsername: string): Promise<ScholarshipOpportunity> {
-    const actor = requiredText(actorUsername, 'EDUCATION_ACTOR_REQUIRED');
-    const id = requiredText(record.id, 'EDUCATION_SCHOLARSHIP_ID_REQUIRED');
-    requiredText(record.title, 'EDUCATION_SCHOLARSHIP_TITLE_REQUIRED');
-    requiredText(record.sponsorName, 'EDUCATION_SCHOLARSHIP_SPONSOR_REQUIRED');
-    if (!['government', 'ngo', 'corporate', 'institution'].includes(record.sponsorType)) {
-      throw new Error('EDUCATION_SCHOLARSHIP_SPONSOR_TYPE_INVALID');
-    }
-    if (record.coverageAmountUsd !== undefined &&
-        (!Number.isFinite(record.coverageAmountUsd) || record.coverageAmountUsd < 0)) {
-      throw new Error('EDUCATION_SCHOLARSHIP_AMOUNT_INVALID');
-    }
-    const deadline = record.deadline ? new Date(record.deadline) : null;
-    if (record.deadline && Number.isNaN(deadline?.getTime())) throw new Error('EDUCATION_SCHOLARSHIP_DEADLINE_INVALID');
-    const now = new Date().toISOString();
-    return this.transaction(async (client) => {
-      await client.query(
-        `INSERT INTO education_scholarships (id, sponsor_type, deadline, data, created_at, updated_at)
-         VALUES ($1,$2,$3,$4::jsonb,$5,$5)`,
-        [id, record.sponsorType, deadline?.toISOString() || null, JSON.stringify(record), now]
-      );
-      await this.audit(client, 'SCHOLARSHIP', id, 'CREATE_SCHOLARSHIP', actor, {
-        sponsorType: record.sponsorType, title: record.title
-      });
-      return record;
-    });
-  }
-
-  async listScholarships(filter: { sponsorType?: ScholarshipOpportunity['sponsorType'] } = {}): Promise<ScholarshipOpportunity[]> {
-    return this.transaction(async (client) => {
-      const values: unknown[] = [];
-      const where = filter.sponsorType ? ' WHERE sponsor_type = $1' : '';
-      if (filter.sponsorType) values.push(filter.sponsorType);
-      const result = await client.query('SELECT data FROM education_scholarships' + where + ' ORDER BY deadline ASC NULLS LAST, created_at DESC', values);
-      return result.rows.map((row) => parseJson<ScholarshipOpportunity>(row.data));
-    });
-  }
-
-  async getScholarshipById(id: string): Promise<ScholarshipOpportunity | null> {
-    return this.transaction(async (client) => {
-      const result = await client.query('SELECT data FROM education_scholarships WHERE id = $1', [id]);
-      return result.rows.length ? parseJson<ScholarshipOpportunity>(result.rows[0].data) : null;
-    });
-  }
-
-  async getInstitutionById(id: string): Promise<InstitutionProfile | null> {
-    return this.transaction(async (client) => {
-      const result = await client.query('SELECT data FROM education_institutions WHERE id = $1', [id]);
-      return result.rows.length ? parseJson<InstitutionProfile>(result.rows[0].data) : null;
-    });
-  }
-
-  async getStudentById(id: string): Promise<StudentIdentity | null> {
-    return this.transaction(async (client) => {
-      const result = await client.query('SELECT data FROM education_students WHERE id = $1', [id]);
-      return result.rows.length ? parseJson<StudentIdentity>(result.rows[0].data) : null;
-    });
-  }
-
-  async getInvoiceById(id: string): Promise<EducationInvoice | null> {
-    return this.transaction(async (client) => {
-      const result = await client.query('SELECT data FROM education_invoices WHERE id = $1', [id]);
-      return result.rows.length ? parseJson<EducationInvoice>(result.rows[0].data) : null;
-    });
-  }
-}
- + values.length); }
-      if (filter.applicantEmail) { values.push(filter.applicantEmail.trim().toLowerCase()); conditions.push('applicant_email = 
-    return this.transaction(async (client) => {
-      const result = await client.query('SELECT data FROM education_admissions WHERE id = $1', [id]);
-      return result.rows.length ? parseJson<AdmissionApplication>(result.rows[0].data) : null;
-    });
-  }
-
-  async createScholarship(record: ScholarshipOpportunity, actorUsername: string): Promise<ScholarshipOpportunity> {
-    const actor = requiredText(actorUsername, 'EDUCATION_ACTOR_REQUIRED');
-    const id = requiredText(record.id, 'EDUCATION_SCHOLARSHIP_ID_REQUIRED');
-    requiredText(record.title, 'EDUCATION_SCHOLARSHIP_TITLE_REQUIRED');
-    requiredText(record.sponsorName, 'EDUCATION_SCHOLARSHIP_SPONSOR_REQUIRED');
-    if (!['government', 'ngo', 'corporate', 'institution'].includes(record.sponsorType)) {
-      throw new Error('EDUCATION_SCHOLARSHIP_SPONSOR_TYPE_INVALID');
-    }
-    if (record.coverageAmountUsd !== undefined &&
-        (!Number.isFinite(record.coverageAmountUsd) || record.coverageAmountUsd < 0)) {
-      throw new Error('EDUCATION_SCHOLARSHIP_AMOUNT_INVALID');
-    }
-    const deadline = record.deadline ? new Date(record.deadline) : null;
-    if (record.deadline && Number.isNaN(deadline?.getTime())) throw new Error('EDUCATION_SCHOLARSHIP_DEADLINE_INVALID');
-    const now = new Date().toISOString();
-    return this.transaction(async (client) => {
-      await client.query(
-        `INSERT INTO education_scholarships (id, sponsor_type, deadline, data, created_at, updated_at)
-         VALUES ($1,$2,$3,$4::jsonb,$5,$5)`,
-        [id, record.sponsorType, deadline?.toISOString() || null, JSON.stringify(record), now]
-      );
-      await this.audit(client, 'SCHOLARSHIP', id, 'CREATE_SCHOLARSHIP', actor, {
-        sponsorType: record.sponsorType, title: record.title
-      });
-      return record;
-    });
-  }
-
-  async getScholarshipById(id: string): Promise<ScholarshipOpportunity | null> {
-    return this.transaction(async (client) => {
-      const result = await client.query('SELECT data FROM education_scholarships WHERE id = $1', [id]);
-      return result.rows.length ? parseJson<ScholarshipOpportunity>(result.rows[0].data) : null;
-    });
-  }
-
-  async getInstitutionById(id: string): Promise<InstitutionProfile | null> {
-    return this.transaction(async (client) => {
-      const result = await client.query('SELECT data FROM education_institutions WHERE id = $1', [id]);
-      return result.rows.length ? parseJson<InstitutionProfile>(result.rows[0].data) : null;
-    });
-  }
-
-  async getStudentById(id: string): Promise<StudentIdentity | null> {
-    return this.transaction(async (client) => {
-      const result = await client.query('SELECT data FROM education_students WHERE id = $1', [id]);
-      return result.rows.length ? parseJson<StudentIdentity>(result.rows[0].data) : null;
-    });
-  }
-
-  async getInvoiceById(id: string): Promise<EducationInvoice | null> {
-    return this.transaction(async (client) => {
-      const result = await client.query('SELECT data FROM education_invoices WHERE id = $1', [id]);
-      return result.rows.length ? parseJson<EducationInvoice>(result.rows[0].data) : null;
-    });
-  }
-}
- + values.length); }
-      if (filter.status) { values.push(filter.status); conditions.push('status = 
-    return this.transaction(async (client) => {
-      const result = await client.query('SELECT data FROM education_admissions WHERE id = $1', [id]);
-      return result.rows.length ? parseJson<AdmissionApplication>(result.rows[0].data) : null;
-    });
-  }
-
-  async createScholarship(record: ScholarshipOpportunity, actorUsername: string): Promise<ScholarshipOpportunity> {
-    const actor = requiredText(actorUsername, 'EDUCATION_ACTOR_REQUIRED');
-    const id = requiredText(record.id, 'EDUCATION_SCHOLARSHIP_ID_REQUIRED');
-    requiredText(record.title, 'EDUCATION_SCHOLARSHIP_TITLE_REQUIRED');
-    requiredText(record.sponsorName, 'EDUCATION_SCHOLARSHIP_SPONSOR_REQUIRED');
-    if (!['government', 'ngo', 'corporate', 'institution'].includes(record.sponsorType)) {
-      throw new Error('EDUCATION_SCHOLARSHIP_SPONSOR_TYPE_INVALID');
-    }
-    if (record.coverageAmountUsd !== undefined &&
-        (!Number.isFinite(record.coverageAmountUsd) || record.coverageAmountUsd < 0)) {
-      throw new Error('EDUCATION_SCHOLARSHIP_AMOUNT_INVALID');
-    }
-    const deadline = record.deadline ? new Date(record.deadline) : null;
-    if (record.deadline && Number.isNaN(deadline?.getTime())) throw new Error('EDUCATION_SCHOLARSHIP_DEADLINE_INVALID');
-    const now = new Date().toISOString();
-    return this.transaction(async (client) => {
-      await client.query(
-        `INSERT INTO education_scholarships (id, sponsor_type, deadline, data, created_at, updated_at)
-         VALUES ($1,$2,$3,$4::jsonb,$5,$5)`,
-        [id, record.sponsorType, deadline?.toISOString() || null, JSON.stringify(record), now]
-      );
-      await this.audit(client, 'SCHOLARSHIP', id, 'CREATE_SCHOLARSHIP', actor, {
-        sponsorType: record.sponsorType, title: record.title
-      });
-      return record;
-    });
-  }
-
-  async getScholarshipById(id: string): Promise<ScholarshipOpportunity | null> {
-    return this.transaction(async (client) => {
-      const result = await client.query('SELECT data FROM education_scholarships WHERE id = $1', [id]);
-      return result.rows.length ? parseJson<ScholarshipOpportunity>(result.rows[0].data) : null;
-    });
-  }
-
-  async getInstitutionById(id: string): Promise<InstitutionProfile | null> {
-    return this.transaction(async (client) => {
-      const result = await client.query('SELECT data FROM education_institutions WHERE id = $1', [id]);
-      return result.rows.length ? parseJson<InstitutionProfile>(result.rows[0].data) : null;
-    });
-  }
-
-  async getStudentById(id: string): Promise<StudentIdentity | null> {
-    return this.transaction(async (client) => {
-      const result = await client.query('SELECT data FROM education_students WHERE id = $1', [id]);
-      return result.rows.length ? parseJson<StudentIdentity>(result.rows[0].data) : null;
-    });
-  }
-
-  async getInvoiceById(id: string): Promise<EducationInvoice | null> {
-    return this.transaction(async (client) => {
-      const result = await client.query('SELECT data FROM education_invoices WHERE id = $1', [id]);
-      return result.rows.length ? parseJson<EducationInvoice>(result.rows[0].data) : null;
-    });
-  }
-}
- + values.length); }
-      const where = conditions.length ? ' WHERE ' + conditions.join(' AND ') : '';
-      const result = await client.query('SELECT data FROM education_admissions' + where + ' ORDER BY created_at DESC', values);
-      return result.rows.map((row) => parseJson<AdmissionApplication>(row.data));
-    });
-  }
-
   async getAdmissionById(id: string): Promise<AdmissionApplication | null> {
     return this.transaction(async (client) => {
       const result = await client.query('SELECT data FROM education_admissions WHERE id = $1', [id]);
@@ -560,4 +348,42 @@ export class NeonEducationCoreRepository {
       return result.rows.length ? parseJson<EducationInvoice>(result.rows[0].data) : null;
     });
   }
+  async listAdmissions(filter: { institutionId?: string; applicantEmail?: string; status?: AdmissionApplicationStatus } = {}): Promise<AdmissionApplication[]> {
+    return this.transaction(async (client) => {
+      const conditions: string[] = [];
+      const values: unknown[] = [];
+      if (filter.institutionId) {
+        values.push(filter.institutionId);
+        conditions.push('institution_id = $' + values.length);
+      }
+      if (filter.applicantEmail) {
+        values.push(filter.applicantEmail.trim().toLowerCase());
+        conditions.push('applicant_email = $' + values.length);
+      }
+      if (filter.status) {
+        values.push(filter.status);
+        conditions.push('status = $' + values.length);
+      }
+      const where = conditions.length ? ' WHERE ' + conditions.join(' AND ') : '';
+      const result = await client.query(
+        'SELECT data FROM education_admissions' + where + ' ORDER BY created_at DESC',
+        values
+      );
+      return result.rows.map((row) => parseJson<AdmissionApplication>(row.data));
+    });
+  }
+
+  async listScholarships(filter: { sponsorType?: ScholarshipOpportunity['sponsorType'] } = {}): Promise<ScholarshipOpportunity[]> {
+    return this.transaction(async (client) => {
+      const values: unknown[] = [];
+      const where = filter.sponsorType ? ' WHERE sponsor_type = $1' : '';
+      if (filter.sponsorType) values.push(filter.sponsorType);
+      const result = await client.query(
+        'SELECT data FROM education_scholarships' + where + ' ORDER BY deadline ASC NULLS LAST, created_at DESC',
+        values
+      );
+      return result.rows.map((row) => parseJson<ScholarshipOpportunity>(row.data));
+    });
+  }
+
 }
