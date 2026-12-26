@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { NeonEducationCoreRepository } from '../src/server/db/repositories/NeonEducationCoreRepository';
 
-function harness(options: { verified?: boolean; studentExists?: boolean; admissionStatus?: string; admissionPayloadStatus?: string; guardianStudentRows?: unknown[]; guardianSummaryRows?: unknown[]; invoiceRows?: unknown[]; auditLogRows?: unknown[]; institutionRows?: unknown[]; scholarshipRows?: unknown[] } = {}) {
+function harness(options: { verified?: boolean; studentExists?: boolean; admissionStatus?: string; admissionPayloadStatus?: string; guardianStudentRows?: unknown[]; guardianSummaryRows?: unknown[]; invoiceRows?: unknown[]; auditLogRows?: unknown[]; institutionRows?: unknown[]; scholarshipRows?: unknown[]; scholarshipRecord?: unknown } = {}) {
   const statements: string[] = [];
   const parameters: unknown[][] = [];
   const auditRows: unknown[][] = [];
@@ -27,6 +27,9 @@ function harness(options: { verified?: boolean; studentExists?: boolean; admissi
       }
       if (sql.startsWith('SELECT data FROM education_institutions') && sql.includes('ORDER BY created_at ASC, id ASC')) {
         return { rows: options.institutionRows || [] };
+      }
+      if (sql.includes('SELECT data FROM education_scholarships WHERE id = $1 FOR UPDATE')) {
+        return options.scholarshipRecord ? { rows: [{ data: options.scholarshipRecord }] } : { rows: [] };
       }
       if (sql.startsWith('SELECT data FROM education_scholarships ORDER BY deadline ASC NULLS LAST')) {
         return { rows: options.scholarshipRows || [] };
@@ -229,6 +232,34 @@ async function run() {
   await scholarshipHarness.repository.createScholarship(scholarship, 'sponsor');
   assert.ok(scholarshipHarness.statements.some((sql) => sql.startsWith('INSERT INTO education_scholarships')));
   assert.equal(scholarshipHarness.auditRows.length, 1);
+
+  const updateScholarshipHarness = harness({ scholarshipRecord: scholarship });
+  const updatedScholarship = await updateScholarshipHarness.repository.updateScholarship(
+    'sch-1', { title: 'Updated Merit Grant', numberOfAwards: 8 }, 'sponsor'
+  );
+  assert.equal(updatedScholarship.title, 'Updated Merit Grant');
+  assert.equal(updatedScholarship.numberOfAwards, 8);
+  assert.ok(updateScholarshipHarness.statements.some((sql) => sql.startsWith('UPDATE education_scholarships')));
+  assert.equal(updateScholarshipHarness.auditRows.length, 1);
+  assert.equal(updateScholarshipHarness.committed(), true);
+  const missingScholarshipHarness = harness();
+  await assert.rejects(
+    () => missingScholarshipHarness.repository.updateScholarship('missing', { title: 'No record' }, 'sponsor'),
+    /EDUCATION_SCHOLARSHIP_NOT_FOUND/
+  );
+  assert.equal(missingScholarshipHarness.committed(), false);
+  const invalidScholarshipPatchHarness = harness({ scholarshipRecord: scholarship });
+  await assert.rejects(
+    () => invalidScholarshipPatchHarness.repository.updateScholarship('sch-1', { numberOfAwards: -1 }, 'sponsor'),
+    /EDUCATION_SCHOLARSHIP_COUNTS_INVALID/
+  );
+  assert.equal(invalidScholarshipPatchHarness.committed(), false);
+  const immutableScholarshipHarness = harness({ scholarshipRecord: scholarship });
+  await assert.rejects(
+    () => immutableScholarshipHarness.repository.updateScholarship('sch-1', { id: 'sch-2' } as any, 'sponsor'),
+    /EDUCATION_SCHOLARSHIP_FIELD_NOT_UPDATABLE/
+  );
+  assert.equal(immutableScholarshipHarness.committed(), false);
 
   const invalidScholarshipDeadlineHarness = harness();
   await assert.rejects(
