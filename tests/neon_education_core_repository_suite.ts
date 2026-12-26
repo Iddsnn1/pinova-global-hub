@@ -139,6 +139,13 @@ async function run() {
   );
   assert.equal(invalidTransitionHarness.committed(), false);
   assert.equal(invalidTransitionHarness.auditRows.length, 0);
+  const invalidTargetStatusHarness = harness({ admissionStatus: 'SUBMITTED' });
+  await assert.rejects(
+    () => invalidTargetStatusHarness.repository.updateAdmissionStatus('adm-1', 'UNRECOGNIZED' as any, 'reviewer'),
+    /EDUCATION_ADMISSION_TARGET_STATUS_INVALID/
+  );
+  assert.equal(invalidTargetStatusHarness.committed(), false);
+  assert.equal(invalidTargetStatusHarness.auditRows.length, 0);
   const staleAdmissionPayloadHarness = harness({ admissionStatus: 'REJECTED', admissionPayloadStatus: 'SUBMITTED' });
   await assert.rejects(
     () => staleAdmissionPayloadHarness.repository.updateAdmissionStatus('adm-1', 'UNDER_REVIEW', 'reviewer'),
