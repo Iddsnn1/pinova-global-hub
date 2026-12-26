@@ -1,8 +1,11 @@
 import { Pool } from '@neondatabase/serverless';
 import { createHash, randomUUID } from 'node:crypto';
 import type {
+  AdmissionApplication,
+  AdmissionApplicationStatus,
   EducationInvoice,
   InstitutionProfile,
+  ScholarshipOpportunity,
   StudentIdentity
 } from '../../../types/education';
 
@@ -193,6 +196,135 @@ export class NeonEducationCoreRepository {
         institutionId, studentId, totalAmount: total, currency: 'PI'
       });
       return record;
+    });
+  }
+
+  async submitAdmissionApplication(record: AdmissionApplication, actorUsername: string): Promise<AdmissionApplication> {
+    const actor = requiredText(actorUsername, 'EDUCATION_ACTOR_REQUIRED');
+    const id = requiredText(record.id, 'EDUCATION_ADMISSION_ID_REQUIRED');
+    const institutionId = requiredText(record.institutionId, 'EDUCATION_INSTITUTION_ID_REQUIRED');
+    const applicantEmail = requiredText(record.applicantEmail, 'EDUCATION_APPLICANT_EMAIL_REQUIRED').toLowerCase();
+    requiredText(record.applicantFullName, 'EDUCATION_APPLICANT_NAME_REQUIRED');
+    requiredText(record.programmeId, 'EDUCATION_PROGRAMME_REQUIRED');
+    requiredText(record.dateOfBirth, 'EDUCATION_APPLICANT_DOB_REQUIRED');
+    if (!Number.isFinite(record.applicationFeeFiat) || record.applicationFeeFiat < 0) {
+      throw new Error('EDUCATION_APPLICATION_FEE_INVALID');
+    }
+    const now = new Date().toISOString();
+    const persisted: AdmissionApplication = {
+      ...record,
+      applicantEmail,
+      status: 'SUBMITTED',
+      submittedAt: record.submittedAt || now,
+      updatedAt: now
+    };
+    return this.transaction(async (client) => {
+      const institution = await client.query(
+        'SELECT verification_status FROM education_institutions WHERE id = $1 FOR KEY SHARE',
+        [institutionId]
+      );
+      if (!institution.rows.length) throw new Error('EDUCATION_INSTITUTION_NOT_FOUND');
+      if (!['VERIFIED', 'VERIFIED_WITH_LIMITATIONS'].includes(String(institution.rows[0].verification_status).toUpperCase())) {
+        throw new Error('EDUCATION_INSTITUTION_NOT_VERIFIED');
+      }
+      await client.query(
+        `INSERT INTO education_admissions
+         (id, institution_id, status, applicant_email, data, created_at, updated_at)
+         VALUES ($1,$2,'SUBMITTED',$3,$4::jsonb,$5,$5)`,
+        [id, institutionId, applicantEmail, JSON.stringify(persisted), now]
+      );
+      await this.audit(client, 'ADMISSION', id, 'SUBMIT_ADMISSION_APPLICATION', actor, {
+        institutionId, applicantEmail, applicationNumber: persisted.applicationNumber
+      });
+      return persisted;
+    });
+  }
+
+  async updateAdmissionStatus(
+    applicationId: string,
+    targetStatus: AdmissionApplicationStatus,
+    actorUsername: string,
+    notes = ''
+  ): Promise<AdmissionApplication> {
+    const actor = requiredText(actorUsername, 'EDUCATION_ACTOR_REQUIRED');
+    const id = requiredText(applicationId, 'EDUCATION_ADMISSION_ID_REQUIRED');
+    const transitions: Record<string, string[]> = {
+      DRAFT: ['SUBMITTED', 'WITHDRAWN'],
+      SUBMITTED: ['UNDER_REVIEW', 'REJECTED', 'WITHDRAWN'],
+      UNDER_REVIEW: ['DOCUMENTS_REQUIRED', 'ADDITIONAL_INFO_REQUIRED', 'ACCEPTED', 'OFFERED', 'OFFER_ISSUED', 'REJECTED', 'WITHDRAWN'],
+      DOCUMENTS_REQUIRED: ['UNDER_REVIEW', 'WITHDRAWN', 'EXPIRED'],
+      ADDITIONAL_INFO_REQUIRED: ['UNDER_REVIEW', 'WITHDRAWN', 'EXPIRED'],
+      OFFERED: ['ACCEPTED', 'OFFER_ACCEPTED', 'REJECTED', 'WITHDRAWN', 'EXPIRED'],
+      OFFER_ISSUED: ['ACCEPTED', 'OFFER_ACCEPTED', 'REJECTED', 'WITHDRAWN', 'EXPIRED'],
+      ACCEPTED: ['OFFER_ISSUED', 'OFFER_ACCEPTED', 'ENROLLED', 'WITHDRAWN'],
+      OFFER_ACCEPTED: ['ENROLLED', 'REGISTRATION_COMPLETED', 'WITHDRAWN'],
+      REGISTRATION_COMPLETED: ['ENROLLED'],
+      ENROLLED: [], REJECTED: [], WITHDRAWN: [], EXPIRED: []
+    };
+    const now = new Date().toISOString();
+    return this.transaction(async (client) => {
+      const result = await client.query(
+        'SELECT data FROM education_admissions WHERE id = $1 FOR UPDATE', [id]
+      );
+      if (!result.rows.length) throw new Error('EDUCATION_ADMISSION_NOT_FOUND');
+      const current = parseJson<AdmissionApplication>(result.rows[0].data);
+      if (!(transitions[current.status] || []).includes(targetStatus)) {
+        throw new Error('EDUCATION_ADMISSION_INVALID_STATUS_TRANSITION');
+      }
+      const updated: AdmissionApplication = {
+        ...current, status: targetStatus, updatedAt: now,
+        decisionNotes: notes || current.decisionNotes
+      };
+      await client.query(
+        'UPDATE education_admissions SET status = $2, data = $3::jsonb, updated_at = $4 WHERE id = $1',
+        [id, targetStatus, JSON.stringify(updated), now]
+      );
+      await this.audit(client, 'ADMISSION', id, 'UPDATE_ADMISSION_STATUS', actor, {
+        previousStatus: current.status, targetStatus, notes
+      });
+      return updated;
+    });
+  }
+
+  async getAdmissionById(id: string): Promise<AdmissionApplication | null> {
+    return this.transaction(async (client) => {
+      const result = await client.query('SELECT data FROM education_admissions WHERE id = $1', [id]);
+      return result.rows.length ? parseJson<AdmissionApplication>(result.rows[0].data) : null;
+    });
+  }
+
+  async createScholarship(record: ScholarshipOpportunity, actorUsername: string): Promise<ScholarshipOpportunity> {
+    const actor = requiredText(actorUsername, 'EDUCATION_ACTOR_REQUIRED');
+    const id = requiredText(record.id, 'EDUCATION_SCHOLARSHIP_ID_REQUIRED');
+    requiredText(record.title, 'EDUCATION_SCHOLARSHIP_TITLE_REQUIRED');
+    requiredText(record.sponsorName, 'EDUCATION_SCHOLARSHIP_SPONSOR_REQUIRED');
+    if (!['government', 'ngo', 'corporate', 'institution'].includes(record.sponsorType)) {
+      throw new Error('EDUCATION_SCHOLARSHIP_SPONSOR_TYPE_INVALID');
+    }
+    if (record.coverageAmountUsd !== undefined &&
+        (!Number.isFinite(record.coverageAmountUsd) || record.coverageAmountUsd < 0)) {
+      throw new Error('EDUCATION_SCHOLARSHIP_AMOUNT_INVALID');
+    }
+    const deadline = record.deadline ? new Date(record.deadline) : null;
+    if (record.deadline && Number.isNaN(deadline?.getTime())) throw new Error('EDUCATION_SCHOLARSHIP_DEADLINE_INVALID');
+    const now = new Date().toISOString();
+    return this.transaction(async (client) => {
+      await client.query(
+        `INSERT INTO education_scholarships (id, sponsor_type, deadline, data, created_at, updated_at)
+         VALUES ($1,$2,$3,$4::jsonb,$5,$5)`,
+        [id, record.sponsorType, deadline?.toISOString() || null, JSON.stringify(record), now]
+      );
+      await this.audit(client, 'SCHOLARSHIP', id, 'CREATE_SCHOLARSHIP', actor, {
+        sponsorType: record.sponsorType, title: record.title
+      });
+      return record;
+    });
+  }
+
+  async getScholarshipById(id: string): Promise<ScholarshipOpportunity | null> {
+    return this.transaction(async (client) => {
+      const result = await client.query('SELECT data FROM education_scholarships WHERE id = $1', [id]);
+      return result.rows.length ? parseJson<ScholarshipOpportunity>(result.rows[0].data) : null;
     });
   }
 
