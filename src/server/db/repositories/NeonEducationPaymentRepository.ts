@@ -37,8 +37,14 @@ export type EducationPaymentResult = {
   receipt: DigitalEducationReceipt;
 };
 
-function stableHash(value: unknown): string {
-  return createHash('sha256').update(JSON.stringify(value)).digest('hex');
+function computeReceiptDigest(params: { receiptReference: string; invoiceReference: string; paymentId: string; studentId: string; institutionId: string; amount: number; currency: string; paymentTimestamp: string; settlementStatus: string }): string {
+  const canonicalPayload = [
+    params.receiptReference.trim().toUpperCase(), params.invoiceReference.trim(),
+    params.paymentId.trim(), params.studentId.trim(), params.institutionId.trim(),
+    piDecimalForStorage(params.amount), params.currency.trim().toUpperCase(),
+    params.paymentTimestamp.trim(), params.settlementStatus.trim().toUpperCase()
+  ].join('|');
+  return createHash('sha256').update(canonicalPayload).digest('hex');
 }
 
 function asObject(value: unknown): Record<string, any> {
@@ -153,12 +159,11 @@ export class NeonEducationPaymentRepository {
         installmentsPaidCount: Number(invoice.installmentsPaidCount || 0) + 1,
         updatedAt: timestamp
       };
-      const auditHash = stableHash({
-        receiptNumber, invoiceNumber: invoice.invoiceNumber, paymentId,
+      const auditHash = computeReceiptDigest({
+        receiptReference: receiptNumber, invoiceReference: invoice.invoiceNumber, paymentId,
         studentId: invoice.studentId, institutionId: invoice.institutionId,
-        amountPaid: params.amountPaid, currency, timestamp, status: 'SETTLED',
-        piPaymentId: params.piPaymentId, piTxid: params.piTxid || null
-      });
+        amount: params.amountPaid, currency, paymentTimestamp: timestamp, settlementStatus: 'SETTLED'
+      });;
       const payment: EducationPaymentTransaction = {
         id: paymentId,
         invoiceId: invoice.id,
