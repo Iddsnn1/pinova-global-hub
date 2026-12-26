@@ -19,7 +19,9 @@ function harness(options: { verified?: boolean; studentExists?: boolean; admissi
       parameters.push(values);
       if (sql.includes('INSERT INTO education_audit_logs')) auditRows.push(values);
       statements.push(sql.trim().split(/\s+/).slice(0, 4).join(' '));
-      if (sql.includes('AS total_students')) {\n        return { rows: options.analyticsRows || [{ total_students: 0, total_admissions: 0, total_billed: '0', total_collected: '0', paid_invoices: 0, pending_invoices: 0 }] };\n      }\n      if (sql.includes('SELECT data FROM education_students WHERE guardian_id = $1')) {
+      if (sql.includes('AS total_students')) {
+        return { rows: options.analyticsRows || [{ total_students: 0, total_admissions: 0, total_billed: '0', total_collected: '0', paid_invoices: 0, pending_invoices: 0 }] };
+      }\n      if (sql.includes('SELECT data FROM education_students WHERE guardian_id = $1')) {
         return { rows: options.guardianStudentRows || [] };
       }
       if (sql.includes('FROM education_guardian_children gc')) {
