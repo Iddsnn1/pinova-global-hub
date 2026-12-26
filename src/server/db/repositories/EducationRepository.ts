@@ -852,8 +852,13 @@ export class EducationRepository {
     if (tier && tier !== 'all') {
       list = list.filter((s) => s.applicableTiers.includes(tier as any));
     }
-    if (countryCode && countryCode !== 'ALL' && countryCode !== 'GLOBAL') {
-      list = list.filter((s) => s.eligibleCountries.includes(countryCode));
+    // Accept either ISO codes or country names consistently with the Neon repository.
+    const normalizedCountry = countryCode ? normalizeCountryCode(countryCode) : undefined;
+    if (normalizedCountry && normalizedCountry !== 'ALL' && normalizedCountry !== 'GLOBAL') {
+      list = list.filter((scholarship) =>
+        Array.isArray(scholarship.eligibleCountries) &&
+        scholarship.eligibleCountries.some((country) => normalizeCountryCode(country) === normalizedCountry)
+      );
     }
     return list;
   }
