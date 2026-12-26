@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { NeonEducationCoreRepository } from '../src/server/db/repositories/NeonEducationCoreRepository';
 
-function harness(options: { verified?: boolean; studentExists?: boolean } = {}) {
+function harness(options: { verified?: boolean; studentExists?: boolean; admissionStatus?: string } = {}) {
   const statements: string[] = [];
   const parameters: unknown[][] = [];
   const auditRows: unknown[][] = [];
@@ -19,6 +19,9 @@ function harness(options: { verified?: boolean; studentExists?: boolean } = {}) 
       parameters.push(values);
       if (sql.includes('INSERT INTO education_audit_logs')) auditRows.push(values);
       statements.push(sql.trim().split(/\s+/).slice(0, 4).join(' '));
+      if (sql.includes('SELECT data FROM education_admissions WHERE id = $1 FOR UPDATE')) {
+        return options.admissionStatus ? [{ rows: [{ data: { id: 'adm-1', institutionId: 'inst-1', applicantEmail: 'applicant@example.test', status: options.admissionStatus } }] } : { rows: [] };
+      }
       if (sql.includes('SELECT verification_status FROM education_institutions')) {
         return { rows: options.verified === false ? [{ verification_status: 'PENDING' }] : [{ verification_status: 'VERIFIED' }] };
       }
@@ -124,6 +127,18 @@ async function run() {
     /EDUCATION_INSTITUTION_NOT_VERIFIED/
   );
 
+  const transitionHarness = harness({ admissionStatus: 'SUBMITTED' });
+  const movedAdmission = await transitionHarness.repository.updateAdmissionStatus('adm-1', 'UNDER_REVIEW', 'reviewer', 'Documents checked');
+  assert.equal(movedAdmission.status, 'UNDER_REVIEW');
+  assert.ok(transitionHarness.statements.some((sql) => sql.startsWith('UPDATE education_admissions')));
+  assert.equal(transitionHarness.auditRows.length, 1, 'admission status changes must be audited');
+  const invalidTransitionHarness = harness({ admissionStatus: 'REJECTED' });
+  await assert.rejects(
+    () => invalidTransitionHarness.repository.updateAdmissionStatus('adm-1', 'UNDER_REVIEW', 'reviewer'),
+    /EDUCATION_ADMISSION_INVALID_STATUS_TRANSITION/
+  );
+  assert.equal(invalidTransitionHarness.committed(), false);
+  assert.equal(invalidTransitionHarness.auditRows.length, 0);
   const scholarshipHarness = harness();
   const scholarship = {
     id: 'sch-1', title: 'Merit Grant', sponsorName: 'PiNova Foundation',
