@@ -511,6 +511,9 @@ async function run() {
   const allAdmissionStatusesHarness = harness();
   await allAdmissionStatusesHarness.repository.listAdmissions({ status: 'ALL' as any });
   assert.deepEqual(allAdmissionStatusesHarness.parameters.at(-1), [], 'ALL admissions status must omit the status predicate');
+  const lowercaseAllAdmissionsHarness = harness();
+  await lowercaseAllAdmissionsHarness.repository.listAdmissions({ status: 'all' as any });
+  assert.deepEqual(lowercaseAllAdmissionsHarness.parameters.at(-1), ['all'], 'only the exact legacy ALL sentinel must omit the status predicate');
   assert.ok(
     allAdmissionStatusesHarness.statements.some((sql) => sql.startsWith('SELECT data FROM education_admissions') && !sql.includes('status =')),
     'ALL admissions query must return every status'
