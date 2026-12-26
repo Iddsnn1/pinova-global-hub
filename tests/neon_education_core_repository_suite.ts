@@ -235,6 +235,32 @@ async function run() {
   );
   assert.equal(staleAdmissionPayloadHarness.committed(), false);
   assert.equal(staleAdmissionPayloadHarness.auditRows.length, 0);
+  const acceptOfferHarness = harness({ admissionStatus: 'OFFERED' });
+  const acceptedOffer = await acceptOfferHarness.repository.acceptAdmissionOffer('adm-1', 'applicant');
+  assert.equal(acceptedOffer?.status, 'OFFER_ACCEPTED');
+  assert.equal(acceptedOffer?.decisionNotes, 'Candidate accepted offer');
+  assert.ok(acceptOfferHarness.statements.some((sql) => sql.startsWith('UPDATE education_admissions')));
+  assert.equal(acceptOfferHarness.auditRows.length, 1, 'accepting an offer must write one audit event');
+  assert.equal(acceptOfferHarness.committed(), true);
+
+  const alreadyAcceptedOfferHarness = harness({ admissionStatus: 'OFFER_ACCEPTED' });
+  const alreadyAcceptedOffer = await alreadyAcceptedOfferHarness.repository.acceptAdmissionOffer('adm-1', 'applicant');
+  assert.equal(alreadyAcceptedOffer?.status, 'OFFER_ACCEPTED');
+  assert.equal(alreadyAcceptedOfferHarness.statements.some((sql) => sql.startsWith('UPDATE education_admissions')), false);
+  assert.equal(alreadyAcceptedOfferHarness.auditRows.length, 0, 'idempotent offer acceptance must not duplicate audit events');
+  assert.equal(alreadyAcceptedOfferHarness.committed(), true);
+
+  const invalidOfferStatusHarness = harness({ admissionStatus: 'SUBMITTED' });
+  assert.equal(await invalidOfferStatusHarness.repository.acceptAdmissionOffer('adm-1', 'applicant'), null);
+  assert.equal(invalidOfferStatusHarness.statements.some((sql) => sql.startsWith('UPDATE education_admissions')), false);
+  assert.equal(invalidOfferStatusHarness.auditRows.length, 0);
+  assert.equal(invalidOfferStatusHarness.committed(), true);
+
+  const missingOfferHarness = harness();
+  assert.equal(await missingOfferHarness.repository.acceptAdmissionOffer('missing-admission', 'applicant'), null);
+  assert.equal(missingOfferHarness.auditRows.length, 0);
+  assert.equal(missingOfferHarness.committed(), true);
+
   const scholarshipHarness = harness();
   const scholarship = {
     id: 'sch-1', title: 'Merit Grant', sponsorName: 'PiNova Foundation',
