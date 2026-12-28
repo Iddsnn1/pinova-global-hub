@@ -15,7 +15,7 @@ async function run() {
   );
   const serverSource = await readFile(new URL('../server.ts', import.meta.url), 'utf8');
   const routeStart = serverSource.indexOf("// POST /api/vendor/apply & /api/v1/vendor/apply");
-  const routeEnd = serverSource.indexOf("\\napp.get(['/api/admin/vendor-applications'", routeStart);
+  const routeEnd = serverSource.indexOf("\napp.get(['/api/admin/vendor-applications'", routeStart);
   assert.ok(routeStart >= 0 && routeEnd > routeStart, 'legacy vendor application route exists');
   const route = serverSource.slice(routeStart, routeEnd);
   assert.match(route, /message: 'Vendor application failed\\. Please try again later\\.'/,
