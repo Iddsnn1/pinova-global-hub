@@ -162,17 +162,17 @@ export const ConnectPiButton: React.FC<ConnectPiButtonProps> = ({
                   <span className="text-base font-black text-amber-300">@{user.username}</span>
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                    <span>Connected (Testnet)</span>
+                    <span>Pi account connected</span>
                   </span>
                 </div>
-                <p className="text-xs text-slate-400 mt-0.5">UID: {user.uid || 'Pioneer-Verified'}</p>
+                <p className="text-xs text-slate-400 mt-0.5">UID: {user.uid || 'Not returned by Pi SDK'}</p>
               </div>
             </div>
 
             <div className="flex items-center gap-2">
               <div className="px-3 py-1.5 rounded-xl bg-purple-950/80 border border-purple-800 text-amber-300 text-xs font-bold flex items-center gap-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Pi Auth v2.0 Ready</span>
+                <span>Pi account connected</span>
               </div>
             </div>
           </div>

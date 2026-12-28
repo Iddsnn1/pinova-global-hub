@@ -118,24 +118,16 @@ function MainAppContent() {
 
   // User & Wallet State
   const [user, setUser] = useState<PiUser>({
-    username: 'Pi_Pioneer_01',
-    uid: 'user-uid-892341',
-    walletAddress: 'GD5X...PINOVA_KEY',
+    // Identity fields remain empty until Pi SDK supplies verified account data.
+    username: '',
+    uid: '',
+    walletAddress: undefined,
     authenticated: false,
     role: 'buyer'
   });
-  const [userBalancePi, setUserBalancePi] = useState<number>(() => {
-    try {
-      const saved = localStorage.getItem('pinova_user_balance');
-      if (saved) {
-        const val = parseFloat(saved);
-        if (!isNaN(val)) return val;
-      }
-    } catch (e) {
-      // fallback
-    }
-    return 250.00;
-  });
+  // Do not treat browser-local values as an authoritative Pi wallet balance.
+  // The balance remains unavailable until a trusted Pi wallet source is integrated.
+  const [userBalancePi, setUserBalancePi] = useState<number>(0);
 
   // Data Collections
   const [products, setProducts] = useState<Product[]>(INITIAL_PRODUCTS);
@@ -233,14 +225,6 @@ function MainAppContent() {
       return next;
     });
   };
-
-  useEffect(() => {
-    try {
-      localStorage.setItem('pinova_user_balance', userBalancePi.toString());
-    } catch (e) {
-      console.warn('Failed to cache balance:', e);
-    }
-  }, [userBalancePi]);
 
   // Dark Mode side effect
   useEffect(() => {

@@ -90,7 +90,9 @@ async function resolveDurableVendorForAuthenticatedUser(user: any): Promise<any 
     if (direct) return direct;
   }
 
-  const uidCandidates = [user.piUid, user.uid, user.id]
+  // Only the authenticated Pi Platform UID may match pioneerUid. Internal
+  // PiNova IDs and generic UID aliases belong to different identity namespaces.
+  const uidCandidates = [user.piUid]
     .map((value) => String(value || '').trim())
     .filter(Boolean);
 
@@ -172,37 +174,50 @@ app.use((req, res, next) => {
 const isProduction = process.env.NODE_ENV === 'production';
 
 // Phase 16 & 17: Production CORS & Restricted Frame Ancestors
-const ALLOWED_CORS_ORIGINS = [
-  'http://localhost:3000',
-  'http://127.0.0.1:3000',
+const configuredCorsOrigins = String(process.env.PINOVA_ALLOWED_ORIGINS || '')
+  .split(',')
+  .map((value) => value.trim())
+  .filter(Boolean);
+
+const ALLOWED_CORS_ORIGINS = new Set([
   'https://app-cdn.minepi.com',
   'https://iddsnn.com',
-  'https://www.iddsnn.com'
-];
+  'https://www.iddsnn.com',
+  'https://preview.iddsnn.com',
+  ...configuredCorsOrigins
+]);
+
+function isAllowedCorsOrigin(origin: string): boolean {
+  try {
+    const parsed = new URL(origin);
+    if (parsed.protocol !== 'https:' && !( !isProduction && parsed.protocol === 'http:' )) return false;
+    if (parsed.username || parsed.password || parsed.origin !== origin) return false;
+    if (ALLOWED_CORS_ORIGINS.has(parsed.origin)) return true;
+    // Pi Browser origins may be hosted on HTTPS subdomains of minepi.com.
+    if (parsed.protocol === 'https:' &&
+        (parsed.hostname === 'minepi.com' || parsed.hostname.endsWith('.minepi.com'))) return true;
+    // Local development origins are never trusted in production.
+    if (!isProduction && parsed.protocol === 'http:' &&
+        (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1')) return true;
+    return false;
+  } catch {
+    return false;
+  }
+}
 
 app.use((req, res, next) => {
   const origin = req.headers.origin as string | undefined;
   if (origin) {
-    const isAllowedDomain =
-      origin.endsWith('.minepi.com') ||
-      origin === 'https://iddsnn.com' ||
-      origin === 'https://www.iddsnn.com' ||
-      origin.endsWith('.vercel.app') ||
-      ALLOWED_CORS_ORIGINS.includes(origin) ||
-      origin.startsWith('http://localhost:') ||
-      origin.startsWith('http://127.0.0.1:');
-    if (isAllowedDomain || !isProduction) {
+    if (isAllowedCorsOrigin(origin)) {
       res.setHeader('Access-Control-Allow-Origin', origin);
       res.setHeader('Vary', 'Origin');
     }
   } else {
-    // Non-browser or local client requests
-    res.setHeader('Access-Control-Allow-Origin', isProduction ? 'https://app-cdn.minepi.com' : '*');
+    // Requests without browser Origin are server-to-server; no wildcard CORS is needed.
   }
 
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization, X-Admin-Key, X-Idempotency-Key, Idempotency-Key, X-Branding-Type, X-Filename, X-Pioneer-Username, X-Username, Range');
-  // Allow Pi Browser & Google AI Studio iframe embedding strictly without wildcard leak
   res.removeHeader('X-Frame-Options');
   res.setHeader('Content-Security-Policy', "frame-ancestors 'self' https://*.minepi.com https://app-cdn.minepi.com pi: https://ai.studio https://*.google.com https://*.run.app https://localhost.corp.google.com:26001;");
 
@@ -581,7 +596,8 @@ app.post(['/api/auth/session', '/api/v1/auth/session'], authRateLimiter, async (
       user: session.user
     });
   } catch (err: any) {
-    res.status(500).json({ success: false, error: 'SESSION_CREATION_FAILED', message: err.message });
+    console.error('[auth-session]', err);
+    res.status(500).json({ success: false, error: 'SESSION_CREATION_FAILED', message: 'Unable to establish a session. Please try again later.' });
   }
 });
 
@@ -690,6 +706,10 @@ app.post(['/api/pstp/audit-logs', '/api/v1/pstp/audit-logs'], authenticate, asyn
   const auth = await checkAdminAuth(req);
   if (!auth.authenticated) {
     res.status(401).json({ success: false, error: 'UNAUTHORIZED', message: 'Authentication required to post audit log' });
+    return;
+  }
+  if (!auth.authorized) {
+    res.status(403).json({ success: false, error: 'FORBIDDEN', message: 'Administrative privileges required to post audit logs.' });
     return;
   }
 
@@ -1793,11 +1813,15 @@ app.get(
 );
 
 // POST /api/vendor/apply & /api/v1/vendor/apply
-app.post(['/api/vendor/apply', '/api/v1/vendor/apply'], authenticate, async (req: AuthenticatedRequest, res) => {
+app.post(['/api/vendor/apply', '/api/v1/vendor/apply'], authenticate, requireAuthenticatedUser, async (req: AuthenticatedRequest, res) => {
+  if (req.user?.isMachineKey || !req.user?.piUid) {
+    res.status(403).json({ success: false, error: 'PI_USER_AUTHENTICATION_REQUIRED', message: 'A verified Pi user session is required to submit a seller application.' });
+    return;
+  }
+
   try {
-    const effectiveUsername = req.user?.username || req.body?.pioneerUsername;
+    const effectiveUsername = req.user?.username;
     const {
-      pioneerUid,
       storeName,
       sellerType,
       country,
@@ -1852,8 +1876,9 @@ app.post(['/api/vendor/apply', '/api/v1/vendor/apply'], authenticate, async (req
     // Validate that every document reference starts with private://vendor-documents/
     // Rejects http://, https://, arbitrary external URLs, base64 data URLs, or fake references
     const hasInvalidDoc = rawSubmittedDocs.some((doc: any) => {
-      const ref = (doc?.fileUrl || doc?.url || '').trim();
-      return !ref.startsWith('private://vendor-documents/');
+      const rawReference = doc?.fileUrl || doc?.url;
+      return typeof rawReference !== 'string' ||
+        !/^private:\/\/vendor-documents\/[a-f0-9]{32}$/i.test(rawReference.trim());
     });
 
     if (hasInvalidDoc) {
@@ -1876,58 +1901,73 @@ app.post(['/api/vendor/apply', '/api/v1/vendor/apply'], authenticate, async (req
       else mappedType = 'identity_proof';
 
       return {
-        id: doc.id || `doc_${Date.now()}_${idx}`,
+        id: `doc_${Date.now()}_${idx}`,
         docType: mappedType,
         fileName: sanitizeVendorFilename(doc.name || doc.fileName || 'KYC_Verification_Document'),
         fileUrl: (doc.fileUrl || doc.url || '').trim(),
-        uploadedAt: doc.uploadedAt || new Date().toISOString(),
-        documentNumber: doc.documentNumber ? String(doc.documentNumber).trim() : undefined
+        uploadedAt: new Date().toISOString(),
+        documentNumber: doc.documentNumber ? String(doc.documentNumber).trim().slice(0, 100) : undefined
       };
     });
+
+    const verifiedDocuments = await Promise.all(
+      canonicalDocs.map((doc: any) => verifyVendorDocumentReference(doc.fileUrl, effectiveUsername))
+    );
+    if (verifiedDocuments.some((valid) => !valid)) {
+      res.status(400).json({
+        success: false,
+        error: 'VERIFICATION_DOCUMENT_NOT_VERIFIED',
+        message: 'Each KYC document must exist in encrypted storage and belong to the authenticated Pioneer.'
+      });
+      return;
+    }
 
     const existing = await getDurableVendorApplication(effectiveUsername);
     const appId = existing?.id || `VAPP-${(countryCode || 'GL').toUpperCase()}-${Date.now().toString().slice(-6)}`;
 
+    const allowedSellerCategories = new Set(['physical', 'digital', 'services']);
+    const safeCategories = (Array.isArray(categoriesToSell) ? categoriesToSell : ['physical'])
+      .filter((value: unknown) => typeof value === 'string' && allowedSellerCategories.has(value));
+    const safeSellerType = sellerType === 'business' ? 'business' : 'individual';
+    const safePolicies = {
+      returnRefundPolicy: String(policies?.returnRefundPolicy || '14-day standard return on unused goods under PSTP buyer protection.').trim().slice(0, 2000),
+      deliveryShippingPolicy: String(policies?.deliveryShippingPolicy || 'Standard dispatch within 24-48 business hours with tracking.').trim().slice(0, 2000)
+    };
+    const now = new Date().toISOString();
     const applicationRecord = {
       id: appId,
       pioneerUsername: effectiveUsername,
-      pioneerUid: pioneerUid || `UID_${effectiveUsername.toUpperCase()}`,
-      storeName,
-      sellerType: (sellerType as any) || 'individual',
-      country: country || 'Global',
-      countryCode: (countryCode || 'GLOBAL').toUpperCase(),
-      stateRegion: stateRegion || '',
-      city: city || '',
-      contactEmail,
-      contactPhone: contactPhone || '',
-      contactTelegram,
-      storeDescription: storeDescription || '',
-      storeTagline,
-      logoUrl: (storeLogo || logoUrl || '').trim() || 'https://images.unsplash.com/photo-1534452203293-494d7ddbf7e0?auto=format&fit=crop&w=200&q=80',
-      bannerUrl: (storeBanner || bannerUrl || '').trim() || 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=80',
-      storeLogo: (storeLogo || logoUrl || '').trim() || 'https://images.unsplash.com/photo-1534452203293-494d7ddbf7e0?auto=format&fit=crop&w=200&q=80',
-      storeBanner: (storeBanner || bannerUrl || '').trim() || 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=80',
-      businessRegistrationNumber,
-      taxId,
-      websiteUrl,
-      categoriesToSell: Array.isArray(categoriesToSell) ? categoriesToSell : ['physical'],
+      pioneerUid: req.user?.piUid || undefined,
+      storeName: String(storeName).trim().slice(0, 160),
+      sellerType: safeSellerType,
+      country: String(country || 'Global').trim().slice(0, 120),
+      countryCode: String(countryCode || 'GLOBAL').trim().slice(0, 8).toUpperCase(),
+      stateRegion: String(stateRegion || '').trim().slice(0, 120),
+      city: String(city || '').trim().slice(0, 120),
+      contactEmail: String(contactEmail).trim().slice(0, 254),
+      contactPhone: String(contactPhone || '').trim().slice(0, 40),
+      contactTelegram: String(contactTelegram || '').trim().slice(0, 120),
+      storeDescription: String(storeDescription || '').trim().slice(0, 2000),
+      storeTagline: String(storeTagline || '').trim().slice(0, 160),
+      logoUrl: String(storeLogo || logoUrl || '').trim().slice(0, 2048) || 'https://images.unsplash.com/photo-1534452203293-494d7ddbf7e0?auto=format&fit=crop&w=200&q=80',
+      bannerUrl: String(storeBanner || bannerUrl || '').trim().slice(0, 2048) || 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=80',
+      storeLogo: String(storeLogo || logoUrl || '').trim().slice(0, 2048) || 'https://images.unsplash.com/photo-1534452203293-494d7ddbf7e0?auto=format&fit=crop&w=200&q=80',
+      storeBanner: String(storeBanner || bannerUrl || '').trim().slice(0, 2048) || 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=80',
+      businessRegistrationNumber: String(businessRegistrationNumber || '').trim().slice(0, 120),
+      taxId: String(taxId || '').trim().slice(0, 120),
+      websiteUrl: String(websiteUrl || '').trim().slice(0, 2048),
+      categoriesToSell: safeCategories.length ? safeCategories : ['physical'],
       documents: canonicalDocs,
-      policies: policies || {
-        returnRefundPolicy: '14-day standard return on unused goods under PSTP buyer protection.',
-        deliveryShippingPolicy: 'Standard dispatch within 24-48 business hours with tracking.'
-      },
+      policies: safePolicies,
       pstpAgreementAccepted: Boolean(pstpAgreementAccepted),
-      // Seller application submission can never preserve or create approval.
-      // Merchant activation is exclusively controlled by the server-authoritative
-      // Compliance Queue review endpoint.
       status: 'PENDING_REVIEW' as any,
-      createdAt: existing?.createdAt || new Date().toISOString(),
-      updatedAt: new Date().toISOString()
+      createdAt: existing?.createdAt || now,
+      updatedAt: now
     };
 
     await saveDurableVendorApplication(applicationRecord);
 
-    pstpAuditRepo.appendLog({
+    await pstpAuditRepo.appendLog({
       orderId: appId,
       actor: effectiveUsername,
       actorRole: 'seller',
@@ -1940,10 +1980,18 @@ app.post(['/api/vendor/apply', '/api/v1/vendor/apply'], authenticate, async (req
     res.json({
       success: true,
       message: 'Vendor application submitted for compliance review.',
-      application: applicationRecord
+      application: {
+        id: applicationRecord.id,
+        pioneerUsername: applicationRecord.pioneerUsername,
+        storeName: applicationRecord.storeName,
+        status: applicationRecord.status,
+        createdAt: applicationRecord.createdAt,
+        updatedAt: applicationRecord.updatedAt
+      }
     });
   } catch (err: any) {
-    res.status(500).json({ success: false, error: 'VENDOR_APPLY_EXCEPTION', message: err.message });
+    console.error('[vendor-apply]', err);
+    res.status(500).json({ success: false, error: 'VENDOR_APPLY_EXCEPTION', message: 'Vendor application failed. Please try again later.' });
   }
 });
 

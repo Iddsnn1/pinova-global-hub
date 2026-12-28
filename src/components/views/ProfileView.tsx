@@ -30,10 +30,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   authError
 }) => {
   const [address, setAddress] = useState({
-    street: '102 Innovation Drive',
-    city: 'London',
-    country: 'United Kingdom',
-    postalCode: 'EC1A 1BB'
+    street: '',
+    city: '',
+    country: '',
+    postalCode: ''
   });
   const [isSaved, setIsSaved] = useState(false);
 
@@ -58,7 +58,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-xl sm:text-2xl font-black text-white">@{user.username || 'Pioneer'}</h1>
+              <h1 className="text-xl sm:text-2xl font-black text-white">{user.username ? '@' + user.username : 'Pi account not connected'}</h1>
               {user.authenticated && (
                 <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
@@ -66,7 +66,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 </span>
               )}
             </div>
-            <p className="text-xs text-slate-200 mt-0.5">Pi Network Testnet Pioneer ID: {user.uid || 'Pioneer-Verified'}</p>
+            <p className="text-xs text-slate-200 mt-0.5">Pi UID: {user.uid || 'Not returned by Pi SDK'}</p>
           </div>
         </div>
 
@@ -75,7 +75,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           className="px-4 py-2.5 rounded-xl bg-purple-950 border border-purple-800 text-amber-300 font-extrabold text-xs flex items-center gap-2 shadow-lg hover:bg-purple-900 transition-colors"
         >
           <ShieldCheck className="w-4 h-4 text-emerald-400" />
-          <span>PSTP Reputation Score: 98/100</span>
+          <span>View PSTP reputation status</span>
         </button>
       </div>
 
@@ -90,7 +90,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           </h2>
 
           <div className="grid grid-cols-3 gap-2">
-            {(['buyer', 'seller', 'admin'] as UserRole[]).map((r) => (
+            {(['buyer', 'seller'] as UserRole[]).map((r) => (
               <button
                 key={r}
                 onClick={() => onSwitchRole(r)}
@@ -105,28 +105,22 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             ))}
           </div>
           <p className="text-[11px] text-slate-500">
-            Switching role adjusts accessible controls in the Order Management Center and dashboard tools.
+            Buyer and seller selections change navigation only. Administrative permissions are assigned and checked by the server; this control cannot grant admin access.
           </p>
         </div>
 
         {/* Wallet Balance Card */}
         <div className="p-6 rounded-2xl bg-slate-950 text-white border border-slate-800 shadow-xl space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-xs font-bold text-slate-400">
-              <Wallet className="w-4 h-4 text-amber-400" />
-              <span>Pi Wallet Balance</span>
-            </div>
-            <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold">
-              Testnet / Mainnet Sync
-            </span>
+          <div className="flex items-center gap-2 text-xs font-bold text-slate-400">
+            <Wallet className="w-4 h-4 text-amber-400" />
+            <span>Pi Wallet Balance</span>
           </div>
-
           <div>
-            <div className="text-3xl font-black text-amber-400 tracking-tight">
-              250.00 π
+            <div className="text-xl font-black text-slate-300 tracking-tight">
+              Not available
             </div>
             <p className="text-[11px] text-slate-400 mt-1">
-              Protected by official Pi SDK v2 payment & transaction verification protocol.
+              PiNova has not loaded a verified wallet balance. Check your balance in the official Pi Wallet; payment records do not represent wallet balance.
             </p>
           </div>
         </div>

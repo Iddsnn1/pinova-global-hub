@@ -650,6 +650,22 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       if (!sellerOrderView(order, merchantUsername)) {
         return json(res, 403, { ok: false, error: 'SELLER_ORDER_OWNERSHIP_REQUIRED' });
       }
+
+      // A mixed-seller checkout is one buyer payment but may contain several
+      // merchants' line items. Until seller-specific fulfillment records exist,
+      // no single merchant may advance the shared order or overwrite its carrier.
+      const fulfillmentItems = Array.isArray(order.items) ? order.items : [];
+      const containsOtherOrUnassignedSellerItems = fulfillmentItems.some((item) =>
+        normalizeUsername(item.product?.sellerId) !== merchantUsername
+      );
+      if (containsOtherOrUnassignedSellerItems) {
+        return json(res, 409, {
+          ok: false,
+          error: 'MIXED_SELLER_FULFILLMENT_REQUIRES_SPLIT',
+          message: 'This checkout contains items that are not assigned to this seller. Seller fulfillment is blocked until seller-specific fulfillment records are available.'
+        });
+      }
+
       if (order.serverVerified !== true) {
         return json(res, 409, { ok: false, error: 'ORDER_PAYMENT_NOT_SERVER_VERIFIED' });
       }
