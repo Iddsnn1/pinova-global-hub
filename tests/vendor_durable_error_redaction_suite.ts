@@ -8,6 +8,10 @@ async function run() {
   assert.ok(!source.includes("message: error?.message || 'Vendor application failed.'"),
     'durable route does not return internal exception details');
 
+  const durableSource = await readFile(new URL('../api/vendor/apply-durable.ts', import.meta.url), 'utf8');
+  assert.ok(durableSource.includes('user.isMachineKey || !user.piUid'),
+    'durable route requires a verified Pi UID and rejects machine credentials');
+
   const serverSource = await readFile(new URL('../server.ts', import.meta.url), 'utf8');
   const routeStart = serverSource.indexOf("// POST /api/vendor/apply & /api/v1/vendor/apply");
   const routeEnd = serverSource.indexOf("\napp.get(['/api/admin/vendor-applications'", routeStart);
