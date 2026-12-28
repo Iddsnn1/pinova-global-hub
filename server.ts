@@ -90,7 +90,9 @@ async function resolveDurableVendorForAuthenticatedUser(user: any): Promise<any 
     if (direct) return direct;
   }
 
-  const uidCandidates = [user.piUid, user.uid, user.id]
+  // Only the authenticated Pi Platform UID may match pioneerUid. Internal
+  // PiNova IDs and generic UID aliases belong to different identity namespaces.
+  const uidCandidates = [user.piUid]
     .map((value) => String(value || '').trim())
     .filter(Boolean);
 
