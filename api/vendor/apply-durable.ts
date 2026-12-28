@@ -232,6 +232,6 @@ export default async function handler(req: any, res: any) {
     });
   } catch (error: any) {
     console.error('[durable-vendor-apply]', error);
-    return res.status(500).json({ success: false, error: 'VENDOR_APPLY_EXCEPTION', message: error?.message || 'Vendor application failed.' });
+    return res.status(500).json({ success: false, error: 'VENDOR_APPLY_EXCEPTION', message: 'Vendor application failed. Please try again later.' });
   }
 }
