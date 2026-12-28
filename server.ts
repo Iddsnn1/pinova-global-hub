@@ -1853,8 +1853,9 @@ app.post(['/api/vendor/apply', '/api/v1/vendor/apply'], authenticate, requireAut
     // Validate that every document reference starts with private://vendor-documents/
     // Rejects http://, https://, arbitrary external URLs, base64 data URLs, or fake references
     const hasInvalidDoc = rawSubmittedDocs.some((doc: any) => {
-      const ref = (doc?.fileUrl || doc?.url || '').trim();
-      return !ref.startsWith('private://vendor-documents/');
+      const rawReference = doc?.fileUrl || doc?.url;
+      return typeof rawReference !== 'string' ||
+        !/^private:\/\/vendor-documents\/[a-f0-9]{32}$/i.test(rawReference.trim());
     });
 
     if (hasInvalidDoc) {
@@ -1877,12 +1878,12 @@ app.post(['/api/vendor/apply', '/api/v1/vendor/apply'], authenticate, requireAut
       else mappedType = 'identity_proof';
 
       return {
-        id: doc.id || `doc_${Date.now()}_${idx}`,
+        id: `doc_${Date.now()}_${idx}`,
         docType: mappedType,
         fileName: sanitizeVendorFilename(doc.name || doc.fileName || 'KYC_Verification_Document'),
         fileUrl: (doc.fileUrl || doc.url || '').trim(),
-        uploadedAt: doc.uploadedAt || new Date().toISOString(),
-        documentNumber: doc.documentNumber ? String(doc.documentNumber).trim() : undefined
+        uploadedAt: new Date().toISOString(),
+        documentNumber: doc.documentNumber ? String(doc.documentNumber).trim().slice(0, 100) : undefined
       };
     });
 
