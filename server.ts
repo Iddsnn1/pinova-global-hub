@@ -1901,46 +1901,49 @@ app.post(['/api/vendor/apply', '/api/v1/vendor/apply'], authenticate, requireAut
     const existing = await getDurableVendorApplication(effectiveUsername);
     const appId = existing?.id || `VAPP-${(countryCode || 'GL').toUpperCase()}-${Date.now().toString().slice(-6)}`;
 
+    const allowedSellerCategories = new Set(['physical', 'digital', 'services']);
+    const safeCategories = (Array.isArray(categoriesToSell) ? categoriesToSell : ['physical'])
+      .filter((value: unknown) => typeof value === 'string' && allowedSellerCategories.has(value));
+    const safeSellerType = sellerType === 'business' ? 'business' : 'individual';
+    const safePolicies = {
+      returnRefundPolicy: String(policies?.returnRefundPolicy || '14-day standard return on unused goods under PSTP buyer protection.').trim().slice(0, 2000),
+      deliveryShippingPolicy: String(policies?.deliveryShippingPolicy || 'Standard dispatch within 24-48 business hours with tracking.').trim().slice(0, 2000)
+    };
+    const now = new Date().toISOString();
     const applicationRecord = {
       id: appId,
       pioneerUsername: effectiveUsername,
       pioneerUid: req.user?.piUid || undefined,
-      storeName,
-      sellerType: (sellerType as any) || 'individual',
-      country: country || 'Global',
-      countryCode: (countryCode || 'GLOBAL').toUpperCase(),
-      stateRegion: stateRegion || '',
-      city: city || '',
-      contactEmail,
-      contactPhone: contactPhone || '',
-      contactTelegram,
-      storeDescription: storeDescription || '',
-      storeTagline,
-      logoUrl: (storeLogo || logoUrl || '').trim() || 'https://images.unsplash.com/photo-1534452203293-494d7ddbf7e0?auto=format&fit=crop&w=200&q=80',
-      bannerUrl: (storeBanner || bannerUrl || '').trim() || 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=80',
-      storeLogo: (storeLogo || logoUrl || '').trim() || 'https://images.unsplash.com/photo-1534452203293-494d7ddbf7e0?auto=format&fit=crop&w=200&q=80',
-      storeBanner: (storeBanner || bannerUrl || '').trim() || 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=80',
-      businessRegistrationNumber,
-      taxId,
-      websiteUrl,
-      categoriesToSell: Array.isArray(categoriesToSell) ? categoriesToSell : ['physical'],
+      storeName: String(storeName).trim().slice(0, 160),
+      sellerType: safeSellerType,
+      country: String(country || 'Global').trim().slice(0, 120),
+      countryCode: String(countryCode || 'GLOBAL').trim().slice(0, 8).toUpperCase(),
+      stateRegion: String(stateRegion || '').trim().slice(0, 120),
+      city: String(city || '').trim().slice(0, 120),
+      contactEmail: String(contactEmail).trim().slice(0, 254),
+      contactPhone: String(contactPhone || '').trim().slice(0, 40),
+      contactTelegram: String(contactTelegram || '').trim().slice(0, 120),
+      storeDescription: String(storeDescription || '').trim().slice(0, 2000),
+      storeTagline: String(storeTagline || '').trim().slice(0, 160),
+      logoUrl: String(storeLogo || logoUrl || '').trim().slice(0, 2048) || 'https://images.unsplash.com/photo-1534452203293-494d7ddbf7e0?auto=format&fit=crop&w=200&q=80',
+      bannerUrl: String(storeBanner || bannerUrl || '').trim().slice(0, 2048) || 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=80',
+      storeLogo: String(storeLogo || logoUrl || '').trim().slice(0, 2048) || 'https://images.unsplash.com/photo-1534452203293-494d7ddbf7e0?auto=format&fit=crop&w=200&q=80',
+      storeBanner: String(storeBanner || bannerUrl || '').trim().slice(0, 2048) || 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=80',
+      businessRegistrationNumber: String(businessRegistrationNumber || '').trim().slice(0, 120),
+      taxId: String(taxId || '').trim().slice(0, 120),
+      websiteUrl: String(websiteUrl || '').trim().slice(0, 2048),
+      categoriesToSell: safeCategories.length ? safeCategories : ['physical'],
       documents: canonicalDocs,
-      policies: policies || {
-        returnRefundPolicy: '14-day standard return on unused goods under PSTP buyer protection.',
-        deliveryShippingPolicy: 'Standard dispatch within 24-48 business hours with tracking.'
-      },
+      policies: safePolicies,
       pstpAgreementAccepted: Boolean(pstpAgreementAccepted),
-      // Seller application submission can never preserve or create approval.
-      // Merchant activation is exclusively controlled by the server-authoritative
-      // Compliance Queue review endpoint.
       status: 'PENDING_REVIEW' as any,
-      createdAt: existing?.createdAt || new Date().toISOString(),
-      updatedAt: new Date().toISOString()
+      createdAt: existing?.createdAt || now,
+      updatedAt: now
     };
 
     await saveDurableVendorApplication(applicationRecord);
 
-    pstpAuditRepo.appendLog({
+    await pstpAuditRepo.appendLog({
       orderId: appId,
       actor: effectiveUsername,
       actorRole: 'seller',
@@ -1953,10 +1956,18 @@ app.post(['/api/vendor/apply', '/api/v1/vendor/apply'], authenticate, requireAut
     res.json({
       success: true,
       message: 'Vendor application submitted for compliance review.',
-      application: applicationRecord
+      application: {
+        id: applicationRecord.id,
+        pioneerUsername: applicationRecord.pioneerUsername,
+        storeName: applicationRecord.storeName,
+        status: applicationRecord.status,
+        createdAt: applicationRecord.createdAt,
+        updatedAt: applicationRecord.updatedAt
+      }
     });
   } catch (err: any) {
-    res.status(500).json({ success: false, error: 'VENDOR_APPLY_EXCEPTION', message: err.message });
+    console.error('[vendor-apply]', err);
+    res.status(500).json({ success: false, error: 'VENDOR_APPLY_EXCEPTION', message: 'Vendor application failed. Please try again later.' });
   }
 });
 
