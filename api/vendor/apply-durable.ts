@@ -130,7 +130,7 @@ export default async function handler(req: any, res: any) {
 
   try {
     const user = await authenticateRequest(req);
-    if (!user?.username || user.isMachineKey) return res.status(401).json({ success: false, error: 'PIONEER_SESSION_REQUIRED', message: 'An authenticated Pioneer user session is required.' });
+    if (!user?.username || user.isMachineKey || !user.piUid) return res.status(401).json({ success: false, error: 'PIONEER_SESSION_REQUIRED', message: 'A verified Pi user session is required.' });
 
     const body = req.body || {};
     const effectiveUsername = String(user.username).trim();
