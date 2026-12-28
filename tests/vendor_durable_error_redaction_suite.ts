@@ -27,6 +27,16 @@ async function run() {
     'legacy route assigns server-generated KYC document IDs');
   assert.ok(route.includes('uploadedAt: new Date().toISOString()'),
     'legacy route assigns server-generated KYC upload timestamps');
+  assert.ok(route.includes('req.user?.isMachineKey || !req.user?.piUid'),
+    'legacy route rejects machine credentials and sessions without a verified Pi UID');
+
+  const sessionStart = serverSource.indexOf("error: 'SESSION_CREATION_FAILED'");
+  assert.ok(sessionStart >= 0, 'session creation failure handler exists');
+  const sessionContext = serverSource.slice(sessionStart - 180, sessionStart + 180);
+  assert.ok(sessionContext.includes('Unable to establish a session. Please try again later.'),
+    'session creation errors are redacted from client responses');
+  assert.ok(sessionContext.includes("console.error('[auth-session]'"),
+    'session creation errors remain available in server logs');
   console.log('Vendor durable error redaction regression suite passed.');
 }
 
