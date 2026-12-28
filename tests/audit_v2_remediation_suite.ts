@@ -132,6 +132,11 @@ async function runTestSuite() {
   const authTypeSource = await import('fs/promises').then((fs) => fs.readFile(path.join(process.cwd(), 'src/server/auth/types.ts'), 'utf8'));
   const authorizationServiceSource = await import('fs/promises').then((fs) => fs.readFile(path.join(process.cwd(), 'src/server/auth/AuthorizationService.ts'), 'utf8'));
   assert(serverSource.includes("const adminSecret = String(process.env.ADMIN_API_KEY || '').trim();"), 'Scenario 1.10a: Admin machine authentication uses ADMIN_API_KEY only');
+  const auditWriteRoute = serverSource.slice(
+    serverSource.indexOf("app.post(['/api/pstp/audit-logs'"),
+    serverSource.indexOf('// 2. Disputes API')
+  );
+  assert(auditWriteRoute.includes('if (!auth.authorized)') && auditWriteRoute.includes('res.status(403)'), 'Scenario 1.10e: Audit-log writes require administrative authorization, not authentication alone');
   assert(!serverSource.includes('process.env.ADMIN_API_KEY || process.env.PI_API_KEY || process.env.PI_SERVER_KEY'), 'Scenario 1.10b: Pi platform credentials cannot fall back into server admin authentication');
   assert(serverSource.includes("const piApiKey = (process.env.PI_API_KEY || process.env.PI_SERVER_KEY || '').trim();"), 'Scenario 1.10c: Pi platform credentials remain available for Pi payment verification only');
   assert(authorizationServiceSource.includes("const machineSecret = String(process.env.ADMIN_API_KEY || '').trim();"), 'Scenario 1.10d: AuthorizationService machine authentication uses ADMIN_API_KEY only');
