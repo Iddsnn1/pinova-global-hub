@@ -34,6 +34,16 @@ async function run() {
   assert.ok(route.includes('req.user?.isMachineKey || !req.user?.piUid'),
     'legacy route rejects machine credentials and sessions without a verified Pi UID');
 
+  const ordersSource = await readFile(new URL('../api/orders.ts', import.meta.url), 'utf8');
+  const fulfillmentStart = ordersSource.indexOf("if (req.method === 'PATCH' && path.endsWith('/fulfillment'))");
+  const fulfillmentEnd = ordersSource.indexOf("if (req.method === 'POST' && path.endsWith('/confirm-receipt'))", fulfillmentStart);
+  assert.ok(fulfillmentStart >= 0 && fulfillmentEnd > fulfillmentStart, 'seller fulfillment route exists');
+  const fulfillmentRoute = ordersSource.slice(fulfillmentStart, fulfillmentEnd);
+  assert.ok(fulfillmentRoute.includes('MIXED_SELLER_FULFILLMENT_REQUIRES_SPLIT'),
+    'seller cannot advance a mixed-seller checkout as a whole');
+  assert.ok(fulfillmentRoute.includes('normalizeUsername(item.product?.sellerId) !== merchantUsername'),
+    'fulfillment verifies every order item belongs to the acting seller');
+
   const sessionStart = serverSource.indexOf("error: 'SESSION_CREATION_FAILED'");
   assert.ok(sessionStart >= 0, 'session creation failure handler exists');
   const sessionContext = serverSource.slice(sessionStart - 180, sessionStart + 180);
