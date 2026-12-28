@@ -75,7 +75,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           className="px-4 py-2.5 rounded-xl bg-purple-950 border border-purple-800 text-amber-300 font-extrabold text-xs flex items-center gap-2 shadow-lg hover:bg-purple-900 transition-colors"
         >
           <ShieldCheck className="w-4 h-4 text-emerald-400" />
-          <span>PSTP Reputation Score: 98/100</span>
+          <span>View PSTP reputation status</span>
         </button>
       </div>
 
