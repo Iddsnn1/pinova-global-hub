@@ -51,7 +51,9 @@ async function resolveMerchant(req: AuthenticatedRequest) {
   const direct = await getDurableVendorApplication(username);
   if (direct) return direct;
 
-  const uidCandidates = [req.user?.piUid, req.user?.id]
+  // Only the verified Pi Platform UID may match pioneerUid. The internal
+  // PiNova identity ID is a separate namespace and must never grant seller access.
+  const uidCandidates = [req.user?.piUid]
     .map(value => String(value || '').trim())
     .filter(Boolean);
   if (!uidCandidates.length) return null;
