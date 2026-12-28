@@ -21,6 +21,12 @@ async function run() {
     'vendor application audit write is awaited');
   assert.ok(route.includes('allowedSellerCategories'),
     'legacy route filters seller categories through an allowlist');
+  assert.ok(route.includes("typeof rawReference !== 'string'"),
+    'legacy route rejects non-string KYC references without throwing');
+  assert.ok(route.includes('id: `doc_${Date.now()}_${idx}`'),
+    'legacy route assigns server-generated KYC document IDs');
+  assert.ok(route.includes('uploadedAt: new Date().toISOString()'),
+    'legacy route assigns server-generated KYC upload timestamps');
   console.log('Vendor durable error redaction regression suite passed.');
 }
 
