@@ -1793,11 +1793,10 @@ app.get(
 );
 
 // POST /api/vendor/apply & /api/v1/vendor/apply
-app.post(['/api/vendor/apply', '/api/v1/vendor/apply'], authenticate, async (req: AuthenticatedRequest, res) => {
+app.post(['/api/vendor/apply', '/api/v1/vendor/apply'], authenticate, requireAuthenticatedUser, async (req: AuthenticatedRequest, res) => {
   try {
-    const effectiveUsername = req.user?.username || req.body?.pioneerUsername;
+    const effectiveUsername = req.user?.username;
     const {
-      pioneerUid,
       storeName,
       sellerType,
       country,
@@ -1885,13 +1884,25 @@ app.post(['/api/vendor/apply', '/api/v1/vendor/apply'], authenticate, async (req
       };
     });
 
+    const verifiedDocuments = await Promise.all(
+      canonicalDocs.map((doc: any) => verifyVendorDocumentReference(doc.fileUrl, effectiveUsername))
+    );
+    if (verifiedDocuments.some((valid) => !valid)) {
+      res.status(400).json({
+        success: false,
+        error: 'VERIFICATION_DOCUMENT_NOT_VERIFIED',
+        message: 'Each KYC document must exist in encrypted storage and belong to the authenticated Pioneer.'
+      });
+      return;
+    }
+
     const existing = await getDurableVendorApplication(effectiveUsername);
     const appId = existing?.id || `VAPP-${(countryCode || 'GL').toUpperCase()}-${Date.now().toString().slice(-6)}`;
 
     const applicationRecord = {
       id: appId,
       pioneerUsername: effectiveUsername,
-      pioneerUid: pioneerUid || `UID_${effectiveUsername.toUpperCase()}`,
+      pioneerUid: req.user?.piUid || undefined,
       storeName,
       sellerType: (sellerType as any) || 'individual',
       country: country || 'Global',
