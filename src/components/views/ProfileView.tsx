@@ -90,7 +90,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           </h2>
 
           <div className="grid grid-cols-3 gap-2">
-            {(['buyer', 'seller', 'admin'] as UserRole[]).map((r) => (
+            {(['buyer', 'seller'] as UserRole[]).map((r) => (
               <button
                 key={r}
                 onClick={() => onSwitchRole(r)}
@@ -105,7 +105,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             ))}
           </div>
           <p className="text-[11px] text-slate-500">
-            Switching role adjusts accessible controls in the Order Management Center and dashboard tools.
+            Buyer and seller selections change navigation only. Administrative permissions are assigned and checked by the server; this control cannot grant admin access.
           </p>
         </div>
 
