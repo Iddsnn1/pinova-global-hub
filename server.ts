@@ -596,7 +596,8 @@ app.post(['/api/auth/session', '/api/v1/auth/session'], authRateLimiter, async (
       user: session.user
     });
   } catch (err: any) {
-    res.status(500).json({ success: false, error: 'SESSION_CREATION_FAILED', message: err.message });
+    console.error('[auth-session]', err);
+    res.status(500).json({ success: false, error: 'SESSION_CREATION_FAILED', message: 'Unable to establish a session. Please try again later.' });
   }
 });
 
@@ -1809,6 +1810,11 @@ app.get(
 
 // POST /api/vendor/apply & /api/v1/vendor/apply
 app.post(['/api/vendor/apply', '/api/v1/vendor/apply'], authenticate, requireAuthenticatedUser, async (req: AuthenticatedRequest, res) => {
+  if (req.user?.isMachineKey || !req.user?.piUid) {
+    res.status(403).json({ success: false, error: 'PI_USER_AUTHENTICATION_REQUIRED', message: 'A verified Pi user session is required to submit a seller application.' });
+    return;
+  }
+
   try {
     const effectiveUsername = req.user?.username;
     const {
