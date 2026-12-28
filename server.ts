@@ -708,6 +708,10 @@ app.post(['/api/pstp/audit-logs', '/api/v1/pstp/audit-logs'], authenticate, asyn
     res.status(401).json({ success: false, error: 'UNAUTHORIZED', message: 'Authentication required to post audit log' });
     return;
   }
+  if (!auth.authorized) {
+    res.status(403).json({ success: false, error: 'FORBIDDEN', message: 'Administrative privileges required to post audit logs.' });
+    return;
+  }
 
   const { orderId, paymentId, action, details, ipAddress, deviceInfo } = req.body;
   const actor = req.user?.username || auth.user?.username || 'system';
