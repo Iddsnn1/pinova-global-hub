@@ -174,37 +174,50 @@ app.use((req, res, next) => {
 const isProduction = process.env.NODE_ENV === 'production';
 
 // Phase 16 & 17: Production CORS & Restricted Frame Ancestors
-const ALLOWED_CORS_ORIGINS = [
-  'http://localhost:3000',
-  'http://127.0.0.1:3000',
+const configuredCorsOrigins = String(process.env.PINOVA_ALLOWED_ORIGINS || '')
+  .split(',')
+  .map((value) => value.trim())
+  .filter(Boolean);
+
+const ALLOWED_CORS_ORIGINS = new Set([
   'https://app-cdn.minepi.com',
   'https://iddsnn.com',
-  'https://www.iddsnn.com'
-];
+  'https://www.iddsnn.com',
+  'https://preview.iddsnn.com',
+  ...configuredCorsOrigins
+]);
+
+function isAllowedCorsOrigin(origin: string): boolean {
+  try {
+    const parsed = new URL(origin);
+    if (parsed.protocol !== 'https:' && !( !isProduction && parsed.protocol === 'http:' )) return false;
+    if (parsed.username || parsed.password || parsed.origin !== origin) return false;
+    if (ALLOWED_CORS_ORIGINS.has(parsed.origin)) return true;
+    // Pi Browser origins may be hosted on HTTPS subdomains of minepi.com.
+    if (parsed.protocol === 'https:' &&
+        (parsed.hostname === 'minepi.com' || parsed.hostname.endsWith('.minepi.com'))) return true;
+    // Local development origins are never trusted in production.
+    if (!isProduction && parsed.protocol === 'http:' &&
+        (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1')) return true;
+    return false;
+  } catch {
+    return false;
+  }
+}
 
 app.use((req, res, next) => {
   const origin = req.headers.origin as string | undefined;
   if (origin) {
-    const isAllowedDomain =
-      origin.endsWith('.minepi.com') ||
-      origin === 'https://iddsnn.com' ||
-      origin === 'https://www.iddsnn.com' ||
-      origin.endsWith('.vercel.app') ||
-      ALLOWED_CORS_ORIGINS.includes(origin) ||
-      origin.startsWith('http://localhost:') ||
-      origin.startsWith('http://127.0.0.1:');
-    if (isAllowedDomain || !isProduction) {
+    if (isAllowedCorsOrigin(origin)) {
       res.setHeader('Access-Control-Allow-Origin', origin);
       res.setHeader('Vary', 'Origin');
     }
   } else {
-    // Non-browser or local client requests
-    res.setHeader('Access-Control-Allow-Origin', isProduction ? 'https://app-cdn.minepi.com' : '*');
+    // Requests without browser Origin are server-to-server; no wildcard CORS is needed.
   }
 
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization, X-Admin-Key, X-Idempotency-Key, Idempotency-Key, X-Branding-Type, X-Filename, X-Pioneer-Username, X-Username, Range');
-  // Allow Pi Browser & Google AI Studio iframe embedding strictly without wildcard leak
   res.removeHeader('X-Frame-Options');
   res.setHeader('Content-Security-Policy', "frame-ancestors 'self' https://*.minepi.com https://app-cdn.minepi.com pi: https://ai.studio https://*.google.com https://*.run.app https://localhost.corp.google.com:26001;");
 
