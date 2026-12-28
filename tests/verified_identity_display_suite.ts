@@ -16,6 +16,9 @@ async function run() {
   assert.ok(!profile.includes('250.00 π'), 'profile must not display a fabricated wallet balance');
   assert.ok(!profile.includes('PSTP Reputation Score: 98/100'), 'profile must not display an unsupported reputation score');
   assert.ok(!profile.includes('102 Innovation Drive'), 'profile must not seed a fabricated address');
+  assert.ok(profile.includes("(['buyer', 'seller'] as UserRole[])"), 'client role switcher must not offer admin self-selection');
+  assert.ok(!profile.includes("(['buyer', 'seller', 'admin'] as UserRole[])"), 'client role switcher must not expose an admin elevation option');
+  assert.ok(profile.includes('Administrative permissions are assigned and checked by the server'), 'profile must clarify that navigation selection cannot grant administrative permissions');
 
   const connect = await readFile(new URL('../src/components/auth/ConnectPiButton.tsx', import.meta.url), 'utf8');
   assert.ok(!connect.includes('Pioneer-Verified'), 'Pi auth UI must not invent a verified UID');
