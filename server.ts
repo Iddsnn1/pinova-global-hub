@@ -3627,9 +3627,15 @@ app.post('/api/v2/utility/vtu/webhook', async (req, res) => {
       // Find and idempotently update transaction status if registered
       const existing = await utilityFulfillmentRepo.findByKey(request_id);
       if (existing) {
-        const normalizedStatus = String(status || '').toUpperCase();
-        const updatedStatus = normalizedStatus === 'SUCCESS' || normalizedStatus === 'COMPLETED' ? 'FULFILLED' : (normalizedStatus === 'FAILED' ? 'FAILED' : 'FULFILLMENT_PENDING');
-        
+        const normalizedStatus = String(status || '').trim().toUpperCase();
+        const incomingStatus = normalizedStatus === 'SUCCESS' || normalizedStatus === 'COMPLETED'
+          ? 'FULFILLED'
+          : normalizedStatus === 'FAILED'
+            ? 'FAILED'
+            : 'FULFILLMENT_PENDING';
+        // A late/replayed callback must never downgrade a completed fulfillment.
+        const updatedStatus = existing.status === 'FULFILLED' ? 'FULFILLED' : incomingStatus;
+
         await utilityFulfillmentRepo.recordTransaction(request_id, {
           ...existing,
           status: updatedStatus as any,
