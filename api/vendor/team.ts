@@ -1,4 +1,5 @@
 import { authenticateVendorRequest as authenticateRequest, getDurableVendorApplication, saveDurableVendorApplication, durableVendorStorageEnabled, pstpAuditRepo } from '../../dist/server.cjs';
+import { isApprovedActiveMerchantForUser } from '../../src/server/security/sellerOrderAccess';
 
 const ROLE_PERMISSIONS: Record<string, string[]> = {
   admin: ['manage_store', 'manage_products', 'manage_orders', 'manage_inventory', 'view_finances', 'manage_customers', 'manage_marketing', 'manage_staff'],
@@ -46,10 +47,9 @@ export default async function handler(req: any, res: any) {
       return res.status(404).json({ success: false, error: 'VENDOR_APPLICATION_NOT_FOUND' });
     }
 
-    const approved =
-      application.status === 'APPROVED' &&
-      application.verificationStatus === 'Verified' &&
-      application.sellerStatus === 'Active';
+    // Bind staff-management access to the verified Pi identity, not username alone.
+    // The shared contract also requires the PSTP agreement and active approval state.
+    const approved = isApprovedActiveMerchantForUser(application, user);
 
     if (!approved) {
       return res.status(403).json({
