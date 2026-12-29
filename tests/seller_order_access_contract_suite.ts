@@ -45,6 +45,18 @@ assert(
   'Merchant identity may match the authenticated Pi UID'
 );
 assert(
+  !isApprovedActiveMerchantForUser({ ...approvedA, pioneerUid: 'different-pi-uid' }, sellerA),
+  'A matching username cannot override a conflicting verified Pi UID'
+);
+assert(
+  !isApprovedActiveMerchantForUser({ ...approvedA, pioneerUid: 'pi-uid-a' }, { username: 'SellerA' }),
+  'A stored verified Pi UID cannot be bypassed by a username-only session'
+);
+assert(
+  isApprovedActiveMerchantForUser({ ...approvedA, pioneerUid: undefined }, { username: 'SellerA' }),
+  'Legacy applications without a Pi UID retain the username compatibility path'
+);
+assert(
   !isApprovedActiveMerchantForUser({ ...approvedA, pioneerUsername: 'other', pioneerUid: 'internal-user-id' }, {
     username: 'SellerA',
     piUid: '',
@@ -87,8 +99,6 @@ assert(
   !isSingleSellerOrder({ items: [{ product: { sellerId: 'SellerA' } }, { product: {} }] }),
   'Orders with missing seller identity fail closed for shared fulfillment'
 );
-
-
 
 const mixedOrder = {
   id: 'mixed-order-1',
