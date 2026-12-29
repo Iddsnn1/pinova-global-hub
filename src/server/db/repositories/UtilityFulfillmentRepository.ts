@@ -63,6 +63,15 @@ export class UtilityFulfillmentRepository {
     const rows = await this.sql()`SELECT * FROM public.utility_fulfillments WHERE key=${key} LIMIT 1`;
     return Array.isArray(rows) && rows.length ? mapUtilityRow(rows[0]) : null;
   }
+  /** Resolve a provider callback's request_id to the durable payment-keyed record. */
+  public async findByProviderRequestId(requestId: string): Promise<UtilityFulfillmentEntity | null> {
+    const normalizedRequestId = String(requestId || '').trim();
+    if (!normalizedRequestId) return null;
+    const rows = await this.sql()`SELECT * FROM public.utility_fulfillments
+      WHERE metadata->>'requestId' = ${normalizedRequestId}
+      ORDER BY updated_at DESC LIMIT 1`;
+    return Array.isArray(rows) && rows.length ? mapUtilityRow(rows[0]) : null;
+  }
   public async findByPaymentId(paymentId: string): Promise<UtilityFulfillmentEntity | null> {
     const rows = await this.sql()`SELECT * FROM public.utility_fulfillments WHERE payment_id=${paymentId.trim()} LIMIT 1`;
     return Array.isArray(rows) && rows.length ? mapUtilityRow(rows[0]) : null;
