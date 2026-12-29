@@ -29,20 +29,20 @@ export function isApprovedActiveMerchantForUser(
     application?.pstpAgreementAccepted !== true
   ) return false;
 
-  const usernames = new Set(
-    [user?.username].filter(Boolean).map(normalizeSellerUsername)
-  );
-  // Merchant applications store the verified Pi UID. Internal PiNova IDs
-  // and unverified aliases belong to different identity namespaces and must
-  // never grant seller ownership.
+  const username = normalizeSellerUsername(user?.username);
+  const applicationUsername = normalizeSellerUsername(application?.pioneerUsername);
+  // When an application has a verified Pi UID, it is authoritative. A matching
+  // display username must never override a conflicting or missing Pi UID.
+  const applicationPiUid = String(application?.pioneerUid || '').trim();
   const verifiedPiUid = String(user?.piUid || '').trim();
 
-  return (
-    (!!application?.pioneerUsername &&
-      usernames.has(normalizeSellerUsername(application.pioneerUsername))) ||
-    (!!application?.pioneerUid &&
-      !!verifiedPiUid && verifiedPiUid === String(application.pioneerUid).trim())
-  );
+  if (applicationPiUid) {
+    return Boolean(verifiedPiUid && verifiedPiUid === applicationPiUid);
+  }
+
+  // Legacy applications without a persisted Pi UID may use the normalized
+  // username as a compatibility fallback until they are re-verified.
+  return Boolean(username && applicationUsername && username === applicationUsername);
 }
 
 export function getSellerOwnedItems<T extends { product?: { sellerId?: unknown } }>(
