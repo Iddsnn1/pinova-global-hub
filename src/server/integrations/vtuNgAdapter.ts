@@ -747,17 +747,18 @@ export class VtuNgAdapter {
    * Webhook Signature Verification using VTU_USER_PIN (HMAC / SHA256)
    */
   public verifyWebhookSignature(payloadString: string, signatureHeader?: string): boolean {
-    if (!this.config.userPin) {
-      // If PIN not configured, allow payload with warning
-      return true;
-    }
-    if (!signatureHeader) {
-      return false;
-    }
+    // Webhooks can mutate fulfillment state and expose delivery tokens. Fail closed
+    // when the server-side PIN or signature is absent; never accept unsigned callbacks.
+    const userPin = this.config.userPin?.trim();
+    const suppliedSignature = typeof signatureHeader === 'string' ? signatureHeader.trim() : '';
+    if (!userPin || !suppliedSignature) return false;
 
     try {
-      const computed = crypto.createHmac('sha256', this.config.userPin).update(payloadString).digest('hex');
-      return crypto.timingSafeEqual(Buffer.from(computed), Buffer.from(signatureHeader));
+      const computed = crypto.createHmac('sha256', userPin).update(payloadString).digest('hex');
+      const expectedBytes = Buffer.from(computed, 'utf8');
+      const suppliedBytes = Buffer.from(suppliedSignature, 'utf8');
+      if (expectedBytes.length !== suppliedBytes.length) return false;
+      return crypto.timingSafeEqual(expectedBytes, suppliedBytes);
     } catch {
       return false;
     }
