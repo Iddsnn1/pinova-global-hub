@@ -3625,7 +3625,7 @@ app.post('/api/v2/utility/vtu/webhook', async (req, res) => {
     const { request_id, order_id, status, token, units } = req.body || {};
     if (request_id) {
       // Find and idempotently update transaction status if registered
-      const existing = await utilityFulfillmentRepo.findByKey(request_id);
+      const existing = await utilityFulfillmentRepo.findByProviderRequestId(String(request_id));
       if (existing) {
         const normalizedStatus = String(status || '').trim().toUpperCase();
         const incomingStatus = normalizedStatus === 'SUCCESS' || normalizedStatus === 'COMPLETED'
