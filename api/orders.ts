@@ -1,5 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'http';
 import { applyPiNovaCors } from '../src/server/security/cors';
+import { matchesSharedSecret } from '../src/server/security/sharedSecret';
 import { createHash, randomBytes, createHmac, timingSafeEqual } from 'crypto';
 import { authService, paymentLedgerRepo, pstpAuditRepo, verifyPiPaymentAuthoritative, durableOrderStorageEnabled, getDurableOrder, listDurableOrders, saveDurableOrder, createDurableOrderWithIdempotency, softDeleteDurableOrder, markDurableOrderPaymentVerified } from '../dist/server.cjs';
 import { listDurableVendorApplications } from '../dist/server.cjs';
@@ -99,7 +100,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
           : req.headers['dhl-api-hook-secret'] || ''
       ).trim();
 
-      if (!suppliedSecret || suppliedSecret !== configuredSecret) {
+      if (!matchesSharedSecret(suppliedSecret, configuredSecret)) {
         return json(res, 401, { ok: false, error: 'INVALID_DHL_WEBHOOK_SECRET' });
       }
 
