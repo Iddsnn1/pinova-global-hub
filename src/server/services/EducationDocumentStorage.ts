@@ -5,10 +5,12 @@ import crypto from 'crypto';
 const BUCKET = String(process.env.EDUCATION_DOCUMENT_BUCKET || 'education-academic-documents').trim();
 
 function config() {
-  const endpoint = String(process.env.AWS_ENDPOINT_URL_S3 || '').trim();
-  const region = String(process.env.AWS_REGION || '').trim();
-  const accessKeyId = String(process.env.AWS_ACCESS_KEY_ID || '').trim();
-  const secretAccessKey = String(process.env.AWS_SECRET_ACCESS_KEY || '').trim();
+  // Accept the same Neon Object Storage aliases as VendorDocumentStorage.
+  // Keep the AWS-compatible names for existing deployments.
+  const endpoint = String(process.env.OBJECT_STORAGE_ENDPOINT || process.env.AWS_ENDPOINT_URL_S3 || '').trim();
+  const region = String(process.env.OBJECT_STORAGE_REGION || process.env.AWS_REGION || 'auto').trim();
+  const accessKeyId = String(process.env.OBJECT_STORAGE_ACCESS_KEY_ID || process.env.AWS_ACCESS_KEY_ID || '').trim();
+  const secretAccessKey = String(process.env.OBJECT_STORAGE_SECRET_ACCESS_KEY || process.env.AWS_SECRET_ACCESS_KEY || '').trim();
   if (!endpoint || !region || !accessKeyId || !secretAccessKey || !BUCKET) throw new Error('EDUCATION_DOCUMENT_STORAGE_NOT_CONFIGURED');
   return { endpoint, region, accessKeyId, secretAccessKey };
 }
@@ -28,10 +30,10 @@ function client() {
 
 export function educationDocumentStorageEnabled(): boolean {
   return Boolean(
-    process.env.AWS_ENDPOINT_URL_S3 &&
-    process.env.AWS_REGION &&
-    process.env.AWS_ACCESS_KEY_ID &&
-    process.env.AWS_SECRET_ACCESS_KEY &&
+    (process.env.OBJECT_STORAGE_ENDPOINT || process.env.AWS_ENDPOINT_URL_S3) &&
+    (process.env.OBJECT_STORAGE_REGION || process.env.AWS_REGION || 'auto') &&
+    (process.env.OBJECT_STORAGE_ACCESS_KEY_ID || process.env.AWS_ACCESS_KEY_ID) &&
+    (process.env.OBJECT_STORAGE_SECRET_ACCESS_KEY || process.env.AWS_SECRET_ACCESS_KEY) &&
     BUCKET
   );
 }
