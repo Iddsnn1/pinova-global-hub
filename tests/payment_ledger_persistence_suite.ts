@@ -80,6 +80,15 @@ await assert.rejects(
 assert.match(terminalTransitionStatements[0], /payment_ledger\.status <> 'CANCELLED'/);
 assert.match(terminalTransitionStatements[1], /payment_ledger\.status <> 'CANCELLED'/);
 
+// Replays must not silently rewrite payment identity fields.
+assert.match(terminalTransitionStatements[0], /payment_ledger\.buyer_username = EXCLUDED\.buyer_username/);
+assert.match(terminalTransitionStatements[0], /payment_ledger\.seller_name = EXCLUDED\.seller_name/);
+assert.match(terminalTransitionStatements[0], /payment_ledger\.amount_pi = EXCLUDED\.amount_pi/);
+assert.match(terminalTransitionStatements[0], /payment_ledger\.idempotency_key = EXCLUDED\.idempotency_key/);
+assert.match(terminalTransitionStatements[1], /payment_ledger\.buyer_username = EXCLUDED\.buyer_username/);
+assert.match(terminalTransitionStatements[1], /payment_ledger\.amount_pi = EXCLUDED\.amount_pi/);
+assert.match(terminalTransitionStatements[1], /payment_ledger\.idempotency_key = EXCLUDED\.idempotency_key/);
+
 const unavailable = new PaymentLedgerRepository(failingSql, () => false);
 await assert.rejects(unavailable.findByPaymentId('pay-1'), /PAYMENT_LEDGER_STORAGE_UNAVAILABLE/);
 console.log('Payment ledger Neon persistence failure suite passed.');
