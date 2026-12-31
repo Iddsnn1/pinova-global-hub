@@ -1,5 +1,3 @@
-import { paymentLedgerRepo } from '../db';
-
 export interface AuthoritativePiVerificationResult {
   verified: boolean;
   status: 'VERIFIED' | 'VERIFICATION_FAILED';
