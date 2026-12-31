@@ -254,7 +254,7 @@ async function runTestSuite() {
     const query = parts.join(' ? ').replace(/\\s+/g, ' ').trim();
     fakeAuditQueries.push(query);
     if (query.startsWith('INSERT INTO public.pstp_audit_logs')) {
-      if (fakeAuditRows.some((row) => row.event_id && row.event_id === values[1])) throw new Error('DUPLICATE_AUDIT_EVENT_ID');
+      if (fakeAuditRows.some((row) => row.id === values[0] || (row.event_id && row.event_id === values[1]))) return [];
       fakeAuditRows.push({
         id: values[0], event_id: values[1], order_id: values[2], payment_id: values[3],
         actor: values[4], actor_id: values[5], actor_role: values[6], action: values[7],
@@ -268,6 +268,7 @@ async function runTestSuite() {
     if (query.includes('SELECT COUNT(*)')) return [{ total: fakeAuditRows.length }];
     if (query.includes('SELECT * FROM public.pstp_audit_logs')) {
       let rows = [...fakeAuditRows];
+      if (query.includes('WHERE id =')) rows = rows.filter((row) => row.id === values[0] || row.event_id === values[1]);
       if (query.includes('WHERE order_id')) rows = rows.filter((row) => row.order_id === values[0]);
       if (query.includes('WHERE payment_id')) rows = rows.filter((row) => row.payment_id === values[0]);
       return rows.sort((a, b) => String(b.event_timestamp).localeCompare(String(a.event_timestamp)));
@@ -387,11 +388,9 @@ async function runTestSuite() {
   const auditPage = await pstpAuditRepo.getPage(10, 0);
   assert(auditPage.length === 3 && await pstpAuditRepo.count() === 3, 'Scenario 2.14: Neon repository supports ordered pagination and durable record counts');
   assert(fakeAuditQueries.every((query) => !/^\\s*(CREATE|ALTER|DROP|GRANT|REVOKE)\\b/i.test(query)), 'Scenario 2.15: Runtime audit repository issues no schema or privilege DDL; it uses application-level DML only');
-  let duplicateAuditRejected = false;
-  try {
-    await pstpAuditRepo.appendLog({ eventId: 'evt-integrity-test', actor: 'admin_bob', actorRole: 'PLATFORM_ADMIN', action: 'DUPLICATE', details: 'Duplicate event ID must fail' });
-  } catch { duplicateAuditRejected = true; }
-  assert(duplicateAuditRejected, 'Scenario 2.16: Duplicate audit event IDs fail instead of overwriting history');
+  const duplicateAuditRetry = await pstpAuditRepo.appendLog({ id: 'new-retry-id', eventId: 'evt-integrity-test', actor: 'admin_bob', actorRole: 'PLATFORM_ADMIN', action: 'DUPLICATE', details: 'Retry must return the original immutable event' });
+  assert(duplicateAuditRetry.id === integrityLog.id && duplicateAuditRetry.action === 'INTEGRITY_TEST', 'Scenario 2.16: A retry with a new row ID returns the original immutable event by unique event ID');
+  assert(fakeAuditRows.length === 3, 'Scenario 2.16a: Duplicate audit retries do not create extra rows');
   let missingDatabaseRejected = false;
   try {
     await new PstpAuditRepository(() => fakeAuditSql as any, () => false).appendLog({
