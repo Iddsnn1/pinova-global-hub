@@ -81,6 +81,14 @@ export class PaymentLedgerRepository {
       WHERE payment_ledger.status <> 'CANCELLED'
         AND (payment_ledger.order_id IS NULL OR EXCLUDED.order_id IS NULL
           OR payment_ledger.order_id = EXCLUDED.order_id)
+        AND (payment_ledger.buyer_username IS NULL OR EXCLUDED.buyer_username IS NULL
+          OR payment_ledger.buyer_username = EXCLUDED.buyer_username)
+        AND (payment_ledger.seller_name IS NULL OR EXCLUDED.seller_name IS NULL
+          OR payment_ledger.seller_name = EXCLUDED.seller_name)
+        AND (payment_ledger.amount_pi IS NULL OR EXCLUDED.amount_pi IS NULL
+          OR payment_ledger.amount_pi = EXCLUDED.amount_pi)
+        AND (payment_ledger.idempotency_key IS NULL OR EXCLUDED.idempotency_key IS NULL
+          OR payment_ledger.idempotency_key = EXCLUDED.idempotency_key)
       RETURNING *`;
     if (!Array.isArray(rows) || rows.length !== 1) throw new Error('PAYMENT_LEDGER_ORDER_CONFLICT');
     return mapPaymentLedgerRow(rows[0]);
@@ -118,6 +126,10 @@ export class PaymentLedgerRepository {
         updated_at = EXCLUDED.updated_at
       WHERE payment_ledger.status <> 'CANCELLED'
         AND (payment_ledger.order_id IS NULL OR EXCLUDED.order_id IS NULL OR payment_ledger.order_id = EXCLUDED.order_id)
+        AND (payment_ledger.buyer_username IS NULL OR EXCLUDED.buyer_username IS NULL OR payment_ledger.buyer_username = EXCLUDED.buyer_username)
+        AND (payment_ledger.seller_name IS NULL OR EXCLUDED.seller_name IS NULL OR payment_ledger.seller_name = EXCLUDED.seller_name)
+        AND (payment_ledger.amount_pi IS NULL OR EXCLUDED.amount_pi IS NULL OR payment_ledger.amount_pi = EXCLUDED.amount_pi)
+        AND (payment_ledger.idempotency_key IS NULL OR EXCLUDED.idempotency_key IS NULL OR payment_ledger.idempotency_key = EXCLUDED.idempotency_key)
         AND (payment_ledger.txid IS NULL OR EXCLUDED.txid IS NULL OR payment_ledger.txid = EXCLUDED.txid)
       RETURNING *`;
     if (!Array.isArray(rows) || rows.length !== 1) throw new Error('PAYMENT_LEDGER_IDENTITY_CONFLICT');
