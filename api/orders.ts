@@ -203,20 +203,6 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
           results.push({ orderId: order.id, trackingNumber, status: 'ignored', reason: 'MIXED_SELLER_ORDER_REQUIRES_SPLIT_FULFILLMENT' });
           continue;
         }
-        const expected = expectedCarrierTransition(order.pstpStatus);
-
-        if (expected !== nextStatus) {
-          results.push({
-            orderId: order.id,
-            trackingNumber,
-            status: 'ignored',
-            reason: 'INVALID_CARRIER_LIFECYCLE_TRANSITION',
-            currentStatus: order.pstpStatus,
-            requestedStatus: nextStatus
-          });
-          continue;
-        }
-
         const eventId = [
           String(body?.self || 'dhl'),
           trackingNumber,
@@ -237,6 +223,19 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
             deviceInfo: 'DHL Shipment Tracking Unified Push'
           });
           results.push({ orderId: order.id, trackingNumber, status: 'duplicate' });
+          continue;
+        }
+
+        const expected = expectedCarrierTransition(order.pstpStatus);
+        if (expected !== nextStatus) {
+          results.push({
+            orderId: order.id,
+            trackingNumber,
+            status: 'ignored',
+            reason: 'INVALID_CARRIER_LIFECYCLE_TRANSITION',
+            currentStatus: order.pstpStatus,
+            requestedStatus: nextStatus
+          });
           continue;
         }
 
