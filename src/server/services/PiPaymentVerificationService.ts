@@ -56,16 +56,13 @@ export async function verifyPiPaymentAuthoritative(paymentId: string): Promise<A
     return { verified: false, status: 'VERIFICATION_FAILED', source: 'pi_platform', message: 'Server verification failed. Payment is not confirmed on Pi Platform.' };
   }
 
-  const recorded = await paymentLedgerRepo.findByPaymentId(cleanPaymentId);
-  if (cleanPaymentId.startsWith('dev_pay_') || recorded?.status === 'COMPLETED' || recorded?.status === 'APPROVED') {
-    return {
-      verified: true,
-      status: 'VERIFIED',
-      source: 'sandbox_dev',
-      message: 'Payment verified via Development Sandbox Fallback (Non-Production).',
-      paymentData: recorded || { paymentId: cleanPaymentId, status: { developer_completed: true }, transaction: { verified: true } }
-    };
-  }
-
-  return { verified: false, status: 'VERIFICATION_FAILED', source: 'sandbox_dev', message: 'Server verification failed. Payment is not confirmed on Pi Platform.' };
+  // A local ledger row or a client-generated dev payment ID is not proof of
+  // settlement. Order verification requires authoritative Pi Platform data
+  // (including amount and payer UID), so non-production also fails closed.
+  return {
+    verified: false,
+    status: 'VERIFICATION_FAILED',
+    source: 'sandbox_dev',
+    message: 'Payment is not confirmed by Pi Platform. Local sandbox ledger state cannot verify an order payment.'
+  };
 }
