@@ -54,8 +54,7 @@
     "esbuild": "^0.25.0",
     "tsx": "^4.21.0",
     "typescript": "~5.8.2",
-    "vite": "^6.4.3",
-    "@vercel/blob": "^2.6.1"
+    "vite": "^6.4.3"
   },
   "overrides": {
     "@vercel/blob": {
