@@ -61,6 +61,29 @@ function normalizeUsername(value: unknown): string {
   return String(value || '').trim().replace(/^@/, '').toLowerCase();
 }
 
+/** Stable audit identity lets webhook retries repair an audit append that failed after the order update. */
+function carrierAuditIdentity(provider: string, eventId: string): string {
+  const digest = createHash('sha256').update(`${provider.toLowerCase()}:${eventId}`).digest('hex');
+  return `EVT-CARRIER-${digest}`;
+}
+
+async function appendCarrierAudit(input: {
+  provider: string; eventId: string; order: Order; action: string; details: string; deviceInfo: string;
+}): Promise<void> {
+  const stableId = carrierAuditIdentity(input.provider, input.eventId);
+  await pstpAuditRepo.appendLog({
+    id: stableId,
+    eventId: stableId,
+    orderId: input.order.id,
+    paymentId: input.order.piPaymentId,
+    actor: input.provider,
+    actorRole: 'system',
+    action: input.action,
+    details: input.details,
+    ipAddress: 'server',
+    deviceInfo: input.deviceInfo
+  });
+}
 
 const sellerOrderView = getSellerScopedOrderView;
 
@@ -206,6 +229,13 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
           String(entry?.note || '').includes('dhl-event:' + eventId)
         );
         if (duplicate) {
+          // The order timeline is the durable receipt. Retry the idempotent audit append
+          // so a previous audit-storage outage cannot leave a permanent audit gap.
+          await appendCarrierAudit({
+            provider: 'DHL', eventId, order, action: 'DHL_CARRIER_LIFECYCLE_EVIDENCE_ACCEPTED',
+            details: 'DHL Unified Push advanced order to ' + nextStatus + '.',
+            deviceInfo: 'DHL Shipment Tracking Unified Push'
+          });
           results.push({ orderId: order.id, trackingNumber, status: 'duplicate' });
           continue;
         }
@@ -241,6 +271,11 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
               String(entry?.note || '').includes('dhl-event:' + eventId)
             );
             if (alreadyAccepted) {
+              await appendCarrierAudit({
+                provider: 'DHL', eventId, order, action: 'DHL_CARRIER_LIFECYCLE_EVIDENCE_ACCEPTED',
+                details: 'DHL Unified Push advanced order to ' + nextStatus + '.',
+                deviceInfo: 'DHL Shipment Tracking Unified Push'
+              });
               results.push({ orderId: order.id, trackingNumber, status: 'duplicate' });
               continue;
             }
@@ -250,14 +285,9 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
           throw error;
         }
 
-        await pstpAuditRepo.appendLog({
-          orderId: order.id,
-          paymentId: order.piPaymentId,
-          actor: 'DHL',
-          actorRole: 'system',
-          action: 'DHL_CARRIER_LIFECYCLE_EVIDENCE_ACCEPTED',
+        await appendCarrierAudit({
+          provider: 'DHL', eventId, order, action: 'DHL_CARRIER_LIFECYCLE_EVIDENCE_ACCEPTED',
           details: 'DHL Unified Push advanced order to ' + nextStatus + '.',
-          ipAddress: 'server',
           deviceInfo: 'DHL Shipment Tracking Unified Push'
         });
 
@@ -311,7 +341,15 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       const duplicate = (Array.isArray(order.timeline) ? order.timeline : []).some((entry: any) =>
         String(entry?.note || '').includes(`carrier-event:${eventId}`)
       );
-      if (duplicate) return json(res, 200, { ok: true, duplicate: true, order });
+      if (duplicate) {
+        // Re-attempt the stable audit append when a provider retries an accepted event.
+        await appendCarrierAudit({
+          provider: normalizedCarrier, eventId, order, action: 'CARRIER_LIFECYCLE_EVIDENCE_ACCEPTED',
+          details: `Signed carrier event ${eventId} advanced order to ${order.pstpStatus}.`,
+          deviceInfo: 'PiNova Carrier Webhook'
+        });
+        return json(res, 200, { ok: true, duplicate: true, order });
+      }
 
       const expected = expectedCarrierTransition(order.pstpStatus);
       if (expected !== nextStatus) {
@@ -348,20 +386,22 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
           const alreadyAccepted = (Array.isArray(latest?.timeline) ? latest.timeline : []).some((entry: any) =>
             String(entry?.note || '').includes(`carrier-event:${eventId}`)
           );
-          if (alreadyAccepted) return json(res, 200, { ok: true, duplicate: true, order: latest });
+          if (alreadyAccepted) {
+            await appendCarrierAudit({
+              provider: normalizedCarrier, eventId, order: latest || order, action: 'CARRIER_LIFECYCLE_EVIDENCE_ACCEPTED',
+              details: `Signed carrier event ${eventId} advanced order to ${latest?.pstpStatus || nextStatus}.`,
+              deviceInfo: 'PiNova Carrier Webhook'
+            });
+            return json(res, 200, { ok: true, duplicate: true, order: latest });
+          }
           return json(res, 409, { ok: false, error: 'ORDER_WRITE_CONFLICT' });
         }
         throw error;
       }
 
-      await pstpAuditRepo.appendLog({
-        orderId: order.id,
-        paymentId: order.piPaymentId,
-        actor: carrier,
-        actorRole: 'system',
-        action: 'CARRIER_LIFECYCLE_EVIDENCE_ACCEPTED',
+      await appendCarrierAudit({
+        provider: normalizedCarrier, eventId, order, action: 'CARRIER_LIFECYCLE_EVIDENCE_ACCEPTED',
         details: `Signed carrier event ${eventId} advanced order to ${nextStatus}.`,
-        ipAddress: 'server',
         deviceInfo: 'PiNova Carrier Webhook'
       });
 
