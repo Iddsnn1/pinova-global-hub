@@ -12,7 +12,8 @@ async function run() {
     const statement = strings.join(' ');
     if (statement.includes('INSERT INTO public.pstp_audit_logs')) {
       const id = String(values[0]);
-      if (persisted.has(id)) return [];
+      const eventId = String(values[1]);
+      if ([...persisted.values()].some((row) => row.id === id || row.event_id === eventId)) return [];
       const row = {
         id,
         event_id: String(values[1]),
@@ -29,8 +30,8 @@ async function run() {
       persisted.set(id, row);
       return [{ id }];
     }
-    if (statement.includes('SELECT * FROM public.pstp_audit_logs WHERE id')) {
-      const row = persisted.get(String(values[0]));
+    if (statement.includes('SELECT * FROM public.pstp_audit_logs') && statement.includes('WHERE id')) {
+      const row = [...persisted.values()].find((item) => item.id === String(values[0]) || item.event_id === String(values[1]));
       return row ? [row] : [];
     }
     throw new Error('Unexpected SQL in audit idempotency test');
