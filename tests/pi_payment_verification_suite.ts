@@ -39,6 +39,15 @@ async function run() {
     globalThis.fetch = (async () => { throw new Error('simulated Pi API network failure'); }) as typeof fetch;
     assert.equal((await verifyPiPaymentAuthoritative('mock-payment-6')).verified, false);
 
+    // Non-production must not treat local ledger approval or dev IDs as
+    // authoritative order-payment verification; those rows lack trusted
+    // Pi amount and payer UID evidence.
+    process.env.NODE_ENV = 'test';
+    process.env.PI_API_KEY = 'mock-only-key';
+    globalThis.fetch = (async () => new Response('unavailable', { status: 503 })) as typeof fetch;
+    assert.equal((await verifyPiPaymentAuthoritative('dev_pay_local-only')).verified, false);
+    assert.equal((await verifyPiPaymentAuthoritative('test_local-only')).verified, false);
+
     // Without a server key, production must not fall back to sandbox/ledger state.
     delete process.env.PI_API_KEY;
     delete process.env.PI_SERVER_KEY;
