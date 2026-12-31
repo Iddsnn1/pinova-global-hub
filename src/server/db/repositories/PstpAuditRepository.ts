@@ -82,12 +82,15 @@ export class PstpAuditRepository {
        ${log.ipAddress},${log.deviceInfo},${log.timestamp},
        ${log.metadata ? JSON.stringify(log.metadata) : null}::jsonb,
        ${log.previousStateHash || null},${log.newStateHash || null})
-      ON CONFLICT (id) DO NOTHING RETURNING id`;
+      ON CONFLICT DO NOTHING RETURNING id`;
     if (Array.isArray(rows) && rows.length === 1) return log;
 
     // A stable event ID means this is a retry of an already persisted event.
     // Read and return the original immutable row instead of appending a duplicate.
-    const existingRows = await sql`SELECT * FROM public.pstp_audit_logs WHERE id = ${id} LIMIT 1`;
+    const existingRows = await sql`SELECT * FROM public.pstp_audit_logs
+      WHERE id = ${id} OR event_id = ${log.eventId}
+      ORDER BY CASE WHEN event_id = ${log.eventId} THEN 0 ELSE 1 END
+      LIMIT 1`;
     if (!Array.isArray(existingRows) || existingRows.length !== 1) {
       throw new Error('PSTP_AUDIT_APPEND_FAILED');
     }
