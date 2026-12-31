@@ -23,7 +23,6 @@
     "test:vendor-input": "tsx tests/vendor_durable_application_input_suite.ts",
     "test:branding": "tsx tests/vendor_branding_upload_suite.ts",
     "test:governance": "tsx tests/vendor_governance_lifecycle_suite.ts",
-    "export:legacy-blob": "tsx scripts/export-legacy-blob.mts",
     "test:pi-precision": "tsx tests/pi_precision_persistence_suite.ts",
     "test:auth:durable": "tsx tests/durable_auth_repository_suite.ts",
     "test:cors": "tsx tests/pinova_cors_security_suite.ts",
